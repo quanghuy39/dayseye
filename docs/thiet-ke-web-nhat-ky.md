@@ -95,6 +95,7 @@ Quy tắc:
 - Phần cảm xúc trong tháng đếm theo ngày, mỗi ngày một cảm xúc theo quy tắc chọn ở trên. Ngày cây lá không được đếm.
 - Trang Lịch viết xem lại được các tháng cũ, từ tháng có bài hoặc câu trả lời đầu tiên đến tháng này. Số ngày đã viết và cảm xúc tính theo tháng đang xem. Chuỗi hiện tại và chuỗi dài nhất tính trên mọi ngày, không theo tháng.
 - Ngày vừa có bài viết bù vừa trả lời câu hỏi đúng ngày: hiện theo bảng trên (nụ hoa), và vẫn được cộng vào chuỗi.
+- Ngày có bài đúng ngày nhưng không chọn cảm xúc, kèm bài viết bù có chọn cảm xúc: mọc nụ hoa, và vẫn được cộng vào chuỗi.
 
 Chạm vào một ngày, ở khu vườn trang chủ và ở Lịch viết đều như nhau:
 

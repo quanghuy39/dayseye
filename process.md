@@ -4,10 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5, phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) đã làm và thử trên máy, đã commit
-- Việc tiếp theo: khi người dùng đồng ý thì `npm run backup`, đẩy migration `20261225210000_written_days.sql`, `npm run test:db`, so số dòng, push, kiểm tra link thật. Phải đẩy migration TRƯỚC khi push, nếu không khu vườn sẽ báo lỗi
-- Sau đó: phần 2 (thông báo, tải về máy, cảm xúc đã ẩn, lịch chọn ngày), phần 3 (nền tương tác)
-- Đang chờ người dùng: cho phép đẩy phần 1; thử giai đoạn 3, 4 và nền mới trên iPad và điện thoại thật
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) đã xong và đã lên web thật
+- Việc tiếp theo, khi người dùng giao: phần 2 (thông báo, tải về máy, cảm xúc đã ẩn, lịch chọn ngày), sau đó phần 3 (nền tương tác)
+- Đang chờ người dùng: thử giai đoạn 3, 4, 5 phần 1 và nền mới trên iPad và điện thoại thật
 
 ## Các giai đoạn
 
@@ -17,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1 xong trên máy, chưa đưa lên web thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1 xong, đã lên web thật | |
 
 ## Đường dẫn
 
@@ -75,7 +74,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Hòm thư ở trang danh sách cuộn cùng trang, nền trời và đồi đứng yên | Bong bóng vàng chỉ vào hòm thư nên hai thứ phải đi cùng nhau |
 | 25/12/2026 | Tiêu đề thư trên 70 ký tự thì phong bì ở cảnh mở cũng nhỏ hơn | Để lá thư trượt lên không che tiêu đề |
 | 25/12/2026 | Giấy viết thư tự dài ra theo chữ, ô nhập không cuộn bên trong | Chữ và dòng kẻ luôn khớp nhau, kể cả trên Safari |
-| 25/12/2026 | Ngày có bài đúng ngày nhưng không chọn cảm xúc, kèm bài viết bù có cảm xúc: mọc nụ | Bản thiết kế không nêu trường hợp này |
+| 25/12/2026 | Ngày có bài đúng ngày nhưng không chọn cảm xúc, kèm bài viết bù có cảm xúc: mọc nụ, vẫn cộng chuỗi | Người dùng đồng ý, đã ghi vào mục 2.5 |
 | 25/12/2026 | Ngày chưa tới ở trang chủ vẽ vòng viền đứt | Theo bảng mục 2.5, ảnh mẫu vẽ vòng liền |
 | 25/12/2026 | Chưa viết gì bao giờ thì trang chủ hiện lời chào mừng thay câu hỏi, có nút "Trả lời câu hỏi" | Theo ảnh mẫu của người mới |
 | 25/12/2026 | Số ngày ở hàng giữa của khu vườn và ở ô lịch có miếng nền đậm phía sau | Chữ trắng đặt thẳng lên màu đồi không đủ tương phản 4,5:1 |
@@ -118,12 +117,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
 
-### 25/12/2026: Giai đoạn 5, phần 1 (chưa đưa lên web thật)
+### 25/12/2026: Giai đoạn 5, phần 1
 
 - Đã làm: khu vườn và chuỗi ngày ở trang chủ, trang Lịch viết, hộp của ngày, viết bù từ hộp, chuỗi ngày và nút "Xem khu vườn" ở hộp hoa nở và cây lá. Commit kèm bản thiết kế phiên bản 9.
 - File chính: `supabase/migrations/20261225210000_written_days.sql`; `src/lib/garden.js` (tính trạng thái ngày và chuỗi), `useGarden.js` (tải dữ liệu cho cả hai trang), `gardenLayout.js`, `hills.js`; `src/components/HomeGarden.jsx`, `DayPlant.jsx`, `StreakSun.jsx`, `DayDialog.jsx`, `CalendarGrid.jsx`, `CalendarScene.jsx`, `MonthMoods.jsx`, `BloomDialogs.jsx`; `src/pages/HomePage.jsx`, `CalendarPage.jsx`.
 - Đã kiểm tra trên Docker: 81 test, build; `check-db` đạt 196 mục, bỏ qua 2 mục cần `BACKUP_TOKEN`; tài khoản 2.115 ngày viết khớp SQL (chuỗi dài nhất 1.129); nháp, viết bù khi còn nháp, trả lời rồi viết thêm, xóa và khôi phục, ẩn cảm xúc, múi giờ Mỹ; qua 00:00, qua 18:30, qua tháng mới; mất mạng; tải lại khi đang viết bù; 3 câu hỏi dài nhất ở 11 cỡ, 4 cảnh; chuỗi 1 đến 4 chữ số; tương phản thấp nhất 4,503:1; bàn phím; giảm chuyển động; 130 cặp ảnh của 13 trang khác khớp bản cũ.
-- Còn lại: đẩy migration, `test:db` trên database thật, push. Chưa thử trên iPad, điện thoại và Safari thật.
+- Database thật: sao lưu trước khi đẩy, `test:db` đạt 197 mục, số dòng 12 bảng trước và sau khớp. Trên link thật bằng tài khoản A: trang chủ, hộp của ngày, Lịch viết, đổi tháng; đã xóa hẳn 2 bài thử.
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Bổ sung sau giai đoạn 4, nền mới cho Nhật ký, Câu hỏi, Thư
 
