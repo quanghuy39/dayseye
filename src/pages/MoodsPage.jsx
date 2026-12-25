@@ -9,7 +9,7 @@ import { FlowerIcon } from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MoodForm from '../components/MoodForm.jsx'
-import { hideMood } from '../lib/categoriesMoods.js'
+import { setMoodHidden } from '../lib/categoriesMoods.js'
 import { goBack } from '../lib/goBack.js'
 import { useLists } from '../lib/useLists.js'
 
@@ -24,8 +24,11 @@ export default function MoodsPage() {
   const [showForm, setShowForm] = useState(fromEntry) // chỉ có tác dụng trên điện thoại
   const [hiding, setHiding] = useState(null) // cảm xúc đang hỏi có ẩn không
   const [message, setMessage] = useState('')
+  const [showError, setShowError] = useState('') // lỗi khi bấm "Dùng lại"
+  const [showingId, setShowingId] = useState(null) // cảm xúc đang chờ Supabase bật lại
 
   const moods = lists?.moods.filter((mood) => !mood.is_hidden)
+  const hiddenMoods = lists?.moods.filter((mood) => mood.is_hidden) ?? []
 
   function openForm(mood) {
     setForm({ mood, key: form.key + 1 })
@@ -57,11 +60,21 @@ export default function MoodsPage() {
   }
 
   async function handleHide() {
-    const hideError = await hideMood(hiding.id)
+    const hideError = await setMoodHidden(hiding.id, true)
     if (hideError) return hideError
     if (form.mood?.id === hiding.id) closeForm()
     setHiding(null)
     reload()
+  }
+
+  async function handleShow(mood) {
+    setShowError('')
+    setMessage('')
+    setShowingId(mood.id)
+    const newError = await setMoodHidden(mood.id, false)
+    if (newError) setShowError(newError)
+    else await reload()
+    setShowingId(null)
   }
 
   return (
@@ -117,6 +130,31 @@ export default function MoodsPage() {
             <Icon name="plus" size={18} strokeWidth={2.2} />
             Thêm cảm xúc
           </Button>
+
+          {hiddenMoods.length > 0 && (
+            <div className="mt-4 border-t border-line pt-4">
+              <h2 className="text-[17px] font-semibold">Đã ẩn</h2>
+              <ul>
+                {hiddenMoods.map((mood) => (
+                  <li key={mood.id} className="flex min-h-15 items-center gap-3">
+                    <span className="shrink-0 opacity-55">
+                      <FlowerIcon {...mood} size={46} />
+                    </span>
+                    <span className="min-w-0 flex-1 font-semibold text-ink-soft wrap-anywhere">{mood.name}</span>
+                    <Button
+                      aria-label={`Dùng lại ${mood.name}`}
+                      onClick={() => handleShow(mood)}
+                      disabled={showingId !== null}
+                      className="min-h-11 shrink-0 px-4.5"
+                    >
+                      Dùng lại
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <ErrorText>{showError}</ErrorText>
+            </div>
+          )}
         </section>
 
         <div className={`-mt-4 md:mt-0 md:block lg:min-w-0 lg:flex-1 ${showForm ? '' : 'hidden'}`}>

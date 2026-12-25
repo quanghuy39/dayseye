@@ -1,10 +1,11 @@
 # Thiết kế web nhật ký
 
-Phiên bản 9, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ.
+Phiên bản 10, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
 Bản thử nền tương tác: https://claude.ai/artifact/H2wfTcyrt3VYjrLg24iyJ8, trên máy là `docs/mau-giao-dien/nen-moi/nen-tuong-tac.html`
+Mẫu giai đoạn 5, phần 2 (lịch chọn ngày, cảm xúc đã ẩn, tải về máy, thông báo): https://claude.ai/artifact/BEdSCm5CugwEtAqEX1hoZZ, trên máy là `docs/mau-giao-dien/giai-doan-5-phan-2.html`
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -59,7 +60,7 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 
 ### 2.4 Thư tương lai
 
-- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai. Chọn nhanh: 1 tháng, 6 tháng, 1 năm; tháng đến không có ngày đó thì lấy ngày cuối tháng.
+- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai, xa nhất là 100 năm nữa (giới hạn 100 năm chỉ ở lịch chọn ngày). Chọn nhanh: 1 tháng, 6 tháng, 1 năm; tháng đến không có ngày đó thì lấy ngày cuối tháng.
 - Sau khi niêm phong: không xem nội dung, không sửa, không đổi ngày mở. Chỉ được xóa.
 - Mỗi người có một nháp thư. Mở lại trang viết thư thì viết tiếp nháp đó, có nút bỏ nháp. Niêm phong xong thì nháp bị xóa ở mọi nơi.
 - Niêm phong lại do mất mạng không được tạo ra hai thư.
@@ -108,13 +109,17 @@ Chạm vào một ngày, ở khu vườn trang chủ và ở Lịch viết đề
 
 "Viết thêm" và "Viết bù" mở trang viết với ngày đã chọn sẵn. Còn bản nháp thì vẫn hỏi như mục 2.2.
 
+Khu vườn và Lịch viết tải lại khi sang ngày mới và khi quay lại tab, để thấy bài vừa viết ở máy khác. Trong lúc tải lại vẫn hiện dữ liệu cũ.
+
 ### 2.6 Thông báo trong web
 
 Tính trực tiếp khi mở web, không cần bảng riêng:
 
 1. Có thư đã đến ngày mở mà chưa mở.
-2. Có câu hỏi trong 3 ngày gần nhất chưa trả lời.
-3. Hôm nay chưa viết.
+2. Có câu hỏi trong 3 ngày trước hôm nay chưa trả lời. Mỗi câu một dòng, câu sắp hết hạn đứng trước, ghi rõ trả lời bù được đến hết ngày nào. Câu của hôm nay không đưa vào đây vì đã có ở trang chủ.
+3. Hôm nay chưa viết: chưa có bài hoàn thành và chưa trả lời câu hỏi nào cho ngày hôm nay.
+
+Thư đứng đầu, mỗi thư một dòng. Không có gì thì hiện "Không có gì cần xem". Tải lỗi thì báo lỗi, không được hiện "Không có gì cần xem".
 
 Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trên menu và nút thư đến hạn ở trang chủ làm ở giai đoạn 4, chấm trên chuông và trang Thông báo làm ở giai đoạn 5.
 
@@ -146,7 +151,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài và thư đã xóa gần đây, thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
 
-**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở kèm phản hồi. Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng.
+**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở kèm phản hồi. Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu hoặc mất mạng giữa chừng thì báo lỗi, không cho tải file thiếu.
 
 ## 3. Các màn hình
 
@@ -180,7 +185,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 - Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
 - Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
 - Danh sách chọn (lọc tháng, lọc cảm xúc, chọn loại) là danh sách tự vẽ, cùng kiểu với menu tài khoản, không dùng `<select>` của trình duyệt.
-- Chọn ngày của bài và ngày mở thư dùng lịch tự vẽ, không dùng `<input type="date">`. Ngày không hợp lệ bị khóa. Có nút chuyển tháng và chuyển năm. Dùng được bằng phím mũi tên.
+- Chọn ngày của bài và ngày mở thư dùng lịch tự vẽ, không dùng `<input type="date">`. Ngày không hợp lệ bị khóa. Có nút chuyển tháng và chuyển năm. Dùng được bằng phím mũi tên. Lịch của bài nhật ký có chấm nhỏ ở ngày đã viết.
 - Đồi, mặt trời, hoa đều vẽ bằng SVG trong code, không dùng file ảnh. Hoa ở hàng trước đung đưa nhẹ. Tắt chuyển động khi thiết bị bật "Giảm chuyển động".
 
 **Màu chung**
@@ -403,6 +408,8 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [ ] Chuỗi dài nhất đúng khi có hơn 1.000 bài và câu trả lời.
 - [ ] "Viết bù" từ một ngày khi còn bản nháp: vẫn hỏi về nháp, nháp cũ không mất và không bị đổi ngày.
 - [ ] File tải về đủ mọi bài khi có hơn 1.000 bài, không có nội dung thư chưa mở, không có bài đã xóa.
+- [ ] Mất mạng khi đang gom dữ liệu tải về: báo lỗi, không ra file thiếu.
+- [ ] Đang gõ, mở lịch chọn ngày rồi đóng: chữ còn đủ, gõ tiếp được đúng chỗ.
 - [ ] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
 - [ ] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
 - [ ] Bật "Giảm chuyển động": không hình nào chuyển động.

@@ -10,10 +10,12 @@ import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate, toDay } from '../lib/dates.js'
+import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useGarden } from '../lib/useGarden.js'
 
 export default function HomePage({ now, greeting, scene }) {
   const { profile } = useAuth()
+  const { dueIds } = useDueLetters()
   const name = profile.display_name
   const today = toDay(now)
   const { days, stats, error, reload } = useGarden(today.slice(0, 7), today)
@@ -37,10 +39,14 @@ export default function HomePage({ now, greeting, scene }) {
           </div>
           <Link
             to="/thong-bao"
-            aria-label="Thông báo"
-            className="press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
+            aria-label={dueIds.length > 0 ? `Thông báo, có ${dueIds.length} thư đã đến ngày mở` : 'Thông báo'}
+            className="press-soft relative flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
           >
             <Icon name="bell" size={22} />
+            {/* Viền kem để chấm nâu vẫn rõ trên nền tối. */}
+            {dueIds.length > 0 && (
+              <span className="absolute top-1.75 right-2 size-3.75 rounded-full border-2 border-cream bg-seal" />
+            )}
           </Link>
           {/* Từ 768px, menu tài khoản đã có trong sidebar. */}
           <AccountMenu

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu giai đoạn 5, phần 2</title>
+<meta name="claude:search" content="Mẫu bấm thử cho phần 2 của web nhật ký phong cách khu vườn: lịch chọn ngày tự vẽ cho bài nhật ký và thư, mục cảm xúc đã ẩn, hộp tải về máy, file tải về để đọc, trang thông báo. Có bản ngày và tối.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--page:#f1f0eb;--card:#fffdf6;--field:#f6f0dd;--ink:#23211d;--soft:#6b675f;--selected:#f1eddd;--strong:#e2d9ba;--line:#dad7cd;--error:#a5301f;--hot:#fff1cf;--brand:#fdbb2e;--dot:#5f8a35}
+.night{color-scheme:dark;--page:#1d2a40;--card:#26364d;--field:#1d2a40;--ink:#f8f2e2;--soft:#b9c2cf;--selected:#3a4d68;--strong:#4b5e7a;--line:#4b5e7a;--error:#f0957f;--hot:#3a4d68;--dot:#c9db6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font-size:28px;line-height:1.3;font-weight:600}h2{font-size:17px;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.btn{min-height:48px;padding:0 24px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{background:var(--selected)}.btn.main{background:var(--brand);border-color:var(--brand);color:#23211d}
+.card{background:var(--card);border-radius:28px;padding:22px 24px}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.btn:hover{background:var(--selected);border-color:var(--soft)}.btn.main:hover{background:#f0a81a;border-color:#f0a81a}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.strip{position:sticky;top:0;z-index:5;background:#23211d;display:flex;gap:6px;padding:8px 12px;overflow-x:auto}
+.strip button{flex:none;min-height:44px;border:0;background:none;color:#fffdf6;border-radius:22px;padding:0 14px;font-size:14px;font-weight:600}
+.strip [aria-current=page],.strip [aria-pressed=true]{background:#fffdf6;color:#23211d}.strip #night{margin-left:auto;border:1.5px solid #6b675f}
+main{max-width:980px;margin:auto;padding:28px 20px 80px;display:grid;gap:18px}.note{font-size:14px;color:var(--soft);max-width:70ch}
+</style>
+<nav class="strip" aria-label="Các mẫu"></nav>
+<main></main>
+<div id="layer"></div>
+<style>
+.pill{min-height:46px;border-radius:23px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.paper{background:var(--card);border-radius:28px;padding:32px 28px;min-height:250px;display:grid;align-content:space-between;gap:28px}.night .paper{background:var(--page);border:1.5px solid var(--line)}
+.bar{background:var(--field);border-radius:28px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opt{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:500}
+.opt[aria-pressed=true]{border-color:var(--ink);background:var(--hot)}.night .opt[aria-pressed=true]{border-color:var(--brand)}.opt.other{border-style:dashed;border-color:var(--soft);justify-content:start;gap:8px}.opt.other[aria-pressed=true]{border-style:solid;border-color:var(--ink)}
+.veil{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:14px;overflow:auto}
+.pop{width:min(420px,100%);background:var(--card);border-radius:28px;padding:22px;display:grid;gap:14px}.pop h2{font-size:22px;font-weight:700}
+.head{display:flex;align-items:center;justify-content:space-between}.head b{font-size:17px;text-align:center}.head button,.ib{width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center}
+.head button:disabled{opacity:.28}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.grid span{font-size:13px;color:var(--soft);padding:4px 0}
+.d{position:relative;height:46px;border:0;border-radius:16px;background:none;font-weight:600;padding:0}
+.d:disabled{color:var(--soft);opacity:.45;font-weight:400}.d.now{box-shadow:inset 0 0 0 1.5px var(--soft)}.d[aria-pressed=true]{background:var(--brand);color:#23211d}
+.d.done::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--dot)}.d[aria-pressed=true].done::after{background:#3f6826}
+@media(hover:hover){.d:not(:disabled):not([aria-pressed=true]):hover,.head button:not(:disabled):hover,.ib:hover{background:var(--strong)}}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.legend i{width:7px;height:7px;border-radius:50%;background:var(--dot)}
+.moods{max-width:400px}.moods li{list-style:none;display:flex;align-items:center;gap:12px;min-height:60px}.moods li span{flex:1;font-weight:600}.moods .hidden{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.moods .hidden svg.f{opacity:.55}.moods .hidden span{color:var(--soft)}
+.sum{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}.sum li{background:var(--field);border-radius:16px;padding:10px 14px;font-size:14px}.sum b{display:block;font-size:22px;line-height:1.2}
+progress{width:100%;height:12px;accent-color:var(--brand)}
+.n{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;background:var(--card);padding:16px 18px;text-align:left;min-height:76px}.n.hot{background:#fff1cf;color:#23211d}.n.hot small{color:#54402f}
+.n i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#23211d;flex:none}.n span{flex:1}.n small{display:block;color:var(--soft);font-size:14px}
+.bell{position:relative;width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center}.bell.on::after{content:"";position:absolute;top:9px;right:10px;width:11px;height:11px;border-radius:50%;background:#74443a;border:2px solid var(--card);box-sizing:content-box;margin:-2px}
+/* File .html tải về: nền giấy riêng, luôn sáng, in ra được */
+.file{background:#fffdf6;color:#23211d;border-radius:12px;padding:36px clamp(18px,6vw,64px);line-height:1.7;font-size:16px}.file h2{font-size:22px;margin:36px 0 6px;border-bottom:2px solid #fdbb2e;padding-bottom:6px}.file h3{font-size:17px;margin:22px 0 2px}.file small{color:#6b675f;font-size:14px;display:block}.file nav a{color:#2a5ca0;margin-right:16px}.file .draft{border-left:4px solid #dad7cd;padding-left:16px}.file article{break-inside:avoid}
+@media(max-width:600px){main{padding:20px 14px 60px}.pop{padding:18px 14px}.paper{padding:24px 18px}}
+</style>
+<script>
+{
+const spin=(n,p)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360/n*i})">${p}</g>`).join('')
+const SHAPES={cuc:spin(8,'<circle cy="-17" r="8.5"/>'),mai:spin(5,'<circle cy="-14.5" r="11.5"/>'),cam:spin(13,'<circle cy="-18" r="6.5"/>')+'<circle r="15"/>',
+ sen:spin(8,'<path d="M0 0Q8.6 -15.8 0 -29Q-8.6 -15.8 0 0z"/>'),sao:spin(12,'<path d="M0 0Q4.6 -17.4 0 -29Q-4.6 -17.4 0 0z"/>')}
+const MOUTHS={cuoi:'M-4 2c1.5 3 6.5 3 8 0',nhe:'M-3.5 2.5c2 1.5 5 1.5 7 0',thang:'M-3.5 3h7',buon:'M-3.5 4c2-2 5-2 7 0',lo:'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5'}
+const MOODS={vui:['Vui','cuc','#fdbb2e','cuoi'],yen:['Bình yên','mai','#c6b5f5','nhe'],thuong:['Bình thường','cam','#f6ebcf','thang'],buon:['Buồn','sen','#8fb6ea','buon'],lo:['Lo lắng','sao','#f0957f','lo']}
+
+const MOUTH={cuoi:'M-4 2c1.5 3 6.5 3 8 0',nhe:'M-3.5 2.5c2 1.5 5 1.5 7 0',thang:'M-3.5 3h7',buon:'M-3.5 4c2-2 5-2 7 0',lo:'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5'}
+const flower=([,shape,color,f],size=46)=>`<svg class="f" width="${size}" height="${size}" viewBox="-30 -30 60 60" aria-hidden="true"><g fill="${color}">${SHAPES[shape]}</g><circle r="11.5" fill="#fff6dd"/><g fill="#23211d"><circle cx="-3.5" cy="-1.5" r="1.3"/><circle cx="3.5" cy="-1.5" r="1.3"/></g><path d="${MOUTH[f]}" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/></svg>`
+const ICON={cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7',ll:'M12 5l-7 7 7 7M19 5l-7 7 7 7',rr:'M5 5l7 7-7 7M12 5l7 7-7 7',edit:'M5 19l1-4L16 5l3 3L9 18zM13 20h7',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',down:'M12 4v11M7 11l5 5 5-5M5 20h14',letter:'M3 6h18v13H3zM3 7l9 7 9-7',question:'M4 5h16v11H11l-4 4v-4H4z',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9'}
+const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`
+const $=s=>document.querySelector(s),TODAY='2026-12-25'
+const add=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10)
+const addM=(d,n)=>{const[y,m,k]=d.split('-').map(Number),last=new Date(Date.UTC(y,m+n,0)).getUTCDate();return new Date(Date.UTC(y,m-1+n,Math.min(k,last))).toISOString().slice(0,10)}
+const full=d=>d.split('-').reverse().join('/'),short=d=>`${+d.slice(8)}/${+d.slice(5,7)}`
+const EMPTY=[7,19,25],WRITTEN=new Set([...Array(25)].map((_,i)=>i+1).filter(d=>!EMPTY.includes(d)).map(d=>`2026-12-${String(d).padStart(2,'0')}`).concat(['2026-11-28','2026-11-29','2026-11-30']))
+const S={page:'day',entry:TODAY,open:addM(TODAY,6),note:'all',moods:[['Vui','cuc','#fdbb2e','cuoi'],['Bình yên','mai','#c6b5f5','nhe'],['Bình thường','cam','#f6ebcf','thang'],['Lo lắng','sao','#f0957f','lo']],hidden:[['Buồn','sen','#8fb6ea','buon']],msg:''}
+let P=null,back=null
+
+// ===== LỊCH CHỌN NGÀY =====
+const MAX='2126-12-31'
+const ok=d=>P.kind==='entry'?d<=TODAY&&d>='1900-01-01':d>TODAY&&d<=MAX
+function openPicker(kind){back=document.activeElement?.id;P={kind,value:kind==='entry'?S.entry:S.open,focus:null};P.month=P.value.slice(0,7);P.focus=P.value;drawPicker(true)}
+function drawPicker(focus){
+ const[y,m]=P.month.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7
+ const jump=k=>{const t=addM(P.month+'-01',k),e=addM(t,1);return P.kind==='entry'?t<=TODAY&&t>='1900-01-01':e>add(TODAY,1)&&t<=MAX}
+ const nav=(k,i,l)=>`<button data-jump="${k}" aria-label="${l}" ${jump(k)?'':'disabled'}>${icon(i)}</button>`
+ if(P.focus.slice(0,7)!==P.month||!ok(P.focus)){P.focus=null;for(let i=1;i<=n;i++){const d=`${P.month}-${String(i).padStart(2,'0')}`;if(ok(d)){P.focus=d;break}}}
+ $('#layer').innerHTML=`<div class="veil"><section class="pop" role="dialog" aria-modal="true" aria-label="${P.kind==='entry'?'Ngày của bài':'Ngày mở thư'}"><h2>${P.kind==='entry'?'Ngày của bài':'Ngày mở thư'}</h2>
+ <div class="head"><span style="display:flex">${nav(-12,'ll','Năm trước')}${nav(-1,'l','Tháng trước')}</span><b aria-live="polite">Tháng ${m}, ${y}</b><span style="display:flex">${nav(1,'r','Tháng sau')}${nav(12,'rr','Năm sau')}</span></div>
+ <div class="grid">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:n},(_,i)=>{const d=`${P.month}-${String(i+1).padStart(2,'0')}`,done=P.kind==='entry'&&WRITTEN.has(d);return`<button class="d ${d===TODAY?'now':''} ${done?'done':''}" data-d="${d}" aria-pressed="${d===P.value}" aria-label="${i+1} tháng ${m}${done?', đã viết':''}${d===TODAY?', hôm nay':''}" tabindex="${d===P.focus?0:-1}" ${ok(d)?'':'disabled'}>${i+1}</button>`}).join('')}</div>
+ ${P.kind==='entry'?'<p class="legend"><i></i>Ngày đã viết. Chọn ngày cũ là viết bù.</p>':'<p class="legend">Sớm nhất là ngày mai.</p>'}
+ <div class="row" style="justify-content:flex-end">${P.kind==='entry'?'<button class="btn" data-d="'+TODAY+'">Hôm nay</button>':''}<button class="btn" data-close>Đóng</button></div></section></div>`
+ if(focus)$(`.d[tabindex="0"]`)?.focus()
+}
+function pick(d){if(P.kind==='entry')S.entry=d;else S.open=d;close();draw();$('#'+back)?.focus()}
+function close(){P=null;$('#layer').innerHTML=''}
+function dialog(html){$('#layer').innerHTML=`<div class="veil"><section class="pop" role="dialog" aria-modal="true" aria-labelledby="dt">${html}</section></div>`;$('.pop button')?.focus()}
+
+// ===== CÁC MẪU =====
+const PAGES={
+day:['Ngày của bài',()=>`<p class="note">Bấm nút ngày ở khung dưới. Chọn một ngày thì hộp tự đóng. Ngày tương lai bị khóa.</p><section class="paper"><div><p style="font-size:34px;font-weight:700;line-height:1.3">Một buổi chiều chậm</p><p style="font-size:18px;margin-top:12px">Trời hửng nắng sau ba ngày mưa, mình đi bộ quanh hồ.</p></div><div class="bar"><button class="pill" id="pick-entry" data-pick="entry">${icon('cal')}${S.entry===TODAY?'Hôm nay, 25/12':S.entry.slice(0,4)==='2026'?short(S.entry):short(S.entry)+'/'+S.entry.slice(0,4)}</button><button class="pill">Cá nhân</button>${S.entry===TODAY?'':'<span class="soft" style="font-size:14px">Viết bù</span>'}</div></section>`],
+letter:['Ngày mở thư',()=>{const q=[[1,'1 tháng nữa'],[6,'6 tháng nữa'],[12,'1 năm nữa']],other=!q.some(([m])=>addM(TODAY,m)===S.open);return`<p class="note">Ba nút chọn nhanh giữ như cũ, chỉ “Chọn ngày khác” mở lịch mới. Hai mũi tên kép chuyển từng năm.</p><section class="card" style="max-width:330px;display:grid;gap:10px"><h2>Ngày mở thư</h2>${q.map(([m,l])=>`<button class="opt" data-open="${addM(TODAY,m)}" aria-pressed="${addM(TODAY,m)===S.open}"><span>${l}</span><span>${full(addM(TODAY,m))}</span></button>`).join('')}<button class="opt other" id="pick-letter" data-pick="letter" aria-pressed="${other}">${icon('cal')}${other?full(S.open):'Chọn ngày khác'}</button></section>`}],
+mood:['Cảm xúc đã ẩn',()=>`<p class="note">Bấm thùng rác để ẩn thử, rồi “Dùng lại”. Không có cảm xúc nào bị ẩn thì phần dưới biến mất.</p><section class="card moods"><h2>Đang dùng</h2><ul>${S.moods.map((m,i)=>`<li>${flower(m)}<span>${m[0]}</span><button class="ib" aria-label="Sửa ${m[0]}">${icon('edit')}</button><button class="ib" style="color:var(--error)" data-hide="${i}" aria-label="Ẩn ${m[0]}">${icon('trash')}</button></li>`).join('')}</ul>${S.msg?`<p role="alert" style="color:var(--error);font-weight:500">${S.msg}</p>`:''}<p class="soft" style="font-size:14px;margin-top:10px">Xóa một cảm xúc chỉ ẩn nó khỏi danh sách chọn. Bài cũ vẫn giữ nguyên hoa.</p>${S.hidden.length?`<div class="hidden"><h2>Đã ẩn</h2><ul>${S.hidden.map((m,i)=>`<li>${flower(m)}<span>${m[0]}</span><button class="btn" style="min-height:44px;padding:0 18px" data-show="${i}">Dùng lại</button></li>`).join('')}</ul></div>`:''}</section>`],
+save:['Tải về máy',()=>`<p class="note">Thẻ này nằm ở trang Cài đặt, dưới “Cảm xúc của tôi”. Bấm nút để xem hộp.</p><section class="card" style="max-width:440px;display:grid;gap:10px"><h2>Sao lưu</h2><p class="soft">Tải toàn bộ nhật ký, câu trả lời và thư đã mở về máy. Nên làm mỗi tháng một lần.</p><div><button class="btn main" data-save>${icon('down')}Tải về máy</button></div></section>`],
+file:['File để đọc',()=>`<p class="note">File .html mở bằng trình duyệt, không cần mạng, in ra được. Thứ tự từ cũ đến mới.</p><article class="file"><h1>Nhật ký của Huy</h1><small>Tải ngày 25/12/2026. 58 bài, 21 câu trả lời, 3 thư, 2 bản nháp.</small><nav style="margin-top:12px"><a href="#a">Nhật ký</a><a href="#b">Câu trả lời</a><a href="#c">Thư</a><a href="#d">Bản nháp</a></nav>
+ <h2 id="a">Nhật ký, tháng 12/2026</h2><article><h3>Không có tiêu đề</h3><small>Thứ Bảy, 12/12/2026. Học tập. Bình yên. Viết bù ngày 14/12/2026.</small><p>Ngồi thư viện cả buổi, <span style="color:#6a45b5">làm xong phần khó nhất</span>.</p></article><article><h3>Buổi tối trước Giáng sinh</h3><small>Thứ Năm, 24/12/2026. Cá nhân. Vui.</small><p>Đi bộ quanh hồ với mấy đứa bạn, trời lạnh mà ai cũng <strong>cười</strong>.</p></article>
+ <h2 id="b">Câu trả lời</h2><article><h3>Khi làm sai một việc, câu đầu tiên bạn nói với chính mình là gì?</h3><small>Thứ Tư, 23/12/2026</small><p>Thôi, làm lại từ đầu.</p></article>
+ <h2 id="c">Thư đã mở</h2><article><h3>Trước kỳ thi cuối kỳ</h3><small>Viết 02/03/2026, mở 10/06/2026</small><p>Dù kết quả thế nào thì cũng nhớ ngủ đủ nhé.</p><p><strong>Phản hồi, 10/06/2026:</strong> Đã ngủ đủ, và đã qua môn.</p></article>
+ <h2 id="d">Bản nháp</h2><div class="draft"><h3>Kế hoạch Đà Lạt</h3><small>Nháp nhật ký, ngày 21/12/2026</small><p>Chốt đi ba ngày cuối tháng 1.</p></div></article>`],
+note:['Thông báo',()=>{const L=`<button class="n hot"><i style="background:#fdbb2e">${icon('letter')}</i><span><strong>Một lá thư đã đến ngày mở</strong><small>Gửi mình của mùa đông này, viết 25/06/2026</small></span>${icon('r')}</button>`,q=(d,e)=>`<button class="n"><i style="background:#e3daff">${icon('question')}</i><span><strong>Câu hỏi ngày ${d}/12 chưa trả lời</strong><small>Còn trả lời bù được đến hết ${e}</small></span>${icon('r')}</button>`,T=`<button class="n"><i style="background:#f3d3cc">${icon('cal')}</i><span><strong>Hôm nay bạn chưa viết</strong><small>Viết một bài hoặc trả lời câu hỏi để khu vườn có thêm một cây</small></span>${icon('r')}</button>`,no=S.note==='none'
+ return`<p class="note">Chấm nâu trên chuông ở trang chủ chỉ hiện khi có thư đến ngày mở.</p><div class="row"><button class="btn" data-note="${no?'all':'none'}">${no?'Xem lúc có thông báo':'Xem lúc không có gì'}</button><span class="bell ${no?'':'on'}" role="img" aria-label="Chuông ở trang chủ">${icon('bell')}</span></div><h1>Thông báo</h1><div style="display:grid;gap:10px;max-width:760px">${no?`<section class="card" style="display:flex;align-items:center;gap:18px">${flower(S.moods[1]||S.moods[0],72)}<div><h2>Không có gì cần xem</h2><p class="soft">Hôm nay bạn đã viết, và không có thư nào đến ngày mở.</p></div></section>`:L+q(22,'hôm nay')+q(24,'ngày 27/12')+T}</div>`}]}
+
+function draw(){
+ $('.strip').innerHTML=Object.entries(PAGES).map(([k,[n]])=>`<button data-page="${k}" ${k===S.page?'aria-current="page"':''}>${n}</button>`).join('')+`<button id="night" aria-pressed="${document.documentElement.classList.contains('night')}">Tối</button>`
+ $('main').innerHTML=PAGES[S.page][1]()
+}
+function save(step){
+ if(!step){dialog(`<h2 id="dt">Đang gom dữ liệu</h2><progress max="100" value="40" aria-label="Tiến độ"></progress><p class="soft">Đã lấy 30 trên 58 bài. Đừng đóng trang này.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Hủy</button></div>`);setTimeout(()=>$('progress')&&save(1),1300);return}
+ dialog(`<h2 id="dt">Đã gom xong</h2><ul class="sum"><li><b>58</b>bài nhật ký</li><li><b>21</b>câu trả lời</li><li><b>3</b>thư đã mở</li><li><b>2</b>bản nháp</li></ul><p class="soft" style="font-size:14px">2 thư chưa mở không có nội dung trong file. Ai có file đều đọc được, hãy cất ở chỗ riêng tư.</p><button class="btn main" data-file>${icon('down')}File để đọc (.html)</button><button class="btn" data-file>${icon('down')}File lưu trữ (.json)</button><button class="btn" data-close>Đóng</button><p id="done" role="status" class="soft" style="font-size:14px"></p>`)
+}
+addEventListener('click',e=>{
+ if(e.target.classList.contains('veil'))return close()
+ const b=e.target.closest('button');if(!b)return;const t=b.dataset
+ if(b.id==='night'){document.documentElement.classList.toggle('night');draw()}
+ else if(t.page){S.page=t.page;S.msg='';draw();scrollTo(0,0);$('[aria-current]').scrollIntoView({block:'nearest',inline:'center'})}
+ else if(t.pick)openPicker(t.pick)
+ else if(t.jump){P.month=addM(P.month+'-01',+t.jump).slice(0,7);drawPicker();const again=$(`[data-jump="${t.jump}"]`);(again.disabled?$('.d[tabindex="0"]'):again)?.focus()}
+ else if(t.d)pick(t.d)
+ else if(t.open){S.open=t.open;draw()}
+ else if(t.hide){if(S.moods.length===1)S.msg='Phải còn ít nhất một cảm xúc.';else{S.msg='';S.hidden.push(...S.moods.splice(+t.hide,1))}draw()}
+ else if(t.show){S.msg='';S.moods.push(...S.hidden.splice(+t.show,1));draw()}
+ else if('save' in t)save()
+ else if('file' in t)$('#done').textContent='Trong web thật, file sẽ được tải về ở đây.'
+ else if(t.note){S.note=t.note;draw()}
+ else if('close' in t){const id=back;close();$('#'+id)?.focus()}
+})
+addEventListener('keydown',e=>{
+ if(e.key==='Escape')return close()
+ const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]
+ if(!P||!n||!document.activeElement.classList.contains('d'))return
+ e.preventDefault();const d=add(P.focus,n);if(!ok(d))return
+ P.focus=d;P.month=d.slice(0,7);drawPicker(true)
+})
+draw()
+}
+</script>
+</body>
+</html>

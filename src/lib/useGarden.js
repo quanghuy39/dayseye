@@ -4,6 +4,7 @@ import { getDbErrorMessage } from './dbErrors.js'
 import { getMonthEntries, getWrittenDays } from './entries.js'
 import { countWrittenDays, getLongestStreak, getMonthDays, getStreak } from './garden.js'
 import { getMonthAnswers } from './questions.js'
+import { useTabReturn } from './useTabReturn.js'
 
 // Trả về:
 //   days    các ngày của tháng, null khi chưa tải được đúng tháng này. Đừng vẽ đất trống khi là null.
@@ -14,6 +15,10 @@ export function useGarden(month, today) {
   const [data, setData] = useState(null) // { month, entries, answers, written, on_time }
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
+  const reload = () => setLoadCount((count) => count + 1)
+
+  // Quay lại tab thì tải lại, để thấy bài vừa viết ở máy khác. Trong lúc tải và khi lỗi vẫn giữ dữ liệu cũ.
+  useTabReturn(reload)
 
   // today nằm trong danh sách cuối nên sang ngày mới thì tải lại.
   useEffect(() => {
@@ -49,5 +54,5 @@ export function useGarden(month, today) {
     [data, month, today],
   )
 
-  return { days, stats, error: days ? '' : error, reload: () => setLoadCount((count) => count + 1) }
+  return { days, stats, error: days ? '' : error, reload }
 }

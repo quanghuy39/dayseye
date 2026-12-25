@@ -1,7 +1,7 @@
 // Phần viết thư: tiêu đề, nội dung, ngày mở, bỏ nháp và niêm phong. Việc lưu nháp do draftSaver.js lo.
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { addDays, addMonths, formatFullDay, isAllowedOpenDay, toDay } from '../lib/dates.js'
+import { addMonths, formatFullDay, getOpenDayRange, isAllowedOpenDay, toDay } from '../lib/dates.js'
 import { goBack } from '../lib/goBack.js'
 import { useDraftSaver } from '../lib/useDraftSaver.js'
 import { useNow } from '../lib/useNow.js'
@@ -45,9 +45,9 @@ export default function LetterForm({ start, onReopen }) {
   }
 
   function handleOtherDay(value) {
-    if (isAllowedOpenDay(value, today)) edit({ open_date: value })
-    // Đang gõ dở năm bằng bàn phím thì giá trị là năm 0002, 0020... nên chưa báo vội.
-    else if (value >= '1900') setMessage('Ngày mở sớm nhất là ngày mai.')
+    // Lấy giờ ngay lúc chọn, phòng khi vừa qua 00:00 mà lịch chưa kịp khóa ngày.
+    if (isAllowedOpenDay(value, toDay(new Date()))) edit({ open_date: value })
+    else setMessage('Ngày mở sớm nhất là ngày mai.')
   }
 
   function handleAskSeal() {
@@ -152,17 +152,16 @@ export default function LetterForm({ start, onReopen }) {
               )
             })}
             <DateButton
-              label="Ngày mở thư"
-              day={openDay}
               text={isOtherDay ? formatFullDay(openDay) : 'Chọn ngày khác'}
-              min={addDays(today, 1)}
-              max="9999-12-31"
+              dialog={{ title: 'Ngày mở thư', day: openDay, today, range: getOpenDayRange(today) }}
               onDay={handleOtherDay}
               disabled={unknown || working}
               className={`h-11.5 rounded-[14px] px-3.5 ${
                 isOtherDay ? 'border-(--day-border) bg-soft-highlight' : 'border-dashed border-ink-soft bg-card'
               }`}
-            />
+            >
+              Sớm nhất là ngày mai.
+            </DateButton>
             <p className="mt-1 flex gap-2.5 text-[13px] text-ink-soft">
               <Icon name="lock" size={18} />
               Sau khi niêm phong, bạn không xem hay sửa được thư cho đến ngày mở. Bạn vẫn có thể xóa thư.

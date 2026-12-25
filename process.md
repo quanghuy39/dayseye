@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) đã xong và đã lên web thật
-- Việc tiếp theo, khi người dùng giao: phần 2 (thông báo, tải về máy, cảm xúc đã ẩn, lịch chọn ngày), sau đó phần 3 (nền tương tác)
-- Đang chờ người dùng: thử giai đoạn 3, 4, 5 phần 1 và nền mới trên iPad và điện thoại thật
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) và phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) đã xong
+- Việc tiếp theo, khi người dùng giao: phần 3 (nền tương tác), sau đó dọn tài khoản thử và `?gio=`
+- Đang chờ người dùng: thử giai đoạn 3, 4, 5 phần 1, phần 2 và nền mới trên iPad và điện thoại thật
 
 ## Các giai đoạn
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1 xong, đã lên web thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1 và phần 2 xong | |
 
 ## Đường dẫn
 
@@ -80,6 +80,10 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Số ngày ở hàng giữa của khu vườn và ở ô lịch có miếng nền đậm phía sau | Chữ trắng đặt thẳng lên màu đồi không đủ tương phản 4,5:1 |
 | 25/12/2026 | Màn hình thấp hoặc câu hỏi dài thì trang chủ cuộn được, khu vườn giữ chiều cao tối thiểu | Không để chữ và hoa đè lên nhau |
 | 25/12/2026 | Phím Tab ở trang chủ không dừng ở từng ngày mà tới nút "Mở Lịch viết". Ở Lịch viết thì từng ngày bấm được bằng bàn phím | Khỏi phải bấm Tab 31 lần |
+| 25/12/2026 | Lịch chọn ngày luôn cao bằng 6 hàng | Đổi tháng thì hộp không nhảy, nút mũi tên không chạy khỏi con chuột |
+| 25/12/2026 | Chấm trên chuông có viền kem ở cả hai bản | Màu nâu đặt thẳng lên nền tối thì khó thấy |
+| 25/12/2026 | Tải về máy: mỗi lần 50 dòng, tiến độ đếm chung mọi mục ("Đã lấy 30 trên 81 mục") | Mạng chậm vẫn kịp 15 giây mỗi lần, thanh tiến độ không chạy lại từ đầu ở mỗi phần |
+| 25/12/2026 | Bài có nội dung bị hỏng thì file .html dùng phần chữ thường của bài | Một bài hỏng không làm cả file không tải được |
 
 ## Kiểm tra phân quyền
 
@@ -93,7 +97,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - Người dùng báo ngày 25/12/2026 đã dán lại `Code.gs` bản mới vào Apps Script, nên sao lưu hằng đêm có cả bảng `drafts`. Claude chưa tự kiểm tra được file trên Drive.
 - Chỗ còn có thể mất chữ ở câu trả lời, thư, phản hồi: trình duyệt chặn lưu trên máy và mất mạng mà vẫn chuyển trang; người dùng tự chọn bỏ một bản, bỏ nháp, hoặc vẫn đăng xuất; xóa bớt chữ rồi dừng quá 2 giây thì bản ngắn ghi đè nháp, vì nháp không có bản cũ; sửa câu trả lời, phản hồi là ghi đè.
-- Giai đoạn 5, phần 2: thông báo, tải về máy đều phải bỏ qua bài và thư có `deleted_at`. Ô chọn ngày mở thư đang dùng lịch của trình duyệt, xem lại ở giai đoạn này.
+- File tải về được gom qua nhiều lần tải. Đang gom mà viết ở máy khác thì phần vừa viết có thể chưa có trong file.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
 - Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
 
@@ -101,7 +105,6 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - Giai đoạn 5: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
 - Hộp nháp so giờ của máy (bản tạm) với giờ của Supabase (nháp đã lưu). Đồng hồ máy sai nhiều phút thì có thể hỏi nhầm nháp không phải mới nhất, nhưng không mất nháp nào.
-- Cảm xúc đã ẩn chưa có chỗ bật lại, vì thiết kế không nêu.
 - Đổi mật khẩu thì Supabase đăng xuất các thiết bị khác. Trang Tài khoản có ghi rõ.
 - Chưa thử trên iPad và điện thoại thật. Bàn phím ảo ở trang viết mới chỉ kiểm tra bằng cách giả lập.
 - Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
@@ -116,6 +119,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 5, phần 2
+
+- Đã làm: lịch chọn ngày tự vẽ cho ngày của bài và ngày mở thư; mục "Đã ẩn" với nút "Dùng lại"; trang Thông báo và chấm trên chuông; "Tải về máy" ở Cài đặt; khu vườn và Lịch viết tải lại khi quay lại tab. Commit kèm bản thiết kế phiên bản 10. Không có migration, không thêm thư viện.
+- File chính: `src/components/DateDialog.jsx` (lịch), `DayPicker.jsx` (nút mở lịch), `BackupCard.jsx`, `BackupDialog.jsx`, `UnsavedList.jsx`; `src/lib/exportData.js` (gom dữ liệu), `exportFiles.js` (tạo .html và .json), `contentToHtml.js`, `notifications.js`, `unsaved.js`, `useTabReturn.js`; `src/pages/NotificationsPage.jsx`, `MoodsPage.jsx`, `SettingsPage.jsx`.
+- Đã kiểm tra trên Docker: 93 test, build. Tải về với 1.300 bài, 1.250 câu trả lời, 60 thư, 43 nháp: từng id khớp SQL, không có chữ của thư chưa mở và bài đã xóa; mất mạng, lỗi máy chủ, hủy, thử lại; file .html mở khi tắt mạng, in PDF, bài có `<script>`. Lịch: chuột, cảm ứng, bàn phím, bàn phím ảo giả lập, qua 00:00, qua 18:30, 4 múi giờ, từ 1900 đến 2126, gõ tiếp đúng chỗ. Thông báo đủ các loại. Chạy lại tự lưu, đóng tab, mất mạng, sửa ở hai nơi, niêm phong mất trả lời. Ảnh 11 màn hình ở 5 cỡ, hai bản; tương phản thấp nhất 4,93:1; 120 cặp ảnh của 12 trang khác khớp bản cũ.
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 1
 

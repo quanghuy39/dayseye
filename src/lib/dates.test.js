@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  addDays, addMonths, countDays, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
+  addDays, addMonths, clampDay, countDays, getEntryRange, getOpenDayRange, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
   getDaysInMonth, getFirstWeekday, getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
   nextMonth, previousMonth, toDay,
@@ -169,4 +169,27 @@ test('ngày không có thật thì không chọn được', () => {
   assert.equal(isAllowedDay('2024-02-29', '2026-12-25'), true)
   assert.equal(isAllowedDay('2026-13-01', '2026-12-25'), false)
   assert.equal(isAllowedDay('2026-12-00', '2026-12-25'), false)
+})
+
+// Số hàng của lưới tháng: các ô trống trước ngày 1 cộng số ngày, chia cho 7.
+const countRows = (month) => Math.ceil((getFirstWeekday(month) + listDays(month).length) / 7)
+
+test('lưới tháng: 6 hàng, 5 hàng, 4 hàng và tháng 2 năm nhuận', () => {
+  assert.equal(getFirstWeekday('2026-08'), 5) // 01/08/2026 là thứ Bảy
+  assert.equal(countRows('2026-08'), 6)
+  assert.equal(countRows('2026-12'), 5)
+  assert.equal(countRows('2027-02'), 4) // 28 ngày, bắt đầu đúng thứ Hai
+  assert.equal(listDays('2028-02').at(-1), '2028-02-29')
+  assert.equal(listDays('2100-02').at(-1), '2100-02-28') // 2100 không phải năm nhuận
+})
+
+test('khoảng ngày chọn được ở lịch', () => {
+  assert.deepEqual(getEntryRange('2026-12-25'), { min: '1900-01-01', max: '2026-12-25' })
+  assert.deepEqual(getOpenDayRange('2026-12-31'), { min: '2027-01-01', max: '2126-12-31' })
+  assert.deepEqual(getOpenDayRange('2028-02-29'), { min: '2028-03-01', max: '2128-02-29' })
+
+  const range = getOpenDayRange('2026-12-25')
+  assert.equal(clampDay('2020-01-01', range), '2026-12-26')
+  assert.equal(clampDay('2300-01-01', range), '2126-12-25')
+  assert.equal(clampDay('2027-06-25', range), '2027-06-25')
 })

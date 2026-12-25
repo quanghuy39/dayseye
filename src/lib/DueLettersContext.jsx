@@ -2,7 +2,7 @@
 // Tự tải lại khi sang ngày mới và khi quay lại tab. Mở, xóa, khôi phục thư xong thì gọi reloadDueLetters().
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
-import { getDueLetterIds } from './letters.js'
+import { getDueLetters } from './letters.js'
 
 const DueLettersContext = createContext(null)
 
@@ -17,7 +17,9 @@ export function DueLettersProvider({ today, children }) {
 
   // Lỗi thì giữ số cũ, vì đây chỉ là phần báo thêm.
   const reloadDueLetters = useCallback(() => {
-    if (userId) getDueLetterIds(today).then((ids) => setDue({ userId, ids }), () => {})
+    if (userId) {
+      getDueLetters(today).then((letters) => setDue({ userId, ids: letters.map((letter) => letter.id) }), () => {})
+    }
   }, [userId, today])
 
   useEffect(() => {

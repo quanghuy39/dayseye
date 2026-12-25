@@ -1,10 +1,8 @@
 // Lưới một tháng ở trang Lịch viết, bắt đầu từ thứ Hai.
 import { Link } from 'react-router'
-import { getFirstWeekday } from '../lib/dates.js'
+import { CALENDAR_COLUMNS, getFirstWeekday } from '../lib/dates.js'
 import { getDayLabel } from '../lib/garden.js'
 import DayPlant from './DayPlant.jsx'
-
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 const STATE_CLASSES = {
   flower: 'press-cell bg-(--calendar-plot)',
@@ -64,7 +62,7 @@ export default function CalendarGrid({ month, days, onOpenDay, children }) {
   return (
     <>
       <div className="mb-2 grid grid-cols-7 gap-1.25 text-center text-[13px] font-medium md:gap-2" aria-hidden="true">
-        {WEEKDAYS.map((name) => (
+        {CALENDAR_COLUMNS.map((name) => (
           <span key={name}>{name}</span>
         ))}
       </div>

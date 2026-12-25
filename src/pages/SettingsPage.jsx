@@ -1,7 +1,7 @@
-// Trang cài đặt: lối vào trang Tài khoản và Cảm xúc của tôi, đăng xuất, loại nhật ký.
-// Sao lưu làm ở giai đoạn 5.
+// Trang cài đặt: lối vào trang Tài khoản và Cảm xúc của tôi, đăng xuất, loại nhật ký, tải dữ liệu về máy.
 import { Link } from 'react-router'
 import Avatar from '../components/Avatar.jsx'
+import BackupCard from '../components/BackupCard.jsx'
 import Button from '../components/Button.jsx'
 import CategorySettings from '../components/CategorySettings.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
@@ -54,6 +54,7 @@ export default function SettingsPage() {
               Sửa
             </Link>
           </section>
+          <BackupCard />
         </div>
       </div>
       {signOutDialog}

@@ -18,18 +18,19 @@ export async function getLetters() {
   return data
 }
 
-// Id của các thư đã đến ngày mà chưa mở.
-export async function getDueLetterIds(today) {
+// Các thư đã đến ngày mà chưa mở, ngày mở sớm nhất đứng trước.
+export async function getDueLetters(today) {
   const { data } = await run(
     supabase
       .from('letters')
-      .select('id')
+      .select('id, title, created_at')
       .is('deleted_at', null)
       .is('opened_at', null)
       .lte('open_date', today)
-      .order('open_date'),
+      .order('open_date')
+      .order('id'),
   )
-  return data.map((letter) => letter.id)
+  return data
 }
 
 // Trả về cả thư đã xóa, trang mở thư xem deleted_at để báo.

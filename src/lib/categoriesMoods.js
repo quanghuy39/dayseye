@@ -57,7 +57,8 @@ export async function saveMood({ id, name, flower, color, face }) {
 }
 
 // "Xóa" cảm xúc chỉ là ẩn đi, bài cũ vẫn giữ hoa. Database không cho ẩn cảm xúc cuối cùng.
-export async function hideMood(id) {
-  const { error } = await supabase.from('moods').update({ is_hidden: true }).eq('id', id)
+// isHidden là false thì dùng lại, cảm xúc trở về đúng chỗ cũ trong danh sách.
+export async function setMoodHidden(id, isHidden) {
+  const { error } = await supabase.from('moods').update({ is_hidden: isHidden }).eq('id', id)
   return error ? getDbErrorMessage(error) : ''
 }

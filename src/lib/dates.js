@@ -163,6 +163,21 @@ export function isAllowedOpenDay(day, today) {
   return /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && day > today
 }
 
+// Khoảng ngày chọn được ở lịch: { min, max }.
+// Bài nhật ký: từ năm 1900 đến hôm nay. Ngày mở thư: từ ngày mai đến 100 năm nữa.
+export function getEntryRange(today) {
+  return { min: '1900-01-01', max: today }
+}
+export function getOpenDayRange(today) {
+  return { min: addDays(today, 1), max: addMonths(today, 100 * 12) }
+}
+
+// Đưa một ngày về trong khoảng min đến max.
+export function clampDay(day, { min, max }) {
+  if (day < min) return min
+  return day > max ? max : day
+}
+
 // CÂU HỎI MỖI NGÀY
 
 // Ngày day dùng câu số mấy, từ 1 đến 365. Giống hàm question_position_on trong database.
@@ -208,6 +223,9 @@ export function getDaysInMonth(month) {
 export function listDays(month) {
   return Array.from({ length: getDaysInMonth(month) }, (_, index) => addDays(`${month}-01`, index))
 }
+
+// Tên các cột của lịch tháng, theo thứ tự.
+export const CALENDAR_COLUMNS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 // Ngày 1 nằm ở cột nào của lịch bắt đầu từ thứ Hai: 0 là T2, 6 là CN.
 export function getFirstWeekday(month) {

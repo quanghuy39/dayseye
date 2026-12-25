@@ -17,6 +17,9 @@
   --flower-option: #74443a; /* hình loài hoa ở trang Cảm xúc */
   --mood-selected: #ffe09a; /* cảm xúc đang chọn ở trang viết */
   --soft-highlight: #fff1cf; /* ngày mở thư đang chọn, nền lá thư trên điện thoại */
+  --written-dot: #5f8a35; /* chấm ở ngày đã viết, trong lịch chọn ngày */
+  --written-dot-selected: #3f6826; /* chấm đó khi ngày đang được chọn, nằm trên nền vàng */
+  --notice-today: #f3d3cc; /* vòng tròn của dòng "Hôm nay bạn chưa viết" */
   --note: #e9e2d6; /* khung ghi chú ở trang viết thư, vòng tròn ổ khóa */
   --selected-strong: #e2d9ba; /* nền khi di chuột, cho nút có nền cũ gần giống --selected */
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
@@ -52,6 +55,7 @@
   --flower-option: #f3b8c6;
   --mood-selected: #3a4d68;
   --soft-highlight: #3a4d68;
+  --written-dot: #c9db6a;
   --note: #3a4d68;
   --selected-strong: #4b5e7a;
   --text-mac-dinh: #f8f2e2;

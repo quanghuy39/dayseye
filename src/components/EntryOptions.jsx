@@ -8,7 +8,7 @@ import PillSelect from './PillSelect.jsx'
 
 const ADD_CATEGORY = 'them-loai'
 
-export default function EntryOptions({ fields, today, lists, onChange, onReloadLists, onFutureDay, onAddMood }) {
+export default function EntryOptions({ fields, today, lists, onChange, onReloadLists, onAddMood }) {
   const [addingCategory, setAddingCategory] = useState(false)
   const category = lists.categories.find((item) => item.id === fields.category_id)
   // Cảm xúc đã ẩn chỉ hiện khi bài đang dùng nó.
@@ -39,7 +39,6 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
           day={fields.entry_date}
           today={today}
           onChange={(day) => onChange({ entry_date: day })}
-          onFutureDay={onFutureDay}
         />
         <PillSelect
           label="Loại nhật ký"

@@ -225,7 +225,6 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
             lists={lists}
             onChange={change}
             onReloadLists={onReloadLists}
-            onFutureDay={() => setMessage('Không chọn được ngày tương lai.')}
             onAddMood={handleAddMood}
           />
         </div>
