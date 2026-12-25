@@ -1,7 +1,8 @@
 // Menu tài khoản, dùng chung cho sidebar và trang chủ trên điện thoại.
 // placement: "top" thì menu mở lên trên, "bottom" thì xổ xuống dưới. children là phần nằm trong nút bấm.
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useCloseOutside } from '../lib/useCloseOutside.js'
 import { useSignOut } from '../lib/useSignOut.jsx'
 import Icon from './Icon.jsx'
 
@@ -22,15 +23,7 @@ export default function AccountMenu({ placement, className = '', buttonClassName
   const buttonRef = useRef(null)
   const { startSignOut, signOutDialog } = useSignOut()
 
-  // Bấm ra ngoài thì đóng.
-  useEffect(() => {
-    if (!open) return
-    function handlePointerDown(event) {
-      if (!boxRef.current.contains(event.target)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [open])
+  useCloseOutside(open, () => setOpen(false), boxRef)
 
   function handleKeyDown(event) {
     if (event.key === 'Escape' && open) {

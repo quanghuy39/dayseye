@@ -1,6 +1,7 @@
 // Ô tìm kiếm và các bộ lọc của trang danh sách nhật ký.
 import { useEffect, useRef, useState } from 'react'
 import { formatMonth } from '../lib/dates.js'
+import { FlowerIcon } from './Flower.jsx'
 import Icon from './Icon.jsx'
 import PillSelect from './PillSelect.jsx'
 
@@ -68,6 +69,18 @@ export default function JournalFilters({ filters, months, lists, onChange, onAdd
   const mood = lists.moods.find((item) => item.id === filters.mood)
   // Cảm xúc đã ẩn chỉ có mặt khi còn bài dùng.
   const moods = lists.moods.filter((item) => !item.is_hidden || item.done > 0)
+  const monthOptions = [
+    { value: '', label: 'Mọi tháng' },
+    ...months.map((month) => ({ value: month, label: formatMonth(month) })),
+  ]
+  const moodOptions = [
+    { value: '', label: 'Mọi cảm xúc' },
+    ...moods.map((item) => ({
+      value: item.id,
+      label: item.is_hidden ? `${item.name} (đã ẩn)` : item.name,
+      icon: <FlowerIcon {...item} size={26} />,
+    })),
+  ]
   const pillClass = (active) => (active ? 'bg-ink text-page' : 'press-soft bg-card')
 
   return (
@@ -79,30 +92,17 @@ export default function JournalFilters({ filters, months, lists, onChange, onAdd
           text={filters.month ? formatMonth(filters.month) : 'Mọi tháng'}
           value={filters.month}
           onChange={(value) => onChange('thang', value)}
+          options={monthOptions}
           className={pillClass(filters.month)}
-        >
-          <option value="">Mọi tháng</option>
-          {months.map((month) => (
-            <option key={month} value={month}>
-              {formatMonth(month)}
-            </option>
-          ))}
-        </PillSelect>
+        />
         <PillSelect
           label="Lọc theo cảm xúc"
           text={mood?.name ?? 'Cảm xúc'}
           value={mood?.id ?? ''}
           onChange={(value) => onChange('cam-xuc', value)}
+          options={moodOptions}
           className={pillClass(mood)}
-        >
-          <option value="">Mọi cảm xúc</option>
-          {moods.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-              {item.is_hidden ? ' (đã ẩn)' : ''}
-            </option>
-          ))}
-        </PillSelect>
+        />
       </div>
 
       {/* Trên điện thoại hàng này cuộn ngang, kéo ra sát mép màn hình. */}

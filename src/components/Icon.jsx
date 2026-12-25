@@ -9,6 +9,7 @@ const PATHS = {
   bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   down: 'M6 9l6 6 6-6',
   search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM16 16l4 4',
   edit: 'M5 19l1-4L16 5l3 3L9 18zM13 20h7',

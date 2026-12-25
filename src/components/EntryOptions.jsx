@@ -14,6 +14,13 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
   // Cảm xúc đã ẩn chỉ hiện khi bài đang dùng nó.
   const moods = lists.moods.filter((mood) => !mood.is_hidden || mood.id === fields.mood_id)
 
+  const categoryOptions = lists.categories.map(({ id, name, color }) => ({
+    value: id,
+    label: name,
+    icon: <span className="size-4 shrink-0 rounded-full" style={{ background: color }} />,
+  }))
+  categoryOptions.push({ value: ADD_CATEGORY, label: 'Thêm loại', icon: <Icon name="plus" size={16} />, separated: true })
+
   function handleCategory(value) {
     if (value === ADD_CATEGORY) setAddingCategory(true)
     else onChange({ category_id: value })
@@ -39,16 +46,9 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
           text={category?.name ?? 'Chọn loại'}
           value={category?.id ?? ''}
           onChange={handleCategory}
-          className="min-w-0 press-plain shrink border-[1.5px] border-line"
-        >
-          {!category && <option value="">Chọn loại</option>}
-          {lists.categories.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-          <option value={ADD_CATEGORY}>+ Thêm loại…</option>
-        </PillSelect>
+          options={categoryOptions}
+          className="press-plain press-strong min-w-0 shrink border-[1.5px] border-line"
+        />
       </div>
 
       <p className="hidden text-sm font-semibold md:block lg:w-26 lg:text-right">
@@ -70,7 +70,7 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
               aria-pressed={selected}
               onClick={() => onChange({ mood_id: selected ? null : mood.id })} // bấm lại lần nữa thì bỏ chọn
               className={`flex h-18.5 w-17.5 shrink-0 grow flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-semibold tracking-tight md:h-21 md:w-23 md:px-1 md:tracking-normal md:text-[13px] ${
-                selected ? 'bg-mood-selected' : 'press-soft'
+                selected ? 'bg-mood-selected' : 'press-soft press-strong'
               }`}
             >
               <FlowerIcon {...mood} size={42} />
@@ -84,7 +84,7 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
         type="button"
         aria-label="Thêm cảm xúc"
         onClick={onAddMood}
-        className="press-plain flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft md:size-12"
+        className="press-plain press-strong flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft md:size-12"
       >
         <Icon name="plus" size={18} />
       </button>

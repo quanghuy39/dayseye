@@ -147,6 +147,7 @@ Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc,
 - Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px, câu hỏi ở trang chủ 32px.
 - Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
 - Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
+- Danh sách chọn (lọc tháng, lọc cảm xúc, chọn loại) là danh sách tự vẽ, cùng kiểu với menu tài khoản, không dùng `<select>` của trình duyệt.
 - Đồi, mặt trời, hoa đều vẽ bằng SVG trong code, không dùng file ảnh. Hoa ở hàng trước đung đưa nhẹ. Tắt chuyển động khi thiết bị bật "Giảm chuyển động".
 
 **Màu chung**

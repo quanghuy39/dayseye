@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 3 đã xong, chờ người dùng kiểm tra
+- Giai đoạn hiện tại: 3 đã xong, gồm cả phần bổ sung (hiệu ứng nút, trang Tài khoản, danh sách chọn), chờ người dùng kiểm tra
 - Việc tiếp theo: giai đoạn 4 (câu hỏi mỗi ngày, thư tương lai)
-- Đang chờ người dùng: thử viết trên iPad và điện thoại thật, nhất là lúc bàn phím ảo mở, rồi giao giai đoạn 4
+- Đang chờ người dùng: thử trên iPad và điện thoại thật: viết lúc bàn phím ảo mở, chọn ảnh đại diện từ thư viện ảnh, mở danh sách chọn, rồi giao giai đoạn 4
 
 ## Các giai đoạn
 
@@ -14,9 +14,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 |---|---|---|---|
 | 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Xong, chờ thử trên thiết bị thật | 25/12/2026 |
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản | Xong, chờ người dùng kiểm tra | 25/12/2026 |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Chưa làm | |
 
 ## Đường dẫn
 
@@ -50,6 +50,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Có nút Hoàn tác trên thanh định dạng, có nút xóa ở danh sách nháp (khác ảnh mẫu) | iPad và điện thoại không có Ctrl+Z. Hộp nháp chỉ hỏi nháp mới nhất nên cần chỗ xóa nháp cũ |
 | 25/12/2026 | Bàn phím ảo mở thì ẩn phần ngày, loại, cảm xúc, chỉ giữ thanh định dạng | Còn đủ chỗ để thấy dòng đang gõ |
 | 25/12/2026 | Màu `mac-dinh` là chữ không tô màu, không ghi gì vào `content` | Đơn giản, chữ tự đổi theo nền |
+| 25/12/2026 | Cho tải ảnh chỉ để làm ảnh đại diện. Đổi tên, đổi mật khẩu làm ở giai đoạn 3 thay vì 5 | Người dùng chọn |
+| 25/12/2026 | Ảnh đại diện lưu thẳng trong `profiles.avatar_photo` (JPEG 256x256), không dùng Supabase Storage | Người dùng chọn. Ảnh nhỏ nên không cần kho ảnh |
+| 25/12/2026 | Bật `require_current_password` trong `supabase/config.jsonc` và đã đẩy lên Supabase | Supabase tự từ chối khi sai mật khẩu hiện tại. Khi tắt, máy chủ bỏ qua mật khẩu hiện tại gửi lên |
+| 25/12/2026 | Đang chờ hồ sơ thì để trống tên, không dùng tạm tên lúc đăng ký | Đổi tên rồi mà tải lại trang sẽ nháy tên cũ |
+| 25/12/2026 | Hiệu ứng nút là các lớp `press-*` trong `src/index.css`. Nút mới dùng `Button.jsx` hoặc thêm một lớp này | Màu khai báo một chỗ |
+| 25/12/2026 | Danh sách chọn tự vẽ trong `PillSelect.jsx`, không dùng `<select>` | Người dùng yêu cầu, đồng bộ với menu tài khoản |
 
 ## Kiểm tra phân quyền
 
@@ -66,6 +72,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Bài hoàn thành từ giai đoạn 3 đã có `published_at`, giai đoạn 5 dùng để vẽ khu vườn. Hộp "hoa nở" chưa có chuỗi ngày và nút "Xem khu vườn".
 - Hộp nháp so giờ của máy (bản tạm) với giờ của Supabase (nháp đã lưu). Đồng hồ máy sai nhiều phút thì có thể hỏi nhầm nháp không phải mới nhất, nhưng không mất nháp nào.
 - Cảm xúc đã ẩn chưa có chỗ bật lại, vì thiết kế không nêu.
+- Đổi mật khẩu thì Supabase đăng xuất các thiết bị khác. Trang Tài khoản có ghi rõ.
 - Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
 - Chưa thử trên iPad và điện thoại thật. Bàn phím ảo ở trang viết mới chỉ kiểm tra bằng cách giả lập.
 - Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
@@ -80,6 +87,14 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Bổ sung giai đoạn 3
+
+- Đã làm: nút đổi màu khi di chuột và nhấn; trang `/tai-khoan` (ảnh đại diện, tên, mật khẩu); menu 4 mục; danh sách chọn tự vẽ cho lọc tháng, lọc cảm xúc, chọn loại.
+- File chính: `src/index.css` (lớp `press-*`), `src/pages/AccountPage.jsx`, `src/components/AvatarForm.jsx`, `NameForm.jsx`, `PasswordForm.jsx`, `Avatar.jsx`, `PillSelect.jsx`, `src/lib/avatarPhoto.js`, `useCloseOutside.js`, `AuthContext.jsx`.
+- Database: thêm `20261225160000_avatar.sql`, số dòng mọi bảng trước và sau khớp. Cấu hình: bật `require_current_password`.
+- Đã kiểm tra: màu từng kiểu nút ở hai nền, cảm ứng giả lập, giảm chuyển động; 3 kiểu ảnh, ảnh dọc, ngang, rất lớn, trong suốt, file hỏng; tên và mật khẩu, kể cả khi đang viết dở ở tab khác; 3 danh sách bằng chuột, bàn phím, cảm ứng, 30 tháng, loại tên 50 ký tự; ảnh chụp 4 cỡ, hai nền; `test:db` 104 mục, 29 test, build.
+- Còn lại: chưa thử trên iPad, điện thoại thật và Safari.
 
 ### 25/12/2026: Giai đoạn 3
 
