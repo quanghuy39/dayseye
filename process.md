@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) và phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) đã lên web thật. Phần 3 (nền tương tác, kiểm tra mục 9) đã commit trên máy, chưa push
-- Việc tiếp theo: khi người dùng đồng ý thì chạy `npm run backup`, `npm run test:db`, so số dòng, push phần 3, kiểm tra link thật bằng tài khoản A. Sau đó, khi được giao, dọn tài khoản thử và `?gio=`
-- Đang chờ người dùng: đồng ý push phần 3; thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (hai dòng còn trống ở mục 9 của bản thiết kế)
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) và phần 3 (nền tương tác, kiểm tra mục 9) đã lên web thật
+- Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`, sửa vệt mờ ở cờ hòm thư. Chưa làm trước khi người dùng thử xong trên thiết bị thật
+- Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (hai dòng còn trống ở mục 9 của bản thiết kế)
 
 ## Các giai đoạn
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2 xong, phần 3 chờ push | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3 xong, còn dọn dẹp và thử trên thiết bị thật | |
 
 ## Đường dẫn
 
@@ -106,8 +106,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
 - Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
 
-- Chrome để lại một vệt rất mờ, rộng 1 điểm ảnh, ở cán cờ hòm thư sau khi phất cờ, vẽ lại trang thì hết. WebKit không có.
-- Bàn phím ảo thật khi chạm hình nền: mới kiểm tra được là ô chữ vẫn giữ con trỏ, chưa thử trên máy thật.
+- Chrome để lại một vệt rất mờ, rộng 1 điểm ảnh, ở cán cờ hòm thư sau khi phất cờ, vẽ lại trang thì hết. WebKit không có. Người dùng chọn để lại bước dọn dẹp.
+- Đang gõ mà chạm ra nền thì hình đứng yên, chữ còn đủ, nhưng trình duyệt đưa con trỏ ra khỏi ô, giống bản trước phần 3. Trên máy thật bàn phím ảo có thể đóng theo, trong khi mục 9 ghi "không đóng bàn phím ảo". Chờ người dùng thử rồi quyết định sửa câu trong mục 9 hay sửa code.
 
 - Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
 
@@ -132,10 +132,12 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
 
 - Đã làm: nền tương tác theo mục 4 của bản thiết kế; kiểm tra mục 9. Không có migration, không thêm thư viện, không sửa các file tự lưu và trang viết.
 - File chính: `src/lib/scenePlay.js` (nghe thao tác chạm, chọn hình), `src/lib/useDayTouch.js` (chạm hoa rồi 0,6 giây sau mở hộp của ngày); mục 12 của `src/index.css` (mọi chuyển động); các hình trong `src/components/` có thêm thuộc tính `data-play`.
-- Đã kiểm tra nền tương tác trên Docker bằng Chromium và WebKit: từng hình ở 6 trang, 5 cỡ, hai bản; cuộn, kéo, nhấn giữ, chuột phải, hai ngón; đang gõ thì hình đứng yên, chữ và con trỏ còn nguyên; giảm chuyển động; 3.513 điểm bấm của nút và đường dẫn giống bản cũ; tốc độ ngang bản cũ. WebKit chỉ giả lập được cuộn.
+- Đã kiểm tra nền tương tác trên Docker bằng Chromium và WebKit: từng hình ở 6 trang, 5 cỡ, hai bản; cuộn, kéo, nhấn giữ, chuột phải, hai ngón; đang gõ thì hình đứng yên, chữ còn đủ, con trỏ xử lý như bản cũ; giảm chuyển động; 3.513 điểm bấm của nút và đường dẫn giống bản cũ; tốc độ ngang bản cũ. WebKit chỉ giả lập được cuộn.
 - Đã kiểm tra mục 9 trên Docker: 26 trên 28 dòng đạt. Hai dòng để trống cần thiết bị thật: bàn phím ảo khi chạm hình nền, và dùng trên iPad, laptop, điện thoại. Thử thêm và đạt: sửa một bài ở hai nơi rồi chọn "Dùng bản trên máy này"; chấm trên chuông và dòng thông báo khi có thư đến ngày mở.
 - 93 test, build. Đã xóa tài khoản thử trong Docker và tắt Docker.
-- Còn lại: chưa push, chưa chạy `test:db` và chưa kiểm tra trên web thật.
+- Database thật: sao lưu trước khi push, `test:db` đạt 197 mục, số dòng các bảng trước và sau khớp.
+- Trên link thật bằng tài khoản A, Chrome giả lập cảm ứng cỡ iPad ngang, bản ngày và tối: 28 mục đạt, gồm chạm hình ở 5 trang, hộp của ngày, gõ câu trả lời rồi chạm hoa. Đã dọn sạch.
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 2
 
