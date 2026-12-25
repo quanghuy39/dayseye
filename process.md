@@ -4,15 +4,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 1. Phần A (khung web chạy trên máy) đã xong, phần B (đưa lên GitHub và Vercel) chưa làm
-- Việc tiếp theo: phần B. Máy chưa có GitHub CLI (`gh`) và Vercel CLI
-- Đang chờ người dùng: xem thử web trên máy, rồi giao phần B
+- Giai đoạn hiện tại: 1 đã xong, chờ người dùng thử trên iPad và điện thoại thật
+- Việc tiếp theo: giai đoạn 2 (database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập)
+- Đang chờ người dùng: mở link web trên iPad và điện thoại, rồi giao giai đoạn 2
 
 ## Các giai đoạn
 
 | # | Việc | Trạng thái | Ngày xong |
 |---|---|---|---|
-| 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Phần A xong, phần B chưa làm | |
+| 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Xong, chờ thử trên thiết bị thật | 25/12/2026 |
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Chưa làm | |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Chưa làm | |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
@@ -20,8 +20,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đường dẫn
 
-- Web: chưa có
-- GitHub: chưa có
+- Web: https://dayseye.vercel.app (Vercel gói Hobby, dự án `dayseye`)
+- GitHub: https://github.com/quanghuy39/dayseye (riêng tư, nhánh `main`)
 - Supabase (mã dự án): chưa có
 
 ## Quyết định đã chốt
@@ -33,12 +33,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Màu đổi bằng thuộc tính `data-scene` trên thẻ `<html>`, mọi màu nằm trong `src/index.css` | Đổi cảnh không tạo lại trang, không mất chữ đang gõ |
 | 25/12/2026 | Chưa có tài khoản nên dùng chữ "Cài đặt" với icon người thay cho tên | Người dùng yêu cầu |
 | 25/12/2026 | Gộp 7 giai đoạn thành 5 | Người dùng đồng ý |
+| 25/12/2026 | Tên repo, dự án và link là "dayseye". Đẩy code lên `main` thì Vercel cập nhật web thật | Người dùng chọn |
+| 25/12/2026 | Cấu hình build của Vercel ghi trong `vercel.json` | Đọc được ngay trong code, được ưu tiên hơn cài đặt trên trang Vercel |
 
 ## Vấn đề còn mở
 
 - Giai đoạn 5: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
 - Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
-- `vercel.json` chỉ thử được sau khi đưa lên Vercel (phần B): tải lại một trang con, không được lỗi 404.
+- Chưa thử trên iPad và điện thoại thật.
+- Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
 
 ## Thay đổi trên máy Windows
 
@@ -50,6 +53,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 1, phần B
+
+- Đã làm: cài GitHub CLI, tạo repo riêng tư, tạo dự án Vercel, nối Vercel với GitHub, đưa web lên mạng.
+- File chính: `vercel.json`, `process.md`, bảng giai đoạn trong bản thiết kế.
+- Đã kiểm tra trên link thật, không đăng nhập Vercel: `/`, `/lich`, `/nhat-ky/viet` trả về 200 và đúng trang; ảnh chụp 4 cảnh ở 1180x820 và 390x844.
+- Còn lại: người dùng thử trên iPad và điện thoại thật.
 
 ### 25/12/2026: Giai đoạn 1, phần A
 
