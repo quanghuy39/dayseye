@@ -8,7 +8,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:db": "node --env-file=.env.local scripts/check-db.mjs"
+    "test:db": "node --env-file=.env.local scripts/check-db.mjs",
+    "backup": "node --env-file=.env.local scripts/backup/download.mjs",
+    "backup:token": "node --env-file=.env.local scripts/backup/set-token.mjs",
+    "restore": "node scripts/backup/restore.mjs"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",
