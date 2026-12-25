@@ -1,15 +1,153 @@
-// Trang viết nhật ký, làm ở giai đoạn 3. Không có sidebar và menu dưới.
-import { Link } from 'react-router'
-import Icon from '../components/Icon.jsx'
+// Trang viết và sửa bài. File này lo việc mở đúng bài: bài mới, bài trên Supabase, hoặc bản tạm trên máy.
+// Dùng chung cho /nhat-ky/viet và /nhat-ky/:id/sua, nên lúc địa chỉ đổi trang không bị tạo lại.
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
+import LoadError from '../components/LoadError.jsx'
+import NotFoundEntry from '../components/NotFoundEntry.jsx'
+import WriteForm from '../components/WriteForm.jsx'
+import { DraftDialog } from '../components/WriteDialogs.jsx'
+import { useAuth } from '../lib/AuthContext.jsx'
+import { toDay } from '../lib/dates.js'
+import { getDbErrorMessage } from '../lib/dbErrors.js'
+import { discardDraft, getLatestDraft } from '../lib/drafts.js'
+import { entryDb } from '../lib/entries.js'
+import { EMPTY_CONTENT, fromRow } from '../lib/entryFields.js'
+import { startFromCopy, startFromRow, startNew } from '../lib/entrySaver.js'
+import { findCopy, listCopies, removeCopy, writeCopy } from '../lib/localCopies.js'
+import { useLists } from '../lib/useLists.js'
 
 export default function WritePage() {
+  const { user } = useAuth()
+  const { lists, error: listsError, reload: reloadLists } = useLists()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const id = useMatch('/nhat-ky/:id/sua')?.params.id
+  const tempKey = params.get('tam') // mở một bản tạm chưa có trên Supabase
+
+  const [page, setPage] = useState({ kind: 'loading' })
+  const [draft, setDraft] = useState(null) // bản nháp đang được hỏi
+  const [loadCount, setLoadCount] = useState(0) // tăng lên thì mở lại bài từ đầu
+  const createdId = useRef(null) // bài vừa được tạo ở chính trang này, không cần mở lại
+
+  const savedFields = location.state?.fields // ngày, loại, cảm xúc đã chọn trước khi sang trang Cảm xúc
+  const listSearch = location.state?.listSearch
+  const defaultCategoryId = lists?.categories.find((category) => category.is_default)?.id
+
+  useEffect(() => {
+    if (!defaultCategoryId) return // chưa có danh sách loại
+    if (id && createdId.current === id) {
+      createdId.current = null
+      return
+    }
+
+    let ignore = false // địa chỉ đã đổi thì bỏ kết quả đến muộn
+    const open = (start) => setPage({ kind: 'ready', start, key: crypto.randomUUID() })
+
+    async function openEntry() {
+      setPage({ kind: 'loading' })
+      try {
+        const row = await entryDb.get(id)
+        if (ignore) return
+        const copy = findCopy(user.id, id, row && fromRow(row).draftKey)
+        if (copy) open(startWithCopy(user.id, { ...copy, id }, row, copy))
+        else if (row) open(startFromRow(row))
+        else setPage({ kind: 'missing' })
+      } catch (error) {
+        if (!ignore) setPage({ kind: 'error', message: getDbErrorMessage(error) })
+      }
+    }
+
+    async function openNew() {
+      const copy = tempKey && listCopies(user.id).find((item) => !item.id && item.draftKey === tempKey)
+      if (copy) {
+        open(startFromCopy(copy, null))
+        return
+      }
+      const blank = { title: '', content: EMPTY_CONTENT, content_text: '', mood_id: null }
+      open(startNew({ ...blank, entry_date: toDay(new Date()), category_id: defaultCategoryId, ...savedFields }))
+      if (savedFields) return // vừa từ trang Cảm xúc quay lại, đã hỏi về bản nháp rồi
+
+      const latest = await getLatestDraft(user.id)
+      if (!ignore) setDraft(latest)
+    }
+
+    setDraft(null)
+    if (id) openEntry()
+    else openNew()
+    return () => {
+      ignore = true
+    }
+    // savedFields chỉ cần đọc lúc mở trang, nên không nằm trong danh sách này.
+  }, [id, tempKey, loadCount, defaultCategoryId, user.id])
+
+  function handleCreated(newId) {
+    createdId.current = newId
+    navigate(`/nhat-ky/${newId}/sua`, { replace: true, state: { listSearch } })
+  }
+
+  function handleReload(entryId) {
+    createdId.current = null
+    setLoadCount(loadCount + 1)
+    navigate(`/nhat-ky/${entryId}/sua`, { replace: true, state: { listSearch } })
+  }
+
+  function handleContinue() {
+    const address = draft.id ? `/nhat-ky/${draft.id}/sua` : `/nhat-ky/viet?tam=${draft.draftKey}`
+    setDraft(null)
+    navigate(address, { replace: true })
+  }
+
+  async function handleDiscard() {
+    const message = await discardDraft(user.id, draft)
+    if (message) return message
+    setDraft(null)
+  }
+
+  if (listsError && !lists) return <Message><LoadError message={listsError} onRetry={reloadLists} /></Message>
+  if (page.kind === 'error') {
+    return <Message><LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} /></Message>
+  }
+  if (page.kind === 'missing') return <Message><NotFoundEntry /></Message>
+  if (page.kind === 'loading' || !lists) return <Message><p className="text-ink-soft">Đang mở bài…</p></Message>
+
   return (
-    <main className="min-h-dvh bg-write-page px-4.5 pt-[calc(20px+env(safe-area-inset-top))] pb-8 md:px-8">
-      <Link to="/" aria-label="Quay lại" className="flex size-11.5 items-center justify-center rounded-full bg-field">
-        <Icon name="back" />
-      </Link>
-      <h1 className="mt-6 text-[28px] leading-[1.3] font-semibold">Viết nhật ký</h1>
-      <p className="mt-1 text-ink-soft">Đang xây dựng</p>
-    </main>
+    <>
+      <WriteForm
+        key={page.key}
+        start={page.start}
+        lists={lists}
+        listSearch={listSearch}
+        onReloadLists={reloadLists}
+        onCreated={handleCreated}
+        onReload={handleReload}
+      />
+      {draft && (
+        <DraftDialog
+          draft={draft}
+          onContinue={handleContinue}
+          onStartNew={() => setDraft(null)}
+          onDiscard={handleDiscard}
+        />
+      )}
+    </>
+  )
+}
+
+// Mở bài bằng bản tạm, đồng thời dọn bản tạm đã thừa.
+function startWithCopy(userId, copy, row, oldCopy) {
+  const start = startFromCopy(copy, row)
+  if (!oldCopy.id) {
+    // Bài đã có id mà bản tạm còn mang mã nháp: cất lại theo id rồi mới xóa bản cũ.
+    writeCopy(userId, copy)
+    removeCopy(userId, oldCopy)
+  }
+  if (!start.unsaved) removeCopy(userId, copy) // Supabase đã có đúng nội dung này
+  return start
+}
+
+function Message({ children }) {
+  return (
+    <main className="min-h-dvh bg-write-page px-5.5 pt-[calc(24px+env(safe-area-inset-top))] pb-8 md:px-8">{children}</main>
   )
 }
