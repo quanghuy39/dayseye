@@ -14,12 +14,13 @@ export default function QuestionScene() {
     <div className="scene question-scene fixed inset-0 -z-10 bg-(--question-back)" aria-hidden="true">
       <svg viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice" className="absolute size-full">
         {BUBBLES.map(([x, y, scale, color]) => (
-          <path
-            key={`${x}-${y}`}
-            transform={`translate(${x} ${y}) scale(${scale})`}
-            d="M30 0H170Q200 0 200 30V90Q200 120 170 120H80L44 154V120H30Q0 120 0 90V30Q0 0 30 0z"
-            fill={`var(--question-bubble-${color})`}
-          />
+          <g key={`${x}-${y}`} data-play="bubble" transform={`translate(${x} ${y}) scale(${scale})`}>
+            <path
+              className="sunken-bubble"
+              d="M30 0H170Q200 0 200 30V90Q200 120 170 120H80L44 154V120H30Q0 120 0 90V30Q0 0 30 0z"
+              fill={`var(--question-bubble-${color})`}
+            />
+          </g>
         ))}
       </svg>
     </div>

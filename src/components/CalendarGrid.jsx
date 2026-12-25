@@ -13,10 +13,10 @@ const STATE_CLASSES = {
   future: 'border-[1.5px] border-dashed border-(--calendar-dash)',
 }
 
-function DayCell({ item, onOpen }) {
+function DayCell({ item, onClick }) {
   const { day, state } = item
   const isWritten = Boolean(item.answer) || item.entries.length > 0
-  const className = `relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-310px)/5,160px)] ${STATE_CLASSES[state]}`
+  const className = `day-button relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-310px)/5,160px)] ${STATE_CLASSES[state]}`
   const content = (
     <>
       {/* Lớp đất ở đáy ô. */}
@@ -45,20 +45,31 @@ function DayCell({ item, onOpen }) {
   if (state === 'future') return <div className={className}>{content}</div>
   if (state === 'sprout') {
     return (
-      <Link to="/nhat-ky/viet" aria-label={getDayLabel(item)} className={className}>
+      <Link
+        to="/nhat-ky/viet"
+        aria-label={getDayLabel(item)}
+        onClick={(event) => onClick(event, item)}
+        className={className}
+      >
         {content}
       </Link>
     )
   }
   return (
-    <button type="button" aria-label={getDayLabel(item)} onClick={() => onOpen(day)} className={`w-full ${className}`}>
+    <button
+      type="button"
+      aria-label={getDayLabel(item)}
+      onClick={(event) => onClick(event, item)}
+      className={`w-full ${className}`}
+    >
       {content}
     </button>
   )
 }
 
 // days là null khi đang tải hoặc bị lỗi, lúc đó hiện children thay cho các ngày.
-export default function CalendarGrid({ month, days, onOpenDay, children }) {
+// onDayClick(event, item) do useDayTouch.js tạo ra.
+export default function CalendarGrid({ month, days, onDayClick, children }) {
   return (
     <>
       <div className="mb-2 grid grid-cols-7 gap-1.25 text-center text-[13px] font-medium md:gap-2" aria-hidden="true">
@@ -71,7 +82,7 @@ export default function CalendarGrid({ month, days, onOpenDay, children }) {
           {days.map((item, index) => (
             // Ngày 1 đứng đúng cột của nó, các ngày sau tự xếp tiếp.
             <li key={item.day} style={index === 0 ? { gridColumnStart: getFirstWeekday(month) + 1 } : undefined}>
-              <DayCell item={item} onOpen={onOpenDay} />
+              <DayCell item={item} onClick={onDayClick} />
             </li>
           ))}
         </ul>

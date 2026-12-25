@@ -1,6 +1,7 @@
 // Dây phơi thư: mỗi thư đang niêm phong là một phong bì kẹp trên dây. Bấm vào thư thì gọi onChoose(letter).
 // Mỗi dây có 1 thư trên điện thoại, 2 thư trên iPad dọc, 3 thư từ 1024px. Hết chỗ thì thêm dây bên dưới.
 import { countDays, formatFullDay, toDay } from '../lib/dates.js'
+import { play } from '../lib/scenePlay.js'
 import { SealIcon } from './Seal.jsx'
 import Stamp from './Stamp.jsx'
 
@@ -10,6 +11,7 @@ const SIZES = [
   { perString: 3, className: 'hidden lg:block' },
 ]
 const ROW_HEIGHT = 248 // chiều cao của một hàng, gồm phong bì và khoảng trống bên dưới
+const SWING_TIME = 1900 // khớp với chuyển động swing trong index.css
 const TILTS = ['-3deg', '2deg', '-2deg'] // độ nghiêng theo vị trí, chỉ dùng từ 768px
 
 function Peg({ className }) {
@@ -42,13 +44,23 @@ function ClothesLine({ row }) {
   )
 }
 
+// Đưa chuột vào thì thư đung đưa một lần. Chỉ tính khi chuột nằm trong khung đứng yên bên ngoài,
+// không tính góc phong bì thò ra ngoài khung, nếu không thư sẽ giật liên tục khi chuột ở ngay mép.
+function handleEnter(event) {
+  if (event.pointerType !== 'mouse') return
+  const frame = event.currentTarget
+  const { left, right, top, bottom } = frame.getBoundingClientRect()
+  const { clientX: x, clientY: y } = event
+  if (x >= left && x <= right && y >= top && y <= bottom) play(frame, SWING_TIME)
+}
+
 function Envelope({ letter, index, today, onChoose }) {
   return (
     <button
       type="button"
       onClick={() => onChoose(letter)}
       style={{ '--tilt': TILTS[index % TILTS.length] }}
-      className="press-soft press-paper relative h-49 w-full max-w-85 origin-top rounded-2xl bg-(--envelope) text-left text-on-brand shadow-[5px_9px_0_var(--letter-shadow)] md:rotate-(--tilt)"
+      className="envelope press-soft press-paper relative size-full origin-top rounded-2xl bg-(--envelope) text-left text-on-brand shadow-[5px_9px_0_var(--letter-shadow)] md:rotate-(--tilt)"
     >
       <svg viewBox="0 0 272 66" preserveAspectRatio="none" aria-hidden="true" className="absolute top-0 h-16.5 w-full">
         <path d="M0 18Q0 0 16 0H256Q272 0 272 18L148 62Q136 66 124 62z" fill="var(--envelope-flap)" />
@@ -82,7 +94,9 @@ export default function SealedLetters({ letters, today, onChoose }) {
       <ul className="relative grid pt-5 md:grid-cols-2 md:gap-x-5 lg:grid-cols-3">
         {letters.map((letter, index) => (
           <li key={letter.id} className="flex justify-center" style={{ height: ROW_HEIGHT }}>
-            <Envelope letter={letter} index={index} today={today} onChoose={onChoose} />
+            <div className="h-49 w-full max-w-85" onPointerEnter={handleEnter}>
+              <Envelope letter={letter} index={index} today={today} onChoose={onChoose} />
+            </div>
           </li>
         ))}
       </ul>

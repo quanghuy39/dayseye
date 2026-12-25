@@ -11,6 +11,7 @@ import Icon from '../components/Icon.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
 
 export default function HomePage({ now, greeting, scene }) {
@@ -18,8 +19,10 @@ export default function HomePage({ now, greeting, scene }) {
   const { dueIds } = useDueLetters()
   const name = profile.display_name
   const today = toDay(now)
-  const { days, stats, error, reload } = useGarden(today.slice(0, 7), today)
+  const month = today.slice(0, 7)
+  const { days, stats, error, reload } = useGarden(month, today)
   const [openDay, setOpenDay] = useState(null)
+  const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
 
   return (
@@ -64,7 +67,7 @@ export default function HomePage({ now, greeting, scene }) {
         <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} />
       </div>
 
-      <HomeGarden days={days} error={error} onRetry={reload} onOpenDay={setOpenDay} />
+      <HomeGarden days={days} error={error} onRetry={reload} onDayClick={handleDayClick} />
       {openItem && <DayDialog item={openItem} today={today} onClose={() => setOpenDay(null)} />}
     </main>
   )

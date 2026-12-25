@@ -12,6 +12,7 @@ import MonthMoods from '../components/MonthMoods.jsx'
 import StreakSun from '../components/StreakSun.jsx'
 import { formatMonth, isMonth, nextMonth, previousMonth, toDay } from '../lib/dates.js'
 import { countMoods } from '../lib/garden.js'
+import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
 import { useNow } from '../lib/useNow.js'
 
@@ -25,6 +26,7 @@ export default function CalendarPage() {
   const isValid = isMonth(wanted) && wanted <= thisMonth
   const month = isValid ? wanted : thisMonth
   const { days, stats, error, reload } = useGarden(month, today)
+  const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
 
   // Tháng sai, chưa tới, hoặc trước bài đầu tiên thì về tháng này.
   if (!isValid || (stats && month < stats.firstMonth)) return <Navigate to="/lich" replace />
@@ -79,7 +81,7 @@ export default function CalendarPage() {
               Khu vườn đang chờ hạt giống đầu tiên. Bấm vào mầm cây ở ô hôm nay để viết bài đầu tiên.
             </p>
           )}
-          <CalendarGrid month={month} days={days} onOpenDay={setOpenDay}>
+          <CalendarGrid month={month} days={days} onDayClick={handleDayClick}>
             {error ? (
               <div className="rounded-3xl bg-card p-5 text-ink">
                 <LoadError message={error} onRetry={reload} compact />

@@ -47,9 +47,11 @@ export default function DayDialog({ item, today, onClose }) {
       ) : (
         <>
           <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
-            <svg width="110" height="145" viewBox="-39 -98 78 103" aria-hidden="true">
-              <g className="sway">
-                <DayPlant {...item} stem="var(--plant-stem)" />
+            <svg width="110" height="145" viewBox="-39 -98 78 103" className="overflow-visible" aria-hidden="true">
+              <g data-play="flower">
+                <g className="sway">
+                  <DayPlant {...item} stem="var(--plant-stem)" />
+                </g>
               </g>
             </svg>
           </div>

@@ -1,11 +1,12 @@
 // Khai báo đường dẫn của các trang và đổi cảnh nền theo giờ Hà Nội.
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, getTestOffset, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
+import { startScenePlay } from './lib/scenePlay.js'
 import { useNow } from './lib/useNow.js'
 import { useViewport } from './lib/useViewport.js'
 import AccountPage from './pages/AccountPage.jsx'
@@ -37,6 +38,7 @@ export default function App() {
   const sceneTime = new Date(now.getTime() + testOffset) // giờ dùng cho cảnh và lời chào
   const scene = getScene(sceneTime)
   useViewport()
+  useEffect(startScenePlay, []) // nền tương tác, nghe một lần cho mọi trang
 
   // Chỉ đổi một thuộc tính trên thẻ <html>, màu do index.css quyết định.
   // Nhờ vậy các trang không bị tạo lại và chữ đang gõ không mất.

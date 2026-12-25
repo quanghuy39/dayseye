@@ -49,12 +49,12 @@ const RIGHT_FLOWERS = [
 
 function FlowerCorner({ flowers, className }) {
   return (
-    <svg viewBox="0 0 380 320" className={`absolute w-[46%] md:w-[32%] ${className}`}>
+    <svg viewBox="0 0 380 320" className={`absolute w-[46%] overflow-visible md:w-[32%] ${className}`}>
       {flowers.map(({ x, y, scale, ...flower }, index) => (
-        <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
+        <g key={x} data-play="flower" transform={`translate(${x} ${y}) scale(${scale})`}>
           {/* Độ trễ khác nhau để các bông không đung đưa cùng nhịp. */}
           <g className="sway" style={{ animationDelay: `${index * -0.9}s` }}>
-            <Flower {...flower} stem="var(--stem)" />
+            <Flower {...flower} stem="var(--stem)" playful />
           </g>
         </g>
       ))}

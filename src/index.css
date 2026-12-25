@@ -237,6 +237,8 @@
   --mail-face: #fff6dd;
   --reply-tag: #dde3b5; /* nhãn "Đã phản hồi" */
   --star: #fbefc9;
+  --raindrop: #4f8fc4; /* giọt mưa khi chạm vào mây */
+  --letter-raindrop: #fffdf6;
   --leaf: #c9db6a;
   --plant-stem: #2c3d12; /* thân cây trong các hộp thoại và ô hôm nay của Lịch viết */
   --mood-track: #f6f0dd; /* nền của thanh đếm cảm xúc */
@@ -272,6 +274,7 @@
   --letter-hill-2: #1f4754;
   --letter-hill-3: #183843;
   --letter-stars: 1;
+  --letter-raindrop: #9cc3f5;
   --letter-string: #b9c2cf;
   --letter-shadow: rgb(0 0 0 / 0.28);
   --paper-line: #3a4d68;
@@ -286,6 +289,7 @@
   --cloud: var(--letter-cloud);
   --cloud-opacity: 1;
   --stars-opacity: var(--letter-stars);
+  --raindrop: var(--letter-raindrop);
   --hill-1: var(--letter-hill-1);
   --hill-2: var(--letter-hill-2);
   --hill-3: var(--letter-hill-3);
@@ -574,6 +578,352 @@ body:has(.calendar-scene) {
     var(--mail-blue) 40px 62px,
     transparent 62px 80px
   );
+}
+
+/* 12. Nền tương tác. src/lib/scenePlay.js gắn data-playing vào hình khi chạm rồi gỡ ra, data-hover khi có chuột.
+   Các lớp nhận chuyển động là thẻ <g> không có màu riêng, nên đặt transition ở đây không làm mất
+   việc đổi màu từ từ ở mục 7. Đổi thời gian thì đổi cả trong scenePlay.js. */
+
+/* Giọt mưa, cánh rơi, vòng sáng, sao băng: bình thường không thấy và không chạm được. */
+.extra {
+  opacity: 0;
+  pointer-events: none;
+}
+.happy-face {
+  display: none;
+}
+[data-playing] .happy-face {
+  display: inline;
+}
+[data-playing] .usual-face {
+  display: none;
+}
+/* Phóng to, thu nhỏ quanh giữa hình, không phải quanh điểm (0, 0). */
+.raindrop,
+.sun-ring,
+.sun-ball,
+.falling-petal,
+.mail-eyes,
+.sunken-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Mây: phồng, mưa, trôi sang rồi về */
+.cloud-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.4s;
+}
+[data-play='cloud'][data-hover] .cloud-body {
+  transform: scale(1.05);
+}
+[data-play='cloud'][data-playing] .cloud-body {
+  animation: puff 2.8s ease-in-out;
+}
+@keyframes puff {
+  12% {
+    transform: scale(1.14, 1.1);
+  }
+  22% {
+    transform: scale(1.08, 1.12);
+  }
+  50% {
+    transform: translateX(0) scale(1.04);
+  }
+  72% {
+    transform: translateX(12px);
+  }
+}
+[data-play='cloud'][data-playing] .raindrop {
+  animation: rain 1s ease-in both;
+}
+@keyframes rain {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(74px);
+  }
+}
+
+/* Mặt trời, trăng: vòng sáng lan ra. Bong bóng chìm phồng cùng kiểu. */
+[data-play='sun'][data-playing] .sun-ball {
+  animation: beat 1.8s ease-out;
+}
+[data-play='bubble'][data-playing] .sunken-bubble {
+  animation: beat 1.3s ease-out;
+}
+@keyframes beat {
+  18% {
+    transform: scale(1.06);
+  }
+  45% {
+    transform: scale(0.99);
+  }
+}
+[data-play='sun'][data-playing] .sun-ring {
+  animation: ring 1.6s ease-out both;
+}
+@keyframes ring {
+  from {
+    opacity: 0.75;
+    transform: scale(0.52);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+/* Sao nhấp nháy, sao băng */
+.star-dot {
+  transition: transform 0.3s;
+}
+[data-play='star'][data-hover] .star-dot {
+  transform: scale(1.7);
+}
+[data-play='star'][data-playing] .star-dot {
+  animation: twinkle 1.2s ease-in-out;
+}
+@keyframes twinkle {
+  30% {
+    transform: scale(2.2);
+  }
+  55% {
+    transform: scale(0.8);
+  }
+  75% {
+    transform: scale(1.7);
+  }
+}
+[data-play='star'][data-playing] .star-spark {
+  animation: spark 1.2s ease-in-out;
+}
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.6) rotate(45deg);
+  }
+}
+.shooting-star[data-playing] {
+  animation: shoot 1.1s ease-out;
+}
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-340px, 150px);
+  }
+}
+
+/* Hoa và cây. Gốc cây ở điểm (0, 0) nên cây xoay quanh gốc. day-button là nút của một ngày. */
+.stalk {
+  transition: transform 0.4s;
+}
+[data-play='flower'][data-hover] .stalk {
+  transform: rotate(5deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .day-button:hover .stalk {
+    transform: rotate(6deg);
+  }
+}
+/* Hoa ở dưới đám mây đang mưa. Chờ nửa giây cho giọt mưa rơi tới. */
+.stalk[data-wet] {
+  animation: shake 1.3s ease-in-out 0.5s;
+}
+[data-play='flower'][data-playing] .stalk,
+.day-button[data-playing] .stalk {
+  animation: shake 1.3s ease-in-out;
+}
+@keyframes shake {
+  15% {
+    transform: rotate(11deg);
+  }
+  35% {
+    transform: rotate(-9deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+[data-playing] .falling-petal {
+  animation: fall 1.5s ease-in both;
+}
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 58px) rotate(200deg);
+  }
+}
+/* Nụ phồng như sắp nở, quanh chỗ nối với thân. */
+.bud {
+  transform-origin: 0 -42px;
+}
+[data-playing] .bud {
+  animation: swell 1.2s ease-in-out;
+}
+@keyframes swell {
+  35% {
+    transform: scale(1.28);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+  78% {
+    transform: scale(1.12);
+  }
+}
+/* Mầm của hôm nay nhún, không lắc. */
+.day-button[data-playing] .sprout {
+  animation: hop 0.6s ease-in-out;
+}
+@keyframes hop {
+  30% {
+    transform: scale(1.12, 0.8);
+  }
+  65% {
+    transform: scale(0.94, 1.18);
+  }
+}
+
+/* Bông hoa hỏi chuyện gật đầu hai lần, không rơi cánh. */
+[data-play='asker'][data-hover] .stalk {
+  transform: rotate(-3deg);
+}
+[data-play='asker'][data-playing] .stalk {
+  animation: lean 1.5s ease-in-out;
+}
+[data-play='asker'][data-playing] .flower-head {
+  animation: nod 1.5s ease-in-out;
+}
+[data-play='asker'][data-playing] .falling-petal {
+  animation: none;
+}
+@keyframes lean {
+  20%,
+  60% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: rotate(-1deg);
+  }
+}
+@keyframes nod {
+  20%,
+  60% {
+    transform: translateY(5px) rotate(-9deg);
+  }
+  40% {
+    transform: none;
+  }
+}
+
+/* Hòm thư phất cờ, chớp mắt. Cờ xoay quanh chân cán cờ. */
+.mail-flag {
+  transform-origin: 100.5px -40px;
+  transition: transform 0.3s;
+}
+[data-play='mailbox'][data-hover] .mail-flag {
+  transform: rotate(8deg);
+}
+[data-play='mailbox'][data-playing] .mail-flag {
+  animation: wave 1.6s ease-in-out;
+}
+@keyframes wave {
+  18% {
+    transform: rotate(62deg);
+  }
+  38% {
+    transform: rotate(-14deg);
+  }
+  58% {
+    transform: rotate(30deg);
+  }
+  78% {
+    transform: rotate(-6deg);
+  }
+}
+[data-play='mailbox'][data-playing] .mail-eyes {
+  animation: blink 1.6s;
+}
+@keyframes blink {
+  0%,
+  12%,
+  24%,
+  44%,
+  56%,
+  100% {
+    transform: none;
+  }
+  18%,
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Lá chìm ở trang nhật ký */
+.sunken-leaf {
+  transition: transform 0.7s ease-out;
+}
+[data-play='leaf'][data-hover] .sunken-leaf {
+  transform: rotate(7deg);
+}
+[data-play='leaf'][data-playing] .sunken-leaf {
+  animation: shake 1.6s ease-in-out;
+}
+
+/* Thư trên dây đung đưa một lần. Trên điện thoại thư không nghiêng nên không có. */
+@media (min-width: 48rem) {
+  [data-playing] > .envelope {
+    animation: swing 1.9s ease-in-out;
+  }
+}
+@keyframes swing {
+  18% {
+    rotate: calc(var(--tilt) + 5deg);
+  }
+  40% {
+    rotate: calc(var(--tilt) - 4deg);
+  }
+  62% {
+    rotate: calc(var(--tilt) + 2.5deg);
+  }
+  82% {
+    rotate: calc(var(--tilt) - 1deg);
+  }
 }
 
 /* Tắt mọi chuyển động khi thiết bị bật "Giảm chuyển động" */

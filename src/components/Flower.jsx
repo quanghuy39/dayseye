@@ -1,5 +1,7 @@
 // Các hình vẽ hoa. Flower, Bud, Leaf, Sprout là cây có thân, đặt bên trong thẻ <svg>, gốc cây ở điểm (0, 0).
 // FlowerIcon là hình chỉ có bông hoa, dùng như một icon.
+// playful: cây phản ứng khi chạm (xem src/lib/scenePlay.js), nên có thêm mặt cười và cánh rơi.
+// Tem thư, hoa ép, hoa xem trước không truyền playful nên giữ nguyên hình.
 
 // Mỗi loài: số cánh và hình một cánh hướng lên trên. Các cánh khác là cánh này xoay đi.
 const FLOWERS = {
@@ -34,8 +36,8 @@ export function Petals({ flower }) {
 }
 
 // Khuôn mặt, tâm ở điểm (0, 0).
-export function Face({ face, color = '#23211d' }) {
-  return (
+export function Face({ face, color = '#23211d', playful = false }) {
+  const usual = (
     <>
       <g fill={color}>
         <circle cx="-3.5" cy="-1.5" r="1.3" />
@@ -44,7 +46,31 @@ export function Face({ face, color = '#23211d' }) {
       <path d={MOUTHS[face]} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
     </>
   )
+  if (!playful) return usual
+  return (
+    <>
+      <g className="usual-face">{usual}</g>
+      {/* Mặt lúc được chạm: mắt nhắm, miệng há cười. */}
+      <g className="happy-face">
+        <path
+          d="M-6 -1.2q2 -2.8 4 0M2 -1.2q2 -2.8 4 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path d="M-4 2h8a4 4 0 0 1 -8 0z" fill="var(--color-seal)" />
+      </g>
+    </>
+  )
 }
+
+// Ba cánh rơi khi chạm: [ngang, dọc, bay lệch sang bên bao nhiêu].
+const FALLING_PETALS = [
+  [-14, -60, -22],
+  [4, -48, 10],
+  [16, -64, 26],
+]
 
 function Stem({ color, path = 'M0 2C-3 -22 3 -37 0 -54' }) {
   return (
@@ -58,17 +84,36 @@ function Stem({ color, path = 'M0 2C-3 -22 3 -37 0 -54' }) {
   )
 }
 
-export default function Flower({ flower, color, face, stem }) {
+// Lớp stalk và flower-head để index.css biết phần nào chuyển động. Thẻ đã có transform="translate(...)"
+// thì phải bọc thêm một thẻ bên trong, nếu không chuyển động sẽ thay mất vị trí của hình.
+export default function Flower({ flower, color, face, stem, playful = false }) {
   return (
     <>
-      <Stem color={stem} />
-      <g transform="translate(0 -62)">
-        <g fill={color}>
-          <Petals flower={flower} />
+      <g className={playful ? 'stalk' : undefined}>
+        <Stem color={stem} />
+        <g transform="translate(0 -62)">
+          <g className={playful ? 'flower-head' : undefined}>
+            <g fill={color}>
+              <Petals flower={flower} />
+            </g>
+            <circle r="11.5" fill="#fff6dd" />
+            <Face face={face} playful={playful} />
+          </g>
         </g>
-        <circle r="11.5" fill="#fff6dd" />
-        <Face face={face} />
       </g>
+      {playful &&
+        FALLING_PETALS.map(([x, y, drift], index) => (
+          <ellipse
+            key={x}
+            className="falling-petal extra"
+            style={{ '--drift': `${drift}px`, animationDelay: `${index * 0.13}s` }}
+            cx={x}
+            cy={y}
+            rx="5"
+            ry="3.4"
+            fill={color}
+          />
+        ))}
     </>
   )
 }
@@ -78,8 +123,10 @@ export function Bud({ color, stem }) {
   return (
     <>
       <Stem color={stem} path="M0 2C-3 -18 3 -31 0 -44" />
-      <path d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z" fill={color} />
-      <path d="M-12 -50C-8 -38 8 -38 12 -50C8 -46 -8 -46 -12 -50z" fill={stem} />
+      <g className="bud">
+        <path d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z" fill={color} />
+        <path d="M-12 -50C-8 -38 8 -38 12 -50C8 -46 -8 -46 -12 -50z" fill={stem} />
+      </g>
     </>
   )
 }
@@ -114,20 +161,25 @@ export function Sprout({ color }) {
 
 // Bông hoa không có thân. Không truyền face thì ở giữa là khoảng trống, dùng khi chọn loài hoa.
 // Bóng mờ quanh hoa để hoa màu kem vẫn thấy rõ trên nền sáng.
-export function FlowerIcon({ flower, color, face, size = 40 }) {
+// isAsking: bông hoa hỏi chuyện ở trang câu hỏi trên điện thoại, chạm vào thì gật đầu.
+export function FlowerIcon({ flower, color, face, size = 40, isAsking = false }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="-30 -30 60 60"
       aria-hidden="true"
-      className="shrink-0 drop-shadow-[0_0_0.6px_rgb(0_0_0/0.45)]"
+      className={`shrink-0 drop-shadow-[0_0_0.6px_rgb(0_0_0/0.45)] ${isAsking ? 'overflow-visible' : ''}`}
     >
-      <g fill={color}>
-        <Petals flower={flower} />
+      <g data-play={isAsking ? 'asker' : undefined}>
+        <g className={isAsking ? 'flower-head' : undefined}>
+          <g fill={color}>
+            <Petals flower={flower} />
+          </g>
+          <circle r={face ? 11.5 : 9} fill={face ? '#fff6dd' : 'var(--field)'} />
+          {face && <Face face={face} playful={isAsking} />}
+        </g>
       </g>
-      <circle r={face ? 11.5 : 9} fill={face ? '#fff6dd' : 'var(--field)'} />
-      {face && <Face face={face} />}
     </svg>
   )
 }

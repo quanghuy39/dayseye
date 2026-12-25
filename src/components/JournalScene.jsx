@@ -23,14 +23,20 @@ export default function JournalScene() {
       {/* "slice" phóng hình cho kín màn hình và cắt phần thừa, nên điện thoại chỉ còn vài chiếc lá ở giữa. */}
       <svg viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice" className="absolute size-full">
         {LEAVES.map(([x, y, angle, scale]) => (
-          <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
-            <path d="M0 0C26 -30 26 -74 0 -110C-26 -74 -26 -30 0 0z" fill="var(--journal-leaf)" />
-            <path
-              d="M0 0V-92M0 -30L14 -46M0 -30L-14 -46M0 -54L12 -70M0 -54L-12 -70"
-              className="stroke-(--journal-back)"
-              strokeWidth="2"
-              fill="none"
-            />
+          <g
+            key={`${x}-${y}`}
+            data-play="leaf"
+            transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
+          >
+            <g className="sunken-leaf">
+              <path d="M0 0C26 -30 26 -74 0 -110C-26 -74 -26 -30 0 0z" fill="var(--journal-leaf)" />
+              <path
+                d="M0 0V-92M0 -30L14 -46M0 -30L-14 -46M0 -54L12 -70M0 -54L-12 -70"
+                className="stroke-(--journal-back)"
+                strokeWidth="2"
+                fill="none"
+              />
+            </g>
           </g>
         ))}
       </svg>

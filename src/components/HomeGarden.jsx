@@ -7,7 +7,8 @@ import { LinkButton } from './Button.jsx'
 import DayPlant from './DayPlant.jsx'
 import LoadError from './LoadError.jsx'
 
-export default function HomeGarden({ days, error, onRetry, onOpenDay }) {
+// onDayClick(event, item) do useDayTouch.js tạo ra.
+export default function HomeGarden({ days, error, onRetry, onDayClick }) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -63,24 +64,25 @@ export default function HomeGarden({ days, error, onRetry, onOpenDay }) {
       </LinkButton>
 
       {places.map((place, index) => (
-        <GardenDay key={days[index].day} item={days[index]} place={place} onOpen={onOpenDay} />
+        <GardenDay key={days[index].day} item={days[index]} place={place} onClick={onDayClick} />
       ))}
     </section>
   )
 }
 
-function GardenDay({ item, place, onOpen }) {
+function GardenDay({ item, place, onClick }) {
   const { day, state } = item
   const { x, y, scale, space, tone, isFront } = place
 
   const props = {
     // Khung vẽ cao 103 (từ -97 đến 6), gốc cây ở 0, nên mép trên cách gốc cây 97.
     style: { left: x, top: y - 97 * scale, width: Math.min(space, 72) },
-    className: `garden-row-${tone} absolute flex -translate-x-1/2 flex-col items-center rounded-2xl`,
+    className: `day-button garden-row-${tone} absolute flex -translate-x-1/2 flex-col items-center rounded-2xl`,
   }
   const content = (
     <>
-      <svg viewBox="-33 -97 66 103" style={{ height: 103 * scale }} aria-hidden="true">
+      {/* overflow-visible: cánh hoa rơi và lúc cây lắc không bị cắt ở mép khung. */}
+      <svg viewBox="-33 -97 66 103" style={{ height: 103 * scale }} className="overflow-visible" aria-hidden="true">
         {state === 'empty' && <ellipse rx="18" ry="5" fill="var(--garden-soil)" />}
         {state === 'future' && (
           <ellipse rx="18" ry="5" fill="none" stroke="var(--garden-text)" strokeWidth="1.6" strokeDasharray="4 3.4" />
@@ -103,13 +105,25 @@ function GardenDay({ item, place, onOpen }) {
   if (state === 'future') return <div {...props}>{content}</div>
   if (state === 'sprout') {
     return (
-      <Link to="/nhat-ky/viet" tabIndex={-1} aria-label={getDayLabel(item)} {...props}>
+      <Link
+        to="/nhat-ky/viet"
+        tabIndex={-1}
+        aria-label={getDayLabel(item)}
+        onClick={(event) => onClick(event, item)}
+        {...props}
+      >
         {content}
       </Link>
     )
   }
   return (
-    <button type="button" tabIndex={-1} aria-label={getDayLabel(item)} onClick={() => onOpen(day)} {...props}>
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={getDayLabel(item)}
+      onClick={(event) => onClick(event, item)}
+      {...props}
+    >
       {content}
     </button>
   )

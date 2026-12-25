@@ -1,5 +1,6 @@
 // Đồi, mây và sao, dùng chung cho cảnh trang chủ (GardenScene) và cảnh thư (LetterScene).
-// Màu lấy từ --hill-1..4, --cloud, --cloud-opacity, --stars-opacity trong index.css.
+// Màu lấy từ --hill-1..4, --cloud, --cloud-opacity, --stars-opacity, --raindrop trong index.css.
+// data-play: hình phản ứng khi chạm, xem src/lib/scenePlay.js. Lớp extra là phần chỉ hiện ra lúc đó.
 
 // Mỗi đường là một quả đồi, xếp từ xa đến gần.
 // Khung vẽ 1180x392 cho iPad và laptop, 390x412 cho điện thoại.
@@ -48,19 +49,60 @@ export function Hills({ paths, viewBox, className }) {
 // Sao, mặc định theo vị trí của trang chủ. Chỉ hiện khi --stars-opacity khác 0.
 export function Stars({ stars = STARS }) {
   return (
-    <svg className="absolute size-full opacity-(--stars-opacity)">
-      {stars.map(([x, y, radius]) => (
-        <circle key={`${x}-${y}`} cx={`${x}%`} cy={`${y}%`} r={radius} fill="var(--star)" />
-      ))}
-    </svg>
+    <>
+      <svg className="absolute size-full opacity-(--stars-opacity)">
+        {stars.map(([x, y, radius]) => (
+          // Thẻ svg con đặt điểm (0, 0) vào đúng chỗ của ngôi sao.
+          <svg key={`${x}-${y}`} x={`${x}%`} y={`${y}%`} overflow="visible">
+            <g data-play="star">
+              {/* Sao quá nhỏ để chạm trúng, nên có thêm vòng tròn trong suốt. */}
+              <circle r="22" fill="transparent" />
+              <circle className="star-dot" r={radius} fill="var(--star)" />
+              <path
+                className="star-spark extra"
+                d="M0 -13Q1.5 -1.5 13 0Q1.5 1.5 0 13Q-1.5 1.5 -13 0Q-1.5 -1.5 0 -13z"
+                fill="var(--star)"
+              />
+            </g>
+          </svg>
+        ))}
+      </svg>
+      {/* Sao băng, hiện ra sau mỗi 3 lần chạm sao. */}
+      <svg className="shooting-star extra absolute top-[7%] left-[82%]" width="120" height="60">
+        <path d="M4 52L112 5" stroke="var(--star)" strokeWidth="3" strokeLinecap="round" opacity=".55" />
+        <circle cx="5" cy="52" r="4" fill="var(--star)" />
+      </svg>
+    </>
   )
 }
+
+// Giọt mưa rơi từ đáy mây: [vị trí ngang, chờ bao nhiêu giây rồi mới rơi].
+const DROPS = [
+  [12, 0.35],
+  [30, 0.75],
+  [48, 0.5],
+  [66, 0.95],
+  [84, 0.6],
+]
 
 // className đặt vị trí và chiều rộng của đám mây.
 export function Cloud({ className }) {
   return (
-    <svg viewBox="-15 -20 132 71" className={`absolute opacity-(--cloud-opacity) ${className}`}>
-      <path d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" fill="var(--cloud)" />
+    <svg viewBox="-15 -20 132 71" className={`absolute overflow-visible opacity-(--cloud-opacity) ${className}`}>
+      <g data-play="cloud">
+        {DROPS.map(([x, delay]) => (
+          <path
+            key={x}
+            className="raindrop extra"
+            style={{ animationDelay: `${delay}s` }}
+            d={`M${x} 46q5 8 0 11q-5 -3 0 -11z`}
+            fill="var(--raindrop)"
+          />
+        ))}
+        <g className="cloud-body">
+          <path d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" fill="var(--cloud)" />
+        </g>
+      </g>
     </svg>
   )
 }

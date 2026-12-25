@@ -150,7 +150,7 @@ function QuestionOfDay({ day, today }) {
                 >
                   {/* Viền màu nền quanh hoa để hoa vàng tách khỏi bong bóng vàng. */}
                   <span className="absolute -top-6 -right-1.5 rounded-full bg-(--question-back) p-1 md:hidden">
-                    <FlowerIcon flower="cuc" color="var(--color-brand)" face="cuoi" size={62} />
+                    <FlowerIcon flower="cuc" color="var(--color-brand)" face="cuoi" size={62} isAsking />
                   </span>
                   <p className="pr-18 text-[13px] font-semibold md:pr-0">Chủ đề: {question.topic}</p>
                   <h2 className="mt-1.5 mb-2 text-[21px] leading-[1.32] font-bold text-balance md:text-[25px]">

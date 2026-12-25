@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) và phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) đã xong
-- Việc tiếp theo, khi người dùng giao: phần 3 (nền tương tác), sau đó dọn tài khoản thử và `?gio=`
-- Đang chờ người dùng: thử giai đoạn 3, 4, 5 phần 1, phần 2 và nền mới trên iPad và điện thoại thật
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày) và phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) đã lên web thật. Phần 3 (nền tương tác, kiểm tra mục 9) đã commit trên máy, chưa push
+- Việc tiếp theo: khi người dùng đồng ý thì chạy `npm run backup`, `npm run test:db`, so số dòng, push phần 3, kiểm tra link thật bằng tài khoản A. Sau đó, khi được giao, dọn tài khoản thử và `?gio=`
+- Đang chờ người dùng: đồng ý push phần 3; thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (hai dòng còn trống ở mục 9 của bản thiết kế)
 
 ## Các giai đoạn
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1 và phần 2 xong | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2 xong, phần 3 chờ push | |
 
 ## Đường dẫn
 
@@ -84,6 +84,11 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Chấm trên chuông có viền kem ở cả hai bản | Màu nâu đặt thẳng lên nền tối thì khó thấy |
 | 25/12/2026 | Tải về máy: mỗi lần 50 dòng, tiến độ đếm chung mọi mục ("Đã lấy 30 trên 81 mục") | Mạng chậm vẫn kịp 15 giây mỗi lần, thanh tiến độ không chạy lại từ đầu ở mỗi phần |
 | 25/12/2026 | Bài có nội dung bị hỏng thì file .html dùng phần chữ thường của bài | Một bài hỏng không làm cả file không tải được |
+| 25/12/2026 | Hình bị quả đồi hoặc hình vẽ khác che thì không phản ứng. Ở hòm thư chỉ cái hòm phản ứng, cột gỗ thì không | Chạm vào đâu thì đúng hình nhìn thấy ở đó phản ứng |
+| 25/12/2026 | Hình được chọn theo lúc nhấn xuống | Hình đang trôi hoặc lắc vẫn nhận đúng cú chạm |
+| 25/12/2026 | Bấm Enter vào một ngày ở Lịch viết cũng chờ 0,6 giây rồi mới mở hộp | Giống khi chạm |
+| 25/12/2026 | Mầm mở bằng Ctrl, Shift, Alt hoặc nút chuột giữa thì để trình duyệt tự mở, không chờ hiệu ứng | Mở tab mới vẫn như đường dẫn bình thường |
+| 25/12/2026 | Thư kẹp trên dây chỉ đung đưa từ 768px. Hoa trong hộp "vừa nở" sau khi viết không tương tác | Điện thoại không có chuột, hộp "vừa nở" đã có chuyển động riêng |
 
 ## Kiểm tra phân quyền
 
@@ -100,6 +105,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - File tải về được gom qua nhiều lần tải. Đang gom mà viết ở máy khác thì phần vừa viết có thể chưa có trong file.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
 - Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
+
+- Chrome để lại một vệt rất mờ, rộng 1 điểm ảnh, ở cán cờ hòm thư sau khi phất cờ, vẽ lại trang thì hết. WebKit không có.
+- Bàn phím ảo thật khi chạm hình nền: mới kiểm tra được là ô chữ vẫn giữ con trỏ, chưa thử trên máy thật.
 
 - Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
 
@@ -119,6 +127,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 5, phần 3
+
+- Đã làm: nền tương tác theo mục 4 của bản thiết kế; kiểm tra mục 9. Không có migration, không thêm thư viện, không sửa các file tự lưu và trang viết.
+- File chính: `src/lib/scenePlay.js` (nghe thao tác chạm, chọn hình), `src/lib/useDayTouch.js` (chạm hoa rồi 0,6 giây sau mở hộp của ngày); mục 12 của `src/index.css` (mọi chuyển động); các hình trong `src/components/` có thêm thuộc tính `data-play`.
+- Đã kiểm tra nền tương tác trên Docker bằng Chromium và WebKit: từng hình ở 6 trang, 5 cỡ, hai bản; cuộn, kéo, nhấn giữ, chuột phải, hai ngón; đang gõ thì hình đứng yên, chữ và con trỏ còn nguyên; giảm chuyển động; 3.513 điểm bấm của nút và đường dẫn giống bản cũ; tốc độ ngang bản cũ. WebKit chỉ giả lập được cuộn.
+- Đã kiểm tra mục 9 trên Docker: 26 trên 28 dòng đạt. Hai dòng để trống cần thiết bị thật: bàn phím ảo khi chạm hình nền, và dùng trên iPad, laptop, điện thoại. Thử thêm và đạt: sửa một bài ở hai nơi rồi chọn "Dùng bản trên máy này"; chấm trên chuông và dòng thông báo khi có thư đến ngày mở.
+- 93 test, build. Đã xóa tài khoản thử trong Docker và tắt Docker.
+- Còn lại: chưa push, chưa chạy `test:db` và chưa kiểm tra trên web thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 2
 

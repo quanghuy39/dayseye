@@ -386,31 +386,31 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 
 ## 9. Danh sách kiểm tra
 
-- [ ] Tài khoản B không đọc, sửa, xóa được bài, câu trả lời, thư của tài khoản A.
-- [ ] Đủ số tài khoản thì không đăng ký thêm được.
-- [ ] Bài nháp không làm hoa nở.
-- [ ] Viết bù hôm qua: ngày đó mọc nụ, chuỗi không tăng.
-- [ ] Chỉ trả lời câu hỏi: ngày đó mọc cây lá, chuỗi có tăng. Viết thêm nhật ký và chọn cảm xúc: cây lá thành hoa.
-- [ ] Ẩn một cảm xúc: không chọn được nữa, hoa cũ vẫn còn.
-- [ ] Đổi múi giờ của máy: cảnh nền và ngày vẫn theo giờ Hà Nội.
-- [ ] Đang viết lúc 18:30: nền chuyển tối, chữ không mất và vẫn đọc được.
-- [ ] Hôm nay chưa viết: chuỗi của hôm qua vẫn còn.
-- [ ] Viết lúc 23:59 và 00:01 giờ Việt Nam được tính vào hai ngày khác nhau.
-- [ ] Trả lời câu hỏi của 3 ngày trước được, của 4 ngày trước thì không.
-- [ ] Thư niêm phong: không xem, không sửa, xóa được.
-- [ ] Xóa thư rồi khôi phục: thư như cũ, thư chưa đến ngày vẫn không xem được nội dung.
-- [ ] Mất mạng lúc niêm phong rồi bấm lại: chỉ có một thư, đủ chữ.
-- [ ] Viết dở câu trả lời hoặc thư ở máy này, mở tiếp được ở máy khác.
-- [ ] Xóa một loại nhật ký không làm mất bài.
-- [ ] Xóa bài rồi khôi phục: nội dung, loại, cảm xúc, giờ hoàn thành như cũ. Bài đã xóa không làm hoa nở.
-- [ ] Xóa gần hết chữ rồi tự lưu: lấy lại được trong "Bản cũ".
-- [ ] Mất mạng khi đang viết không làm mất chữ.
-- [ ] Chuỗi dài nhất đúng khi có hơn 1.000 bài và câu trả lời.
-- [ ] "Viết bù" từ một ngày khi còn bản nháp: vẫn hỏi về nháp, nháp cũ không mất và không bị đổi ngày.
-- [ ] File tải về đủ mọi bài khi có hơn 1.000 bài, không có nội dung thư chưa mở, không có bài đã xóa.
-- [ ] Mất mạng khi đang gom dữ liệu tải về: báo lỗi, không ra file thiếu.
-- [ ] Đang gõ, mở lịch chọn ngày rồi đóng: chữ còn đủ, gõ tiếp được đúng chỗ.
-- [ ] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
+- [x] Tài khoản B không đọc, sửa, xóa được bài, câu trả lời, thư của tài khoản A.
+- [x] Đủ số tài khoản thì không đăng ký thêm được.
+- [x] Bài nháp không làm hoa nở.
+- [x] Viết bù hôm qua: ngày đó mọc nụ, chuỗi không tăng.
+- [x] Chỉ trả lời câu hỏi: ngày đó mọc cây lá, chuỗi có tăng. Viết thêm nhật ký và chọn cảm xúc: cây lá thành hoa.
+- [x] Ẩn một cảm xúc: không chọn được nữa, hoa cũ vẫn còn.
+- [x] Đổi múi giờ của máy: cảnh nền và ngày vẫn theo giờ Hà Nội.
+- [x] Đang viết lúc 18:30: nền chuyển tối, chữ không mất và vẫn đọc được.
+- [x] Hôm nay chưa viết: chuỗi của hôm qua vẫn còn.
+- [x] Viết lúc 23:59 và 00:01 giờ Việt Nam được tính vào hai ngày khác nhau.
+- [x] Trả lời câu hỏi của 3 ngày trước được, của 4 ngày trước thì không.
+- [x] Thư niêm phong: không xem, không sửa, xóa được.
+- [x] Xóa thư rồi khôi phục: thư như cũ, thư chưa đến ngày vẫn không xem được nội dung.
+- [x] Mất mạng lúc niêm phong rồi bấm lại: chỉ có một thư, đủ chữ.
+- [x] Viết dở câu trả lời hoặc thư ở máy này, mở tiếp được ở máy khác.
+- [x] Xóa một loại nhật ký không làm mất bài.
+- [x] Xóa bài rồi khôi phục: nội dung, loại, cảm xúc, giờ hoàn thành như cũ. Bài đã xóa không làm hoa nở.
+- [x] Xóa gần hết chữ rồi tự lưu: lấy lại được trong "Bản cũ".
+- [x] Mất mạng khi đang viết không làm mất chữ.
+- [x] Chuỗi dài nhất đúng khi có hơn 1.000 bài và câu trả lời.
+- [x] "Viết bù" từ một ngày khi còn bản nháp: vẫn hỏi về nháp, nháp cũ không mất và không bị đổi ngày.
+- [x] File tải về đủ mọi bài khi có hơn 1.000 bài, không có nội dung thư chưa mở, không có bài đã xóa.
+- [x] Mất mạng khi đang gom dữ liệu tải về: báo lỗi, không ra file thiếu.
+- [x] Đang gõ, mở lịch chọn ngày rồi đóng: chữ còn đủ, gõ tiếp được đúng chỗ.
+- [x] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
 - [ ] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
-- [ ] Bật "Giảm chuyển động": không hình nào chuyển động.
+- [x] Bật "Giảm chuyển động": không hình nào chuyển động.
 - [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.
