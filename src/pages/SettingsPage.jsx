@@ -1,46 +1,61 @@
-// Trang cài đặt: tên, email và nút đăng xuất. Phần còn lại làm ở giai đoạn 5.
-import { useState } from 'react'
+// Trang cài đặt: tên, email, đăng xuất, loại nhật ký, lối vào trang Cảm xúc của tôi.
+// Đổi tên, đổi mật khẩu và sao lưu làm ở giai đoạn 5.
+import { Link } from 'react-router'
 import Avatar from '../components/Avatar.jsx'
+import Button from '../components/Button.jsx'
+import CategorySettings from '../components/CategorySettings.jsx'
+import { FlowerIcon } from '../components/Flower.jsx'
+import LoadError from '../components/LoadError.jsx'
 import SimplePage from '../components/SimplePage.jsx'
-import { NETWORK_ERROR } from '../lib/authErrors.js'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { useLists } from '../lib/useLists.js'
+import { useSignOut } from '../lib/useSignOut.jsx'
 
 export default function SettingsPage() {
-  const { user, displayName, signingOut, signOut } = useAuth()
-  const [error, setError] = useState('')
-
-  async function handleSignOut() {
-    setError('')
-    // Thành công thì RequireAuth tự chuyển về trang đăng nhập.
-    const signOutError = await signOut()
-    if (signOutError) setError(NETWORK_ERROR)
-  }
+  const { user, displayName } = useAuth()
+  const { lists, error, reload } = useLists()
+  const { startSignOut, signingOut, signOutDialog } = useSignOut()
 
   return (
     <SimplePage title="Cài đặt" message={null}>
-      <div className="mt-4 flex max-w-140 flex-col gap-4">
-        <section className="flex items-center gap-3.5 rounded-3xl bg-card p-4.5">
-          <Avatar name={displayName} className="size-13.5 text-xl" />
-          {/* min-w-0 và wrap-anywhere: tên hoặc email dài thì xuống dòng, không tràn ra ngoài. */}
-          <div className="min-w-0 wrap-anywhere">
-            <p className="text-[17px] font-semibold">{displayName}</p>
-            <p className="text-sm text-ink-soft">{user.email}</p>
-          </div>
-        </section>
-        {error && (
-          <p role="alert" className="text-sm font-medium text-error">
-            {error}
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          disabled={signingOut}
-          className="h-12 rounded-full border-[1.5px] border-line bg-card font-semibold disabled:opacity-60"
-        >
-          {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
-        </button>
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+        <div className="flex flex-col gap-4">
+          <section className="flex items-center gap-3.5 rounded-3xl bg-card p-4.5">
+            <Avatar name={displayName} className="size-13.5 text-xl" />
+            {/* min-w-0 và wrap-anywhere: tên hoặc email dài thì xuống dòng, không tràn ra ngoài. */}
+            <div className="min-w-0 wrap-anywhere">
+              <p className="text-[17px] font-semibold">{displayName}</p>
+              <p className="text-sm text-ink-soft">{user.email}</p>
+            </div>
+          </section>
+          <Button onClick={startSignOut} disabled={signingOut}>
+            {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+          </Button>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          {error && <LoadError message={error} onRetry={reload} />}
+          {lists && <CategorySettings categories={lists.categories} onReload={reload} />}
+          <section className="flex items-center gap-3 rounded-3xl bg-card px-5 py-5 md:px-6.5">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[17px] font-semibold">Cảm xúc của tôi</h2>
+              <div className="mt-1.5 flex min-h-9 flex-wrap gap-1.5">
+                {lists?.moods
+                  .filter((mood) => !mood.is_hidden)
+                  .map((mood) => <FlowerIcon key={mood.id} {...mood} size={34} />)}
+              </div>
+            </div>
+            <Link
+              to="/cam-xuc"
+              className="flex h-12 shrink-0 items-center rounded-full border-[1.5px] border-line px-6 font-semibold"
+              aria-label="Sửa cảm xúc của tôi"
+            >
+              Sửa
+            </Link>
+          </section>
+        </div>
       </div>
+      {signOutDialog}
     </SimplePage>
   )
 }
