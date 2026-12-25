@@ -4,12 +4,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import AnsweredList from '../components/AnsweredList.jsx'
+import AskingFlower from '../components/AskingFlower.jsx'
 import { IconButton } from '../components/Button.jsx'
 import ExpiredDraft from '../components/ExpiredDraft.jsx'
+import { FlowerIcon } from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import { LeafDialog } from '../components/WriteDialogs.jsx'
 import LoadError from '../components/LoadError.jsx'
 import QuestionDays from '../components/QuestionDays.jsx'
+import QuestionScene from '../components/QuestionScene.jsx'
+import SpeechBubble from '../components/SpeechBubble.jsx'
 import TextForm from '../components/TextForm.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatShortDay, getAnswerDays, isAllowedDay, toDay } from '../lib/dates.js'
@@ -96,18 +100,19 @@ function QuestionOfDay({ day, today }) {
 
   return (
     <main className="flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]">
+      <QuestionScene />
       <header className="flex items-center gap-3.5">
         <IconButton label="Quay lại" onClick={() => goBack(navigate, '/')} className="bg-card md:hidden">
           <Icon name="back" />
         </IconButton>
         <div className="min-w-0">
           <h1 className="text-xl leading-[1.3] font-semibold md:text-[28px]">Câu hỏi mỗi ngày</h1>
-          <p className="text-[13px] text-ink-soft md:text-[15px]">Bỏ lỡ ngày nào thì trả lời bù trong vòng 3 ngày.</p>
+          <p className="text-[13px] md:text-[15px]">Bỏ lỡ ngày nào thì trả lời bù trong vòng 3 ngày.</p>
         </div>
       </header>
 
       <QuestionDays days={answerDays} today={today} selected={day} answers={data.answers} onChoose={choose} />
-      {error && <LoadError message={error} onRetry={reload} />}
+      {error && <LoadError message={error} onRetry={reload} inCard />}
 
       {expiredOthers.length > 0 && (
         <section>
@@ -116,14 +121,14 @@ function QuestionOfDay({ day, today }) {
         </section>
       )}
       {edits.length > 0 && (
-        <p className="text-sm">
+        <p className="rounded-[20px] bg-card px-5 py-1.5 text-sm">
           Còn phần sửa chưa lưu:{' '}
           {edits.map((draft) => (
             <button
               key={draft.key}
               type="button"
               onClick={() => choose(draft.day)}
-              className="mr-3 min-h-11 font-medium underline"
+              className="mr-3 min-h-11 font-semibold underline"
             >
               ngày {formatShortDay(draft.day)}
             </button>
@@ -133,18 +138,29 @@ function QuestionOfDay({ day, today }) {
 
       <div className="flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row lg:items-start">
         {/* Cao vừa màn hình, không kéo dài theo danh sách bên cạnh, để nút lưu luôn ở gần. */}
-        <section className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-[calc(100dvh-220px)] md:gap-0 md:overflow-hidden md:rounded-[28px] md:bg-card">
-          {!question && !error && <p className="text-ink-soft md:p-7">Đang tải…</p>}
+        <div className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-[calc(100dvh-234px)] md:gap-5">
+          {!question && !error && <p>Đang tải…</p>}
           {question && (
             <>
-              <div className="rounded-3xl bg-highlight px-5 py-4.5 text-on-brand md:rounded-none md:px-7 md:py-6">
-                <p className="text-[13px] font-semibold">Chủ đề: {question.topic}</p>
-                <h2 className="mt-1.5 mb-2 text-[21px] leading-[1.32] font-bold text-balance md:text-[25px]">
-                  {question.text}
-                </h2>
-                <p>{question.follow_up}</p>
+              {/* Bông hoa: điện thoại ở góc bong bóng, iPad dọc ở cạnh bong bóng, từ 1024px ở cột phải. */}
+              <div className="flex items-end gap-5">
+                <SpeechBubble
+                  className="mt-3 min-w-0 flex-1 md:mt-0"
+                  tailClassName="bottom-10 lg:top-14 lg:bottom-auto"
+                >
+                  {/* Viền màu nền quanh hoa để hoa vàng tách khỏi bong bóng vàng. */}
+                  <span className="absolute -top-6 -right-1.5 rounded-full bg-(--question-back) p-1 md:hidden">
+                    <FlowerIcon flower="cuc" color="var(--color-brand)" face="cuoi" size={62} />
+                  </span>
+                  <p className="pr-18 text-[13px] font-semibold md:pr-0">Chủ đề: {question.topic}</p>
+                  <h2 className="mt-1.5 mb-2 text-[21px] leading-[1.32] font-bold text-balance md:text-[25px]">
+                    {question.text}
+                  </h2>
+                  <p>{question.follow_up}</p>
+                </SpeechBubble>
+                <AskingFlower className="-mb-6 hidden w-26 shrink-0 md:block lg:hidden" />
               </div>
-              <div className="flex flex-1 flex-col gap-3 md:px-7 md:pt-5 md:pb-6">
+              <section className="relative flex flex-1 flex-col gap-3 rounded-[28px] bg-card px-4.5 py-4.5 md:rounded-[32px] md:px-7 md:pt-5.5 md:pb-6">
                 {canWrite && (
                   <TextForm
                     key={day}
@@ -154,16 +170,18 @@ function QuestionOfDay({ day, today }) {
                     onSaved={handleSaved}
                     label="Câu trả lời của bạn"
                     saveLabel="Lưu câu trả lời"
-                    boxClassName="min-h-64 border border-line bg-field"
                   />
                 )}
                 {!canWrite && <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>}
                 {expiredHere.map(renderExpired)}
-              </div>
+              </section>
             </>
           )}
-        </section>
-        <AnsweredList savedCount={savedCount} today={today} onEdit={choose} />
+        </div>
+        <div className="lg:w-72.5 lg:shrink-0 xl:w-80">
+          <AskingFlower className="mx-auto -mb-1 hidden w-46 lg:block" />
+          <AnsweredList savedCount={savedCount} today={today} onEdit={choose} />
+        </div>
       </div>
 
       {leafDay && <LeafDialog day={leafDay} onClose={() => setLeafDay(null)} />}

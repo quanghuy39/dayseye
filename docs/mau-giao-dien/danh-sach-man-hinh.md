@@ -82,3 +82,16 @@ Bản xem trực tiếp: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8 (cầ
 | `P-Seal` | Mở thư: chạm để bóc dấu (điện thoại) | 390x844 |
 | `P-OpenLetter` | Mở thư và phản hồi (điện thoại) | 390x844 |
 | `P-Settings` | Cài đặt (điện thoại) | 390x844 |
+
+## 5. Nền mới, đã duyệt ngày 25/12/2026
+
+Nằm trong `nen-moi/`, mỗi màn có `.png` và `.html`, cỡ 1180x820. Các mẫu này THAY mẫu cũ của Nhật ký, Câu hỏi, Thư và Lịch viết. Chữ, số và tên trong mẫu là ví dụ.
+
+| Ban ngày | Buổi tối | Màn hình |
+|---|---|---|
+| `D1-NhatKy` | `E1-NhatKy-Toi` | Danh sách nhật ký |
+| `D2-CauHoi` | `E2-CauHoi-Toi` | Câu hỏi mỗi ngày |
+| `D3-Lich` | `E3-Lich-Toi` | Lịch viết (làm ở giai đoạn 5) |
+| `F1-Thu` | `G1-Thu-Toi` | Danh sách thư |
+| `F2-Viet` | `G2-Viet-Toi` | Viết thư |
+| `F3-Mo` | `G3-Mo-Toi` | Mở thư |

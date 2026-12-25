@@ -117,28 +117,112 @@
   --stars-opacity: 1;
 }
 
-/* Cảnh mở thư: ban ngày luôn là màu vàng, buổi tối dùng màu cảnh Tối. */
+/* Nền riêng của Nhật ký, Câu hỏi, Thư. Chỉ có hai bản: ban ngày và tối. */
 :root {
-  --letter-sky: #ffd069;
-  --letter-halo-outer: #ffd97f;
-  --letter-halo-inner: #ffe19a;
-  --letter-hill-1: #a9b84a;
-  --letter-hill-2: #6e8430;
-  --letter-stem: #2c3d12;
-  /* Phong bì và dấu niêm phong, giống nhau ở cả ngày và tối */
-  --envelope: #f4e5c6;
-  --envelope-flap: #ead7b2;
-  --envelope-inside: #c9ae84;
-  --envelope-line: #ddc79c;
+  --journal-back: #3f6826;
+  --journal-leaf: #4d7a31;
+  --journal-stem: #3f6826; /* thân hoa ép */
+  --under-sheet: #ead7b2; /* tờ giấy ló ra dưới trang sổ */
+  --ring: #e9e2d6; /* vòng gáy sổ */
+  --tape: #ffd069; /* băng giấy dán hoa */
+
+  --question-back: #c6b5f5;
+  --question-bubble-1: #d3c6f8;
+  --question-bubble-2: #bba8f0;
+  --answer-leaf: #9fbe5a; /* cây lá của ngày đã trả lời */
+  --answer-field: #f6f0dd; /* ô viết nằm trong thẻ: câu trả lời, phản hồi thư */
+
+  --letter-sky: #9cc3f5;
+  --letter-cloud: #ebf1f8;
+  --letter-halo-outer: #c4dcfa;
+  --letter-halo-inner: #d9e8fc;
+  --letter-hill-1: #cfe09a;
+  --letter-hill-2: #9fbe5a;
+  --letter-hill-3: #5f8a35;
+  --letter-stars: 0;
+  --letter-string: #74443a; /* dây phơi */
+  --letter-shadow: rgb(29 42 64 / 0.28);
+  --paper-line: #dbe6ef; /* dòng kẻ trên giấy viết thư */
+  --paper-margin: #f0957f; /* đường lề đỏ */
+  --day-border: #23211d; /* viền ngày mở thư đang chọn */
+
+  /* Phong bì, tem, dấu niêm phong và hòm thư, giống nhau ở cả ngày và tối */
+  --envelope: #fff1cf;
+  --envelope-flap: #ffe09a;
+  --envelope-inside: #e8c984;
+  --envelope-line: #f3d48c;
+  --envelope-press: #ffe8b5;
+  --envelope-note: #54402f; /* chữ phụ trên phong bì */
+  --old-envelope: #f4e5c6; /* phong bì nhỏ của thư đã mở */
+  --old-envelope-flap: #ead7b2;
+  --old-envelope-line: #ddc79c;
   --seal-mark: #a06a5c;
+  --paint-stem: #1f3d10; /* thân cây trên tem và thẻ vàng */
+  --peg: #f0957f; /* kẹp giấy, mặt trước hòm thư */
+  --peg-dark: #d9745d;
+  --mail-blue: #8fb6ea; /* sọc xanh ở đầu giấy viết thư */
+  --mail-face: #fff6dd;
+  --reply-tag: #dde3b5; /* nhãn "Đã phản hồi" */
+  --star: #fbefc9;
+  --leaf: #c9db6a;
+
+  /* Hoa trang trí trên tem và ở cảnh mở thư. Màu hoa cảm xúc thì nằm trong bảng moods. */
+  --flower-yellow: #fdbb2e;
+  --flower-purple: #c6b5f5;
+  --flower-coral: #f0957f;
+  --flower-blue: #8fb6ea;
+  --stamp-pink: #f3b8c6;
+  --stamp-green: #dde3b5;
+  --stamp-blue: #c9ddf5;
+  --stamp-purple: #e3daff;
+  --stamp-yellow: #ffe09a;
 }
 :root[data-scene='toi'] {
-  --letter-sky: #1d2a40;
-  --letter-halo-outer: #24334c;
-  --letter-halo-inner: #2d3e59;
-  --letter-hill-1: #2a4256;
-  --letter-hill-2: #1f3342;
-  --letter-stem: #7fa27b;
+  --journal-back: #16291f;
+  --journal-leaf: #1f382a;
+  --journal-stem: #7fa27b;
+  --under-sheet: #3a4d68;
+  --tape: #fdbb2e;
+
+  --question-back: #2f2852;
+  --question-bubble-1: #3a3263;
+  --question-bubble-2: #272045;
+  --answer-field: #1d2a40;
+
+  --letter-sky: #12333d;
+  --letter-cloud: #1d4853;
+  --letter-halo-outer: #1b4550;
+  --letter-halo-inner: #25545f;
+  --letter-hill-1: #28596a;
+  --letter-hill-2: #1f4754;
+  --letter-hill-3: #183843;
+  --letter-stars: 1;
+  --letter-string: #b9c2cf;
+  --letter-shadow: rgb(0 0 0 / 0.28);
+  --paper-line: #3a4d68;
+  --paper-margin: #a06a5c;
+  --day-border: #fdbb2e;
+}
+
+/* Cảnh thư dùng lại đồi, mây, sao của trang chủ (SceneParts.jsx) nhưng tô bằng màu riêng. */
+.letter-scene {
+  --cloud: var(--letter-cloud);
+  --cloud-opacity: 1;
+  --stars-opacity: var(--letter-stars);
+  --hill-1: var(--letter-hill-1);
+  --hill-2: var(--letter-hill-2);
+  --hill-3: var(--letter-hill-3);
+}
+
+/* Kéo quá mép trang trên iPad thì thấy màu của body, nên body lấy cùng màu với nền đang hiện. */
+body:has(.journal-scene) {
+  background: var(--journal-back);
+}
+body:has(.question-scene) {
+  background: var(--question-back);
+}
+body:has(.letter-scene) {
+  background: var(--letter-sky);
 }
 
 /* 4. Đặt tên màu cho Tailwind, ví dụ --color-card dùng được là bg-card, text-card */
@@ -164,6 +248,7 @@
   --color-on-brand: #23211d;
   --color-brand-hover: #f0a81a;
   --color-brand-press: #e0980c;
+  --color-cream: #fffdf6; /* chữ trên nền xanh lá, giấy trong phong bì */
   --color-avatar: #e3daff;
   --color-highlight: #ffd069; /* thẻ nổi bật */
   --color-danger: #a5301f; /* nút xóa */
@@ -201,6 +286,7 @@
    press-plain   nút viền
    press-danger  nút xóa màu đỏ
    press-soft    nút chỉ có icon, các mục trong menu
+   press-paper   thêm vào cạnh press-soft khi nút là phong bì
    press-strong  thêm vào cạnh press-plain hoặc press-soft khi nền cũ quá giống màu "Mục đang chọn" */
 .press-main,
 .press-dark,
@@ -215,6 +301,9 @@
 }
 .press-strong {
   --press-background: var(--selected-strong);
+}
+.press-paper {
+  --press-background: var(--envelope-press);
 }
 /* Chỉ thiết bị có chuột mới có hover. Nếu không, màn hình cảm ứng sẽ giữ màu sau khi thả tay. */
 @media (hover: hover) {
@@ -314,6 +403,29 @@
   height: 0;
   color: var(--ink-soft);
   pointer-events: none;
+}
+
+/* 10. Gáy sổ ở trang nhật ký: chiều cao là bội số của 60px để vòng cuối không bị cắt đôi.
+   Trình duyệt cũ không có round() thì dùng dòng đầu. */
+.notebook-rings {
+  height: 100%;
+  height: round(down, 100% - 12px, 60px);
+}
+
+/* 11. Giấy viết thư. Mỗi dòng chữ cao đúng 36px, đường kẻ cũng cách nhau 36px nên chữ luôn nằm trên dòng kẻ.
+   "local": nếu ô chữ phải cuộn bên trong thì đường kẻ cuộn theo chữ. */
+.ruled-paper {
+  line-height: 36px;
+  background: repeating-linear-gradient(transparent 0 35px, var(--paper-line) 35px 36px) local;
+}
+.airmail-stripe {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--peg) 0 22px,
+    transparent 22px 40px,
+    var(--mail-blue) 40px 62px,
+    transparent 62px 80px
+  );
 }
 
 /* Tắt mọi chuyển động khi thiết bị bật "Giảm chuyển động" */

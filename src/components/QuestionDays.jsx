@@ -1,10 +1,34 @@
 // Hàng 4 ngày gần nhất ở trang câu hỏi, bấm để chọn ngày.
-import { formatWeekdayName } from '../lib/dates.js'
+// Đã trả lời: cây lá. Trả lời bù được: vòng nét đứt. Hôm nay chưa trả lời: mầm cây.
+import { formatWeekday, formatWeekdayName } from '../lib/dates.js'
+import { Leaf, Sprout } from './Flower.jsx'
+
+// Ngày đang chọn có nền vàng nên hình vẽ dùng màu tối.
+function DayPicture({ status, isSelected }) {
+  const stem = isSelected ? 'var(--paint-stem)' : 'var(--stem)'
+  return (
+    <svg viewBox="-30 -30 60 60" aria-hidden="true" className="size-9 shrink-0 lg:size-10">
+      {status === 'Đã trả lời' && (
+        <g transform="translate(0 28) scale(.78)">
+          <Leaf stem={stem} color={isSelected ? 'var(--paint-stem)' : 'var(--answer-leaf)'} />
+        </g>
+      )}
+      {status === 'Trả lời bù' && (
+        <circle r="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" />
+      )}
+      {status === 'Chưa trả lời' && (
+        <g transform="translate(0 22)">
+          <Sprout color={stem} />
+        </g>
+      )}
+    </svg>
+  )
+}
 
 export default function QuestionDays({ days, today, selected, answers, onChoose }) {
   function getStatus(day) {
     if (answers[day] !== undefined) return 'Đã trả lời'
-    return day === today ? 'Hôm nay' : 'Trả lời bù'
+    return day === today ? 'Chưa trả lời' : 'Trả lời bù'
   }
 
   return (
@@ -15,14 +39,24 @@ export default function QuestionDays({ days, today, selected, answers, onChoose 
           type="button"
           aria-pressed={day === selected}
           onClick={() => onChoose(day)}
-          className={`flex min-h-18 min-w-0 flex-1 flex-col items-center justify-center rounded-[20px] px-1 text-xs font-medium md:flex-row md:justify-start md:gap-3 md:px-4 md:text-left md:text-[13px] ${
+          className={`flex min-h-18 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-2 text-xs whitespace-nowrap lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-0 lg:text-left lg:text-[13px] ${
             day === selected ? 'bg-brand text-on-brand' : 'press-soft bg-card'
           }`}
         >
-          <span className="text-xl font-bold md:text-2xl">{Number(day.slice(8))}</span>
-          <span className="whitespace-nowrap">
-            <span className="hidden md:block">{formatWeekdayName(day)}</span>
-            <span className="font-semibold">{getStatus(day)}</span>
+          <DayPicture status={getStatus(day)} isSelected={day === selected} />
+          <span>
+            <strong className="block text-xs font-bold md:text-[15px]">
+              {day === today ? (
+                'Hôm nay'
+              ) : (
+                <>
+                  <span className="md:hidden">{formatWeekday(day)}</span>
+                  <span className="hidden md:inline">{formatWeekdayName(day)}</span>
+                </>
+              )}
+              , {Number(day.slice(8))}
+            </strong>
+            {getStatus(day)}
           </span>
         </button>
       ))}

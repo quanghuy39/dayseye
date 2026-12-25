@@ -1,4 +1,4 @@
-// Các hình vẽ hoa. Flower, Bud, Leaf là cây có thân, đặt bên trong thẻ <svg>, gốc cây ở điểm (0, 0).
+// Các hình vẽ hoa. Flower, Bud, Leaf, Sprout là cây có thân, đặt bên trong thẻ <svg>, gốc cây ở điểm (0, 0).
 // FlowerIcon là hình chỉ có bông hoa, dùng như một icon.
 
 // Mỗi loài: số cánh và hình một cánh hướng lên trên. Các cánh khác là cánh này xoay đi.
@@ -85,7 +85,7 @@ export function Bud({ color, stem }) {
 }
 
 // Cây lá xanh của ngày không có cảm xúc.
-export function Leaf({ stem }) {
+export function Leaf({ stem, color = 'var(--leaf)' }) {
   return (
     <>
       <path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke={stem} strokeWidth="4" strokeLinecap="round" />
@@ -93,7 +93,20 @@ export function Leaf({ stem }) {
         d="M0 -20C-17 -20 -22 -31 -23 -38C-11 -37 -2 -31 0 -20zM0 -20C17 -20 22 -31 23 -38C11 -37 2 -31 0 -20z
            M0 -38C-15 -38 -20 -49 -21 -56C-9 -55 -2 -49 0 -38zM0 -38C15 -38 20 -49 21 -56C9 -55 2 -49 0 -38z
            M0 -57C-11 -57 -16 -68 -17 -75C-5 -74 -2 -68 0 -57zM0 -57C11 -57 16 -68 17 -75C5 -74 2 -68 0 -57z"
-        fill="#c9db6a"
+        fill={color}
+      />
+    </>
+  )
+}
+
+// Mầm cây của hôm nay khi chưa viết.
+export function Sprout({ color }) {
+  return (
+    <>
+      <path d="M0 0V-24" stroke={color} strokeWidth="4" />
+      <path
+        d="M0 -22C-20 -22 -25 -34 -26 -41C-11 -40 -2 -34 0 -22zM0 -22C20 -22 25 -34 26 -41C11 -40 2 -34 0 -22z"
+        fill={color}
       />
     </>
   )

@@ -68,13 +68,13 @@ function Letter({ id }) {
     }
   }
 
+  const cardClass = 'flex max-w-180 flex-col items-start rounded-3xl bg-card p-5.5 md:p-8'
   const isLocked = kind === 'sealed' && letter.open_date > today
-  const showScene = kind === 'sealed' || kind === 'opened'
 
   return (
     <main className="min-h-dvh pr-[env(safe-area-inset-right)] pl-(--safe-left)">
-      {/* Trên điện thoại, trang đọc thư dùng nền thường như ảnh mẫu. */}
-      {showScene && <LetterScene className={kind === 'opened' ? 'hidden md:block' : ''} />}
+      {/* Chỉ cảnh bóc dấu mới có vầng sáng và hoa. */}
+      <LetterScene opening={kind === 'sealed' && !isLocked} />
 
       <div className="absolute inset-x-4.5 top-[calc(22px+env(safe-area-inset-top))] z-10 flex justify-between md:inset-x-7 md:top-6.5">
         <IconButton label="Quay lại" onClick={() => goBack(navigate, '/thu')} className="bg-card">
@@ -87,42 +87,44 @@ function Letter({ id }) {
         )}
       </div>
 
-      {!showScene && (
-        <div className="flex flex-col items-start px-5.5 pt-[calc(88px+env(safe-area-inset-top))] pb-8 md:px-9">
-          {kind === 'loading' && <p className="text-ink-soft">Đang mở…</p>}
-          {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} />}
+      {kind !== 'sealed' && kind !== 'opened' && (
+        <div className="px-4.5 pt-[calc(88px+env(safe-area-inset-top))] pb-8 md:px-7">
+          {kind === 'loading' && <p>Đang mở…</p>}
+          {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} inCard />}
           {kind === 'missing' && (
-            <>
+            <div className={cardClass}>
               <h1 className="text-[28px] leading-[1.3] font-semibold">Không tìm thấy thư này</h1>
               <p className="mt-1 mb-5 text-ink-soft">Thư đã bị xóa hẳn hoặc đường dẫn không đúng.</p>
               <LeftoverReplies letterId={id} />
               <LinkButton to="/thu" kind="main">
                 Về danh sách thư
               </LinkButton>
-            </>
+            </div>
           )}
           {kind === 'deleted' && (
-            <>
+            <div className={cardClass}>
               <h1 className="text-[28px] leading-[1.3] font-semibold">Thư này đang ở “Đã xóa gần đây”</h1>
               <p className="mt-1 mb-5 text-ink-soft">Khôi phục thư rồi mới xem được.</p>
               <LinkButton to="/da-xoa?phan=thu" kind="main">
                 Mở “Đã xóa gần đây”
               </LinkButton>
-            </>
+            </div>
           )}
         </div>
       )}
 
       {isLocked && (
-        <div className="relative flex min-h-dvh flex-col items-center justify-center gap-3 px-6 pt-22 pb-[25dvh] text-center">
-          <SealIcon className="size-23" />
-          <h1 className={`mt-3 max-w-180 leading-[1.2] font-bold text-balance wrap-anywhere ${getTitleSize(letter.title)}`}>
-            {letter.title}
-          </h1>
-          <p className="font-medium">
-            Viết {formatFullDay(toDay(new Date(letter.created_at)))}, mở {formatFullDay(letter.open_date)}
-          </p>
-          <p className="text-lg font-semibold">Còn {countDays(today, letter.open_date)} ngày nữa mới mở được</p>
+        <div className="flex min-h-dvh items-center justify-center px-4.5 pt-22 pb-[20dvh]">
+          <section className="flex w-full max-w-160 flex-col items-center gap-3 rounded-[32px] bg-card px-6 py-9 text-center md:px-12">
+            <SealIcon className="size-23" />
+            <h1 className={`mt-3 leading-[1.2] font-bold text-balance wrap-anywhere ${getTitleSize(letter.title)}`}>
+              {letter.title}
+            </h1>
+            <p className="font-medium">
+              Viết {formatFullDay(toDay(new Date(letter.created_at)))}, mở {formatFullDay(letter.open_date)}
+            </p>
+            <p className="text-lg font-semibold">Còn {countDays(today, letter.open_date)} ngày nữa mới mở được</p>
+          </section>
         </div>
       )}
       {kind === 'sealed' && !isLocked && (
@@ -140,7 +142,9 @@ function Letter({ id }) {
         <OpenedLetter
           letter={letter}
           content={page.content}
-          onReplySaved={(reply) => setPage((old) => ({ ...old, letter: { ...old.letter, reply, replied_at: new Date().toISOString() } }))}
+          onReplySaved={(reply) =>
+            setPage((old) => ({ ...old, letter: { ...old.letter, reply, replied_at: new Date().toISOString() } }))
+          }
         />
       )}
 
@@ -168,7 +172,7 @@ function LeftoverReplies({ letterId }) {
   return (
     <>
       {copies.map(({ key, fields }) => (
-        <div key={key} className="mb-5 w-full max-w-160 rounded-[20px] bg-card px-5 py-4">
+        <div key={key} className="mb-5 w-full max-w-160 rounded-[20px] border border-line px-5 py-4">
           <p className="font-semibold">Phản hồi chưa lưu, chỉ còn trên máy này</p>
           <p className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap wrap-anywhere">{fields.content}</p>
           <div className="mt-3 flex gap-2.5">

@@ -49,7 +49,7 @@ export default function AnsweredList({ savedCount, today, onEdit }) {
   const hasMore = answers && answers.length < total
 
   return (
-    <aside className="rounded-3xl bg-card px-5.5 pt-5.5 pb-3 md:rounded-[28px] lg:w-70 lg:shrink-0 xl:w-90">
+    <aside className="relative rounded-3xl bg-card px-5.5 pt-5.5 pb-3 md:rounded-[28px]">
       <h2 className="mb-3 text-[17px] font-semibold">Đã trả lời</h2>
       {!answers && !error && <p className="mb-3 text-ink-soft">Đang tải…</p>}
       {answers?.length === 0 && <p className="mb-3 text-ink-soft">Bạn chưa trả lời câu nào.</p>}

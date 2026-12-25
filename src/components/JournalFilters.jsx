@@ -55,7 +55,7 @@ function CategoryChip({ selected, children, ...props }) {
       type="button"
       aria-pressed={selected}
       className={`h-11 max-w-60 shrink-0 truncate rounded-full px-4.5 text-sm font-medium ${
-        selected ? 'bg-ink text-page' : 'press-soft bg-card'
+        selected ? 'bg-brand font-semibold text-on-brand' : 'press-soft bg-card'
       }`}
       {...props}
     >
@@ -81,7 +81,7 @@ export default function JournalFilters({ filters, months, lists, onChange, onAdd
       icon: <FlowerIcon {...item} size={26} />,
     })),
   ]
-  const pillClass = (active) => (active ? 'bg-ink text-page' : 'press-soft bg-card')
+  const pillClass = (active) => (active ? 'bg-brand text-on-brand' : 'press-soft bg-card')
 
   return (
     <div className="mt-4 flex flex-col gap-4">
@@ -122,7 +122,7 @@ export default function JournalFilters({ filters, months, lists, onChange, onAdd
         <button
           type="button"
           onClick={onAddCategory}
-          className="press-plain press-strong flex h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-ink-soft px-4 text-sm font-medium"
+          className="press-soft flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-medium"
         >
           <Icon name="plus" size={16} />
           Thêm loại

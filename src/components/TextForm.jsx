@@ -41,7 +41,7 @@ export default function TextForm({ slot, saved, onSaved, ...props }) {
   )
 }
 
-function Editor({ slot, start, saved, save, justSaved, onSaved, onDiscarded, label, saveLabel, boxClassName }) {
+function Editor({ slot, start, saved, save, justSaved, onSaved, onDiscarded, label, saveLabel }) {
   const { saver, saveState, fields, change, applySaved } = useDraftSaver(slot, start)
   const [known] = useState(saved) // bản đã lưu lúc mở ô này, để biết ở nơi khác có ai vừa sửa không
   const [message, setMessage] = useState('')
@@ -111,7 +111,7 @@ function Editor({ slot, start, saved, save, justSaved, onSaved, onDiscarded, lab
           setMessage('')
           change({ content: event.target.value })
         }}
-        className={`w-full flex-1 resize-none rounded-[18px] px-5 py-4.5 text-[17px] leading-[1.7] ${boxClassName}`}
+        className="min-h-64 w-full flex-1 resize-none rounded-[18px] border border-line bg-(--answer-field) px-5 py-4.5 text-[17px] leading-[1.7]"
       />
       <ErrorText>{message}</ErrorText>
       <div className="flex flex-col gap-2.5 md:flex-row md:items-center">

@@ -8,7 +8,9 @@ import DraftList from '../components/DraftList.jsx'
 import EntryList from '../components/EntryList.jsx'
 import Icon from '../components/Icon.jsx'
 import JournalFilters from '../components/JournalFilters.jsx'
+import JournalScene from '../components/JournalScene.jsx'
 import LoadError from '../components/LoadError.jsx'
+import Notebook from '../components/Notebook.jsx'
 import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { isMonth, listMonths, toDay } from '../lib/dates.js'
@@ -60,13 +62,20 @@ export default function JournalPage() {
 
   if (showDrafts) {
     return (
-      <SimplePage title="Bản nháp" message={`${drafts.length} bản nháp`}>
-        <Link to="/nhat-ky" className="mt-3 inline-flex min-h-11 items-center gap-2 font-medium">
+      <SimplePage
+        title="Bản nháp"
+        message={`${drafts.length} bản nháp`}
+        scene={<JournalScene />}
+        sceneText="text-cream"
+      >
+        <Link to="/nhat-ky" className="mt-2 text-cream inline-flex min-h-11 items-center gap-2 font-medium">
           <Icon name="back" size={18} />
           Về danh sách nhật ký
         </Link>
         {drafts.length === 0 ? (
-          <p className="mt-4">Bạn không có bản nháp nào.</p>
+          <Notebook>
+            <p className="pt-6">Bạn không có bản nháp nào.</p>
+          </Notebook>
         ) : (
           <DraftList drafts={drafts} userId={user.id} onChanged={loadExtras} />
         )}
@@ -84,13 +93,28 @@ export default function JournalPage() {
     </Link>
   )
 
+  const links = (
+    <p className="flex flex-wrap gap-x-5 text-sm">
+      {drafts.length > 0 && (
+        <Link to="/nhat-ky?nhap=1" className="inline-flex min-h-11 items-center underline">
+          {drafts.length} bản nháp
+        </Link>
+      )}
+      <Link to="/da-xoa" className="inline-flex min-h-11 items-center underline">
+        Đã xóa gần đây
+      </Link>
+    </p>
+  )
+
   return (
     <SimplePage
       title="Nhật ký của tôi"
       message={entries ? (isFiltering ? `Tìm thấy ${count} bài` : `${count} bài viết`) : '\u00a0'}
       aside={writeLink('hidden md:inline-flex')}
+      scene={<JournalScene />}
+      sceneText="text-cream"
     >
-      {listsError && !lists && <LoadError message={listsError} onRetry={reloadLists} />}
+      {listsError && !lists && <LoadError message={listsError} onRetry={reloadLists} inCard />}
       {lists && (
         <JournalFilters
           filters={filters}
@@ -100,35 +124,33 @@ export default function JournalPage() {
           onAddCategory={() => setAddingCategory(true)}
         />
       )}
-      <p className="mt-2 flex justify-end gap-5 text-sm">
-        {drafts.length > 0 && (
-          <Link to="/nhat-ky?nhap=1" className="inline-flex min-h-11 items-center underline">
-            {drafts.length} bản nháp
-          </Link>
-        )}
-        <Link to="/da-xoa" className="inline-flex min-h-11 items-center underline">
-          Đã xóa gần đây
-        </Link>
-      </p>
 
       {/* Đang tìm lại thì làm mờ danh sách cũ, không xóa trắng trang. */}
       <div aria-busy={loading} className={loading && entries ? 'opacity-60' : ''}>
-        {entries && <EntryList entries={entries} today={today} listSearch={params.toString()} />}
+        {entries && <EntryList entries={entries} today={today} listSearch={params.toString()} links={links} />}
       </div>
-      {loading && !entries && <p className="mt-6 text-ink-soft">Đang tải…</p>}
-      {error && <LoadError message={error} onRetry={entries ? loadMore : reload} />}
-      {!loading && entries?.length === 0 && isFiltering && (
-        <div className="mt-6 flex flex-col items-start gap-3">
-          <p>Không tìm thấy bài nào. Khi tìm phải gõ đúng dấu.</p>
-          <Button onClick={() => setParams({}, { replace: true })}>Bỏ tìm và lọc</Button>
-        </div>
+      {/* Chưa có bài nào để hiện thì vẫn có một trang sổ, câu báo nằm trong đó. */}
+      {!entries?.length && (
+        <Notebook aside={links}>
+          <div className="flex flex-col items-start gap-3 pb-3">
+            {loading && <p>Đang tải…</p>}
+            {error && <LoadError message={error} onRetry={entries ? loadMore : reload} />}
+            {!loading && entries && isFiltering && (
+              <>
+                <p>Không tìm thấy bài nào. Khi tìm phải gõ đúng dấu.</p>
+                <Button onClick={() => setParams({}, { replace: true })}>Bỏ tìm và lọc</Button>
+              </>
+            )}
+            {!loading && entries && !isFiltering && (
+              <>
+                <p>Bạn chưa có bài nào. Viết bài đầu tiên để bông hoa đầu tiên nở.</p>
+                {writeLink('inline-flex md:hidden')}
+              </>
+            )}
+          </div>
+        </Notebook>
       )}
-      {!loading && entries?.length === 0 && !isFiltering && (
-        <div className="mt-6 flex flex-col items-start gap-3">
-          <p>Bạn chưa có bài nào. Viết bài đầu tiên để bông hoa đầu tiên nở.</p>
-          {writeLink('inline-flex md:hidden')}
-        </div>
-      )}
+      {error && entries?.length > 0 && <LoadError message={error} onRetry={loadMore} inCard />}
       {entries && entries.length < count && !error && (
         <div className="mt-5 text-center">
           <Button onClick={loadMore} disabled={loading}>

@@ -12,6 +12,8 @@ import DraftNotice, { getDraftStatus } from './DraftNotice.jsx'
 import ErrorText from './ErrorText.jsx'
 import Icon from './Icon.jsx'
 import { SealDialog } from './LetterDialogs.jsx'
+import LetterPaper from './LetterPaper.jsx'
+import Mailbox from './Mailbox.jsx'
 import { Notice } from './SaveNotice.jsx'
 
 const QUICK_DAYS = [
@@ -33,6 +35,9 @@ export default function LetterForm({ start, onReopen }) {
 
   const openDay = fields.open_date
   const isPast = openDay && !isAllowedOpenDay(openDay, today)
+
+  // Ngày đang chọn không trùng với ba ngày chọn nhanh.
+  const isOtherDay = openDay && QUICK_DAYS.every(({ months }) => addMonths(today, months) !== openDay)
 
   function edit(newFields) {
     setMessage('')
@@ -84,7 +89,7 @@ export default function LetterForm({ start, onReopen }) {
           <Icon name="back" />
         </IconButton>
         <h1 className="min-w-0 flex-1 text-xl leading-[1.3] font-semibold md:text-2xl">Viết thư cho tương lai</h1>
-        <p aria-live="polite" className="order-last w-full text-sm text-ink-soft empty:hidden xl:order-none xl:w-auto xl:max-w-90">
+        <p aria-live="polite" className="order-last w-full text-sm empty:hidden xl:order-none xl:w-auto xl:max-w-90">
           {status}
         </p>
         {!unknown && (
@@ -116,35 +121,14 @@ export default function LetterForm({ start, onReopen }) {
             }}
           />
         )}
-        <ErrorText>{message}</ErrorText>
+        <ErrorText inCard>{message}</ErrorText>
       </div>
 
       <div className="mt-4 flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row">
-        <section className="flex min-h-100 min-w-0 flex-1 flex-col rounded-3xl bg-card px-5.5 py-5.5 md:px-9.5 md:py-8.5">
-          <label htmlFor="tieu-de-thu" className="text-[13px] text-ink-soft">
-            Tiêu đề thư
-          </label>
-          <input
-            id="tieu-de-thu"
-            maxLength={200}
-            autoComplete="off"
-            value={fields.title}
-            readOnly={unknown || working}
-            onChange={(event) => edit({ title: event.target.value })}
-            className="mt-0.5 mb-4 w-full bg-transparent text-[22px] font-semibold md:text-[26px]"
-          />
-          <textarea
-            aria-label="Nội dung thư"
-            placeholder="Viết cho mình của sau này…"
-            value={fields.content}
-            readOnly={unknown || working}
-            onChange={(event) => edit({ content: event.target.value })}
-            className="w-full flex-1 resize-none bg-transparent text-[17px] leading-[1.8] placeholder:text-ink-soft"
-          />
-        </section>
+        <LetterPaper fields={fields} readOnly={unknown || working} onEdit={edit} />
 
-        <aside className="flex flex-col gap-3.5 md:grid md:grid-cols-2 md:items-start lg:flex lg:w-72.5 lg:shrink-0 lg:items-stretch">
-          <div className="flex flex-col gap-2.5 rounded-[20px] bg-card p-5">
+        <aside className="flex flex-col gap-3.5 md:grid md:grid-cols-2 lg:flex lg:w-72.5 lg:shrink-0">
+          <div className="flex flex-col gap-2.5 rounded-3xl bg-card p-5">
             <h2 className="font-semibold">Ngày mở thư</h2>
             {isPast && !unknown && (
               <p className="text-sm font-medium text-error">Ngày {formatFullDay(openDay)} đã qua, hãy chọn lại.</p>
@@ -159,7 +143,7 @@ export default function LetterForm({ start, onReopen }) {
                   disabled={unknown || working}
                   onClick={() => edit({ open_date: day })}
                   className={`press-plain flex h-11.5 items-center justify-between rounded-[14px] border-[1.5px] px-3.5 text-sm font-medium ${
-                    day === openDay ? 'border-ink bg-soft-highlight' : 'border-line bg-card'
+                    day === openDay ? 'border-(--day-border) bg-soft-highlight' : 'border-line bg-card'
                   }`}
                 >
                   <span>{label}</span>
@@ -167,29 +151,34 @@ export default function LetterForm({ start, onReopen }) {
                 </button>
               )
             })}
-            <p className="mt-1 text-sm font-semibold">Hoặc chọn ngày khác</p>
             <DateButton
               label="Ngày mở thư"
               day={openDay}
-              text={openDay ? formatFullDay(openDay) : 'Chọn ngày'}
+              text={isOtherDay ? formatFullDay(openDay) : 'Chọn ngày khác'}
               min={addDays(today, 1)}
               max="9999-12-31"
               onDay={handleOtherDay}
               disabled={unknown || working}
-              className="h-12.5 rounded-2xl border-line px-4"
+              className={`h-11.5 rounded-[14px] px-3.5 ${
+                isOtherDay ? 'border-(--day-border) bg-soft-highlight' : 'border-dashed border-ink-soft bg-card'
+              }`}
             />
-          </div>
-          <div className="flex flex-col gap-3.5">
-            <p className="flex gap-3 rounded-[20px] bg-note p-5 text-sm">
-              <Icon name="lock" />
+            <p className="mt-1 flex gap-2.5 text-[13px] text-ink-soft">
+              <Icon name="lock" size={18} />
               Sau khi niêm phong, bạn không xem hay sửa được thư cho đến ngày mở. Bạn vẫn có thể xóa thư.
             </p>
+          </div>
+          <div className="flex flex-1 flex-col gap-3.5">
             {!unknown && saver.hasDraft() && (
               <Button onClick={() => setDialog('discard')} disabled={working} className="text-error">
                 <Icon name="trash" size={18} />
                 Bỏ nháp
               </Button>
             )}
+            {/* Hòm thư đứng ở cuối cột, cột gỗ kéo dài xuống hết trang. */}
+            <div className="relative mt-auto hidden h-46 md:block">
+              <Mailbox className="absolute top-0 -bottom-7 left-1/2 w-43 -translate-x-1/2" />
+            </div>
           </div>
         </aside>
       </div>

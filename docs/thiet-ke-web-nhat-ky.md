@@ -1,8 +1,9 @@
 # Thiết kế web nhật ký
 
-Phiên bản 7, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây".
+Phiên bản 8, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
+Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -113,7 +114,8 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 - Lấy giờ bằng `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'`. Người dùng ở nước khác vẫn thấy cảnh theo giờ Hà Nội.
 - Kiểm tra lại mỗi phút, tự đổi cảnh khi đang mở trang. Không đổi trang và không làm mất chữ đang gõ.
-- Khung tối áp dụng nền tối cho toàn bộ web. Ba khung còn lại chỉ đổi cảnh ở trang chủ, các trang khác giữ nền sáng.
+- Khung tối áp dụng nền tối cho toàn bộ web. Ba khung còn lại chỉ đổi cảnh ở trang chủ, các trang khác dùng bản ban ngày.
+- Nhật ký, Câu hỏi, Thư, Lịch viết có nền vẽ riêng, mỗi trang 2 bản: ban ngày và tối (mục 4).
 
 ### 2.8 Cảm xúc của tôi
 
@@ -199,6 +201,21 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Trưa | `#FFD069` | `#F58A1F` | `#D2D480` `#A9B84A` `#6E8430` `#4C6122` |
 | Hoàng hôn | `#F6A868` | `#FFE3A3` | `#D98A5B` `#A9643F` `#6E4634` `#472F2A` |
 | Tối | `#1D2A40` | `#FBEFC9` | `#35506A` `#2A4256` `#1F3342` `#15242F` |
+
+**Nền riêng của từng trang**
+
+| Trang | Ý tưởng | Nền ngày | Nền tối | Mẫu |
+|---|---|---|---|---|
+| Danh sách nhật ký | Sổ gáy xoắn, mỗi bài dán hoa ép theo cảm xúc | `#3F6826`, lá `#4D7A31` | `#16291F`, lá `#1F382A` | D1, E1 |
+| Câu hỏi mỗi ngày | Bông hoa lớn hỏi chuyện, câu hỏi trong bong bóng thoại | `#C6B5F5`, bong bóng `#D3C6F8` `#BBA8F0` | `#2F2852`, bong bóng `#3A3263` `#272045` | D2, E2 |
+| Thư (danh sách, viết, mở, đọc) | Thư kẹp trên dây phơi, hòm thư mặt cười, giấy kẻ dòng | `#9CC3F5`, đồi như cảnh Sáng | `#12333D`, đồi `#28596A` `#1F4754` `#183843` | F1–F3, G1–G3 |
+| Lịch viết | Vườn sau hàng rào, chuỗi ngày trong mặt trời | `#F3B8C6`, đồi như cảnh Sáng | `#3A2A4A`, đồi như cảnh Tối | D3, E3 |
+
+- Hình trang trí nằm yên phía sau, không cuộn theo nội dung, không bấm được. Chữ luôn nằm trên thẻ, giấy, hoặc chỗ nền đủ tương phản.
+- Hoa ép không có khi bài không chọn cảm xúc. Ngày đã trả lời câu hỏi dùng cây lá, không dùng hoa.
+- Thư: mỗi dây tối đa 3 thư, hết thì thêm dây bên dưới. Trên điện thoại mỗi hàng một thư, không nghiêng.
+- Điện thoại giữ màu nền, bớt hình trang trí.
+- Trang viết và đọc nhật ký, Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
 
 **Cảm xúc mặc định**
 

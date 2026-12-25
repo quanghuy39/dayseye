@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 4 đã xong và đã lên web thật
+- Giai đoạn hiện tại: 4 đã xong, đã thêm phần bổ sung "nền mới cho Nhật ký, Câu hỏi, Thư"
 - Việc tiếp theo: giai đoạn 5, khi người dùng giao
-- Đang chờ người dùng: dán lại `Code.gs` vào Apps Script (`docs/huong-dan-sao-luu.md`, mục 1, phần "Dán lại khi Code.gs có bản mới"); thử giai đoạn 3 và 4 trên iPad và điện thoại thật
+- Đang chờ người dùng: thử giai đoạn 3, 4 và nền mới trên iPad và điện thoại thật
 
 ## Các giai đoạn
 
@@ -68,7 +68,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Database chặn tạo lại nháp thư có id của thư đã niêm phong | Cửa sổ khác còn mở không để lại một nháp chép y lá thư kín |
 | 25/12/2026 | Mở thư: lấy nội dung trước, rồi mới ghi giờ mở. Hết cảnh thì bấm "Đọc thư" | Không có lúc thư đã mở mà không hiện được chữ |
 | 25/12/2026 | Nháp quá hạn có thêm nút "Bỏ nháp" ngoài "Chép" và "Chuyển thành bài nhật ký" | Không có nút này thì nháp nằm mãi trên trang |
-| 25/12/2026 | Thẻ thư đang niêm phong trên điện thoại là một hàng, từ 768px là hình phong bì. Tiêu đề trên 70 ký tự thì chữ nhỏ hơn ở trang mở thư | Theo ảnh mẫu, và đủ chỗ cho tiêu đề 200 ký tự |
+| 25/12/2026 | Thẻ thư đang niêm phong trên điện thoại là một hàng, từ 768px là hình phong bì (đã thay bằng phong bì kẹp dây ở mọi cỡ, thiết kế phiên bản 8). Tiêu đề trên 70 ký tự thì chữ nhỏ hơn ở trang mở thư | Theo ảnh mẫu, và đủ chỗ cho tiêu đề 200 ký tự |
+| 25/12/2026 | Duyệt bản thiết kế phiên bản 8: nền riêng cho Nhật ký, Câu hỏi, Thư (mục 2.7 và mục 4). Lịch viết để giai đoạn 5 | Người dùng duyệt |
+| 25/12/2026 | Đồi thứ ba (xanh đậm) và hoa chỉ có ở cảnh mở thư, các trang thư khác có hai đồi | Chữ cuộn qua quả đồi đó chỉ đạt khoảng 4:1, dưới mức 4,5:1 |
+| 25/12/2026 | Hòm thư ở trang danh sách cuộn cùng trang, nền trời và đồi đứng yên | Bong bóng vàng chỉ vào hòm thư nên hai thứ phải đi cùng nhau |
+| 25/12/2026 | Tiêu đề thư trên 70 ký tự thì phong bì ở cảnh mở cũng nhỏ hơn | Để lá thư trượt lên không che tiêu đề |
+| 25/12/2026 | Giấy viết thư tự dài ra theo chữ, ô nhập không cuộn bên trong | Chữ và dòng kẻ luôn khớp nhau, kể cả trên Safari |
 
 ## Kiểm tra phân quyền
 
@@ -80,7 +85,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Vấn đề còn mở
 
-- Apps Script người dùng đã cài và chạy thử thành công, nhưng đang là bản `Code.gs` cũ. Cho tới khi dán bản mới, sao lưu hằng đêm vẫn chạy nhưng thiếu bảng `drafts` (chỉ thiếu nháp).
+- Người dùng báo ngày 25/12/2026 đã dán lại `Code.gs` bản mới vào Apps Script, nên sao lưu hằng đêm có cả bảng `drafts`. Claude chưa tự kiểm tra được file trên Drive.
 - Chỗ còn có thể mất chữ ở câu trả lời, thư, phản hồi: trình duyệt chặn lưu trên máy và mất mạng mà vẫn chuyển trang; người dùng tự chọn bỏ một bản, bỏ nháp, hoặc vẫn đăng xuất; xóa bớt chữ rồi dừng quá 2 giây thì bản ngắn ghi đè nháp, vì nháp không có bản cũ; sửa câu trả lời, phản hồi là ghi đè.
 - Giai đoạn 5: khu vườn, lịch, chuỗi ngày, thông báo, tải về máy đều phải bỏ qua bài và thư có `deleted_at`. Ô chọn ngày mở thư đang dùng lịch của trình duyệt, xem lại ở giai đoạn này.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
@@ -106,6 +111,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Bổ sung sau giai đoạn 4, nền mới cho Nhật ký, Câu hỏi, Thư
+
+- Đã làm: nền lá và trang sổ gáy xoắn cho Nhật ký; nền bong bóng và hoa đang hỏi cho Câu hỏi; trời, đồi, dây phơi, hòm thư, giấy kẻ dòng và cảnh mở thư mới. Không đổi logic trong `src/lib/`, không thêm migration, không thêm thư viện.
+- File chính: `src/index.css` (mọi màu mới); `src/components/JournalScene.jsx`, `QuestionScene.jsx`, `LetterScene.jsx` (ba nền), `SceneParts.jsx` (đồi, mây, sao dùng chung với trang chủ), `Notebook.jsx`, `PressedFlower.jsx`, `AskingFlower.jsx`, `SpeechBubble.jsx`, `SealedLetters.jsx`, `DueLetters.jsx`, `Mailbox.jsx`, `Stamp.jsx`, `LetterPaper.jsx`; `src/lib/pickById.js`.
+- Đã kiểm tra trên Docker: ảnh 13 trang và tình huống ở 5 cỡ, hai bản; tương phản thấp nhất 4,98:1; không mất chữ ở 3 ô (qua 18:30, đóng tab, tải lại, mất mạng); các nút giai đoạn 4 chưa bấm thử; phím Tab; cuộn 40 bài và 10 thư 60 khung/giây; dòng kẻ trên Chromium và WebKit; 48 cặp ảnh các trang không được đổi khớp bản cũ. 66 test, build.
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật. Bàn phím ảo mới giả lập.
 
 ### 25/12/2026: Giai đoạn 4
 
