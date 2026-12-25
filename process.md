@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) và phần 3 (nền tương tác, kiểm tra mục 9) đã lên web thật
-- Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`, sửa vệt mờ ở cờ hòm thư. Chưa làm trước khi người dùng thử xong trên thiết bị thật
-- Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (hai dòng còn trống ở mục 9 của bản thiết kế)
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) và phần 3 (nền tương tác, kiểm tra mục 9) đã lên web thật. Phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã commit trên máy, chờ người dùng đồng ý mới push
+- Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`. Chưa làm trước khi người dùng thử xong trên thiết bị thật
+- Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (ba dòng còn trống ở mục 9 của bản thiết kế)
 
 ## Các giai đoạn
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3 xong, còn dọn dẹp và thử trên thiết bị thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3 xong, phần 4 chờ push, còn dọn dẹp và thử trên thiết bị thật | |
 
 ## Đường dẫn
 
@@ -89,6 +89,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Bấm Enter vào một ngày ở Lịch viết cũng chờ 0,6 giây rồi mới mở hộp | Giống khi chạm |
 | 25/12/2026 | Mầm mở bằng Ctrl, Shift, Alt hoặc nút chuột giữa thì để trình duyệt tự mở, không chờ hiệu ứng | Mở tab mới vẫn như đường dẫn bình thường |
 | 25/12/2026 | Thư kẹp trên dây chỉ đung đưa từ 768px. Hoa trong hộp "vừa nở" sau khi viết không tương tác | Điện thoại không có chuột, hộp "vừa nở" đã có chuyển động riêng |
+| 25/12/2026 | Duyệt bản thiết kế phiên bản 11: kéo hình ở nền, hòm thư mở cửa, bỏ chú thích ở Lịch viết | Người dùng duyệt |
+| 25/12/2026 | Hoa của từng ngày giữ con trỏ bàn tay bấm, chỉ hình trong nền có bàn tay nắm | Theo bản thử. Bấm để mở hộp là việc chính của hoa này |
+| 25/12/2026 | Vệt gió nằm trong nền. Cục mây buổi tối ở Lịch viết màu tím `#7a6590` | Không che chữ, hợp với nền tím |
+| 25/12/2026 | Kéo bị ngắt giữa chừng thì hoa về ngay, mây và mặt trời từ từ về | Hoa là bản sao nên phải dọn ngay, mây và mặt trời thì không có gì để sót |
+| 25/12/2026 | Hoa đang bay về mà kéo lại thì không kéo được, thả ra cũng không mở hộp | Người dùng đang kéo, không phải bấm |
+| 25/12/2026 | Trang viết thư hỏi riêng số thư. Mất mạng đúng lúc đó thì cửa hòm không mở cho tới khi mở lại trang | Không báo sai là trống |
+| 25/12/2026 | Ô ngày ở Lịch viết trên laptop, iPad ngang cao thêm tối đa 10px mỗi ô | Bù chỗ của chú thích vừa bỏ |
 
 ## Kiểm tra phân quyền
 
@@ -106,7 +113,6 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
 - Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
 
-- Chrome để lại một vệt rất mờ, rộng 1 điểm ảnh, ở cán cờ hòm thư sau khi phất cờ, vẽ lại trang thì hết. WebKit không có. Người dùng chọn để lại bước dọn dẹp.
 - Đang gõ mà chạm ra nền thì hình đứng yên, chữ còn đủ, nhưng trình duyệt đưa con trỏ ra khỏi ô, giống bản trước phần 3. Trên máy thật bàn phím ảo có thể đóng theo, trong khi mục 9 ghi "không đóng bàn phím ảo". Chờ người dùng thử rồi quyết định sửa câu trong mục 9 hay sửa code.
 
 - Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
@@ -127,6 +133,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 5, phần 4
+
+- Đã làm: nâng cấp nền tương tác theo bản thiết kế phiên bản 11: mây nhún và bung cục nhỏ, tia nắng, trăng bị che dần, lá rụng, hòm thư mở cửa có số thư, kéo hoa, mây, mặt trời, trăng, lá; bỏ chú thích ở Lịch viết; hết vệt mờ ở cờ hòm thư. Không có migration, không thêm thư viện, không sửa các file tự lưu và trang viết nhật ký.
+- File chính: `src/lib/sceneDrag.js` (mới, lo việc kéo), `src/lib/scenePlay.js` (nghe chuột và ngón tay), mục 12 của `src/index.css`, `src/components/Mailbox.jsx`, `SceneParts.jsx`, `StreakSun.jsx`; `countLetters` trong `src/lib/letters.js`.
+- Đã kiểm tra trên Docker bằng Chromium và WebKit: chạm và kéo từng hình ở 6 trang, 5 cỡ, hai bản, xem từng ảnh; kéo hoa của ngày không đổi database; 8 kiểu bị ngắt khi đang kéo; kéo 30 lần liên tục; hòm thư 0, 1, 5, 8 thư, có thư đã xóa, đang tải, mất mạng; đang gõ mà chạm hoặc kéo; giảm chuyển động, phím Tab, Enter; vùng bấm của các nút và ảnh 18 trang so với bản cũ. 93 test, build.
+- Tốc độ: kéo và cuộn 40 bài khoảng 60 hình/giây. Cuộn 10 thư trên máy thử là 55, bằng bản trước.
+- Lỗi đã sửa khi kiểm tra: kéo lá ngang ô tìm kiếm thì Safari đưa con trỏ vào ô; kéo lại hoa đang bay về thì hộp của ngày mở ra; kéo lá bị giật.
+- WebKit không giả lập được cuộn bằng ngón tay, nên "vuốt thì cuộn, giữ thì kéo" mới thử thật trên Chromium.
+- Còn lại: push khi người dùng đồng ý, rồi kiểm tra link thật. Chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 3
 

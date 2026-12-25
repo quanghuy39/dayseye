@@ -1,5 +1,5 @@
 // Đồi, mây và sao, dùng chung cho cảnh trang chủ (GardenScene) và cảnh thư (LetterScene).
-// Màu lấy từ --hill-1..4, --cloud, --cloud-opacity, --stars-opacity, --raindrop trong index.css.
+// Màu lấy từ --hill-1..4, --cloud, --cloud-opacity, --stars-opacity trong index.css.
 // data-play: hình phản ứng khi chạm, xem src/lib/scenePlay.js. Lớp extra là phần chỉ hiện ra lúc đó.
 
 // Mỗi đường là một quả đồi, xếp từ xa đến gần.
@@ -76,28 +76,49 @@ export function Stars({ stars = STARS }) {
   )
 }
 
-// Giọt mưa rơi từ đáy mây: [vị trí ngang, chờ bao nhiêu giây rồi mới rơi].
-const DROPS = [
-  [12, 0.35],
-  [30, 0.75],
-  [48, 0.5],
-  [66, 0.95],
-  [84, 0.6],
+// Các cục mây nhỏ tỏa ra khi chạm: [bay ngang, bay dọc, độ lớn, chờ bao nhiêu giây, có phải màu kẹo bông không].
+const PUFFS = [
+  [-104, -2, 0.62, 0, false],
+  [-62, -40, 0.4, 0.18, true],
+  [-34, -76, 0.66, 0.06, false],
+  [20, -62, 0.42, 0.26, true],
+  [58, -66, 0.56, 0.1, false],
+  [84, -22, 0.4, 0.32, false],
+  [110, 14, 0.6, 0.04, true],
+  [62, 48, 0.5, 0.22, false],
+  [22, 72, 0.42, 0.14, false],
+  [-18, 54, 0.62, 0.08, true],
+  [-78, 42, 0.5, 0.28, false],
 ]
 
-// className đặt vị trí và chiều rộng của đám mây.
+function Puff({ x, y, scale, delay, isCandy }) {
+  // Chia cho scale vì đường bay nằm bên trong hình đã thu nhỏ.
+  const style = { '--fly-x': `${x / scale}px`, '--fly-y': `${y / scale}px`, animationDelay: `${delay}s` }
+  return (
+    <g transform={`translate(50 20) scale(${scale})`}>
+      <g className="puff extra" style={style} fill={isCandy ? 'var(--candy)' : 'var(--puff, var(--cloud))'}>
+        {/* Viền mờ cho cục mây trông mềm. */}
+        <g opacity=".4">
+          <circle cx="-9" cy="3" r="13" />
+          <circle cx="9" cy="4" r="13" />
+          <circle cy="-6" r="14" />
+        </g>
+        <circle cx="-9" cy="3" r="9" />
+        <circle cx="9" cy="4" r="9" />
+        <circle cy="-6" r="10" />
+        <circle cy="6" r="9" />
+      </g>
+    </g>
+  )
+}
+
+// className đặt vị trí và chiều rộng của đám mây. Kéo mây thì sceneDrag.js dịch thẻ <g data-play>.
 export function Cloud({ className }) {
   return (
     <svg viewBox="-15 -20 132 71" className={`absolute overflow-visible opacity-(--cloud-opacity) ${className}`}>
       <g data-play="cloud">
-        {DROPS.map(([x, delay]) => (
-          <path
-            key={x}
-            className="raindrop extra"
-            style={{ animationDelay: `${delay}s` }}
-            d={`M${x} 46q5 8 0 11q-5 -3 0 -11z`}
-            fill="var(--raindrop)"
-          />
+        {PUFFS.map(([x, y, scale, delay, isCandy]) => (
+          <Puff key={x} x={x} y={y} scale={scale} delay={delay} isCandy={isCandy} />
         ))}
         <g className="cloud-body">
           <path d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" fill="var(--cloud)" />

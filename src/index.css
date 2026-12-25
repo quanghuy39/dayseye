@@ -209,6 +209,7 @@
   --letter-cloud: #ebf1f8;
   --letter-halo-outer: #c4dcfa;
   --letter-halo-inner: #d9e8fc;
+  --letter-puff: #ebf1f8; /* cục mây nhỏ khi chạm, buổi tối sáng hơn mây để thấy rõ */
   --letter-hill-1: #cfe09a;
   --letter-hill-2: #9fbe5a;
   --letter-hill-3: #5f8a35;
@@ -235,10 +236,12 @@
   --peg-dark: #d9745d;
   --mail-blue: #8fb6ea; /* sọc xanh ở đầu giấy viết thư */
   --mail-face: #fff6dd;
+  --mail-inside: #4a2a24;
   --reply-tag: #dde3b5; /* nhãn "Đã phản hồi" */
   --star: #fbefc9;
-  --raindrop: #4f8fc4; /* giọt mưa khi chạm vào mây */
-  --letter-raindrop: #fffdf6;
+  --candy: #fbdde6; /* cục mây màu kẹo bông */
+  --wind: #fffdf6; /* vệt gió khi kéo mây */
+  --moon-shade: #8f86a8; /* bóng lướt qua mặt trăng */
   --leaf: #c9db6a;
   --plant-stem: #2c3d12; /* thân cây trong các hộp thoại và ô hôm nay của Lịch viết */
   --mood-track: #f6f0dd; /* nền của thanh đếm cảm xúc */
@@ -274,7 +277,8 @@
   --letter-hill-2: #1f4754;
   --letter-hill-3: #183843;
   --letter-stars: 1;
-  --letter-raindrop: #9cc3f5;
+  --letter-puff: #3f7482;
+  --candy: #7f86bd;
   --letter-string: #b9c2cf;
   --letter-shadow: rgb(0 0 0 / 0.28);
   --paper-line: #3a4d68;
@@ -289,7 +293,7 @@
   --cloud: var(--letter-cloud);
   --cloud-opacity: 1;
   --stars-opacity: var(--letter-stars);
-  --raindrop: var(--letter-raindrop);
+  --puff: var(--letter-puff);
   --hill-1: var(--letter-hill-1);
   --hill-2: var(--letter-hill-2);
   --hill-3: var(--letter-hill-3);
@@ -321,6 +325,7 @@
   --halo-outer: #49375b;
   --halo-inner: #58446b;
   --cloud: #58446b;
+  --puff: #7a6590;
   --hill-1: #35506a;
   --hill-2: #2a4256;
   --hill-3: #1f3342;
@@ -584,7 +589,7 @@ body:has(.calendar-scene) {
    Các lớp nhận chuyển động là thẻ <g> không có màu riêng, nên đặt transition ở đây không làm mất
    việc đổi màu từ từ ở mục 7. Đổi thời gian thì đổi cả trong scenePlay.js. */
 
-/* Giọt mưa, cánh rơi, vòng sáng, sao băng: bình thường không thấy và không chạm được. */
+/* Mây nhỏ, cánh rơi, tia nắng, sao băng: bình thường không thấy và không chạm được. */
 .extra {
   opacity: 0;
   pointer-events: none;
@@ -599,17 +604,18 @@ body:has(.calendar-scene) {
   display: none;
 }
 /* Phóng to, thu nhỏ quanh giữa hình, không phải quanh điểm (0, 0). */
-.raindrop,
+.puff,
 .sun-ring,
 .sun-ball,
+.sun-rays,
+.moon-dust,
 .falling-petal,
-.mail-eyes,
 .sunken-bubble {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-/* Mây: phồng, mưa, trôi sang rồi về */
+/* Mây: nhún mềm, các cục mây nhỏ tỏa ra xung quanh, lơ lửng rồi tan */
 .cloud-body {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -619,41 +625,81 @@ body:has(.calendar-scene) {
   transform: scale(1.05);
 }
 [data-play='cloud'][data-playing] .cloud-body {
-  animation: puff 2.8s ease-in-out;
+  animation: squish 1.5s ease-in-out;
 }
-@keyframes puff {
-  12% {
-    transform: scale(1.14, 1.1);
+@keyframes squish {
+  14% {
+    transform: scale(1.1, 0.86);
   }
-  22% {
-    transform: scale(1.08, 1.12);
+  32% {
+    transform: scale(0.94, 1.1);
   }
   50% {
-    transform: translateX(0) scale(1.04);
+    transform: scale(1.05, 0.95);
   }
-  72% {
-    transform: translateX(12px);
+  70% {
+    transform: scale(0.98, 1.03);
   }
 }
-[data-play='cloud'][data-playing] .raindrop {
-  animation: rain 1s ease-in both;
+[data-play='cloud'][data-playing] .puff {
+  animation: float 3.6s cubic-bezier(0.2, 0.6, 0.4, 1) both;
 }
-@keyframes rain {
+@keyframes float {
   0% {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translate(0, 0) scale(0.25);
   }
-  20%,
-  75% {
+  16% {
     opacity: 1;
+    transform: translate(calc(var(--fly-x) * 0.5), calc(var(--fly-y) * 0.5)) scale(0.9) rotate(-6deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--fly-x) * 0.82), calc(var(--fly-y) * 0.82 - 5px)) scale(1.05) rotate(7deg);
+  }
+  68% {
+    opacity: 0.85;
+    transform: translate(calc(var(--fly-x) * 0.95), calc(var(--fly-y) * 0.95 + 4px)) scale(1) rotate(-5deg);
   }
   100% {
     opacity: 0;
-    transform: translateY(74px);
+    transform: translate(calc(var(--fly-x) * 1.12), calc(var(--fly-y) * 1.12 - 9px)) scale(1.2) rotate(6deg);
+  }
+}
+/* Vệt gió khi kéo mây, do sceneDrag.js tạo ra. */
+.wind {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.wind path {
+  fill: none;
+  stroke: var(--wind);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 60 200;
+  animation: blow 1s ease-out both;
+}
+@keyframes blow {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 60;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -150;
   }
 }
 
-/* Mặt trời, trăng: vòng sáng lan ra. Bong bóng chìm phồng cùng kiểu. */
+/* Mặt trời, trăng: vòng sáng lan ra. Ban ngày có tia nắng, buổi tối có bóng lướt qua và bụi sao.
+   Bong bóng chìm phồng cùng kiểu. */
 [data-play='sun'][data-playing] .sun-ball {
   animation: beat 1.8s ease-out;
 }
@@ -680,6 +726,60 @@ body:has(.calendar-scene) {
     opacity: 0;
     transform: scale(1.25);
   }
+}
+[data-play='sun'][data-playing] .sun-rays {
+  animation: rays 2s ease-out both;
+}
+@keyframes rays {
+  0% {
+    opacity: 0;
+    transform: scale(0.7) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.04) rotate(18deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(48deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.8) rotate(70deg);
+  }
+}
+[data-play='sun'][data-playing] .moon-shade {
+  animation: shade 2.2s ease-in-out both;
+}
+@keyframes shade {
+  from {
+    opacity: 0.5;
+    transform: translateX(-230px);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(230px);
+  }
+}
+[data-play='sun'][data-playing] .moon-dust {
+  animation: dust 1.8s ease-out both;
+}
+@keyframes dust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x), var(--fly-y)) scale(1.3) rotate(90deg);
+  }
+}
+:root[data-scene='toi'] .sun-rays,
+:root:not([data-scene='toi']) :is(.moon-shade, .moon-dust) {
+  display: none;
 }
 
 /* Sao nhấp nháy, sao băng */
@@ -750,9 +850,23 @@ body:has(.calendar-scene) {
     transform: rotate(6deg);
   }
 }
-/* Hoa ở dưới đám mây đang mưa. Chờ nửa giây cho giọt mưa rơi tới. */
-.stalk[data-wet] {
-  animation: shake 1.3s ease-in-out 0.5s;
+/* Hoa ở dưới đám mây vừa chạm. Chờ cho các cục mây nhỏ tỏa ra. */
+.stalk[data-breeze] {
+  animation: shake 1.3s ease-in-out 0.9s;
+}
+/* Hoa nghiêng về phía mặt trời, hoặc ngả theo gió khi kéo mây. */
+.stalk[data-lean='sun'] {
+  animation: turn 1.9s ease-in-out;
+}
+@keyframes turn {
+  35%,
+  60% {
+    transform: rotate(var(--lean));
+  }
+}
+.stalk[data-lean='wind'] {
+  transform: rotate(var(--lean));
+  transition: transform 0.5s;
 }
 [data-play='flower'][data-playing] .stalk,
 .day-button[data-playing] .stalk {
@@ -851,9 +965,10 @@ body:has(.calendar-scene) {
   }
 }
 
-/* Hòm thư phất cờ, chớp mắt. Cờ xoay quanh chân cán cờ. */
+/* Hòm thư: phất cờ, cửa mở xuống, thư ló ra, hiện nhãn số thư. Cờ xoay quanh chân cán cờ. */
 .mail-flag {
   transform-origin: 100.5px -40px;
+  will-change: transform; /* vẽ cờ ở lớp riêng, nếu không Chrome để lại một vệt mờ ở cán cờ sau khi phất */
   transition: transform 0.3s;
 }
 [data-play='mailbox'][data-hover] .mail-flag {
@@ -876,33 +991,121 @@ body:has(.calendar-scene) {
     transform: rotate(-6deg);
   }
 }
-[data-play='mailbox'][data-playing] .mail-eyes {
-  animation: blink 1.6s;
+/* data-ready: đã biết số thư. Đang mở mà mất số thư thì cửa tự đóng. */
+.mail-door {
+  transform-origin: 0 48px;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.3, 1.4);
 }
-@keyframes blink {
+[data-open][data-ready] .mail-door {
+  transform: scaleY(-0.36);
+}
+.mail-look {
+  transition: opacity 0.15s 0.1s;
+}
+[data-open][data-ready] .mail-look {
+  opacity: 0;
+}
+.mail {
+  transform: translateY(60px);
+  transition: transform 0.45s cubic-bezier(0.3, 0, 0.3, 1.5);
+}
+[data-open][data-ready] .mail {
+  transform: none;
+  transition-delay: calc(0.25s + var(--order) * 0.09s);
+}
+.mail-tag {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+[data-open][data-ready] .mail-tag {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+/* Lá chìm ở trang nhật ký: ngả theo chuột (--bend), chạm thì rụng và mọc lá mới */
+.sunken-leaf {
+  transform: rotate(var(--bend, 0deg));
+  transition: transform 0.5s ease-out;
+}
+[data-play='leaf'][data-playing] .sunken-leaf {
+  animation: regrow 2.6s ease-out;
+}
+@keyframes regrow {
   0%,
-  12%,
-  24%,
-  44%,
-  56%,
-  100% {
-    transform: none;
+  45% {
+    transform: scale(0);
   }
-  18%,
+  80% {
+    transform: scale(1.08);
+  }
+}
+.falling-leaf {
+  position: fixed;
+  z-index: 20;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  animation: flutter 2.2s ease-in both;
+}
+@keyframes flutter {
+  25% {
+    transform: translate(46px, 50px) rotate(24deg);
+  }
   50% {
-    transform: scaleY(0.1);
+    transform: translate(-30px, 130px) rotate(-26deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(34px, 220px) rotate(20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-10px, 320px) rotate(-14deg);
   }
 }
 
-/* Lá chìm ở trang nhật ký */
-.sunken-leaf {
-  transition: transform 0.7s ease-out;
+/* Kéo hình, xem src/lib/sceneDrag.js. Hoa bay theo tay là một bản sao, hoa thật tạm ẩn (data-away). */
+.flying-flower {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.22));
 }
-[data-play='leaf'][data-hover] .sunken-leaf {
-  transform: rotate(7deg);
+.flying-flower .happy-face {
+  display: inline;
 }
-[data-play='leaf'][data-playing] .sunken-leaf {
-  animation: shake 1.6s ease-in-out;
+.flying-flower .usual-face {
+  display: none;
+}
+[data-away] {
+  visibility: hidden;
+}
+/* Giữ lâu vào mầm cây (là đường dẫn) thì iPad không hiện khung xem trước. */
+.day-button {
+  -webkit-touch-callout: none;
+}
+/* Đang giữ hoặc kéo thì không chọn chữ. */
+:root[data-holding] * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root[data-grab] * {
+  cursor: grab;
+}
+:root[data-dragging] * {
+  cursor: grabbing !important;
+}
+/* Safari tự đưa con trỏ vào ô chữ khi chuột kéo ngang qua. */
+:root[data-dragging] :is(input, textarea) {
+  pointer-events: none;
 }
 
 /* Thư trên dây đung đưa một lần. Trên điện thoại thư không nghiêng nên không có. */

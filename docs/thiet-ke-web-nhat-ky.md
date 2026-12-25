@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 10, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn.
+Phiên bản 11, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -236,31 +236,35 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 - Hình trang trí nằm phía sau, không cuộn theo nội dung (trừ hòm thư). Chạm hoặc di chuột thì phản ứng, xem "Nền tương tác". Chữ luôn nằm trên thẻ, giấy, hoặc chỗ nền đủ tương phản.
 - Hoa ép không có khi bài không chọn cảm xúc. Ngày đã trả lời câu hỏi dùng cây lá, không dùng hoa.
 - Thư: mỗi dây tối đa 3 thư, hết thì thêm dây bên dưới. Trên điện thoại mỗi hàng một thư, không nghiêng.
-- Điện thoại giữ màu nền, bớt hình trang trí. Lịch viết trên điện thoại và iPad dọc: mặt trời nhỏ hơn, ở góc phải trên hàng rào; số liệu và cảm xúc nằm dưới lịch.
+- Điện thoại giữ màu nền, bớt hình trang trí. Lịch viết trên điện thoại và iPad dọc: mặt trời nhỏ hơn, ở góc phải trên hàng rào; số liệu và cảm xúc nằm dưới lịch. Dưới lịch không có dòng chú thích hoa, nụ, cây lá, vì hộp của ngày đã giải thích.
 - Trang viết và đọc nhật ký, Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
 
 **Nền tương tác**
 
-| Hình | Di chuột | Chạm hoặc bấm |
+| Hình | Chạm | Giữ và kéo |
 |---|---|---|
-| Mây | Phồng rất nhẹ | Phồng, rơi vài giọt mưa, trôi sang rồi về. Hoa ở phía dưới rung theo |
-| Mặt trời, trăng | Không | Hai vòng sáng lan ra |
-| Sao | To hơn một chút | Nhấp nháy. Cứ 3 lần chạm sao thì có một sao băng |
-| Hoa trang trí | Nghiêng nhẹ | Lắc, nhắm mắt cười, rơi vài cánh |
-| Bông hoa hỏi chuyện | Nghiêng nhẹ | Gật đầu hai lần, nhắm mắt cười |
-| Hòm thư | Cờ nhích nhẹ | Phất cờ, chớp mắt, há miệng cười |
-| Lá chìm (Nhật ký) | Khẽ lay | Lay mạnh hơn |
-| Bong bóng chìm (Câu hỏi) | Không | Phồng nhẹ |
-| Thư kẹp trên dây | Đung đưa một lần rồi dừng | Mở hộp số ngày còn lại như cũ |
-| Hoa của từng ngày (khu vườn, Lịch viết) | Nghiêng nhẹ | Lắc, nhắm mắt cười, rơi cánh. Nụ thì phồng, cây lá thì lắc, mầm thì nhún. Sau 0,6 giây mới mở hộp của ngày |
+| Mây | Nhún mềm, 11 cục mây nhỏ như kẹo bông tỏa ra xung quanh, bay lơ lửng khoảng 4 giây rồi tan. Vài cục màu hồng nhạt (bản tối: tím nhạt). Không có gì rơi xuống. Hoa ở phía dưới rung nhẹ | Có vệt gió, mây trôi chậm theo tay, các mây khác nhích nhẹ, hoa ngả theo gió. Thả ra thì trôi thêm một chút rồi từ từ về |
+| Mặt trời | 12 tia nắng bung ra và xoay, hai vòng sáng lan ra, hoa nghiêng về phía mặt trời | Dẻo như thạch, nhích tối đa 40px, thả ra thì nảy về |
+| Mặt trăng | Bóng mờ lướt qua như trăng khuyết, bụi sao bay ra, hai vòng sáng | Như mặt trời |
+| Sao | Nhấp nháy. Cứ 3 lần chạm sao thì có một sao băng | Không |
+| Hoa trang trí | Lắc, nhắm mắt cười, rơi vài cánh | Bay theo tay, nghiêng theo tốc độ. Thả ra thì bay về chỗ cũ |
+| Bông hoa hỏi chuyện | Gật đầu hai lần, nhắm mắt cười | Như hoa trang trí |
+| Hoa của từng ngày (khu vườn, Lịch viết) | Lắc, cười, rơi cánh. Nụ thì phồng, cây lá thì lắc, mầm thì nhún. Sau 0,6 giây mới mở hộp của ngày | Như hoa trang trí. Chỉ là hiệu ứng, không đổi ngày của bài, không mở hộp |
+| Lá chìm (Nhật ký) | Rụng, chao xuống phía trước trang sổ, chỗ cũ mọc lá mới | Lá ở quanh tay ngả theo hướng kéo |
+| Bong bóng chìm (Câu hỏi) | Phồng nhẹ | Không |
+| Hòm thư | Cửa mở xuống, thư ló ra, có nhãn số thư. Chạm lại hoặc sau 5 giây thì đóng | Không |
+| Thư kẹp trên dây | Mở hộp số ngày còn lại như cũ | Không |
 
+- Di chuột: mây phồng rất nhẹ, sao to hơn, hoa nghiêng, cờ hòm thư nhích, lá ngả theo hướng chuột, thư trên dây đung đưa một lần. Hình kéo được thì con trỏ thành bàn tay nắm.
+- Kéo bằng chuột: nhấn rồi di quá 6px. Kéo bằng ngón tay: giữ yên 0,3 giây rồi mới kéo. Vuốt ngay thì vẫn là cuộn trang. Giữ rồi thả mà không kéo thì vẫn tính là chạm.
+- Hòm thư đếm mọi thư chưa xóa: đang niêm phong, đến hạn và đã mở. Vẽ tối đa 5 lá, nhãn ghi số thật, không có thư thì ghi "Hòm trống". Chưa biết số thư (đang tải, mất mạng) thì không mở cửa, để không báo sai là trống.
 - Hình vẫn nằm phía sau. Không phủ lớp nào lên nút, ô chữ và nội dung. Có nút hoặc thẻ che ở trên thì hình không phản ứng.
-- Kéo để cuộn không tính là chạm. Không chặn thao tác cuộn.
+- Vuốt để cuộn không tính là chạm. Chỉ chặn cuộn khi đang thật sự kéo một hình.
 - Đang gõ (con trỏ ở trong ô chữ) thì mọi hình đứng yên.
-- Hiệu ứng dưới 3 giây, xong thì trở về như cũ. Không âm thanh, không lưu gì.
-- Bật "Giảm chuyển động" thì không có hiệu ứng nào, kể cả đổi nét mặt. Hộp của ngày mở ngay.
+- Hiệu ứng khi chạm kéo dài khoảng 1 đến 4 giây, xong thì trở về như cũ. Kéo xong thì hình tự về chỗ cũ. Không âm thanh, không lưu gì.
+- Bật "Giảm chuyển động" thì không có hiệu ứng nào, kể cả đổi nét mặt, và không kéo được. Hộp của ngày mở ngay. Riêng hòm thư vẫn mở cửa, không có chuyển động, vì có thông tin số thư.
 - Phím Tab không dừng ở hình trang trí. Ngày trong Lịch viết là dữ liệu nên vẫn dùng được bằng bàn phím.
-- Mọi hình dùng chung một cách làm: một file nghe thao tác chạm, chuyển động viết bằng CSS. Không thêm thư viện.
+- Mọi hình dùng chung một cách làm: một file nghe thao tác chạm, một file lo việc kéo, chuyển động khi chạm viết bằng CSS. Không thêm thư viện.
 
 **Cảm xúc mặc định**
 
@@ -412,5 +416,8 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [x] Đang gõ, mở lịch chọn ngày rồi đóng: chữ còn đủ, gõ tiếp được đúng chỗ.
 - [x] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
 - [ ] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
+- [x] Kéo hoa của một ngày rồi thả: hoa về chỗ cũ, không mở hộp, ngày của bài không đổi.
+- [ ] Trên iPad: vuốt từ trên một hình thì trang cuộn, giữ yên rồi kéo thì hình đi theo và trang không cuộn.
+- [x] Hòm thư hiện đúng số thư (0, 1, 5, hơn 5), không báo trống khi mất mạng.
 - [x] Bật "Giảm chuyển động": không hình nào chuyển động.
 - [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.

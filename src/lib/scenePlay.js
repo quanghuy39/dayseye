@@ -1,25 +1,43 @@
-// Nền tương tác: chạm hoặc di chuột vào hình trang trí thì hình phản ứng.
+// Nền tương tác: chạm, di chuột hoặc kéo hình trang trí thì hình phản ứng.
 // Hình nằm phía sau nội dung nên không tự nhận được cú chạm. File này nghe thao tác trên cả trang,
 // tìm xem ở chỗ đó có hình nào không (hình có thuộc tính data-play), rồi gắn data-playing vào hình
-// trong một khoảng ngắn. Chuyển động viết ở mục 12 của index.css.
-// Không gọi preventDefault và không đụng tới con trỏ, nên cuộn, bấm nút và gõ chữ chạy như bình thường.
+// trong một khoảng ngắn. Chuyển động khi chạm viết ở mục 12 của index.css, việc kéo nằm ở sceneDrag.js.
+// Không đụng tới con trỏ. Chỉ chặn trình duyệt ở 4 chỗ cuối file, nên cuộn, bấm nút và gõ chữ chạy như bình thường.
+import {
+  bendLeaves,
+  canDrag,
+  cancelDrag,
+  cloneWithColors,
+  createOverlay,
+  dropDrag,
+  isDragging,
+  moveDrag,
+  startDrag,
+} from './sceneDrag.js'
 
 // Mỗi loại hình phản ứng trong bao lâu, tính bằng mili giây. Khớp với thời gian trong index.css.
 const PLAY_TIMES = {
-  cloud: 2800,
-  sun: 2000,
+  cloud: 4000,
+  sun: 2400,
   star: 1200,
   flower: 1800,
-  leaf: 1600,
+  leaf: 2700,
   bubble: 1300,
   mailbox: 1600,
   asker: 1500,
 }
 const SHOOTING_STAR_TIME = 1100
-const RAIN_TIME = 2000 // hoa dưới mây rung trong lúc này
+const BREEZE_TIME = 2200 // hoa dưới mây rung trong lúc này
+const SUNNY_TIME = 1950 // hoa nghiêng về phía mặt trời
+const FALLING_LEAF_TIME = 2300
+const FLOWER_BACK_TIME = 900 // hoa lắc khi vừa bay về
+const MAILBOX_OPEN_TIME = 5000
 
-const TAP_TIME = 500 // nhấn lâu hơn thì không tính là chạm
-const TAP_DISTANCE = 10 // tay lệch xa hơn (px) thì không tính là chạm
+const HOLD_TIME = 300 // ngón tay phải giữ yên bấy lâu mới kéo được, vuốt sớm hơn là cuộn trang
+const MOUSE_DISTANCE = 6 // di xa hơn (px) thì là kéo, không phải chạm
+const FINGER_DISTANCE = 10
+
+const root = document.documentElement
 
 // Đọc lại mỗi lần, vì người dùng có thể đổi cài đặt khi web đang mở.
 export const isMotionReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -56,7 +74,7 @@ function isCovering(element) {
 function findShape(x, y) {
   for (const element of document.elementsFromPoint(x, y)) {
     // body có màu nền và đứng trước lớp nền -z-10, nhưng không che hình trên màn hình.
-    if (element === document.body || element === document.documentElement) continue
+    if (element === document.body || element === root) continue
     const shape = element.closest('[data-play]')
     if (shape && isHidden(shape)) continue
     if (shape) return shape
@@ -65,25 +83,68 @@ function findShape(x, y) {
   return null
 }
 
-// Mưa từ đám mây làm các cây ở phía dưới rung theo.
+function getMiddle(element) {
+  const { left, width } = element.getBoundingClientRect()
+  return left + width / 2
+}
+
+// Làm mọi cây trên trang nghiêng trong một lúc. getAngle(cây) trả về góc nghiêng, reason là 'sun' hoặc 'wind'.
+function leanPlants(getAngle, reason, time) {
+  const plants = [...document.querySelectorAll('.stalk')]
+  const angles = plants.map(getAngle) // đo hết rồi mới đổi, để trình duyệt không phải đo lại từng cây
+  plants.forEach((plant, index) => {
+    plant.style.setProperty('--lean', `${angles[index]}deg`)
+    plant.setAttribute('data-lean', reason)
+    clearTimeout(plant.leanTimer)
+    plant.leanTimer = setTimeout(() => plant.removeAttribute('data-lean'), time)
+  })
+}
+
+// Mây nhún làm các cây ở phía dưới rung nhẹ theo.
 function shakePlantsUnder(cloud) {
-  const { left, right, top } = cloud.getBoundingClientRect()
+  const { left, right, top } = cloud.querySelector('.cloud-body').getBoundingClientRect()
   for (const plant of document.querySelectorAll('.stalk')) {
-    const box = plant.getBoundingClientRect()
-    const middle = box.left + box.width / 2
-    if (middle < left - 20 || middle > right + 20 || box.top < top) continue
-    plant.setAttribute('data-wet', '')
-    setTimeout(() => plant.removeAttribute('data-wet'), RAIN_TIME)
+    const middle = getMiddle(plant)
+    if (middle < left - 20 || middle > right + 20 || plant.getBoundingClientRect().top < top) continue
+    plant.setAttribute('data-breeze', '')
+    setTimeout(() => plant.removeAttribute('data-breeze'), BREEZE_TIME)
+  }
+}
+
+// Lá rụng là một bản sao rơi phía trước trang sổ. Phải gọi trước play(), vì lúc mọc lại chiếc lá thật nhỏ về 0.
+function dropLeaf(shape) {
+  const { a, b, c, d, e, f } = shape.getScreenCTM()
+  const leaf = cloneWithColors(shape.querySelector('.sunken-leaf'))
+  leaf.setAttribute('transform', `matrix(${a} ${b} ${c} ${d} 0 0)`)
+  const falling = createOverlay('falling-leaf', leaf)
+  falling.style.left = `${e}px`
+  falling.style.top = `${f}px`
+  shape.closest('main').append(falling) // nằm trong trang, nên sang trang khác là mất luôn
+  setTimeout(() => falling.remove(), FALLING_LEAF_TIME)
+}
+
+// Mở hoặc đóng cửa hòm thư. Chưa biết số thư (không có data-ready) thì không mở, để không báo sai là trống.
+function toggleMailbox(mailbox) {
+  clearTimeout(mailbox.closeTimer)
+  if (!mailbox.hasAttribute('data-ready')) return
+  if (mailbox.toggleAttribute('data-open')) {
+    mailbox.closeTimer = setTimeout(() => mailbox.removeAttribute('data-open'), MAILBOX_OPEN_TIME)
   }
 }
 
 let starCount = 0
 
 function touchShape(shape) {
-  if (isMotionReduced() || shape.hasAttribute('data-playing')) return
   const kind = shape.dataset.play
+  if (kind === 'mailbox') toggleMailbox(shape) // có thông tin số thư, nên "Giảm chuyển động" vẫn mở
+  if (isMotionReduced() || shape.hasAttribute('data-playing')) return
+  if (kind === 'leaf') dropLeaf(shape)
   play(shape, PLAY_TIMES[kind])
   if (kind === 'cloud') shakePlantsUnder(shape)
+  if (kind === 'sun') {
+    const sunMiddle = getMiddle(shape)
+    leanPlants((plant) => (getMiddle(plant) < sunMiddle ? 10 : -10), 'sun', SUNNY_TIME)
+  }
   if (kind === 'star') {
     starCount += 1
     if (starCount % 3 === 0) play(document.querySelector('.shooting-star'), SHOOTING_STAR_TIME)
@@ -92,59 +153,157 @@ function touchShape(shape) {
 
 // Bắt đầu nghe, gọi một lần trong App.jsx. Trả về hàm để thôi nghe.
 export function startScenePlay() {
-  let press = null // lần nhấn đang diễn ra: { shape, x, y, time }
+  // Lần nhấn đang diễn ra: { shape, kind, x, y, isFinger, hasDragged, hasMoved, timer }.
+  // kind là loại hình, hoặc 'day' khi nhấn vào cây của một ngày (đó là nút thật, không phải hình trong nền).
+  let press = null
+  let skipClick = false // bỏ cú bấm mà trình duyệt tạo ra ngay sau lần kéo
   let mouse = null // vị trí chuột mới nhất
+  let lastMouseX = 0
   let hovered = null // hình đang có chuột ở trên
   let frame = 0
 
-  function handleDown(event) {
-    if (!event.isPrimary) return // ngón tay thứ hai
+  function endPress() {
+    clearTimeout(press?.timer)
     press = null
-    if (event.button !== 0 || isTyping() || isMotionReduced()) return
-    const shape = findShape(event.clientX, event.clientY)
-    if (shape) press = { shape, x: event.clientX, y: event.clientY, time: event.timeStamp }
+    root.removeAttribute('data-holding')
+    root.removeAttribute('data-dragging')
+  }
+
+  function cancelPress() {
+    cancelDrag()
+    endPress()
+  }
+
+  function beginDrag() {
+    const { shape, kind } = press
+    if (isMotionReduced() || !canDrag(kind) || shape.closest('dialog')) return false
+    const onReturn = () => play(shape, FLOWER_BACK_TIME)
+    if (!startDrag(kind, shape, { onReturn, leanPlants })) return false
+    press.hasDragged = true
+    root.setAttribute('data-dragging', '')
+    return true
+  }
+
+  function handleDown(event) {
+    if (!event.isPrimary) return cancelPress() // ngón tay thứ hai
+    cancelPress()
+    skipClick = false
+    if (event.button !== 0 || isTyping()) return
+
+    const day = event.target.closest('.day-button')
+    const shape = day ?? findShape(event.clientX, event.clientY)
+    if (!shape || (day && !day.querySelector('.stalk'))) return // không có hình, hoặc đất trống và ngày chưa tới
+
+    const isFinger = event.pointerType !== 'mouse'
+    press = { shape, kind: day ? 'day' : shape.dataset.play, x: event.clientX, y: event.clientY, isFinger }
+    root.setAttribute('data-holding', '') // tạm tắt chọn chữ
+    if (isFinger) press.timer = setTimeout(beginDrag, HOLD_TIME)
+  }
+
+  function handleMove(event) {
+    if (event.isPrimary && press) movePress(event)
+    if (event.pointerType !== 'mouse' || isDragging()) return
+    mouse = { x: event.clientX, y: event.clientY }
+    if (!frame) frame = requestAnimationFrame(updateHover) // tối đa một lần mỗi khung hình
+  }
+
+  function movePress(event) {
+    // Nút chuột đã nhả ở ngoài cửa sổ, hoặc sceneDrag.js đã tự thôi kéo.
+    if ((!press.isFinger && event.buttons === 0) || (press.hasDragged && !isDragging())) return cancelPress()
+
+    const dx = event.clientX - press.x
+    const dy = event.clientY - press.y
+    const isFar = Math.hypot(dx, dy) > (press.isFinger ? FINGER_DISTANCE : MOUSE_DISTANCE)
+    if (isFar) press.hasMoved = true
+    if (isFar && !press.hasDragged) {
+      // Ngón tay đi trước khi giữ đủ lâu là đang cuộn trang.
+      if (press.isFinger || isMotionReduced()) return endPress()
+      // Hoa còn đang bay về thì chưa kéo được, nhưng vẫn là kéo, nên lúc thả không tính là bấm.
+      beginDrag()
+    }
+    if (press.hasDragged) moveDrag(dx, dy, event.clientX, event.clientY)
   }
 
   function handleUp(event) {
     if (!event.isPrimary || !press) return
-    const { shape, x, y, time } = press
-    press = null
-    const distance = Math.hypot(event.clientX - x, event.clientY - y)
-    if (distance < TAP_DISTANCE && event.timeStamp - time < TAP_TIME) touchShape(shape)
+    const { shape, kind, hasDragged, hasMoved } = press
+    const wasStopped = hasDragged && !isDragging()
+
+    if (hasMoved) {
+      dropDrag()
+      skipClick = true
+      setTimeout(() => (skipClick = false), 60)
+    }
+    cancelPress()
+    if (wasStopped || hasMoved) return
+
+    if (kind !== 'day') touchShape(shape)
+    // Giữ lâu rồi thả thì có trình duyệt không tạo cú bấm, nên tự bấm. Có tạo thêm thì useDayTouch.js bỏ qua.
+    else if (hasDragged) shape.click()
   }
 
-  // Trình duyệt báo hủy khi người dùng đang kéo để cuộn trang.
+  // Trình duyệt báo hủy khi người dùng đang vuốt để cuộn trang.
   function handleCancel(event) {
-    if (event.isPrimary) press = null
+    if (event.isPrimary) cancelPress()
   }
 
-  function handleMove(event) {
-    if (event.pointerType !== 'mouse') return
-    mouse = { x: event.clientX, y: event.clientY }
-    if (!frame) frame = requestAnimationFrame(updateHover) // tối đa một lần mỗi khung hình
+  function handleHidden() {
+    if (document.hidden) cancelPress()
   }
 
   function updateHover() {
     frame = 0
     const shape = isTyping() || isMotionReduced() ? null : findShape(mouse.x, mouse.y)
+    if (shape?.dataset.play === 'leaf') bendLeaves(mouse.x, mouse.y, mouse.x - lastMouseX)
+    lastMouseX = mouse.x
     if (shape === hovered) return
     hovered?.removeAttribute('data-hover')
     shape?.setAttribute('data-hover', '')
+    root.toggleAttribute('data-grab', Boolean(shape && canDrag(shape.dataset.play) && !shape.closest('dialog')))
     hovered = shape
   }
 
+  // BỐN CHỖ CHẶN TRÌNH DUYỆT
+  // 1. Chặn cuộn trang, chỉ khi đang thật sự kéo một hình.
+  function handleTouchMove(event) {
+    if (isDragging() && event.cancelable) event.preventDefault()
+  }
+  // 2. Bỏ cú bấm ngay sau lần kéo, để không mở hộp của ngày hay sang trang viết.
+  function handleClick(event) {
+    if (!skipClick) return
+    skipClick = false
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  // 3. Mầm hôm nay là đường dẫn, trình duyệt có thể tự kéo đường dẫn đó đi.
+  function handleNativeDrag(event) {
+    if (press) event.preventDefault()
+  }
+  // 4. Giữ ngón tay lâu trên hình thì không hiện menu của trình duyệt.
+  function handleContextMenu(event) {
+    if (press?.isFinger) event.preventDefault()
+  }
+
   // capture: chạy trước các phần khác của web, để thấy trang đúng như lúc người dùng nhấn xuống.
-  const options = { passive: true, capture: true }
-  document.addEventListener('pointerdown', handleDown, options)
-  document.addEventListener('pointerup', handleUp, options)
-  document.addEventListener('pointercancel', handleCancel, options)
-  document.addEventListener('pointermove', handleMove, options)
+  const passive = { passive: true, capture: true }
+  const active = { passive: false, capture: true }
+  const listeners = [
+    [document, 'pointerdown', handleDown, passive],
+    [document, 'pointermove', handleMove, passive],
+    [document, 'pointerup', handleUp, passive],
+    [document, 'pointercancel', handleCancel, passive],
+    [document, 'visibilitychange', handleHidden, passive],
+    [window, 'resize', cancelPress, passive],
+    [document, 'touchmove', handleTouchMove, active],
+    [document, 'click', handleClick, active],
+    [document, 'dragstart', handleNativeDrag, active],
+    [document, 'contextmenu', handleContextMenu, active],
+  ]
+  for (const [target, name, handler, options] of listeners) target.addEventListener(name, handler, options)
 
   return () => {
     cancelAnimationFrame(frame)
-    document.removeEventListener('pointerdown', handleDown, options)
-    document.removeEventListener('pointerup', handleUp, options)
-    document.removeEventListener('pointercancel', handleCancel, options)
-    document.removeEventListener('pointermove', handleMove, options)
+    cancelPress()
+    for (const [target, name, handler, options] of listeners) target.removeEventListener(name, handler, options)
   }
 }

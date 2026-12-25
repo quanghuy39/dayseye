@@ -63,6 +63,7 @@ export default function LettersPage() {
       <div className="relative flex-1">
         {/* Hòm thư đứng bên phải, cột gỗ chạy sau các phong bì xuống hết trang. */}
         <Mailbox
+          count={letters && !error ? letters.length : null}
           className={`absolute top-2 right-1 -bottom-32 w-26 md:-bottom-7 ${hasDue ? 'md:top-0 md:w-40 lg:w-50' : 'md:w-32'}`}
         />
 

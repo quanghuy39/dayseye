@@ -74,7 +74,7 @@ export default function CalendarPage() {
         <div className="fence h-21 shrink-0" aria-hidden="true" />
         <section
           aria-label={`Lịch ${monthName.toLowerCase()}`}
-          className="relative -mt-6.5 flex-1 rounded-[28px] bg-(--calendar-back) px-2.5 pt-3.5 pb-4 text-cream md:px-5"
+          className="relative -mt-6.5 flex-1 rounded-[28px] bg-(--calendar-back) px-2.5 pt-3.5 pb-4 text-cream md:px-5 md:pb-5"
         >
           {stats?.isNew && (
             <p className="mb-3 rounded-2xl bg-(--calendar-plot-dark) px-4 py-2.5">
@@ -90,12 +90,6 @@ export default function CalendarPage() {
               <p>Đang tải…</p>
             )}
           </CalendarGrid>
-          <ul className="mt-3.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px]">
-            <li>Hoa nở: viết đúng ngày</li>
-            <li>Nụ: viết bù</li>
-            <li>Cây lá: chỉ trả lời câu hỏi</li>
-            <li>Đất trống: không viết</li>
-          </ul>
         </section>
       </div>
 

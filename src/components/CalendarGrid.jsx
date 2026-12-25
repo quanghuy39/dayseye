@@ -16,7 +16,7 @@ const STATE_CLASSES = {
 function DayCell({ item, onClick }) {
   const { day, state } = item
   const isWritten = Boolean(item.answer) || item.entries.length > 0
-  const className = `day-button relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-310px)/5,160px)] ${STATE_CLASSES[state]}`
+  const className = `day-button relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-260px)/5,160px)] ${STATE_CLASSES[state]}`
   const content = (
     <>
       {/* Lớp đất ở đáy ô. */}

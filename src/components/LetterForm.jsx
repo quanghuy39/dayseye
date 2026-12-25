@@ -13,7 +13,7 @@ import ErrorText from './ErrorText.jsx'
 import Icon from './Icon.jsx'
 import { SealDialog } from './LetterDialogs.jsx'
 import LetterPaper from './LetterPaper.jsx'
-import Mailbox from './Mailbox.jsx'
+import { CountingMailbox } from './Mailbox.jsx'
 import { Notice } from './SaveNotice.jsx'
 
 const QUICK_DAYS = [
@@ -176,7 +176,7 @@ export default function LetterForm({ start, onReopen }) {
             )}
             {/* Hòm thư đứng ở cuối cột, cột gỗ kéo dài xuống hết trang. */}
             <div className="relative mt-auto hidden h-46 md:block">
-              <Mailbox className="absolute top-0 -bottom-7 left-1/2 w-43 -translate-x-1/2" />
+              <CountingMailbox className="absolute top-0 -bottom-7 left-1/2 w-43 -translate-x-1/2" />
             </div>
           </div>
         </aside>

@@ -18,6 +18,14 @@ export async function getLetters() {
   return data
 }
 
+// Số thư chưa xóa: đang niêm phong, đến hạn và đã mở. head: chỉ hỏi số lượng, không tải thư nào về.
+export async function countLetters() {
+  const { count } = await run(
+    supabase.from('letters').select('id', { count: 'exact', head: true }).is('deleted_at', null),
+  )
+  return count
+}
+
 // Các thư đã đến ngày mà chưa mở, ngày mở sớm nhất đứng trước.
 export async function getDueLetters(today) {
   const { data } = await run(
