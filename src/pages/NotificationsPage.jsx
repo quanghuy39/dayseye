@@ -1,4 +1,4 @@
-// Trang thông báo, làm ở giai đoạn 6.
+// Trang thông báo, làm ở giai đoạn 5.
 import SimplePage from '../components/SimplePage.jsx'
 
 export default function NotificationsPage() {

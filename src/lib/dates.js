@@ -60,7 +60,7 @@ export function formatLongDate(date) {
   return `${WEEKDAYS[weekday]}, ${day} tháng ${month}, ${year}`
 }
 
-// TÍNH NĂNG THỬ, xóa ở giai đoạn 7.
+// TÍNH NĂNG THỬ, xóa ở giai đoạn 5.
 // Địa chỉ có ?gio=18:29 thì trả về số mili giây cần cộng vào giờ thật để thành 18:29.
 // Không có tham số hoặc giá trị sai thì trả về 0.
 export function getTestOffset(search, date) {

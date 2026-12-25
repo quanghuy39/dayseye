@@ -14,11 +14,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 |---|---|---|---|
 | 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Phần A xong, phần B chưa làm | |
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Chưa làm | |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, cảm xúc, tìm và lọc | Chưa làm | |
-| 4 | Câu hỏi mỗi ngày | Chưa làm | |
-| 5 | Thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
-| 6 | Khu vườn ở trang chủ và lịch viết, thông báo | Chưa làm | |
-| 7 | Cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Chưa làm | |
+| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
 
 ## Đường dẫn
 
@@ -34,12 +32,20 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Không có tải ảnh, không có nút đổi câu hỏi | Người dùng chọn |
 | 25/12/2026 | Màu đổi bằng thuộc tính `data-scene` trên thẻ `<html>`, mọi màu nằm trong `src/index.css` | Đổi cảnh không tạo lại trang, không mất chữ đang gõ |
 | 25/12/2026 | Chưa có tài khoản nên dùng chữ "Cài đặt" với icon người thay cho tên | Người dùng yêu cầu |
+| 25/12/2026 | Gộp 7 giai đoạn thành 5 | Người dùng đồng ý |
 
 ## Vấn đề còn mở
 
-- Giai đoạn 7: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
+- Giai đoạn 5: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
 - Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
 - `vercel.json` chỉ thử được sau khi đưa lên Vercel (phần B): tải lại một trang con, không được lỗi 404.
+
+## Thay đổi trên máy Windows
+
+- 25/12/2026: thêm một chứng chỉ gốc "USERTrust ECC Certification Authority" vào kho Root của riêng tài khoản Windows (CurrentUser), người dùng đã đồng ý.
+  - SHA1: `D1CBCA5DB2D52A7F693B674DE5F05A1D0C957DF0`
+  - Lý do: máy thiếu chứng chỉ này và chính sách tự cập nhật chứng chỉ gốc đang tắt, nên Windows không tin github.com, không cài và không dùng được GitHub CLI.
+  - Lệnh gỡ: `certutil -user -delstore Root D1CBCA5DB2D52A7F693B674DE5F05A1D0C957DF0`. Gỡ rồi thì `gh` sẽ lỗi lại.
 
 ## Nhật ký thực hiện
 

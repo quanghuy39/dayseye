@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 2, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá.
+Phiên bản 3, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -268,11 +268,9 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và th
 |---|---|---|
 | 1 | Tạo dự án, khung giao diện, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Mở được link trên iPad và điện thoại, cảnh đổi đúng giờ |
 | 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, cảm xúc, tìm và lọc | Tắt trang giữa chừng vẫn còn nháp |
-| 4 | Câu hỏi mỗi ngày | Quá 3 ngày thì không trả lời bù được |
-| 5 | Thư tương lai, cảnh bóc dấu niêm phong | Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
-| 6 | Khu vườn ở trang chủ và lịch viết, thông báo | Hoa và chuỗi ngày đúng với các trường hợp ở mục 9 |
-| 7 | Cài đặt, sao lưu, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Tắt trang giữa chừng vẫn còn nháp |
+| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 

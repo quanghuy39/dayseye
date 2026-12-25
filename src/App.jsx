@@ -14,7 +14,7 @@ import QuestionPage from './pages/QuestionPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import WritePage from './pages/WritePage.jsx'
 
-// TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 7.
+// TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 5.
 // Chỉ tính một lần lúc mở web, nên vẫn giữ khi chuyển trang và mất khi tải lại.
 const testOffset = getTestOffset(window.location.search, new Date())
 
