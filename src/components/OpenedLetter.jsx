@@ -26,7 +26,7 @@ export default function OpenedLetter({ letter, content, onReplySaved }) {
           onSaved={onReplySaved}
           label="Trả lời lại mình của ngày ấy"
           saveLabel="Lưu phản hồi"
-          boxClassName="min-h-64 border border-line bg-card md:border-0 md:bg-field"
+          boxClassName="min-h-64 border border-line bg-card md:bg-field"
         />
       </section>
     </div>

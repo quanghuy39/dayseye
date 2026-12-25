@@ -9,7 +9,7 @@ import { DeleteLetterDialog } from '../components/LetterDialogs.jsx'
 import LetterScene from '../components/LetterScene.jsx'
 import LoadError from '../components/LoadError.jsx'
 import OpenedLetter from '../components/OpenedLetter.jsx'
-import SealedLetter from '../components/SealedLetter.jsx'
+import SealedLetter, { getTitleSize } from '../components/SealedLetter.jsx'
 import { SealIcon } from '../components/Seal.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { countDays, formatFullDay, toDay } from '../lib/dates.js'
@@ -116,7 +116,7 @@ function Letter({ id }) {
       {isLocked && (
         <div className="relative flex min-h-dvh flex-col items-center justify-center gap-3 px-6 pt-22 pb-[25dvh] text-center">
           <SealIcon className="size-23" />
-          <h1 className="mt-3 max-w-180 text-[29px] leading-[1.2] font-bold text-balance wrap-anywhere md:text-[40px]">
+          <h1 className={`mt-3 max-w-180 leading-[1.2] font-bold text-balance wrap-anywhere ${getTitleSize(letter.title)}`}>
             {letter.title}
           </h1>
           <p className="font-medium">

@@ -8,6 +8,9 @@ import { SealIcon } from './Seal.jsx'
 
 const SCENE_TIME = 1900 // mili giây, khớp với thời gian chuyển động của lá thư bên dưới
 
+// Tiêu đề dài (tối đa 200 ký tự) thì chữ nhỏ hơn, để còn chỗ cho phong bì.
+export const getTitleSize = (title) => (title.length > 70 ? 'text-xl md:text-2xl' : 'text-[29px] md:text-[40px]')
+
 export default function SealedLetter({ letter, today, onOpen, onRead }) {
   const [content, setContent] = useState(null) // có nội dung nghĩa là thư đã mở, cảnh đang chạy
   const [working, setWorking] = useState(false)
@@ -49,7 +52,7 @@ export default function SealedLetter({ letter, today, onOpen, onRead }) {
           Bạn viết ngày {formatFullDay(toDay(new Date(letter.created_at)))}, hẹn mở{' '}
           {letter.open_date === today ? 'hôm nay' : `ngày ${formatFullDay(letter.open_date)}`}
         </p>
-        <h1 className="mt-2 text-[29px] leading-[1.2] font-bold text-balance wrap-anywhere md:text-[40px]">{letter.title}</h1>
+        <h1 className={`mt-2 leading-[1.2] font-bold text-balance wrap-anywhere ${getTitleSize(letter.title)}`}>{letter.title}</h1>
       </header>
 
       {/* Phong bì tỉ lệ 520:320. Các lớp từ dưới lên: lòng bì, thư, thân bì, nắp, dấu. */}

@@ -65,7 +65,9 @@ export default function HomeQuestion({ today, isNight }) {
         {dueIds.length > 0 && (
           <LinkButton to={dueIds.length === 1 ? `/thu/${dueIds[0]}` : '/thu'} className="px-4.5">
             <Icon name="letter" />
-            {dueIds.length} thư<span className="hidden md:inline"> đến ngày mở</span>
+            <span>
+              {dueIds.length} thư<span className="hidden md:inline"> đến ngày mở</span>
+            </span>
           </LinkButton>
         )}
       </div>

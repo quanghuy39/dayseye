@@ -131,8 +131,9 @@ function QuestionOfDay({ day, today }) {
         </p>
       )}
 
-      <div className="flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row">
-        <section className="flex min-w-0 flex-1 flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-[28px] md:bg-card">
+      <div className="flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row lg:items-start">
+        {/* Cao vừa màn hình, không kéo dài theo danh sách bên cạnh, để nút lưu luôn ở gần. */}
+        <section className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-[calc(100dvh-220px)] md:gap-0 md:overflow-hidden md:rounded-[28px] md:bg-card">
           {!question && !error && <p className="text-ink-soft md:p-7">Đang tải…</p>}
           {question && (
             <>
@@ -153,7 +154,7 @@ function QuestionOfDay({ day, today }) {
                     onSaved={handleSaved}
                     label="Câu trả lời của bạn"
                     saveLabel="Lưu câu trả lời"
-                    boxClassName="min-h-64 bg-field"
+                    boxClassName="min-h-64 border border-line bg-field"
                   />
                 )}
                 {!canWrite && <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>}

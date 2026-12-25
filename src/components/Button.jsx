@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 const KINDS = {
   main: 'press-main bg-brand text-on-brand',
   dark: 'press-dark bg-dark text-white',
-  plain: 'press-plain border-[1.5px] border-line bg-card text-ink',
+  plain: 'press-plain border-[1.5px] border-line bg-card',
   danger: 'press-danger bg-danger text-white',
 }
 
