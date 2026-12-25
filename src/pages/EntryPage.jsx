@@ -1,0 +1,178 @@
+// Trang đọc một bài: nội dung, nút sửa và xóa, bài trước và bài sau.
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { IconButton } from '../components/Button.jsx'
+import CategoryTag, { LateTag } from '../components/CategoryTag.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import EntryContent from '../components/EntryContent.jsx'
+import Flower from '../components/Flower.jsx'
+import Icon from '../components/Icon.jsx'
+import LoadError from '../components/LoadError.jsx'
+import NotFoundEntry from '../components/NotFoundEntry.jsx'
+import { useAuth } from '../lib/AuthContext.jsx'
+import { formatLongDate, fromDay, isOnTime } from '../lib/dates.js'
+import { getDbErrorMessage } from '../lib/dbErrors.js'
+import { deleteEntry, getEntryToRead, getNeighbors } from '../lib/entries.js'
+import { fromRow } from '../lib/entryFields.js'
+import { findCopy, removeCopy } from '../lib/localCopies.js'
+
+const circleClass = 'flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
+const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
+
+export default function EntryPage() {
+  const { user } = useAuth()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const listSearch = useLocation().state?.listSearch ?? '' // bộ lọc của danh sách đã mở bài này
+  const [page, setPage] = useState({ kind: 'loading' })
+  const [neighbors, setNeighbors] = useState(null)
+  const [deleting, setDeleting] = useState(false)
+  const [loadCount, setLoadCount] = useState(0)
+
+  useEffect(() => {
+    let ignore = false
+    setPage({ kind: 'loading' })
+    setNeighbors(null)
+    async function load() {
+      try {
+        const entry = await getEntryToRead(id)
+        if (ignore) return
+        setPage(entry ? { kind: 'ready', entry } : { kind: 'missing' })
+        window.scrollTo(0, 0)
+        if (entry?.status !== 'done') return
+        const found = await getNeighbors(entry).catch(() => null) // lỗi thì chỉ thiếu hai nút dưới cùng
+        if (!ignore) setNeighbors(found)
+      } catch (error) {
+        if (!ignore) setPage({ kind: 'error', message: getDbErrorMessage(error) })
+      }
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [id, loadCount])
+
+  async function handleDelete() {
+    try {
+      await deleteEntry(id)
+    } catch (error) {
+      return getDbErrorMessage(error)
+    }
+    removeCopy(user.id, { id })
+    navigate(`/nhat-ky?${listSearch}`, { replace: true })
+  }
+
+  const { kind, entry } = page
+  if (kind === 'ready' && entry.status === 'draft') return <Navigate to={`/nhat-ky/${id}/sua`} replace />
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]">
+      <header className="flex items-center gap-2.5">
+        <Link to={`/nhat-ky?${listSearch}`} aria-label="Về danh sách" className={`${circleClass} mr-auto`}>
+          <Icon name="back" />
+        </Link>
+        {kind === 'ready' && (
+          <>
+            <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} aria-label="Sửa bài" className={circleClass}>
+              <Icon name="edit" />
+            </Link>
+            <IconButton label="Xóa bài" onClick={() => setDeleting(true)} className="bg-card text-error">
+              <Icon name="trash" />
+            </IconButton>
+          </>
+        )}
+      </header>
+
+      {kind === 'loading' && <p className="text-ink-soft">Đang mở bài…</p>}
+      {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} />}
+      {kind === 'missing' && (
+        <div>
+          <NotFoundEntry />
+        </div>
+      )}
+      {kind === 'ready' && (
+        <>
+          {findCopy(user.id, id) && (
+            <p className="rounded-2xl bg-highlight px-4 py-2.5 text-sm font-medium text-on-brand">
+              Bài này có phần vừa sửa chưa lưu xong, mới chỉ có trên máy này.{' '}
+              <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} className="underline">
+                Mở để lưu
+              </Link>
+            </p>
+          )}
+          <EntryArticle key={id} entry={entry} />
+          {neighbors && <EntryNav {...neighbors} listSearch={listSearch} />}
+        </>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title={`Xóa bài “${getTitle(entry)}”?`}
+          confirmLabel="Xóa bài"
+          onConfirm={handleDelete}
+          onClose={() => setDeleting(false)}
+        >
+          Bài sẽ mất hẳn, không khôi phục được. Nếu đây là bài duy nhất trong ngày, bông hoa của ngày đó cũng mất.
+        </ConfirmDialog>
+      )}
+    </main>
+  )
+}
+
+// Trên điện thoại: đầu bài căn giữa, chỉ phần nội dung nằm trong thẻ. Từ 768px: cả bài nằm trong một thẻ.
+function EntryArticle({ entry }) {
+  const { category, mood } = entry
+  const isLate = !isOnTime(entry.published_at, entry.entry_date)
+
+  return (
+    <article className="md:flex-1 md:rounded-[28px] md:bg-card md:px-8 md:py-9">
+      <div className="mx-auto md:max-w-170">
+        <div className="flex flex-col items-center gap-2 text-center md:flex-row md:items-end md:gap-5.5 md:text-left">
+          <div className="min-w-0 md:flex-1">
+            <p className="font-medium text-date md:font-semibold">{formatLongDate(fromDay(entry.entry_date))}</p>
+            <h1 className="mt-2 mb-3 text-[29px] leading-[1.25] font-semibold wrap-anywhere md:text-[38px] md:font-bold">
+              {getTitle(entry)}
+            </h1>
+            <p className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
+              <CategoryTag {...category} />
+              {isLate && <LateTag />}
+              {mood && <span className="text-sm font-semibold wrap-anywhere">{mood.name}</span>}
+            </p>
+          </div>
+          {mood && (
+            <svg width="100" height="134" viewBox="-36 -93 72 97" aria-hidden="true" className="-mb-2 shrink-0 md:mb-0">
+              <Flower {...mood} stem="var(--stem)" />
+            </svg>
+          )}
+        </div>
+        <div className="mt-2 rounded-3xl bg-card p-5.5 text-[17px] leading-[1.8] md:mt-5.5 md:rounded-none md:p-0 md:text-lg md:leading-[1.8]">
+          <EntryContent content={fromRow(entry).fields.content} />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function EntryNav({ older, newer, listSearch }) {
+  const linkClass = 'flex min-h-11 min-w-0 max-w-[48%] items-center gap-2'
+  return (
+    <nav aria-label="Bài khác" className="flex justify-between gap-4">
+      {older ? (
+        <Link to={`/nhat-ky/${older.id}`} state={{ listSearch }} aria-label={`Bài trước: ${getTitle(older)}`} className={linkClass}>
+          <Icon name="back" size={18} />
+          <span className="truncate">{getTitle(older)}</span>
+        </Link>
+      ) : (
+        <span className={`${linkClass} text-ink-soft`}>Đây là bài cũ nhất</span>
+      )}
+      {newer ? (
+        <Link to={`/nhat-ky/${newer.id}`} state={{ listSearch }} aria-label={`Bài sau: ${getTitle(newer)}`} className={linkClass}>
+          <span className="truncate">{getTitle(newer)}</span>
+          <Icon name="next" size={18} />
+        </Link>
+      ) : (
+        <span className={`${linkClass} text-ink-soft`}>Đây là bài mới nhất</span>
+      )}
+    </nav>
+  )
+}

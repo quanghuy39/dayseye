@@ -6,11 +6,14 @@ import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, getTestOffset } from './lib/dates.js'
 import { useNow } from './lib/useNow.js'
+import { useViewport } from './lib/useViewport.js'
 import CalendarPage from './pages/CalendarPage.jsx'
+import EntryPage from './pages/EntryPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import JournalPage from './pages/JournalPage.jsx'
 import LettersPage from './pages/LettersPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MoodsPage from './pages/MoodsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
@@ -27,6 +30,7 @@ export default function App() {
   const now = useNow() // giờ thật, dùng cho ngày
   const sceneTime = new Date(now.getTime() + testOffset) // giờ dùng cho cảnh và lời chào
   const scene = getScene(sceneTime)
+  useViewport()
 
   // Chỉ đổi một thuộc tính trên thẻ <html>, màu do index.css quyết định.
   // Nhờ vậy các trang không bị tạo lại và chữ đang gõ không mất.
@@ -55,8 +59,17 @@ export default function App() {
           <Route path="/cai-dat" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. */}
-        <Route path="/nhat-ky/viet" element={<WritePage />} />
+        {/* Hai trang này trên điện thoại có nút quay lại thay cho menu dưới. */}
+        <Route element={<Layout bottomNav={false} />}>
+          <Route path="/nhat-ky/:id" element={<EntryPage />} />
+          <Route path="/cam-xuc" element={<MoodsPage />} />
+        </Route>
+        {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một
+            WritePage, nên lúc bài mới được tạo và địa chỉ đổi thì trang không bị tạo lại. */}
+        <Route element={<WritePage />}>
+          <Route path="/nhat-ky/viet" element={null} />
+          <Route path="/nhat-ky/:id/sua" element={null} />
+        </Route>
       </Route>
     </Routes>
   )
