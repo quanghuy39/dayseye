@@ -6,34 +6,10 @@ import Button, { IconButton } from './Button.jsx'
 import ErrorText from './ErrorText.jsx'
 import Flower, { Face, FlowerIcon } from './Flower.jsx'
 import Icon from './Icon.jsx'
+import OptionRow, { ColorDot } from './OptionRow.jsx'
 import TextField from './TextField.jsx'
 
 const NEW_MOOD = { name: '', flower: 'cuc', color: '#FDBB2E', face: 'cuoi' }
-
-// Một hàng lựa chọn. drawOption vẽ hình cho từng lựa chọn.
-function OptionRow({ title, options, value, onChange, drawOption }) {
-  return (
-    <fieldset>
-      <legend className="mb-1.5 text-sm font-semibold">{title}</legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-label={option.label}
-            aria-pressed={option.value === value}
-            onClick={() => onChange(option.value)}
-            className={`press-soft press-strong flex size-12 items-center justify-center rounded-[18px] border-[2.5px] bg-field ${
-              option.value === value ? 'border-ink' : 'border-transparent'
-            }`}
-          >
-            {drawOption(option.value)}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
 
 // mood trống thì là thêm mới. onBack chỉ dùng cho nút quay lại trên điện thoại.
 export default function MoodForm({ mood, onSaved, onCancel, onBack }) {
@@ -99,7 +75,7 @@ export default function MoodForm({ mood, onSaved, onCancel, onBack }) {
           options={MOOD_COLORS}
           value={draft.color}
           onChange={change('color')}
-          drawOption={(value) => <span className="size-8 rounded-full border border-black/20" style={{ background: value }} />}
+          drawOption={(value) => <ColorDot color={value} />}
         />
         <OptionRow
           title="Khuôn mặt"

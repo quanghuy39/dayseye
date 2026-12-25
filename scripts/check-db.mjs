@@ -113,11 +113,32 @@ async function run(A, B) {
     a.from('entries').select().eq('id', entry.id), ([row]) => row.category_id === categoryA.id)
   await checkAllowed('Sửa cảm xúc', a.from('moods').update({ color: '#F3B8C6' }).eq('id', moodsA[0].id).select())
   await must(a.from('moods').update({ color: moodsA[0].color }).eq('id', moodsA[0].id))
-  const [profile] = await must(a.from('profiles').select())
   await checkAllowed('Sửa tên, khoảng trắng thừa bị bỏ',
     a.from('profiles').update({ display_name: '  Tên   thử ' }).eq('id', A.id).select(),
     ([row]) => row.display_name === 'Tên thử')
-  await must(a.from('profiles').update({ display_name: profile.display_name }).eq('id', A.id))
+
+  console.log('\n8. Ảnh đại diện')
+  const setAvatar = (columns, client = a) => client.from('profiles').update(columns).eq('id', A.id).select()
+  const jpeg = (length) => 'data:image/jpeg;base64,'.padEnd(length, 'A')
+  await checkAllowed('Lưu kiểu hoa',
+    setAvatar({ avatar_kind: 'flower', avatar_flower: 'sen', avatar_color: '#8FB6EA', avatar_background: '#FFE09A' }))
+  await checkBlocked('Chặn kiểu ảnh khi chưa có ảnh', setAvatar({ avatar_kind: 'photo' }), '23514', [A])
+  await checkAllowed('Lưu ảnh dài đúng 100.000 ký tự', setAvatar({ avatar_kind: 'photo', avatar_photo: jpeg(100000) }))
+  const badAvatars = {
+    'ảnh dài 100.001 ký tự': { avatar_photo: jpeg(100001) },
+    'ảnh không phải JPEG': { avatar_photo: 'data:image/svg+xml;base64,AAAA' },
+    'ảnh là đường dẫn web': { avatar_photo: 'https://example.com/a.jpg' },
+    'kiểu lạ': { avatar_kind: 'x' },
+    'loài hoa lạ': { avatar_flower: 'hong' },
+    'màu hoa lạ': { avatar_color: '#000000' },
+    'màu nền lạ': { avatar_background: '#000000' },
+    'tên 51 ký tự': { display_name: 'x'.repeat(51) },
+  }
+  for (const [label, columns] of Object.entries(badAvatars)) {
+    await checkBlocked(`Chặn ${label}`, setAvatar(columns), '23514', [A])
+  }
+  await checkAllowed('B không đọc được ảnh của A', b.from('profiles').select('avatar_photo').eq('id', A.id), (rows) => rows.length === 0)
+  await checkBlocked('B không sửa được ảnh của A', setAvatar({ avatar_kind: 'initial' }, b), null, [A])
   await checkAllowed('Đọc 365 câu hỏi', a.from('questions').select('position'), (rows) => rows.length === 365)
   await checkAllowed('Đọc ngày bắt đầu qua hàm', a.rpc('get_question_start_date'), (date) => date === '2026-12-21')
 
@@ -229,9 +250,11 @@ if (manual.length > 0) {
 }
 
 const [startA, startB] = await Promise.all([snapshot(A), snapshot(B)])
+const { id, ...profileA } = await must(A.client.from('profiles').select().single())
 try {
   await run(A, B)
 } finally {
+  await must(A.client.from('profiles').update(profileA).eq('id', id)) // trả lại tên và ảnh đại diện
   await Promise.all([cleanUp(A), cleanUp(B)])
 }
 const [endA, endB] = await Promise.all([snapshot(A), snapshot(B)])

@@ -1,6 +1,10 @@
 // Giữ thông tin đăng nhập dùng chung cho cả web. Trang nào cần thì gọi useAuth().
 import { createContext, useContext, useEffect, useState } from 'react'
+import { getDbErrorMessage } from './dbErrors.js'
 import { supabase } from './supabase.js'
+
+const PROFILE_COLUMNS =
+  'id, display_name, avatar_kind, avatar_flower, avatar_color, avatar_background, avatar_photo'
 
 const AuthContext = createContext(null)
 
@@ -10,7 +14,9 @@ export function useAuth() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
+  // Hồ sơ đã tải. id là chủ của hồ sơ, data trống nghĩa là tải không được.
+  const [loaded, setLoaded] = useState({ id: null, data: null })
+  const [loadCount, setLoadCount] = useState(0) // tăng lên thì tải lại hồ sơ
   const [signingOut, setSigningOut] = useState(false)
   const [loading, setLoading] = useState(true) // chỉ đúng ở lần mở web đầu tiên
 
@@ -27,26 +33,47 @@ export function AuthProvider({ children }) {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  // Đổi người dùng thì lấy tên hiển thị của người đó.
+  // Đổi người dùng thì lấy tên và ảnh đại diện của người đó.
   useEffect(() => {
     if (!user) return
     let ignore = false // tránh nhận kết quả đến muộn của người dùng trước
     supabase
       .from('profiles')
-      .select('id, display_name')
+      .select(PROFILE_COLUMNS)
       .eq('id', user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!ignore && data) setProfile(data)
+        if (!ignore) setLoaded({ id: user.id, data })
       })
     return () => {
       ignore = true
     }
-  }, [user])
+  }, [user, loadCount])
 
-  // Trong lúc chờ hồ sơ, dùng tạm tên đã nhập khi đăng ký.
-  const displayName =
-    profile && profile.id === user?.id ? profile.display_name : (user?.user_metadata.display_name ?? '')
+  // Đang chờ hồ sơ thì để trống tên, để không nháy tên cũ. Tải không được thì dùng tên đã nhập khi đăng ký.
+  let profileState = 'loading'
+  if (user && loaded.id === user.id) profileState = loaded.data ? 'ready' : 'error'
+  const signUpName = profileState === 'error' ? (user.user_metadata.display_name ?? '') : ''
+  const profile = profileState === 'ready' ? loaded.data : { display_name: signUpName, avatar_kind: 'initial' }
+
+  function reloadProfile() {
+    setLoaded({ id: null, data: null })
+    setLoadCount((count) => count + 1)
+  }
+
+  // Ghi các cột trong changes. Lưu xong thì tên và ảnh đổi ngay ở mọi chỗ.
+  // Trả về câu báo lỗi, hoặc chuỗi trống khi thành công.
+  async function saveProfile(changes) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(changes)
+      .eq('id', user.id)
+      .select(PROFILE_COLUMNS)
+      .single()
+    if (error) return getDbErrorMessage(error)
+    setLoaded({ id: user.id, data })
+    return ''
+  }
 
   // Chỉ đăng xuất trên thiết bị này, các thiết bị khác vẫn giữ đăng nhập.
   async function signOut() {
@@ -56,5 +83,11 @@ export function AuthProvider({ children }) {
     return error
   }
 
-  return <AuthContext value={{ user, displayName, loading, signingOut, signOut }}>{children}</AuthContext>
+  return (
+    <AuthContext
+      value={{ user, loading, signingOut, signOut, profile, profileState, reloadProfile, saveProfile }}
+    >
+      {children}
+    </AuthContext>
+  )
 }

@@ -20,7 +20,7 @@ function itemClass({ isActive }) {
 }
 
 export default function Sidebar() {
-  const { displayName } = useAuth()
+  const { profile } = useAuth()
 
   return (
     <nav
@@ -55,8 +55,8 @@ export default function Sidebar() {
         className="mx-3.5"
         buttonClassName="press-soft flex h-13.5 w-full items-center gap-3 rounded-2xl px-2 text-left font-semibold aria-expanded:bg-selected"
       >
-        <Avatar name={displayName} className="size-9" />
-        <span className="truncate">{displayName}</span>
+        <Avatar profile={profile} className="size-9" />
+        <span className="truncate">{profile.display_name}</span>
       </AccountMenu>
     </nav>
   )

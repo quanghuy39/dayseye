@@ -7,6 +7,7 @@ import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, getTestOffset } from './lib/dates.js'
 import { useNow } from './lib/useNow.js'
 import { useViewport } from './lib/useViewport.js'
+import AccountPage from './pages/AccountPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
 import EntryPage from './pages/EntryPage.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/thu" element={<LettersPage />} />
           <Route path="/lich" element={<CalendarPage />} />
           <Route path="/thong-bao" element={<NotificationsPage />} />
+          <Route path="/tai-khoan" element={<AccountPage />} />
           <Route path="/cai-dat" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -1,10 +1,11 @@
-// Trang cài đặt: tên, email, đăng xuất, loại nhật ký, lối vào trang Cảm xúc của tôi.
-// Đổi tên, đổi mật khẩu và sao lưu làm ở giai đoạn 5.
+// Trang cài đặt: lối vào trang Tài khoản và Cảm xúc của tôi, đăng xuất, loại nhật ký.
+// Sao lưu làm ở giai đoạn 5.
 import { Link } from 'react-router'
 import Avatar from '../components/Avatar.jsx'
 import Button from '../components/Button.jsx'
 import CategorySettings from '../components/CategorySettings.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
+import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
@@ -12,7 +13,7 @@ import { useLists } from '../lib/useLists.js'
 import { useSignOut } from '../lib/useSignOut.jsx'
 
 export default function SettingsPage() {
-  const { user, displayName } = useAuth()
+  const { profile } = useAuth()
   const { lists, error, reload } = useLists()
   const { startSignOut, signingOut, signOutDialog } = useSignOut()
 
@@ -20,14 +21,14 @@ export default function SettingsPage() {
     <SimplePage title="Cài đặt" message={null}>
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
         <div className="flex flex-col gap-4">
-          <section className="flex items-center gap-3.5 rounded-3xl bg-card p-4.5">
-            <Avatar name={displayName} className="size-13.5 text-xl" />
-            {/* min-w-0 và wrap-anywhere: tên hoặc email dài thì xuống dòng, không tràn ra ngoài. */}
-            <div className="min-w-0 wrap-anywhere">
-              <p className="text-[17px] font-semibold">{displayName}</p>
-              <p className="text-sm text-ink-soft">{user.email}</p>
-            </div>
-          </section>
+          <Link to="/tai-khoan" className="press-soft flex items-center gap-3.5 rounded-3xl bg-card p-4.5">
+            <Avatar profile={profile} className="size-13.5 text-xl" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-semibold">Tài khoản</span>
+              <span className="block text-sm text-ink-soft">Ảnh đại diện, tên và mật khẩu</span>
+            </span>
+            <Icon name="next" />
+          </Link>
           <Button onClick={startSignOut} disabled={signingOut}>
             {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
           </Button>

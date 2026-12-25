@@ -12,7 +12,9 @@
     "email": {
       "enabled": true,
       // Không cần xác nhận email: đăng ký xong là dùng được ngay.
-      "enable_confirmations": false
+      "enable_confirmations": false,
+      // Đổi mật khẩu phải gửi kèm mật khẩu hiện tại, Supabase tự kiểm tra.
+      "require_current_password": true
     }
   }
 }

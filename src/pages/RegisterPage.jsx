@@ -4,16 +4,14 @@ import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage, NETWORK_ERROR } from '../lib/authErrors.js'
+import { checkNewPassword } from '../lib/password.js'
 import { supabase } from '../lib/supabase.js'
 
 // Kiểm tra các ô, trả về lỗi theo tên ô. Không có lỗi thì trả về {}.
 function validate({ name, email, password, confirm }) {
-  const errors = {}
+  const errors = checkNewPassword(password, confirm)
   if (!name) errors.name = 'Hãy nhập tên hiển thị.'
   if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = 'Email chưa đúng, ví dụ: ten@gmail.com.'
-  if (password.length < 8) errors.password = 'Mật khẩu cần ít nhất 8 ký tự.'
-  else if (password.length > 72) errors.password = 'Mật khẩu dài nhất 72 ký tự.'
-  if (confirm !== password) errors.confirm = 'Mật khẩu nhập lại không khớp.'
   return errors
 }
 

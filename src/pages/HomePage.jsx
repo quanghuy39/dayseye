@@ -8,7 +8,8 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate } from '../lib/dates.js'
 
 export default function HomePage({ now, greeting }) {
-  const { displayName } = useAuth()
+  const { profile } = useAuth()
+  const name = profile.display_name
 
   return (
     <>
@@ -18,7 +19,8 @@ export default function HomePage({ now, greeting }) {
         <header className="relative z-10 flex items-center gap-2.5 md:items-start">
           <div className="min-w-0 flex-1 md:pt-1">
             <h1 className="line-clamp-2 text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[22px]">
-              {greeting}, {displayName}
+              {greeting}
+              {name && `, ${name}`}
             </h1>
             <p className="text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
           </div>
@@ -36,7 +38,7 @@ export default function HomePage({ now, greeting }) {
             buttonClassName="block rounded-full"
             buttonLabel="Menu tài khoản"
           >
-            <Avatar name={displayName} className="size-11.5" />
+            <Avatar profile={profile} className="size-11.5" />
           </AccountMenu>
         </header>
 

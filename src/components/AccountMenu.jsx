@@ -7,6 +7,7 @@ import Icon from './Icon.jsx'
 
 // Thêm mục mới thì thêm một dòng ở đây. Mục có "to" là đường dẫn, "signOut" là đăng xuất.
 const ITEMS = [
+  { label: 'Tài khoản', icon: 'user', to: '/tai-khoan' },
   { label: 'Cảm xúc của tôi', icon: 'mood', to: '/cam-xuc' },
   { label: 'Cài đặt', icon: 'settings', to: '/cai-dat' },
   { label: 'Đăng xuất', icon: 'logout', signOut: true },

@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 5, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm.
+Phiên bản 5, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -12,7 +12,7 @@ Bộ câu hỏi: file `cau-hoi-365.csv`
 - Giao diện tiếng Việt. Mọi phép tính ngày và cảnh nền dùng giờ Hà Nội (múi giờ `Asia/Ho_Chi_Minh`), không dùng giờ của thiết bị.
 - Chủ dự án chưa từng làm web, đọc hiểu code ở mức cơ bản. Code phải đơn giản, dễ đọc.
 
-Không làm trong phiên bản này: tải ảnh, thông báo qua email, chia sẻ bài viết, đăng nhập bằng Google, trang quản trị, nút đổi câu hỏi khác.
+Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho tải ảnh để làm ảnh đại diện), thông báo qua email, chia sẻ bài viết, đăng nhập bằng Google, trang quản trị, nút đổi câu hỏi khác.
 
 ## 2. Chức năng và quy tắc
 
@@ -21,6 +21,10 @@ Không làm trong phiên bản này: tải ảnh, thông báo qua email, chia s�
 - Ai có link đều đăng ký được, bằng email và mật khẩu (ít nhất 8 ký tự). Không cần xác nhận email.
 - Có giới hạn số tài khoản, lưu trong bảng `app_settings`, mặc định 10. Đủ số thì trang đăng ký báo "Web đã đủ người dùng".
 - Mỗi người chỉ đọc, sửa, xóa được dữ liệu của mình.
+- Trang Tài khoản: đổi ảnh đại diện, tên và mật khẩu. Email chỉ để xem. Chưa có xóa tài khoản và đăng xuất mọi thiết bị.
+- Ảnh đại diện có 3 kiểu: chữ cái đầu của tên (mặc định), hoa (chọn loài hoa, màu hoa, màu nền), ảnh tải lên. Ảnh tải lên được cắt vuông lấy phần giữa, thu về 256x256 và nén JPEG ngay trên trình duyệt, ảnh gốc không gửi lên mạng. File gốc tối đa 20 MB.
+- Tên từ 1 đến 50 ký tự, bỏ khoảng trắng thừa.
+- Đổi mật khẩu phải nhập đúng mật khẩu hiện tại, do Supabase kiểm tra. Đổi xong thì thiết bị đang dùng vẫn đăng nhập, các thiết bị khác phải đăng nhập lại.
 - Quên mật khẩu: người dùng liên hệ chủ dự án để đặt lại (lý do ở mục 7).
 
 ### 2.2 Nhật ký
@@ -131,9 +135,10 @@ Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lư
 | Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuỗi ngày, cảm xúc |
 | Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước |
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
-| Cài đặt | `/cai-dat` | Tên, loại nhật ký, cảm xúc, đổi mật khẩu, sao lưu, đăng xuất |
+| Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
+| Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, sao lưu, đăng xuất |
 
-Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
+Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
 Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
@@ -158,6 +163,18 @@ Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc,
 | Thẻ nổi bật (chữ `#23211D`) | `#FFD069` | `#FFD069` |
 | Dấu niêm phong, số báo | `#74443A` | `#74443A` |
 | Nút xóa | `#A5301F` | `#A5301F` |
+
+**Hiệu ứng nút** (màu chuyển trong 150ms, con trỏ thành hình bàn tay)
+
+| Kiểu nút | Di chuột | Nhấn |
+|---|---|---|
+| Nút vàng (chữ `#23211D`) | `#F0A81A` | `#E0980C` |
+| Nút viền | nền "Mục đang chọn", viền màu chữ phụ | nền "Mục đang chọn", viền màu chữ chính |
+| Nút xóa màu đỏ | `#8A2618` | `#741E12` |
+| Nút chỉ có icon, ảnh và tên ở sidebar, mục trong menu | nền "Mục đang chọn" | nền "Mục đang chọn" |
+
+- Nút có nền cũ quá giống màu "Mục đang chọn" thì dùng màu đậm hơn: `#E2D9BA` ở nền sáng, `#4B5E7A` ở nền tối.
+- Nút đang bị khóa không đổi màu và không hiện bàn tay. Màn hình cảm ứng chỉ đổi màu khi nhấn, thả tay thì trở về màu cũ.
 
 **Cảnh trang chủ**
 
@@ -199,7 +216,7 @@ Ba màu còn lại để chọn: `#C9DB6A` `#F3B8C6` `#7CC4B4`.
 
 - Từ 1024px (iPad ngang, laptop): sidebar trái và nội dung.
 - 768–1023px (iPad dọc): vẫn có sidebar, cột phụ xuống dưới nội dung chính.
-- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Cài đặt và Cảm xúc mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
+- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Tài khoản, Cảm xúc và Cài đặt mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
 
 ## 5. Công nghệ
 
@@ -234,7 +251,7 @@ process.md      nhật ký tiến độ
 | Bảng | Cột chính |
 |---|---|
 | `app_settings` | `id` (=1), `max_users`, `question_start_date` |
-| `profiles` | `id` (= id tài khoản), `display_name` |
+| `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống) |
 | `categories` | `id`, `user_id`, `name`, `color`, `is_default` |
 | `moods` | `id`, `user_id`, `name`, `flower`, `color`, `face`, `position`, `is_hidden` |
 | `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at` |
@@ -272,9 +289,9 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và th
 |---|---|---|
 | 1 | Tạo dự án, khung giao diện, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Mở được link trên iPad và điện thoại, cảnh đổi đúng giờ |
 | 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản | Tắt trang giữa chừng vẫn còn nháp |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản (đổi ảnh đại diện, tên, mật khẩu, chuyển từ giai đoạn 5) | Tắt trang giữa chừng vẫn còn nháp |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
