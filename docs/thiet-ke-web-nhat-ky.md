@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 4, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản.
+Phiên bản 5, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -29,10 +29,12 @@ Không làm trong phiên bản này: tải ảnh, thông báo qua email, chia s�
 - Định dạng chữ: đậm, nghiêng, danh sách, 6 màu chữ. Không có ảnh.
 - Loại nhật ký: mặc định chỉ có "Cá nhân", không xóa được. Người dùng tự thêm, sửa, xóa loại khác. Xóa một loại thì các bài của nó chuyển về "Cá nhân".
 - Cảm xúc không bắt buộc, chọn từ danh sách riêng của mỗi người (mục 2.8).
-- Tự lưu nháp 2 giây sau khi ngừng gõ. Khi mất mạng, giữ tạm trên trình duyệt và lưu lại khi có mạng.
+- Tự lưu nháp 2 giây sau khi ngừng gõ. Khi mất mạng, giữ tạm trên trình duyệt và lưu lại khi có mạng. Báo mất mạng bằng dải thông báo nhỏ trên trang viết, vẫn gõ tiếp được.
+- Mở trang viết khi còn bản nháp thì hỏi, có 3 lựa chọn: Viết tiếp, Viết bài mới (giữ nháp cũ), Bỏ bản nháp.
 - Bấm "Hoàn thành" thì bài mới được tính là đã viết. Bài nháp không làm hoa nở.
+- Sửa bài đã hoàn thành thì tự lưu thẳng vào bài, bài vẫn là đã hoàn thành.
 - Được chọn ngày cũ để viết bù, không giới hạn số ngày. Không được chọn ngày tương lai.
-- Tìm theo tiêu đề và nội dung. Lọc theo loại, tháng, cảm xúc.
+- Tìm theo tiêu đề và nội dung, phải gõ đúng dấu, không phân biệt chữ hoa và chữ thường. Lọc theo loại, tháng, cảm xúc.
 - Xóa phải hỏi lại, và xóa là mất hẳn.
 
 ### 2.3 Câu hỏi mỗi ngày
@@ -133,7 +135,7 @@ Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lư
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
-Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp, xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, mất mạng, đủ số tài khoản.
+Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
