@@ -33,7 +33,7 @@ export function DeletedEntry() {
     <Notice
       title="Bài này đang ở “Đã xóa gần đây”"
       message="Khôi phục bài rồi mới đọc và sửa được."
-      to="/nhat-ky/da-xoa"
+      to="/da-xoa"
       linkText="Mở “Đã xóa gần đây”"
     />
   )

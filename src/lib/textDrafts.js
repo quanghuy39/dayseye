@@ -1,0 +1,71 @@
+// Các câu lệnh đọc, ghi bảng drafts trên Supabase. Có lỗi thì ném ra (throw) để nơi gọi xử lý.
+// slot là ô viết: { kind: 'answer', question_date }, { kind: 'letter' } hoặc { kind: 'reply', letter_id }.
+import { listDraftCopies, removeDraftCopy } from './draftCopies.js'
+import { sameDraft, startDraft } from './draftSaver.js'
+import { sealLetter } from './letters.js'
+import { run, supabase } from './supabase.js'
+
+const COLUMNS = 'id, question_date, letter_id, title, content, open_date, updated_at'
+
+// Các lệnh mà bộ tự lưu (draftSaver.js) cần cho một ô viết.
+export function createDraftDb(slot) {
+  return {
+    async find() {
+      const { data } = await run(supabase.from('drafts').select(COLUMNS).match(slot))
+      return data[0]
+    },
+
+    // Không thêm được vì đã có nháp cho ô này (23505) hoặc thư đã niêm phong (P0001) thì trả về undefined,
+    // bộ tự lưu sẽ tự xem lại.
+    async insert({ id, fields }) {
+      try {
+        const { data } = await run(supabase.from('drafts').insert({ id, ...slot, ...fields }).select(COLUMNS))
+        return data[0]
+      } catch (error) {
+        if (error.code === '23505' || error.code === 'P0001') return undefined
+        if (error.code === '23503') throw { code: 'P0001', message: 'Thư này đã bị xóa hẳn' }
+        throw error
+      }
+    },
+
+    // Chỉ ghi đè khi updated_at vẫn như lần cuối máy này biết. Khác thì không dòng nào khớp, trả về undefined.
+    async update({ id, updatedAt, fields }) {
+      const { data } = await run(
+        supabase.from('drafts').update(fields).eq('id', id).eq('updated_at', updatedAt).select(COLUMNS),
+      )
+      return data[0]
+    },
+
+    async remove({ id, updatedAt }) {
+      await run(supabase.from('drafts').delete().eq('id', id).eq('updated_at', updatedAt))
+    },
+
+    seal: sealLetter,
+  }
+}
+
+// Mở một ô viết: ghép nháp trên Supabase với bản tạm trên máy này. Kết quả dùng cho createDraftSaver.
+export async function openDraft(userId, slot, base) {
+  const db = createDraftDb(slot)
+  const stored = listDraftCopies(userId, slot) // đọc trước khi chờ, để không sót chữ vừa lưu xong trong lúc đó
+  let row = await db.find()
+  if (row && stored.length === 0 && sameDraft(row, base)) {
+    // Nháp sót lại giống hệt chữ đã lưu chính thức: xóa đi. Không xóa được cũng không sao.
+    await db.remove({ id: row.id, updatedAt: row.updated_at }).catch(() => {})
+    row = undefined
+  }
+  const { start, usedKeys } = startDraft({ base, row, stored })
+  for (const key of usedKeys) removeDraftCopy(userId, slot, key)
+  return start
+}
+
+export async function getAnswerDrafts() {
+  const { data } = await run(supabase.from('drafts').select(COLUMNS).eq('kind', 'answer').order('question_date'))
+  return data
+}
+
+export async function hasLetterDraft(userId) {
+  if (listDraftCopies(userId, { kind: 'letter' }).length > 0) return true
+  const { data } = await run(supabase.from('drafts').select('id').eq('kind', 'letter'))
+  return data.length > 0
+}

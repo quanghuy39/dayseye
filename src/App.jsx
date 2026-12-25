@@ -1,10 +1,11 @@
 // Khai báo đường dẫn của các trang và đổi cảnh nền theo giờ Hà Nội.
 import { useLayoutEffect } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
-import { getGreeting, getScene, getTestOffset } from './lib/dates.js'
+import { getGreeting, getScene, getTestOffset, toDay } from './lib/dates.js'
+import { DueLettersProvider } from './lib/DueLettersContext.jsx'
 import { useNow } from './lib/useNow.js'
 import { useViewport } from './lib/useViewport.js'
 import AccountPage from './pages/AccountPage.jsx'
@@ -12,6 +13,7 @@ import CalendarPage from './pages/CalendarPage.jsx'
 import EntryPage from './pages/EntryPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import JournalPage from './pages/JournalPage.jsx'
+import LetterPage from './pages/LetterPage.jsx'
 import LettersPage from './pages/LettersPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MoodsPage from './pages/MoodsPage.jsx'
@@ -22,6 +24,7 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import TrashPage from './pages/TrashPage.jsx'
 import VersionsPage from './pages/VersionsPage.jsx'
+import WriteLetterPage from './pages/WriteLetterPage.jsx'
 import WritePage from './pages/WritePage.jsx'
 
 // TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 5.
@@ -45,38 +48,43 @@ export default function App() {
   if (loading) return <p className="p-6 text-ink-soft">Đang mở…</p>
 
   return (
-    <Routes>
-      <Route element={<GuestOnly />}>
-        <Route path="/dang-nhap" element={<LoginPage />} />
-        <Route path="/dang-ky" element={<RegisterPage />} />
-      </Route>
+    <DueLettersProvider today={toDay(now)}>
+      <Routes>
+        <Route element={<GuestOnly />}>
+          <Route path="/dang-nhap" element={<LoginPage />} />
+          <Route path="/dang-ky" element={<RegisterPage />} />
+        </Route>
 
-      <Route element={<RequireAuth />}>
-        <Route element={<Layout />}>
-          <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} />} />
-          <Route path="/nhat-ky" element={<JournalPage />} />
-          <Route path="/nhat-ky/da-xoa" element={<TrashPage />} />
-          <Route path="/cau-hoi" element={<QuestionPage />} />
-          <Route path="/thu" element={<LettersPage />} />
-          <Route path="/lich" element={<CalendarPage />} />
-          <Route path="/thong-bao" element={<NotificationsPage />} />
-          <Route path="/tai-khoan" element={<AccountPage />} />
-          <Route path="/cai-dat" element={<SettingsPage />} />
-          <Route path="*" element={<NotFoundPage />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} scene={scene} />} />
+            <Route path="/nhat-ky" element={<JournalPage />} />
+            <Route path="/nhat-ky/da-xoa" element={<Navigate to="/da-xoa" replace />} />
+            <Route path="/da-xoa" element={<TrashPage />} />
+            <Route path="/thu" element={<LettersPage />} />
+            <Route path="/lich" element={<CalendarPage />} />
+            <Route path="/thong-bao" element={<NotificationsPage />} />
+            <Route path="/tai-khoan" element={<AccountPage />} />
+            <Route path="/cai-dat" element={<SettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          {/* Các trang này trên điện thoại có nút quay lại thay cho menu dưới. */}
+          <Route element={<Layout bottomNav={false} />}>
+            <Route path="/nhat-ky/:id" element={<EntryPage />} />
+            <Route path="/nhat-ky/:id/ban-cu" element={<VersionsPage />} />
+            <Route path="/cam-xuc" element={<MoodsPage />} />
+            <Route path="/cau-hoi" element={<QuestionPage />} />
+            <Route path="/thu/viet" element={<WriteLetterPage />} />
+          </Route>
+          <Route path="/thu/:id" element={<LetterPage />} />
+          {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một
+              WritePage, nên lúc bài mới được tạo và địa chỉ đổi thì trang không bị tạo lại. */}
+          <Route element={<WritePage />}>
+            <Route path="/nhat-ky/viet" element={null} />
+            <Route path="/nhat-ky/:id/sua" element={null} />
+          </Route>
         </Route>
-        {/* Ba trang này trên điện thoại có nút quay lại thay cho menu dưới. */}
-        <Route element={<Layout bottomNav={false} />}>
-          <Route path="/nhat-ky/:id" element={<EntryPage />} />
-          <Route path="/nhat-ky/:id/ban-cu" element={<VersionsPage />} />
-          <Route path="/cam-xuc" element={<MoodsPage />} />
-        </Route>
-        {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một
-            WritePage, nên lúc bài mới được tạo và địa chỉ đổi thì trang không bị tạo lại. */}
-        <Route element={<WritePage />}>
-          <Route path="/nhat-ky/viet" element={null} />
-          <Route path="/nhat-ky/:id/sua" element={null} />
-        </Route>
-      </Route>
-    </Routes>
+      </Routes>
+    </DueLettersProvider>
   )
 }

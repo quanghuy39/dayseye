@@ -75,7 +75,7 @@ File nằm trong thư mục `backups/`, không bị đưa lên GitHub. Nên ch�
 
 ## 5. Khôi phục khi có sự cố
 
-**Chỉ mất một bài:** không cần file sao lưu. Vào Nhật ký > "Đã xóa gần đây", hoặc mở bài rồi bấm nút đồng hồ "Bản cũ".
+**Chỉ mất một bài:** không cần file sao lưu. Bấm tên bạn > "Đã xóa gần đây", hoặc mở bài rồi bấm nút đồng hồ "Bản cũ".
 
 **Mất cả dự án Supabase:** cách dễ nhất là mở Claude Code trong thư mục này và nói "Khôi phục dữ liệu theo mục 5 của docs/huong-dan-sao-luu.md". Các bước:
 

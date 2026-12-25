@@ -1,13 +1,14 @@
-// Trang chủ: cảnh nền, lời chào, ngày và chỗ dành cho câu hỏi hôm nay.
+// Trang chủ: cảnh nền, lời chào, ngày và câu hỏi hôm nay.
 import { Link } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
 import GardenScene from '../components/GardenScene.jsx'
+import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { formatLongDate } from '../lib/dates.js'
+import { formatLongDate, toDay } from '../lib/dates.js'
 
-export default function HomePage({ now, greeting }) {
+export default function HomePage({ now, greeting, scene }) {
   const { profile } = useAuth()
   const name = profile.display_name
 
@@ -16,6 +17,11 @@ export default function HomePage({ now, greeting }) {
       <GardenScene />
 
       <main className="relative px-5 pt-[calc(22px+env(safe-area-inset-top))] pb-32 md:pt-7.5 md:pr-7 md:pb-7 md:pl-[calc(276px+var(--safe-left))]">
+        {/* Chỉ trên điện thoại: hai khối trống xếp bên phải, khối dưới nằm đúng chỗ mặt trời (xem GardenScene).
+            Chữ tự chảy quanh khối này nên câu hỏi dài mấy cũng không đè lên mặt trời. */}
+        <div className="float-right h-[calc(43.6dvh-86px-env(safe-area-inset-top))] w-0 md:hidden" />
+        <div className="float-right clear-right h-34 w-34 md:hidden" />
+
         <header className="relative z-10 flex items-center gap-2.5 md:items-start">
           <div className="min-w-0 flex-1 md:pt-1">
             <h1 className="line-clamp-2 text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[22px]">
@@ -42,13 +48,7 @@ export default function HomePage({ now, greeting }) {
           </AccountMenu>
         </header>
 
-        {/* Chừa bên phải cho mặt trời ở màn hình ngang */}
-        <section className="mt-5 md:mt-9 md:max-w-125 lg:mr-78 xl:max-w-150">
-          <h2 className="text-[13px] font-semibold md:text-[15px]">Câu hỏi hôm nay</h2>
-          <p className="mt-1 text-[23px] leading-[1.3] font-bold text-balance md:mt-2 md:text-[32px] md:leading-[1.26] md:tracking-[-0.01em]">
-            Câu hỏi sẽ xuất hiện ở đây
-          </p>
-        </section>
+        <HomeQuestion today={toDay(now)} isNight={scene === 'toi'} />
       </main>
     </>
   )

@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  addDays, addMonths, countDays, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
   getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listMonths, nextMonth, toDay,
 } from './dates.js'
@@ -106,4 +107,44 @@ test('bài đã xóa còn được giữ mấy ngày', () => {
   assert.equal(getDaysLeft('2026-12-24T09:00:00+07:00', now), 29)
   assert.equal(getDaysLeft('2026-11-26T09:00:00+07:00', now), 1)
   assert.equal(getDaysLeft('2026-11-20T09:00:00+07:00', now), 0)
+})
+
+test('cộng ngày qua tháng, qua năm và qua ngày 29/02', () => {
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01')
+  assert.equal(addDays('2027-01-01', -3), '2026-12-29')
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29')
+  assert.equal(countDays('2026-12-25', '2027-01-01'), 7)
+  assert.deepEqual(getAnswerDays('2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'])
+})
+
+test('cộng tháng: không có ngày đó thì lấy ngày cuối tháng', () => {
+  assert.equal(addMonths('2027-01-31', 1), '2027-02-28')
+  assert.equal(addMonths('2028-01-31', 1), '2028-02-29') // năm nhuận
+  assert.equal(addMonths('2026-12-25', 1), '2027-01-25')
+  assert.equal(addMonths('2026-08-31', 6), '2027-02-28')
+  assert.equal(addMonths('2028-02-29', 12), '2029-02-28')
+  assert.equal(addMonths('2026-12-31', 12), '2027-12-31')
+})
+
+test('số câu theo ngày', () => {
+  const start = '2026-12-21'
+  assert.equal(getQuestionPosition(start, start), 1)
+  assert.equal(getQuestionPosition('2026-12-25', start), 5)
+  assert.equal(getQuestionPosition(addDays(start, 364), start), 365)
+  assert.equal(getQuestionPosition(addDays(start, 365), start), 1)
+  assert.equal(getQuestionPosition('2026-12-20', start), 365)
+  assert.equal(getQuestionPosition(addDays(start, -366), start), 365)
+})
+
+test('ngày mở thư phải từ ngày mai', () => {
+  assert.equal(isAllowedOpenDay('2026-12-25', '2026-12-25'), false)
+  assert.equal(isAllowedOpenDay('2026-12-26', '2026-12-25'), true)
+  assert.equal(isAllowedOpenDay('20260-12-26', '2026-12-25'), false)
+  assert.equal(isAllowedOpenDay(null, '2026-12-25'), false)
+})
+
+test('viết ngày đầy đủ và tên thứ', () => {
+  assert.equal(formatFullDay('2027-01-05'), '05/01/2027')
+  assert.equal(formatWeekdayName('2026-12-25'), 'Thứ Sáu')
+  assert.equal(formatWeekdayName('2026-12-27'), 'Chủ Nhật')
 })

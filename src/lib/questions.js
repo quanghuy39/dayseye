@@ -1,0 +1,72 @@
+// Mọi câu lệnh đọc câu hỏi, đọc và ghi câu trả lời trên Supabase. Có lỗi thì ném ra (throw).
+// Số câu và giờ trả lời do database ghi, web chỉ gửi ngày và nội dung.
+import { getQuestionPosition } from './dates.js'
+import { run, supabase } from './supabase.js'
+
+export const ANSWER_PAGE_SIZE = 20
+
+let startDay = null // ngày bắt đầu không đổi, nên chỉ hỏi database một lần
+
+// Câu hỏi của các ngày trong days. Trả về { '2026-12-25': { topic, text, follow_up }, ... }
+export async function getQuestions(days) {
+  if (days.length === 0) return {}
+  if (!startDay) startDay = (await run(supabase.rpc('get_question_start_date'))).data
+  const positions = days.map((day) => getQuestionPosition(day, startDay))
+  const { data } = await run(
+    supabase.from('questions').select('position, topic, text, follow_up').in('position', positions),
+  )
+  return Object.fromEntries(
+    days.map((day, index) => [day, data.find((question) => question.position === positions[index])]),
+  )
+}
+
+// Câu trả lời của các ngày trong days. Trả về { '2026-12-25': 'nội dung', ... }, ngày chưa trả lời thì không có.
+export async function getAnswers(days) {
+  if (days.length === 0) return {}
+  const { data } = await run(supabase.from('answers').select('question_date, content').in('question_date', days))
+  return Object.fromEntries(data.map((answer) => [answer.question_date, answer.content]))
+}
+
+// Mọi câu đã trả lời, mới nhất đứng trước. from là số câu đã tải, count là số câu cần thêm.
+export async function listAnswers(from, count) {
+  const { data, count: total } = await run(
+    supabase
+      .from('answers')
+      .select('id, question_date, content, question:questions(topic, text)', { count: 'exact' })
+      .order('question_date', { ascending: false })
+      .range(from, from + count - 1),
+  )
+  return { answers: data, total }
+}
+
+// known là câu trả lời mà máy này đang biết, chưa trả lời thì là ''. Nếu trên Supabase đã khác
+// (vừa trả lời hoặc sửa ở máy khác) thì không ghi đè, trả về bản đó để hỏi người dùng.
+// force là đã hỏi rồi, cứ ghi đè. isNew: đây là lần trả lời đầu tiên của ngày đó.
+export async function saveAnswer(day, content, known, force) {
+  const current = (await getAnswers([day]))[day]
+  if (current === undefined) {
+    try {
+      await run(supabase.from('answers').insert({ question_date: day, content }))
+      return { saved: true, isNew: true }
+    } catch (error) {
+      if (error.code !== '23505') throw error
+      return saveAnswer(day, content, known, force) // máy khác vừa trả lời đúng lúc này, xem lại từ đầu
+    }
+  }
+  if (current !== known && current !== content && !force) return { other: current }
+  if (current !== content) await run(supabase.from('answers').update({ content }).eq('question_date', day))
+  return { saved: true, isNew: false }
+}
+
+// Ngày này đã có bài nhật ký hoàn thành chưa? Có rồi thì trả lời câu hỏi không mọc thêm cây lá.
+export async function hasDoneEntry(day) {
+  const { count } = await run(
+    supabase
+      .from('entries')
+      .select('id', { count: 'exact', head: true })
+      .eq('entry_date', day)
+      .eq('status', 'done')
+      .is('deleted_at', null),
+  )
+  return count > 0
+}

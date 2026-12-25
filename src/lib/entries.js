@@ -4,7 +4,7 @@
 // đếm bài đều phải có .is('deleted_at', null).
 import { normalize, toRow } from './entryFields.js'
 import { nextMonth } from './dates.js'
-import { supabase } from './supabase.js'
+import { run, supabase } from './supabase.js'
 
 export const PAGE_SIZE = 30
 
@@ -12,13 +12,6 @@ const SAVED_COLUMNS =
   'id, title, content, content_text, entry_date, category_id, mood_id, status, published_at, updated_at, deleted_at'
 const LIST_COLUMNS =
   'id, title, content_text, entry_date, published_at, updated_at, category:categories(name, color), mood:moods(name, flower, color, face)'
-
-// Quá 15 giây không có trả lời thì coi như mất mạng, để trang không chờ mãi.
-async function run(query) {
-  const { data, error, count } = await query.abortSignal(AbortSignal.timeout(15000))
-  if (error) throw error
-  return { data, count }
-}
 
 // Id trên địa chỉ trang do người dùng gõ được, sai dạng thì khỏi hỏi database.
 export function isId(text) {

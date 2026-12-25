@@ -1,6 +1,171 @@
-// Trang câu hỏi mỗi ngày, làm ở giai đoạn 4.
-import SimplePage from '../components/SimplePage.jsx'
+// Trang câu hỏi mỗi ngày: 4 ngày gần nhất, ô trả lời, nháp quá hạn và các câu đã trả lời.
+// Ngày đang chọn nằm trên địa chỉ trang (?ngay=2026-12-25). Nhờ vậy đang gõ mà qua 00:00 thì câu hỏi
+// và chữ vẫn thuộc ngày cũ, không tự nhảy sang ngày mới.
+import { useCallback, useEffect, useState } from 'react'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import AnsweredList from '../components/AnsweredList.jsx'
+import { IconButton } from '../components/Button.jsx'
+import ExpiredDraft from '../components/ExpiredDraft.jsx'
+import Icon from '../components/Icon.jsx'
+import { LeafDialog } from '../components/WriteDialogs.jsx'
+import LoadError from '../components/LoadError.jsx'
+import QuestionDays from '../components/QuestionDays.jsx'
+import TextForm from '../components/TextForm.jsx'
+import { useAuth } from '../lib/AuthContext.jsx'
+import { formatShortDay, getAnswerDays, isAllowedDay, toDay } from '../lib/dates.js'
+import { getDbErrorMessage } from '../lib/dbErrors.js'
+import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
+import { goBack } from '../lib/goBack.js'
+import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
+import { getAnswerDrafts } from '../lib/textDrafts.js'
+import { saveAllDrafts } from '../lib/useDraftSaver.js'
+import { useNow } from '../lib/useNow.js'
 
 export default function QuestionPage() {
-  return <SimplePage title="Câu hỏi mỗi ngày" />
+  const today = toDay(useNow())
+  const [params] = useSearchParams()
+  const day = params.get('ngay') ?? ''
+
+  if (!isAllowedDay(day, today)) return <Navigate to={`/cau-hoi?ngay=${today}`} replace />
+  return <QuestionOfDay day={day} today={today} />
+}
+
+function QuestionOfDay({ day, today }) {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  // questions và answers xếp theo ngày: { '2026-12-25': ... }. drafts là mọi nháp câu trả lời.
+  const [data, setData] = useState({ questions: {}, answers: {}, drafts: [] })
+  const [error, setError] = useState('')
+  const [loadCount, setLoadCount] = useState(0)
+  const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
+  const [leafDay, setLeafDay] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      setError('')
+      try {
+        await saveAllDrafts() // ngày vừa quá hạn: chữ đang gõ dở phải lên Supabase rồi mới đọc danh sách nháp
+        const drafts = mergeAnswerDrafts(await getAnswerDrafts(), user.id)
+        const days = [...new Set([...getAnswerDays(today), day, ...drafts.map((draft) => draft.day)])]
+        const [questions, answers] = await Promise.all([getQuestions(days), getAnswers(days)])
+        if (!ignore) setData({ questions, answers, drafts })
+      } catch (loadError) {
+        if (ignore) return
+        setError(getDbErrorMessage(loadError))
+        setData((old) => ({ ...old, drafts: mergeAnswerDrafts([], user.id) })) // mất mạng vẫn hiện chữ còn trên máy này
+      }
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [day, today, loadCount, user.id])
+
+  const reload = useCallback(() => setLoadCount((count) => count + 1), [])
+  const choose = (newDay) => {
+    navigate(`/cau-hoi?ngay=${newDay}`, { replace: true })
+    window.scrollTo(0, 0)
+  }
+
+  const answerDays = getAnswerDays(today)
+  const question = data.questions[day]
+  const saved = data.answers[day] // undefined: chưa trả lời
+  const canWrite = saved !== undefined || day >= answerDays[0]
+
+  const expired = data.drafts.filter((draft) => draft.day < answerDays[0] && data.answers[draft.day] === undefined)
+  const expiredHere = expired.filter((draft) => draft.day === day)
+  const expiredOthers = expired.filter((draft) => draft.day !== day)
+  // Phần sửa dở của câu đã trả lời ở các ngày khác.
+  const edits = data.drafts.filter(
+    (draft) => draft.day !== day && data.answers[draft.day] !== undefined && data.answers[draft.day] !== draft.text,
+  )
+
+  async function handleSaved(content, { isNew }) {
+    setData((old) => ({ ...old, answers: { ...old.answers, [day]: content } }))
+    setSavedCount((count) => count + 1)
+    if (!isNew) return
+    // Ngày đã có bài nhật ký thì đã có cây hoặc hoa. Không kiểm tra được thì thôi, ô viết đã báo "Đã lưu".
+    const hasEntry = await hasDoneEntry(day).catch(() => true)
+    if (!hasEntry) setLeafDay(day)
+  }
+
+  const renderExpired = (draft) => (
+    <ExpiredDraft key={draft.key} draft={draft} question={data.questions[draft.day]} onDone={reload} />
+  )
+
+  return (
+    <main className="flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]">
+      <header className="flex items-center gap-3.5">
+        <IconButton label="Quay lại" onClick={() => goBack(navigate, '/')} className="bg-card md:hidden">
+          <Icon name="back" />
+        </IconButton>
+        <div className="min-w-0">
+          <h1 className="text-xl leading-[1.3] font-semibold md:text-[28px]">Câu hỏi mỗi ngày</h1>
+          <p className="text-[13px] text-ink-soft md:text-[15px]">Bỏ lỡ ngày nào thì trả lời bù trong vòng 3 ngày.</p>
+        </div>
+      </header>
+
+      <QuestionDays days={answerDays} today={today} selected={day} answers={data.answers} onChoose={choose} />
+      {error && <LoadError message={error} onRetry={reload} />}
+
+      {expiredOthers.length > 0 && (
+        <section>
+          <h2 className="mb-2 text-[17px] font-semibold">Nháp đã quá hạn trả lời</h2>
+          <div className="flex flex-col gap-2.5">{expiredOthers.map(renderExpired)}</div>
+        </section>
+      )}
+      {edits.length > 0 && (
+        <p className="text-sm">
+          Còn phần sửa chưa lưu:{' '}
+          {edits.map((draft) => (
+            <button
+              key={draft.key}
+              type="button"
+              onClick={() => choose(draft.day)}
+              className="mr-3 min-h-11 font-medium underline"
+            >
+              ngày {formatShortDay(draft.day)}
+            </button>
+          ))}
+        </p>
+      )}
+
+      <div className="flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row">
+        <section className="flex min-w-0 flex-1 flex-col gap-4 md:gap-0 md:overflow-hidden md:rounded-[28px] md:bg-card">
+          {!question && !error && <p className="text-ink-soft md:p-7">Đang tải…</p>}
+          {question && (
+            <>
+              <div className="rounded-3xl bg-highlight px-5 py-4.5 text-on-brand md:rounded-none md:px-7 md:py-6">
+                <p className="text-[13px] font-semibold">Chủ đề: {question.topic}</p>
+                <h2 className="mt-1.5 mb-2 text-[21px] leading-[1.32] font-bold text-balance md:text-[25px]">
+                  {question.text}
+                </h2>
+                <p>{question.follow_up}</p>
+              </div>
+              <div className="flex flex-1 flex-col gap-3 md:px-7 md:pt-5 md:pb-6">
+                {canWrite && (
+                  <TextForm
+                    key={day}
+                    slot={{ kind: 'answer', question_date: day }}
+                    saved={saved ?? ''}
+                    save={(content, known, force) => saveAnswer(day, content, known, force)}
+                    onSaved={handleSaved}
+                    label="Câu trả lời của bạn"
+                    saveLabel="Lưu câu trả lời"
+                    boxClassName="min-h-64 bg-field"
+                  />
+                )}
+                {!canWrite && <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>}
+                {expiredHere.map(renderExpired)}
+              </div>
+            </>
+          )}
+        </section>
+        <AnsweredList savedCount={savedCount} today={today} onEdit={choose} />
+      </div>
+
+      {leafDay && <LeafDialog day={leafDay} onClose={() => setLeafDay(null)} />}
+    </main>
+  )
 }

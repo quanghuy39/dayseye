@@ -8,3 +8,11 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 // Thiếu cấu hình thì main.jsx hiện thông báo thay vì trang trắng.
 export const isConfigured = Boolean(url && key)
 export const supabase = isConfigured ? createClient(url, key) : null
+
+// Chạy một câu lệnh, có lỗi thì ném ra (throw) để nơi gọi xử lý.
+// Quá 15 giây không có trả lời thì coi như mất mạng, để trang không chờ mãi.
+export async function run(query) {
+  const { data, error, count } = await query.abortSignal(AbortSignal.timeout(15000))
+  if (error) throw error
+  return { data, count }
+}

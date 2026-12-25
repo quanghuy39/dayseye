@@ -19,7 +19,7 @@ const MOUTHS = {
   lo: 'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5',
 }
 
-function Petals({ flower }) {
+export function Petals({ flower }) {
   const { count, petal, center } = FLOWERS[flower]
   return (
     <>

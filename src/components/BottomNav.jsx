@@ -1,8 +1,10 @@
 // Menu dưới, chỉ hiện trên màn hình hẹp hơn 768px.
 import { Link, NavLink } from 'react-router'
+import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import Icon from './Icon.jsx'
+import LetterBadge from './LetterBadge.jsx'
 
-function NavItem({ to, icon, label }) {
+function NavItem({ to, icon, label, children }) {
   return (
     <NavLink
       to={to}
@@ -14,7 +16,10 @@ function NavItem({ to, icon, label }) {
     >
       {({ isActive }) => (
         <>
-          <Icon name={icon} size={22} strokeWidth={isActive ? 2.3 : 1.8} />
+          <span className="relative">
+            <Icon name={icon} size={22} strokeWidth={isActive ? 2.3 : 1.8} />
+            {children}
+          </span>
           {label}
         </>
       )}
@@ -23,6 +28,8 @@ function NavItem({ to, icon, label }) {
 }
 
 export default function BottomNav() {
+  const { dueIds } = useDueLetters()
+
   return (
     // env(safe-area-inset-bottom) là chỗ thanh vuốt ở đáy màn hình iPhone.
     <nav
@@ -38,7 +45,9 @@ export default function BottomNav() {
       >
         <Icon name="plus" size={24} strokeWidth={2.2} />
       </Link>
-      <NavItem to="/thu" icon="letter" label="Thư" />
+      <NavItem to="/thu" icon="letter" label="Thư">
+        <LetterBadge count={dueIds.length} className="absolute -top-2 left-3.5" />
+      </NavItem>
       <NavItem to="/lich" icon="calendar" label="Lịch" />
     </nav>
   )

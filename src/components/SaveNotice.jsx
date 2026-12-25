@@ -29,14 +29,18 @@ export default function SaveNotice({ state, onRetry, onChoose, onSaveAsNew, onDi
     )
   }
   if (!text) return null
+  return <Notice text={text}>{buttons}</Notice>
+}
 
+// Khung của dải thông báo, dùng chung với nháp câu trả lời và thư. children là các nút.
+export function Notice({ text, children, className = 'mx-4.5 mt-3 md:mx-7' }) {
   return (
     <div
       role="alert"
-      className="mx-4.5 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-highlight px-4 py-2.5 text-sm font-medium text-on-brand md:mx-7"
+      className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-highlight px-4 py-2.5 text-sm font-medium text-on-brand ${className}`}
     >
       <p className="min-w-50 flex-1">{text}</p>
-      <div className="flex flex-wrap gap-2">{buttons}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   )
 }

@@ -1,9 +1,11 @@
 // Menu bên trái, chỉ hiện từ 768px trở lên.
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
 import Icon from './Icon.jsx'
+import LetterBadge from './LetterBadge.jsx'
 
 const ITEMS = [
   { to: '/', icon: 'home', label: 'Trang chủ' },
@@ -21,6 +23,7 @@ function itemClass({ isActive }) {
 
 export default function Sidebar() {
   const { profile } = useAuth()
+  const { dueIds } = useDueLetters()
 
   return (
     <nav
@@ -46,6 +49,7 @@ export default function Sidebar() {
           <NavLink key={item.to} to={item.to} className={itemClass}>
             <Icon name={item.icon} />
             {item.label}
+            {item.to === '/thu' && <LetterBadge count={dueIds.length} className="ml-auto" />}
           </NavLink>
         ))}
       </div>

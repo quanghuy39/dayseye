@@ -10,6 +10,7 @@ import Icon from './Icon.jsx'
 const ITEMS = [
   { label: 'Tài khoản', icon: 'user', to: '/tai-khoan' },
   { label: 'Cảm xúc của tôi', icon: 'mood', to: '/cam-xuc' },
+  { label: 'Đã xóa gần đây', icon: 'trash', to: '/da-xoa' },
   { label: 'Cài đặt', icon: 'settings', to: '/cai-dat' },
   { label: 'Đăng xuất', icon: 'logout', signOut: true },
 ]
@@ -58,8 +59,11 @@ export default function AccountMenu({ placement, className = '', buttonClassName
         </button>
         {open && (
           <ul
-            className={`absolute z-20 min-w-full rounded-3xl border border-line bg-card p-1.5 text-ink shadow-lg ${
-              placement === 'top' ? 'bottom-full left-0 mb-2' : 'top-full right-0 mt-2'
+            // Màn hình thấp thì danh sách cuộn được, không bị cắt mất mục nào.
+            className={`absolute z-20 min-w-full overflow-y-auto rounded-3xl border border-line bg-card p-1.5 text-ink shadow-lg ${
+              placement === 'top'
+                ? 'bottom-full left-0 mb-2 max-h-[calc(100dvh-106px)]'
+                : 'top-full right-0 mt-2 max-h-[calc(100dvh-184px)]'
             }`}
           >
             {ITEMS.map(({ label, icon, to, signOut }) => (

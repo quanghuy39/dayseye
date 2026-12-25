@@ -16,6 +16,8 @@
   --date: #8a4a12; /* dòng ngày ở trang đọc bài */
   --flower-option: #74443a; /* hình loài hoa ở trang Cảm xúc */
   --mood-selected: #ffe09a; /* cảm xúc đang chọn ở trang viết */
+  --soft-highlight: #fff1cf; /* ngày mở thư đang chọn, nền lá thư trên điện thoại */
+  --note: #e9e2d6; /* khung ghi chú ở trang viết thư, vòng tròn ổ khóa */
   --selected-strong: #e2d9ba; /* nền khi di chuột, cho nút có nền cũ gần giống --selected */
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
   --text-mac-dinh: #23211d;
@@ -49,6 +51,8 @@
   --date: #fdbb2e;
   --flower-option: #f3b8c6;
   --mood-selected: #3a4d68;
+  --soft-highlight: #3a4d68;
+  --note: #3a4d68;
   --selected-strong: #4b5e7a;
   --text-mac-dinh: #f8f2e2;
   --text-do: #f0957f;
@@ -113,6 +117,30 @@
   --stars-opacity: 1;
 }
 
+/* Cảnh mở thư: ban ngày luôn là màu vàng, buổi tối dùng màu cảnh Tối. */
+:root {
+  --letter-sky: #ffd069;
+  --letter-halo-outer: #ffd97f;
+  --letter-halo-inner: #ffe19a;
+  --letter-hill-1: #a9b84a;
+  --letter-hill-2: #6e8430;
+  --letter-stem: #2c3d12;
+  /* Phong bì và dấu niêm phong, giống nhau ở cả ngày và tối */
+  --envelope: #f4e5c6;
+  --envelope-flap: #ead7b2;
+  --envelope-inside: #c9ae84;
+  --envelope-line: #ddc79c;
+  --seal-mark: #a06a5c;
+}
+:root[data-scene='toi'] {
+  --letter-sky: #1d2a40;
+  --letter-halo-outer: #24334c;
+  --letter-halo-inner: #2d3e59;
+  --letter-hill-1: #2a4256;
+  --letter-hill-2: #1f3342;
+  --letter-stem: #7fa27b;
+}
+
 /* 4. Đặt tên màu cho Tailwind, ví dụ --color-card dùng được là bg-card, text-card */
 @theme inline {
   --font-sans: 'Plus Jakarta Sans', sans-serif;
@@ -128,6 +156,8 @@
   --color-error: var(--error);
   --color-date: var(--date);
   --color-mood-selected: var(--mood-selected);
+  --color-soft-highlight: var(--soft-highlight);
+  --color-note: var(--note);
 
   /* Các màu giống nhau ở cả bộ sáng và bộ tối */
   --color-brand: #fdbb2e;
@@ -140,6 +170,9 @@
   --color-danger-hover: #8a2618;
   --color-danger-press: #741e12;
   --color-seal: #74443a;
+  --color-dark: #23211d; /* nút tối trên nền vàng hoặc nền trời */
+  --color-dark-hover: #3d3a34;
+  --color-dark-press: #56524a;
   --color-garden: #6e8430; /* nền đất có cây */
 }
 
@@ -164,11 +197,13 @@
 
 /* 6. Nút đổi màu khi di chuột (hover) và khi nhấn (active). Thêm một trong các lớp này vào nút:
    press-main    nút vàng
+   press-dark    nút tối
    press-plain   nút viền
    press-danger  nút xóa màu đỏ
    press-soft    nút chỉ có icon, các mục trong menu
    press-strong  thêm vào cạnh press-plain hoặc press-soft khi nền cũ quá giống màu "Mục đang chọn" */
 .press-main,
+.press-dark,
 .press-plain,
 .press-danger,
 .press-soft {
@@ -186,6 +221,9 @@
   .press-main:hover:not(:disabled) {
     background-color: var(--color-brand-hover);
   }
+  .press-dark:hover:not(:disabled) {
+    background-color: var(--color-dark-hover);
+  }
   .press-plain:hover:not(:disabled) {
     background-color: var(--press-background);
     border-color: var(--ink-soft);
@@ -200,6 +238,9 @@
 /* active đứng sau hover, để lúc nhấn bằng chuột thì màu nhấn được dùng. */
 .press-main:active:not(:disabled) {
   background-color: var(--color-brand-press);
+}
+.press-dark:active:not(:disabled) {
+  background-color: var(--color-dark-press);
 }
 .press-plain:active:not(:disabled) {
   background-color: var(--press-background);

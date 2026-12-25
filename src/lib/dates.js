@@ -116,6 +116,59 @@ export function getDaysLeft(deletedAt, now) {
   return Math.min(KEEP_DAYS, Math.max(0, Math.ceil(KEEP_DAYS - passed)))
 }
 
+// "25/12/2026"
+export function formatFullDay(day) {
+  const [year, month, date] = day.split('-')
+  return `${date}/${month}/${year}`
+}
+
+// "Thứ Sáu"
+export function formatWeekdayName(day) {
+  return WEEKDAYS[fromDay(day).getUTCDay()]
+}
+
+// TÍNH TOÁN VỚI NGÀY. Đổi day thành số ngày tính từ 01/01/1970 (theo UTC) rồi cộng trừ như số thường,
+// nên không bị ảnh hưởng bởi múi giờ của máy.
+const DAY_LENGTH = 24 * 60 * 60 * 1000
+const toDayNumber = (day) => Date.parse(`${day}T00:00:00Z`) / DAY_LENGTH
+
+// addDays('2026-12-31', 1) là '2027-01-01'. count âm là lùi lại.
+export function addDays(day, count) {
+  return new Date((toDayNumber(day) + count) * DAY_LENGTH).toISOString().slice(0, 10)
+}
+
+// Từ ngày from đến ngày to là mấy ngày.
+export function countDays(from, to) {
+  return toDayNumber(to) - toDayNumber(from)
+}
+
+// Cộng thêm số tháng. Tháng đến không có ngày đó thì lấy ngày cuối tháng: 31/01 cộng 1 tháng là 28/02.
+export function addMonths(day, count) {
+  const [year, month, date] = day.split('-').map(Number)
+  // Ngày 0 của tháng sau chính là ngày cuối của tháng này.
+  const lastDate = new Date(Date.UTC(year, month - 1 + count + 1, 0)).getUTCDate()
+  return new Date(Date.UTC(year, month - 1 + count, Math.min(date, lastDate))).toISOString().slice(0, 10)
+}
+
+// Ngày mở thư chọn được: đúng dạng và từ ngày mai trở đi.
+export function isAllowedOpenDay(day, today) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day ?? '') && day > today
+}
+
+// CÂU HỎI MỖI NGÀY
+
+// Ngày day dùng câu số mấy, từ 1 đến 365. Giống hàm question_position_on trong database.
+export function getQuestionPosition(day, startDay) {
+  const passed = countDays(startDay, day)
+  // Trước ngày bắt đầu thì phép chia dư ra số âm, nên cộng 365 rồi chia dư lần nữa.
+  return (((passed % 365) + 365) % 365) + 1
+}
+
+// 4 ngày còn nhận câu trả lời mới: hôm nay và 3 ngày trước, cũ nhất đứng trước.
+export function getAnswerDays(today) {
+  return [3, 2, 1, 0].map((count) => addDays(today, -count))
+}
+
 // CÁC HÀM VỀ THÁNG, dạng "2026-12".
 
 // "Tháng 12, 2026"

@@ -106,7 +106,7 @@ export default function JournalPage() {
             {drafts.length} bản nháp
           </Link>
         )}
-        <Link to="/nhat-ky/da-xoa" className="inline-flex min-h-11 items-center underline">
+        <Link to="/da-xoa" className="inline-flex min-h-11 items-center underline">
           Đã xóa gần đây
         </Link>
       </p>

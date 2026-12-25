@@ -1,4 +1,4 @@
-// Ba hộp thoại của trang viết: còn bản nháp, bài bị sửa ở máy khác, vừa hoàn thành bài.
+// Các hộp thoại khi viết: còn bản nháp, bài bị sửa ở máy khác, vừa hoàn thành bài, vừa trả lời câu hỏi.
 import { useState } from 'react'
 import { formatShortDay, formatTime, isOnTime, toDay } from '../lib/dates.js'
 import Button from './Button.jsx'
@@ -7,7 +7,7 @@ import ErrorText from './ErrorText.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
 
 // Vài dòng đầu của bài, để người dùng nhận ra bài nào.
-function Preview({ title, text }) {
+export function Preview({ title, text }) {
   return (
     <div className="max-h-40 overflow-hidden rounded-[18px] bg-page px-4.5 py-4 wrap-anywhere">
       {title && <p className="line-clamp-2 font-semibold">{title}</p>}
@@ -101,6 +101,22 @@ export function BloomDialog({ day, publishedAt, mood, onClose }) {
     plant = <Bud color={mood.color} stem={stem} />
   }
 
+  return <PlantDialog title={title} message={message} plant={plant} onClose={onClose} />
+}
+
+// Hiện khi trả lời câu hỏi lần đầu mà ngày đó chưa có bài nhật ký.
+export function LeafDialog({ day, onClose }) {
+  return (
+    <PlantDialog
+      title={`Ngày ${formatShortDay(day)} có thêm một cây lá xanh`}
+      message="Viết nhật ký và chọn cảm xúc, cây sẽ nở hoa."
+      plant={<Leaf stem="#2c3d12" />}
+      onClose={onClose}
+    />
+  )
+}
+
+function PlantDialog({ title, message, plant, onClose }) {
   return (
     <Dialog title={title} onClose={onClose}>
       <p className="text-ink-soft">{message}</p>
