@@ -33,15 +33,12 @@ export default function MoodForm({ mood, onSaved, onCancel, onBack }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex min-h-dvh flex-col overflow-hidden bg-card md:min-h-0 md:rounded-[28px]">
       <div className="relative h-49 shrink-0 bg-highlight md:h-53">
-        <svg
-          viewBox="0 0 560 212"
-          preserveAspectRatio="xMidYMax slice"
-          role="img"
-          aria-label="Xem trước hoa"
-          className="absolute inset-0 size-full"
-        >
+        {/* Đồi giãn theo chiều rộng khung. Hoa là hình riêng, cỡ theo chiều cao khung nên không bị cắt hay méo. */}
+        <svg viewBox="0 0 560 212" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 size-full">
           <path d="M-40 176Q280 140 600 176V212H-40z" fill="var(--color-garden)" />
-          <g transform="translate(280 166) scale(1.45)">
+        </svg>
+        <svg viewBox="0 0 120 212" role="img" aria-label="Xem trước hoa" className="absolute inset-0 size-full">
+          <g transform="translate(60 166) scale(1.45)">
             <Flower flower={draft.flower} color={draft.color} face={draft.face} stem="#2c3d12" />
           </g>
         </svg>

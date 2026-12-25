@@ -74,6 +74,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Vấn đề còn mở
 
+- Trang đăng nhập, đăng ký khi cửa sổ rộng khoảng 860 đến 1023px: hàng hoa phía sau bị cắt phần đầu, do `AuthLayout.jsx` phóng tranh kiểu "slice". Các cỡ kiểm tra chính không bị. Chưa sửa, chờ người dùng quyết định.
 - Apps Script chưa chạy thật trên Google, mới chạy thử trên máy với Google giả lập. Cần người dùng cài và xem file đầu tiên trong Drive.
 - Giai đoạn 4, 5: khu vườn, lịch, chuỗi ngày, thông báo, tải về máy đều phải bỏ qua bài có `deleted_at`.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
@@ -100,6 +101,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Sửa hoa xem trước ở trang Cảm xúc của tôi
+
+- Đã làm: `src/components/MoodForm.jsx` tách đồi và hoa thành hai hình, hoa không còn bị cắt trên màn hình rộng.
+- Đã kiểm tra: 5 cỡ từ 390x844 đến 1920x1080, hai nền, 5 loài hoa, lúc thêm và sửa: hoa cách mép trên ít nhất 31px, nút quay lại không đè lên hoa. Trang đọc bài, hộp hoa nở, ảnh đại diện, trang đăng nhập ở 1920x1080 không bị cắt. 46 test, build.
+- Còn lại: chưa thử trên thiết bị thật.
 
 ### 25/12/2026: An toàn dữ liệu
 
