@@ -75,7 +75,7 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
 
 - Đã làm: tạo dự án Supabase, 9 bảng, phân quyền, hàm và trigger, nạp 365 câu hỏi; trang đăng nhập, đăng ký, cài đặt; tên người dùng ở sidebar và lời chào.
 - File chính: `supabase/migrations/` (4 file), `supabase/config.jsonc`, `src/lib/AuthContext.jsx`, `src/components/RouteGuards.jsx`, `src/pages/LoginPage.jsx`, `RegisterPage.jsx`, `scripts/check-db.mjs`.
-- Đã kiểm tra: `test:db` đạt hết; thư đến ngày, giới hạn người dùng (cả khi hai người đăng ký cùng lúc), 365 câu khớp CSV, xóa tài khoản C không sót dữ liệu; đăng ký và đăng nhập trên trình duyệt; ảnh chụp 4 cỡ, nền sáng và tối.
+- Đã kiểm tra: `test:db` đạt hết; thư đến ngày, giới hạn người dùng (cả khi hai người đăng ký cùng lúc), 365 câu khớp CSV, xóa tài khoản C không sót dữ liệu; đăng ký và đăng nhập trên trình duyệt; ảnh chụp 4 cỡ, nền sáng và tối. Trên link thật: đăng nhập bằng A, tải lại `/lich` vẫn đúng trang.
 - Còn lại: người dùng thử trên iPad và điện thoại thật. Lỗi "thử quá nhiều lần" mới kiểm tra bằng cách giả lập.
 
 ### 25/12/2026: Giai đoạn 1, phần B
