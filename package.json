@@ -11,7 +11,8 @@
     "test:db": "node --env-file=.env.local scripts/check-db.mjs",
     "backup": "node --env-file=.env.local scripts/backup/download.mjs",
     "backup:token": "node --env-file=.env.local scripts/backup/set-token.mjs",
-    "restore": "node scripts/backup/restore.mjs"
+    "restore": "node scripts/backup/restore.mjs",
+    "reset-password": "node --env-file=.env.local scripts/reset-password.mjs"
   },
   "dependencies": {
     "@fontsource/plus-jakarta-sans": "^5.3.1",

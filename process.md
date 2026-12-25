@@ -4,7 +4,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy), phần 3 (nền tương tác, kiểm tra mục 9) và phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã lên web thật
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy), phần 3 (nền tương tác, kiểm tra mục 9) và phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã lên web thật. Phần 5 (sửa tranh trang đăng nhập, lệnh đặt lại mật khẩu, thiết kế phiên bản 12) đã xong
 - Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`. Chưa làm trước khi người dùng thử xong trên thiết bị thật
 - Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (ba dòng còn trống ở mục 9 của bản thiết kế)
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3, 4 xong, còn dọn dẹp và thử trên thiết bị thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3, 4, 5 xong, còn dọn dẹp và thử trên thiết bị thật | |
 
 ## Đường dẫn
 
@@ -96,6 +96,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Hoa đang bay về mà kéo lại thì không kéo được, thả ra cũng không mở hộp | Người dùng đang kéo, không phải bấm |
 | 25/12/2026 | Trang viết thư hỏi riêng số thư. Mất mạng đúng lúc đó thì cửa hòm không mở cho tới khi mở lại trang | Không báo sai là trống |
 | 25/12/2026 | Ô ngày ở Lịch viết trên laptop, iPad ngang cao thêm tối đa 10px mỗi ô | Bù chỗ của chú thích vừa bỏ |
+| 25/12/2026 | Mặt trời, mặt trăng lớn ở tranh đăng nhập từ 1024px: tâm (510, 450), bán kính 160, quầng 221 và 280 | Người dùng duyệt mẫu. Cửa sổ thấp không đè lên chữ |
+| 25/12/2026 | Đặt lại mật khẩu bằng lệnh trên máy chủ dự án, gọi Supabase CLI, không dùng `service_role`. Câu SQL đi qua stdin | Mật khẩu tạm không nằm trên dòng lệnh hay trong file |
 
 ## Kiểm tra phân quyền
 
@@ -133,6 +135,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 5, phần 5
+
+- Đã làm: mặt trời, mặt trăng ở trang đăng nhập và đăng ký không còn đè lên chữ, hết vệt sáng ở mép đồi; lệnh `npm run reset-password`. Không có migration, không thêm thư viện.
+- File chính: `src/components/AuthLayout.jsx`, `scripts/reset-password.mjs`.
+- Đã kiểm tra tranh trên Chromium và WebKit: 2 trang, 9 cỡ (có 4 cửa sổ thấp), ngày và tối. Mặt trăng cách chữ gần nhất 43px, ở 1280x600.
+- Đã kiểm tra lệnh trên Docker: mật khẩu cũ không vào được, mật khẩu tạm vào được và đổi được ở trang Tài khoản; người khác và dữ liệu không đổi; email sai, có dấu nháy, chèn lệnh, gõ khác "dong y" thì không đổi gì; lỗi giữa chừng thì giữ nguyên mật khẩu cũ. Chữ chưa gửi được của cả 5 loại ô viết còn đủ sau khi bị đăng xuất và đăng nhập lại.
+- Dự án thật: chỉ chạy tới bước hỏi với tài khoản B rồi gõ "khong", không đổi gì. 93 test, build.
+- Còn lại: lệnh chưa đổi mật khẩu thật lần nào trên dự án thật, mới kiểm tra đủ quyền bằng câu chỉ đọc.
 
 ### 25/12/2026: Giai đoạn 5, phần 4
 

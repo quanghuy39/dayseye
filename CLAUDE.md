@@ -75,6 +75,7 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npx supabase config diff`: so cấu hình đăng nhập trong `supabase/config.jsonc` với Supabase. Đẩy lên bằng `config push`
 - `npm run backup`: tải một bản sao lưu về `backups/` (không nằm trong git)
 - `npm run restore -- <file>`: khôi phục vào Supabase trong Docker. Thêm mã dự án ở cuối để khôi phục vào dự án thật, chỉ làm khi người dùng yêu cầu
+- `npm run reset-password -- <email>`: đặt lại mật khẩu cho người quên, làm trên dự án thật. Người dùng tự chạy. Claude chỉ thử với `--docker` ở cuối, không in mật khẩu tạm trong câu trả lời
 - `npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`: bật Supabase trong Docker để thử, tắt bằng `npx supabase stop`
 - Không chạy `vercel env pull`, vì sẽ ghi đè `.env.local`
 - Thử cảnh theo giờ: mở http://localhost:5173/?gio=18:29

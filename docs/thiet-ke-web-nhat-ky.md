@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 11, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa.
+Phiên bản 12, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -28,7 +28,8 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 - Ảnh đại diện có 3 kiểu: chữ cái đầu của tên (mặc định), hoa (chọn loài hoa, màu hoa, màu nền), ảnh tải lên. Ảnh tải lên được cắt vuông lấy phần giữa, thu về 256x256 và nén JPEG ngay trên trình duyệt, ảnh gốc không gửi lên mạng. File gốc tối đa 20 MB.
 - Tên từ 1 đến 50 ký tự, bỏ khoảng trắng thừa.
 - Đổi mật khẩu phải nhập đúng mật khẩu hiện tại, do Supabase kiểm tra. Đổi xong thì thiết bị đang dùng vẫn đăng nhập, các thiết bị khác phải đăng nhập lại.
-- Quên mật khẩu: người dùng liên hệ chủ dự án để đặt lại (lý do ở mục 7).
+- Quên mật khẩu: người dùng liên hệ chủ dự án để đặt lại (lý do ở mục 7). Chủ dự án chạy `npm run reset-password -- <email>` trên máy mình, xem tên và email, gõ "dong y" thì có một mật khẩu tạm 12 ký tự, chỉ hiện một lần. Gửi riêng cho người đó, họ đăng nhập rồi đổi ở trang Tài khoản.
+- Đặt lại mật khẩu thì mật khẩu cũ hết dùng ngay, mọi thiết bị của người đó phải đăng nhập lại, chậm nhất sau 1 giờ. Bài, câu trả lời, thư không đổi. Chữ chưa gửi được lên Supabase vẫn giữ trên máy đó, đăng nhập lại thì còn.
 
 ### 2.2 Nhật ký
 
@@ -372,7 +373,8 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 - **Gói Free không có sao lưu của Supabase**, nên web tự sao lưu mỗi đêm sang Google Drive (mục 2.9). Mất dự án Supabase thì mất tối đa phần viết từ lần sao lưu gần nhất, khoảng một ngày. Bản cũ của bài không nằm trong file sao lưu.
 - **Khôi phục phải đăng ký lại:** file sao lưu không có mật khẩu. Mọi người đăng ký lại bằng đúng email cũ rồi mới khôi phục được.
 - **Dung lượng 500 MB.** Ước lượng: 5 KB mỗi bài, 2 bài mỗi ngày thì mỗi người dùng khoảng 4 MB một năm. 10 người dùng được hơn 10 năm, nên dung lượng không phải là điểm nghẽn.
-- **Email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án, nên chưa làm được "quên mật khẩu" tự động. Muốn có thì cần nối thêm một dịch vụ gửi email.
+- **Email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án, nên chưa làm được "quên mật khẩu" tự động. Thay vào đó chủ dự án đặt lại bằng lệnh (mục 2.1), chỉ chạy được trên máy đã đăng nhập Supabase CLI. Muốn tự động thì cần nối thêm một dịch vụ gửi email.
+- **Đăng xuất sau khi đặt lại mật khẩu không tức thì:** thiết bị đang mở web giữ một khóa dùng được tối đa 1 giờ, Supabase không thu hồi sớm được. Hết hạn thì web tự về trang đăng nhập.
 - **Quyền riêng tư:** chủ dự án có quyền quản lý database nên về kỹ thuật vẫn đọc được dữ liệu của mọi người, kể cả thư còn niêm phong. Ai vào được tài khoản Google chứa bản sao lưu hoặc có mã sao lưu cũng đọc được như vậy, nên tài khoản đó phải bật xác minh 2 bước. Bài đã xóa hẳn vẫn còn trong các file sao lưu cũ. Cần nói rõ với người dùng.
 - **Khóa bí mật:** chỉ đưa khóa công khai của Supabase (publishable/anon key) vào giao diện. Không bao giờ đưa `service_role` hoặc secret key vào code hay GitHub.
 
