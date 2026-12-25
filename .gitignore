@@ -9,4 +9,7 @@ dist
 .vercel
 .claude/settings.local.json
 
+# Bản sao lưu dữ liệu tải về máy, có nội dung nhật ký
+backups/
+
 *.log
