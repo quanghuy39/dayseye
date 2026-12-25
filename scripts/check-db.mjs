@@ -152,6 +152,7 @@ async function run(A, B) {
   await checkAllowed('Đọc ngày bắt đầu qua hàm', a.rpc('get_question_start_date'), (date) => date === '2026-12-21')
 
   await checkTrashAndVersions(A, B, newEntry)
+  await checkWrittenDays(A, B, newEntry)
 
   console.log('\n4. Câu trả lời')
   for (const offset of [0, -1, -2, -3]) {
@@ -260,6 +261,7 @@ async function run(A, B) {
   }))
   await checkAllowed('Gọi được signup_open, chỉ trả về đúng hoặc sai', guest.rpc('signup_open'), (open) => typeof open === 'boolean')
   await checkBlocked('Không gọi được get_question_start_date', guest.rpc('get_question_start_date'), '42501', [])
+  await checkBlocked('Không gọi được get_written_days', guest.rpc('get_written_days'), '42501', [])
   await checkBlocked('Không gọi được seal_letter', guest.rpc('seal_letter', letter(day(1), crypto.randomUUID())), '42501', both)
   for (const name of ['trash_entry', 'restore_entry', 'purge_entry']) {
     await checkBlocked(`Không gọi được ${name}`, guest.rpc(name, { p_id: entry.id }), '42501', [A])
@@ -425,6 +427,40 @@ async function checkTrashAndVersions(A, B, newEntry) {
   await must(call('trash_entry', entry.id))
   await checkAllowed('A xóa hẳn được bài đã xóa', call('purge_entry', entry.id), (data) => data === null)
   report((await read(entry.id)) === undefined && (await versionsOf(entry.id)).length === 0, 'Xóa hẳn bài thì các bản cũ cũng mất')
+}
+
+// Các ngày đã viết của khu vườn. Dùng ngày cách đây hơn 100 ngày để không trùng bài có sẵn của tài khoản thử.
+async function checkWrittenDays(A, B, newEntry) {
+  const a = A.client
+  const getDays = ({ client }) => must(client.rpc('get_written_days'))
+  const addEntry = (columns) => must(a.from('entries').insert({ ...newEntry, ...columns }).select()).then((rows) => rows[0])
+  const [draftDay, lateDay, answerDay] = [day(-101), day(-102), day(-3)]
+
+  console.log('\n13. Các ngày đã viết của khu vườn')
+  const startA = await getDays(A)
+  const startB = await getDays(B)
+  const isFree = [draftDay, lateDay, answerDay].every((date) => !startA.written.includes(date))
+  report(isFree, 'Các ngày dùng để thử đang trống', 'tài khoản A đã có bài ở những ngày này')
+
+  await addEntry({ entry_date: draftDay })
+  const late = await addEntry({ entry_date: lateDay, status: 'done' })
+  const today = await addEntry({ status: 'done' })
+  await must(a.from('answers').insert({ question_date: answerDay, content: `${MARK} trả lời bù` }))
+  const days = await getDays(A)
+  report(!days.written.includes(draftDay), 'Bài nháp không được tính')
+  report(days.written.includes(lateDay) && !days.on_time.includes(lateDay), 'Bài viết bù: đã viết, không đúng ngày')
+  report(days.written.includes(answerDay) && !days.on_time.includes(answerDay), 'Trả lời bù: đã viết, không đúng ngày')
+  report(days.written.includes(day()) && days.on_time.includes(day()), 'Bài hôm nay: đã viết và đúng ngày')
+  report(JSON.stringify(await getDays(B)) === JSON.stringify(startB), 'B không thấy ngày của A')
+
+  await must(a.rpc('trash_entry', { p_id: late.id }))
+  report(!(await getDays(A)).written.includes(lateDay), 'Bài đã xóa không được tính')
+  await must(a.rpc('restore_entry', { p_id: late.id }))
+  report((await getDays(A)).written.includes(lateDay), 'Khôi phục bài thì ngày được tính lại')
+
+  for (const { id } of [late, today]) await must(a.rpc('trash_entry', { p_id: id }))
+  await must(a.from('answers').delete().eq('question_date', answerDay))
+  report(JSON.stringify(await getDays(A)) === JSON.stringify(startA), 'Dọn xong thì danh sách ngày trở lại như trước')
 }
 
 const [A, B] = await Promise.all([

@@ -1,9 +1,10 @@
 # Thiết kế web nhật ký
 
-Phiên bản 8, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết.
+Phiên bản 9, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
+Bản thử nền tương tác: https://claude.ai/artifact/H2wfTcyrt3VYjrLg24iyJ8, trên máy là `docs/mau-giao-dien/nen-moi/nen-tuong-tac.html`
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -92,6 +93,19 @@ Quy tắc:
 - Trang chủ hiện khu vườn của tháng hiện tại, chia 3 hàng (điện thoại 4 hàng), số ngày liên tiếp nằm trong mặt trời hoặc mặt trăng.
 - Trang Lịch viết hiện lưới tháng, chuỗi hiện tại, chuỗi dài nhất, số ngày đã viết và cảm xúc trong tháng.
 - Phần cảm xúc trong tháng đếm theo ngày, mỗi ngày một cảm xúc theo quy tắc chọn ở trên. Ngày cây lá không được đếm.
+- Trang Lịch viết xem lại được các tháng cũ, từ tháng có bài hoặc câu trả lời đầu tiên đến tháng này. Số ngày đã viết và cảm xúc tính theo tháng đang xem. Chuỗi hiện tại và chuỗi dài nhất tính trên mọi ngày, không theo tháng.
+- Ngày vừa có bài viết bù vừa trả lời câu hỏi đúng ngày: hiện theo bảng trên (nụ hoa), và vẫn được cộng vào chuỗi.
+
+Chạm vào một ngày, ở khu vườn trang chủ và ở Lịch viết đều như nhau:
+
+| Ngày | Chạm vào |
+|---|---|
+| Đã viết | Mở "hộp của ngày": hình cây, cảm xúc, các bài nhật ký và câu trả lời của ngày để bấm đọc, nút "Viết thêm" |
+| Đất trống | Mở hộp báo ngày này chưa viết gì, viết bù thì mọc nụ nhưng không nối lại chuỗi, nút "Viết bù" |
+| Hôm nay, chưa viết | Mở thẳng trang viết |
+| Ngày chưa tới | Không bấm được |
+
+"Viết thêm" và "Viết bù" mở trang viết với ngày đã chọn sẵn. Còn bản nháp thì vẫn hỏi như mục 2.2.
 
 ### 2.6 Thông báo trong web
 
@@ -123,6 +137,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 - Mỗi cảm xúc gồm tên, loài hoa (5 loài), màu (8 màu) và khuôn mặt (5 kiểu).
 - Sửa một cảm xúc thì hoa của các ngày cũ đổi theo.
 - "Xóa" chỉ ẩn khỏi danh sách chọn, các bài cũ giữ nguyên hoa. Phải còn ít nhất một cảm xúc.
+- Cuối danh sách ở trang Cảm xúc của tôi có mục "Đã ẩn", mỗi dòng có nút "Dùng lại". Không có cảm xúc nào bị ẩn thì không hiện mục này.
 
 ### 2.9 Sao lưu
 
@@ -130,7 +145,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài và thư đã xóa gần đây, thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
 
-**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở. Không gồm thư còn niêm phong và bài đã xóa.
+**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở kèm phản hồi. Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng.
 
 ## 3. Các màn hình
 
@@ -148,15 +163,15 @@ File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài 
 | Danh sách thư | `/thu` | Đến ngày mở, đang niêm phong, đã mở |
 | Viết thư | `/thu/viet` | Tiêu đề, nội dung, ngày mở |
 | Mở thư | `/thu/:id` | Lần đầu: chạm dấu niêm phong để bóc. Sau đó: thư và ô phản hồi |
-| Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuỗi ngày, cảm xúc |
-| Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước |
+| Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuyển tháng, chuỗi ngày, cảm xúc. Tháng đang xem nằm trên địa chỉ (`?thang=2026-12`) |
+| Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước, bật lại cảm xúc đã ẩn |
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
 | Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, sao lưu, đăng xuất |
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
-Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
+Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá (hai hộp này có chuỗi ngày và nút "Xem khu vườn"), hộp của ngày, lịch chọn ngày, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
@@ -164,6 +179,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 - Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
 - Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
 - Danh sách chọn (lọc tháng, lọc cảm xúc, chọn loại) là danh sách tự vẽ, cùng kiểu với menu tài khoản, không dùng `<select>` của trình duyệt.
+- Chọn ngày của bài và ngày mở thư dùng lịch tự vẽ, không dùng `<input type="date">`. Ngày không hợp lệ bị khóa. Có nút chuyển tháng và chuyển năm. Dùng được bằng phím mũi tên.
 - Đồi, mặt trời, hoa đều vẽ bằng SVG trong code, không dùng file ảnh. Hoa ở hàng trước đung đưa nhẹ. Tắt chuyển động khi thiết bị bật "Giảm chuyển động".
 
 **Màu chung**
@@ -211,11 +227,34 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Thư (danh sách, viết, mở, đọc) | Thư kẹp trên dây phơi, hòm thư mặt cười, giấy kẻ dòng | `#9CC3F5`, đồi như cảnh Sáng | `#12333D`, đồi `#28596A` `#1F4754` `#183843` | F1–F3, G1–G3 |
 | Lịch viết | Vườn sau hàng rào, chuỗi ngày trong mặt trời | `#F3B8C6`, đồi như cảnh Sáng | `#3A2A4A`, đồi như cảnh Tối | D3, E3 |
 
-- Hình trang trí nằm yên phía sau, không cuộn theo nội dung, không bấm được. Chữ luôn nằm trên thẻ, giấy, hoặc chỗ nền đủ tương phản.
+- Hình trang trí nằm phía sau, không cuộn theo nội dung (trừ hòm thư). Chạm hoặc di chuột thì phản ứng, xem "Nền tương tác". Chữ luôn nằm trên thẻ, giấy, hoặc chỗ nền đủ tương phản.
 - Hoa ép không có khi bài không chọn cảm xúc. Ngày đã trả lời câu hỏi dùng cây lá, không dùng hoa.
 - Thư: mỗi dây tối đa 3 thư, hết thì thêm dây bên dưới. Trên điện thoại mỗi hàng một thư, không nghiêng.
-- Điện thoại giữ màu nền, bớt hình trang trí.
+- Điện thoại giữ màu nền, bớt hình trang trí. Lịch viết trên điện thoại và iPad dọc: mặt trời nhỏ hơn, ở góc phải trên hàng rào; số liệu và cảm xúc nằm dưới lịch.
 - Trang viết và đọc nhật ký, Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
+
+**Nền tương tác**
+
+| Hình | Di chuột | Chạm hoặc bấm |
+|---|---|---|
+| Mây | Phồng rất nhẹ | Phồng, rơi vài giọt mưa, trôi sang rồi về. Hoa ở phía dưới rung theo |
+| Mặt trời, trăng | Không | Hai vòng sáng lan ra |
+| Sao | To hơn một chút | Nhấp nháy. Cứ 3 lần chạm sao thì có một sao băng |
+| Hoa trang trí | Nghiêng nhẹ | Lắc, nhắm mắt cười, rơi vài cánh |
+| Bông hoa hỏi chuyện | Nghiêng nhẹ | Gật đầu hai lần, nhắm mắt cười |
+| Hòm thư | Cờ nhích nhẹ | Phất cờ, chớp mắt, há miệng cười |
+| Lá chìm (Nhật ký) | Khẽ lay | Lay mạnh hơn |
+| Bong bóng chìm (Câu hỏi) | Không | Phồng nhẹ |
+| Thư kẹp trên dây | Đung đưa một lần rồi dừng | Mở hộp số ngày còn lại như cũ |
+| Hoa của từng ngày (khu vườn, Lịch viết) | Nghiêng nhẹ | Lắc, nhắm mắt cười, rơi cánh. Nụ thì phồng, cây lá thì lắc, mầm thì nhún. Sau 0,6 giây mới mở hộp của ngày |
+
+- Hình vẫn nằm phía sau. Không phủ lớp nào lên nút, ô chữ và nội dung. Có nút hoặc thẻ che ở trên thì hình không phản ứng.
+- Kéo để cuộn không tính là chạm. Không chặn thao tác cuộn.
+- Đang gõ (con trỏ ở trong ô chữ) thì mọi hình đứng yên.
+- Hiệu ứng dưới 3 giây, xong thì trở về như cũ. Không âm thanh, không lưu gì.
+- Bật "Giảm chuyển động" thì không có hiệu ứng nào, kể cả đổi nét mặt. Hộp của ngày mở ngay.
+- Phím Tab không dừng ở hình trang trí. Ngày trong Lịch viết là dữ liệu nên vẫn dùng được bằng bàn phím.
+- Mọi hình dùng chung một cách làm: một file nghe thao tác chạm, chuyển động viết bằng CSS. Không thêm thư viện.
 
 **Cảm xúc mặc định**
 
@@ -313,6 +352,7 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 14. Hàm `backup_rows` chỉ đọc, phải có đúng mã bí mật. Mã chỉ nằm trong `.env.local` và Apps Script. Thêm bảng mới có dữ liệu người dùng thì phải thêm vào hàm này (bằng migration mới), `Code.gs`, `download.mjs` và `restore.sql`.
 15. Không ai xóa thẳng được `letters`. Xóa, khôi phục, xóa hẳn qua hàm `trash_letter`, `restore_letter`, `purge_letter`; `purge_letter` chỉ nhận thư của mình đang ở "Đã xóa gần đây".
 16. `updated_at` của `drafts` do database ghi. Web chỉ ghi đè nháp khi `updated_at` vẫn như lần cuối máy đó biết, khác thì hỏi giữ bản nào.
+17. Hàm `get_written_days` trả về mọi ngày đã viết và mọi ngày đúng ngày của người đang đăng nhập, gộp trong một giá trị để không bị giới hạn 1.000 dòng. Chỉ đọc, bỏ qua bài nháp và bài đã xóa. Chuỗi ngày tính từ kết quả này.
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
@@ -334,7 +374,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản (đổi ảnh đại diện, tên, mật khẩu, chuyển từ giai đoạn 5) | Tắt trang giữa chừng vẫn còn nháp |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư và lối vào từ menu tài khoản; số thư đến hạn | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
+| 5 | Khu vườn ở trang chủ và lịch viết, chuỗi ngày, hộp của ngày; thông báo, tải về máy, bật lại cảm xúc, lịch chọn ngày; nền tương tác; kiểm tra trên các thiết bị; dọn tài khoản thử và `?gio=` | Đạt toàn bộ mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -359,4 +399,10 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [ ] Xóa bài rồi khôi phục: nội dung, loại, cảm xúc, giờ hoàn thành như cũ. Bài đã xóa không làm hoa nở.
 - [ ] Xóa gần hết chữ rồi tự lưu: lấy lại được trong "Bản cũ".
 - [ ] Mất mạng khi đang viết không làm mất chữ.
+- [ ] Chuỗi dài nhất đúng khi có hơn 1.000 bài và câu trả lời.
+- [ ] "Viết bù" từ một ngày khi còn bản nháp: vẫn hỏi về nháp, nháp cũ không mất và không bị đổi ngày.
+- [ ] File tải về đủ mọi bài khi có hơn 1.000 bài, không có nội dung thư chưa mở, không có bài đã xóa.
+- [ ] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
+- [ ] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
+- [ ] Bật "Giảm chuyển động": không hình nào chuyển động.
 - [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.

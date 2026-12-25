@@ -1,10 +1,9 @@
-// Các hộp thoại khi viết: còn bản nháp, bài bị sửa ở máy khác, vừa hoàn thành bài, vừa trả lời câu hỏi.
+// Các hộp thoại khi viết: còn bản nháp, bài bị sửa ở máy khác.
 import { useState } from 'react'
-import { formatShortDay, formatTime, isOnTime, toDay } from '../lib/dates.js'
+import { formatShortDay, formatTime, toDay } from '../lib/dates.js'
 import Button from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import ErrorText from './ErrorText.jsx'
-import Flower, { Bud, Leaf } from './Flower.jsx'
 
 // Vài dòng đầu của bài, để người dùng nhận ra bài nào.
 export function Preview({ title, text }) {
@@ -78,58 +77,6 @@ export function ConflictDialog({ onKeepMine, onUseSaved, onClose }) {
         <Button onClick={onKeepMine}>Dùng bản trên máy này</Button>
         <Button onClick={onUseSaved}>Dùng bản đã lưu</Button>
       </div>
-    </Dialog>
-  )
-}
-
-// Hiện ở lần hoàn thành đầu tiên. mood trống nghĩa là bài không chọn cảm xúc.
-export function BloomDialog({ day, publishedAt, mood, onClose }) {
-  const date = formatShortDay(day)
-  const stem = '#2c3d12'
-  let title, message, plant
-  if (!mood) {
-    title = `Ngày ${date} có thêm một cây lá xanh`
-    message = 'Chọn cảm xúc cho bài thì cây sẽ nở hoa.'
-    plant = <Leaf stem={stem} />
-  } else if (isOnTime(publishedAt, day)) {
-    title = `Bông hoa ngày ${date} đã nở`
-    message = `Bạn chọn cảm xúc ${mood.name}.`
-    plant = <Flower {...mood} stem={stem} />
-  } else {
-    title = `Ngày ${date} có thêm một nụ hoa`
-    message = `Bạn chọn cảm xúc ${mood.name}. Bài viết bù thì mọc nụ hoa.`
-    plant = <Bud color={mood.color} stem={stem} />
-  }
-
-  return <PlantDialog title={title} message={message} plant={plant} onClose={onClose} />
-}
-
-// Hiện khi trả lời câu hỏi lần đầu mà ngày đó chưa có bài nhật ký.
-export function LeafDialog({ day, onClose }) {
-  return (
-    <PlantDialog
-      title={`Ngày ${formatShortDay(day)} có thêm một cây lá xanh`}
-      message="Viết nhật ký và chọn cảm xúc, cây sẽ nở hoa."
-      plant={<Leaf stem="#2c3d12" />}
-      onClose={onClose}
-    />
-  )
-}
-
-function PlantDialog({ title, message, plant, onClose }) {
-  return (
-    <Dialog title={title} onClose={onClose}>
-      <p className="text-ink-soft">{message}</p>
-      <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
-        <svg width="110" height="145" viewBox="-39 -98 78 103" aria-hidden="true">
-          <g className="sway">{plant}</g>
-        </svg>
-      </div>
-      <DialogButtons>
-        <Button kind="main" onClick={onClose}>
-          Xong
-        </Button>
-      </DialogButtons>
     </Dialog>
   )
 }

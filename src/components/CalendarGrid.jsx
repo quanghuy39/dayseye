@@ -1,0 +1,86 @@
+// Lưới một tháng ở trang Lịch viết, bắt đầu từ thứ Hai.
+import { Link } from 'react-router'
+import { getFirstWeekday } from '../lib/dates.js'
+import { getDayLabel } from '../lib/garden.js'
+import DayPlant from './DayPlant.jsx'
+
+const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+const STATE_CLASSES = {
+  flower: 'press-cell bg-(--calendar-plot)',
+  bud: 'press-cell bg-(--calendar-plot)',
+  leaf: 'press-cell bg-(--calendar-plot)',
+  empty: 'press-cell bg-(--calendar-soil)',
+  sprout: 'press-main bg-brand text-on-brand',
+  future: 'border-[1.5px] border-dashed border-(--calendar-dash)',
+}
+
+function DayCell({ item, onOpen }) {
+  const { day, state } = item
+  const isWritten = Boolean(item.answer) || item.entries.length > 0
+  const className = `relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-310px)/5,160px)] ${STATE_CLASSES[state]}`
+  const content = (
+    <>
+      {/* Lớp đất ở đáy ô. */}
+      {(isWritten || state === 'empty') && (
+        <span className="absolute inset-x-0 bottom-0 h-[16%] rounded-t-[50%_30%] bg-on-brand/18" />
+      )}
+      <svg viewBox="-40 -114 80 124" className="absolute inset-0 size-full" aria-hidden="true">
+        <DayPlant {...item} stem={state === 'sprout' ? 'var(--plant-stem)' : 'var(--calendar-stem)'} />
+      </svg>
+      {/* Ô có cây: số nằm trên nền sẫm hơn cho dễ đọc. */}
+      <span
+        className={`absolute top-1 left-1 rounded-full px-1 text-[11px] leading-4 font-bold md:top-1.5 md:left-1.5 md:px-1.5 md:text-sm md:leading-5 ${
+          isWritten ? 'bg-(--calendar-back)' : ''
+        }`}
+      >
+        {Number(day.slice(8))}
+      </span>
+      {isWritten && (
+        <svg viewBox="0 0 24 24" className="absolute top-1.5 right-1 size-3.5 md:top-2 md:right-2 md:size-4.5" aria-hidden="true">
+          <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+    </>
+  )
+
+  if (state === 'future') return <div className={className}>{content}</div>
+  if (state === 'sprout') {
+    return (
+      <Link to="/nhat-ky/viet" aria-label={getDayLabel(item)} className={className}>
+        {content}
+      </Link>
+    )
+  }
+  return (
+    <button type="button" aria-label={getDayLabel(item)} onClick={() => onOpen(day)} className={`w-full ${className}`}>
+      {content}
+    </button>
+  )
+}
+
+// days là null khi đang tải hoặc bị lỗi, lúc đó hiện children thay cho các ngày.
+export default function CalendarGrid({ month, days, onOpenDay, children }) {
+  return (
+    <>
+      <div className="mb-2 grid grid-cols-7 gap-1.25 text-center text-[13px] font-medium md:gap-2" aria-hidden="true">
+        {WEEKDAYS.map((name) => (
+          <span key={name}>{name}</span>
+        ))}
+      </div>
+      {days ? (
+        <ul className="grid grid-cols-7 gap-1.25 md:gap-2">
+          {days.map((item, index) => (
+            // Ngày 1 đứng đúng cột của nó, các ngày sau tự xếp tiếp.
+            <li key={item.day} style={index === 0 ? { gridColumnStart: getFirstWeekday(month) + 1 } : undefined}>
+              <DayCell item={item} onOpen={onOpenDay} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        // Cao bằng 5 hàng để trang không nhảy khi tải xong.
+        <div className="flex h-87.5 items-center justify-center md:h-135.5">{children}</div>
+      )}
+    </>
+  )
+}

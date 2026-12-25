@@ -64,7 +64,8 @@
 }
 
 /* 3. Màu cảnh trang chủ. halo là hai vòng sáng quanh mặt trời, hill-1 là đồi xa nhất.
-   sun-top là độ cao của mặt trời trên màn hình ngang. */
+   sun-top là độ cao của mặt trời trên màn hình ngang.
+   garden-... là màu của khu vườn: thân cây ở 3 hàng từ xa đến gần, chữ của hàng xa nhất, lá cây ở hai hàng xa. */
 :root,
 :root[data-scene='sang'] {
   --sky: #cbe4e6;
@@ -76,7 +77,12 @@
   --hill-2: #9fbe5a;
   --hill-3: #5f8a35;
   --hill-4: #3f6826;
-  --sun-top: 37.5%;
+  --garden-stem-1: #4a6b24;
+  --garden-stem-2: #2f5219;
+  --garden-stem-3: #1f3d10;
+  --garden-text-far: #23211d;
+  --garden-leaf-far: #3f6826;
+  --sun-top: 37.5dvh;
   --cloud-opacity: 0.85;
   --stars-opacity: 0;
 }
@@ -89,7 +95,11 @@
   --hill-2: #a9b84a;
   --hill-3: #6e8430;
   --hill-4: #4c6122;
-  --sun-top: 25%;
+  --garden-stem-1: #4f6420;
+  --garden-stem-2: #3f521a;
+  --garden-stem-3: #2c3d12;
+  --garden-leaf-far: #4c6122;
+  --sun-top: 25dvh;
 }
 :root[data-scene='hoang-hon'] {
   --sky: #f6a868;
@@ -101,7 +111,12 @@
   --hill-2: #a9643f;
   --hill-3: #6e4634;
   --hill-4: #472f2a;
-  --sun-top: 42%;
+  --garden-stem-1: #5b3a22;
+  --garden-stem-2: #3a2a1c;
+  --garden-stem-3: #a9a050;
+  --garden-text-far: #fffdf6;
+  --garden-leaf-far: #c9db6a;
+  --sun-top: 42dvh;
 }
 :root[data-scene='toi'] {
   --sky: #1d2a40;
@@ -112,9 +127,63 @@
   --hill-2: #2a4256;
   --hill-3: #1f3342;
   --hill-4: #15242f;
-  --sun-top: 30%;
+  --garden-stem-1: #8fb08a;
+  --garden-stem-2: #7fa27b;
+  --garden-stem-3: #6e936c;
+  --garden-text-far: #fffdf6;
+  --garden-leaf-far: #c9db6a;
+  --sun-top: 30dvh;
   --cloud-opacity: 0;
   --stars-opacity: 1;
+}
+
+/* Chiều cao khu vườn ở trang chủ, cũng là chiều cao của đồi. Màn hình thấp thì giữ mức tối thiểu và trang cuộn được. */
+:root {
+  --garden-height: calc(max(48.8dvh, 400px) + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 48rem) {
+  :root {
+    --garden-height: max(41.3dvh, 360px);
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --garden-height: max(47.8dvh, 360px);
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --garden-height: max(43.6dvh, 360px);
+  }
+}
+
+/* Màu của từng hàng trong khu vườn, theo quả đồi mà hàng đó đứng. Hàng 4 chỉ có trên điện thoại. */
+.garden-row-1 {
+  --garden-text: var(--garden-text-far);
+  --garden-stem: var(--garden-stem-1);
+  --garden-leaf: var(--garden-leaf-far);
+  --garden-soil: var(--hill-3);
+}
+.garden-row-2 {
+  --garden-text: #fffdf6;
+  --garden-stem: var(--garden-stem-2);
+  --garden-leaf: var(--garden-leaf-far);
+  --garden-soil: var(--hill-4);
+}
+.garden-row-3,
+.garden-row-4 {
+  --garden-text: #fffdf6;
+  --garden-stem: var(--garden-stem-3);
+  --garden-leaf: var(--leaf);
+  --garden-soil: var(--hill-3);
+}
+.garden-number {
+  color: var(--garden-text);
+}
+/* Quả đồi của hàng 2 không đủ đậm cho chữ trắng, nên số nằm trên một miếng nền đậm hơn. */
+.garden-row-2 .garden-number {
+  border-radius: 999px;
+  background: var(--hill-4);
 }
 
 /* Nền riêng của Nhật ký, Câu hỏi, Thư. Chỉ có hai bản: ban ngày và tối. */
@@ -165,6 +234,8 @@
   --reply-tag: #dde3b5; /* nhãn "Đã phản hồi" */
   --star: #fbefc9;
   --leaf: #c9db6a;
+  --plant-stem: #2c3d12; /* thân cây trong các hộp thoại và ô hôm nay của Lịch viết */
+  --mood-track: #f6f0dd; /* nền của thanh đếm cảm xúc */
 
   /* Hoa trang trí trên tem và ở cảnh mở thư. Màu hoa cảm xúc thì nằm trong bảng moods. */
   --flower-yellow: #fdbb2e;
@@ -202,6 +273,8 @@
   --paper-line: #3a4d68;
   --paper-margin: #a06a5c;
   --day-border: #fdbb2e;
+
+  --mood-track: #1d2a40;
 }
 
 /* Cảnh thư dùng lại đồi, mây, sao của trang chủ (SceneParts.jsx) nhưng tô bằng màu riêng. */
@@ -214,6 +287,53 @@
   --hill-3: var(--letter-hill-3);
 }
 
+/* Trang Lịch viết: cũng dùng lại đồi, mây, sao, mặt trời với màu riêng, chỉ có bản ngày và bản tối. */
+.calendar-page {
+  --sky: #f3b8c6;
+  --sun: #fdbb2e;
+  --halo-outer: #f7cbd3;
+  --halo-inner: #fbdedd;
+  --cloud: #fdf2ec;
+  --cloud-opacity: 1;
+  --hill-1: #cfe09a;
+  --hill-2: #9fbe5a;
+  --hill-3: #5f8a35;
+  --hill-4: #3f6826;
+  --fence: #fffdf6;
+  --calendar-back: #4c6122; /* nền vườn */
+  --calendar-plot: #6e8430; /* ô có cây */
+  --calendar-plot-dark: #3f521a; /* khung gợi ý */
+  --calendar-soil: #7a5140; /* đất trống */
+  --calendar-dash: #c9db6a; /* viền ngày chưa tới */
+  --calendar-stem: #1f2f0c;
+}
+:root[data-scene='toi'] .calendar-page {
+  --sky: #3a2a4a;
+  --sun: #fbefc9;
+  --halo-outer: #49375b;
+  --halo-inner: #58446b;
+  --cloud: #58446b;
+  --hill-1: #35506a;
+  --hill-2: #2a4256;
+  --hill-3: #1f3342;
+  --hill-4: #15242f;
+  --fence: #b9c2cf;
+  --calendar-back: #22331f;
+  --calendar-plot: #3c5230;
+  --calendar-plot-dark: #2c4025;
+  --calendar-soil: #4a332c;
+  --calendar-dash: #7fa27b;
+  --calendar-stem: #0d1a12;
+}
+/* Hàng rào: các thanh dọc lặp lại và một thanh ngang. "round" co giãn nhẹ để không thanh nào bị cắt đôi ở mép. */
+.fence {
+  background: var(--fence);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 84'%3E%3Cpath d='M6 84V16L19 0L32 16V84z'/%3E%3C/svg%3E")
+      0 0 / 38px 84px round no-repeat,
+    linear-gradient(black 0 0) 0 32px / 100% 12px no-repeat;
+}
+
 /* Kéo quá mép trang trên iPad thì thấy màu của body, nên body lấy cùng màu với nền đang hiện. */
 body:has(.journal-scene) {
   background: var(--journal-back);
@@ -223,6 +343,16 @@ body:has(.question-scene) {
 }
 body:has(.letter-scene) {
   background: var(--letter-sky);
+}
+body:has(.garden-scene) {
+  background: var(--sky);
+}
+/* Màu trời của Lịch viết chỉ có trong .calendar-page, nên ở đây ghi lại. */
+body:has(.calendar-scene) {
+  background: #f3b8c6;
+}
+:root[data-scene='toi'] body:has(.calendar-scene) {
+  background: #3a2a4a;
 }
 
 /* 4. Đặt tên màu cho Tailwind, ví dụ --color-card dùng được là bg-card, text-card */
@@ -287,6 +417,7 @@ body:has(.letter-scene) {
    press-danger  nút xóa màu đỏ
    press-soft    nút chỉ có icon, các mục trong menu
    press-paper   thêm vào cạnh press-soft khi nút là phong bì
+   press-cell    ô của một ngày trong Lịch viết
    press-strong  thêm vào cạnh press-plain hoặc press-soft khi nền cũ quá giống màu "Mục đang chọn" */
 .press-main,
 .press-dark,
@@ -323,6 +454,19 @@ body:has(.letter-scene) {
   .press-soft:hover:not(:disabled) {
     background-color: var(--press-background);
   }
+}
+/* Ô ngày giữ nguyên màu đất hoặc màu cỏ, chỉ sáng tối đi một chút. */
+.press-cell {
+  transition: filter 150ms;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .press-cell:hover {
+    filter: brightness(1.1);
+  }
+}
+.press-cell:active {
+  filter: brightness(0.9);
 }
 /* active đứng sau hover, để lúc nhấn bằng chuột thì màu nhấn được dùng. */
 .press-main:active:not(:disabled) {

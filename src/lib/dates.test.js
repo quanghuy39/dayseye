@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import {
   addDays, addMonths, countDays, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
-  getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listMonths, nextMonth, toDay,
+  getDaysInMonth, getFirstWeekday, getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
+  nextMonth, previousMonth, toDay,
 } from './dates.js'
 
 // Tạo thời điểm từ giờ Hà Nội. "+07:00" là múi giờ Hà Nội, nên không phụ thuộc giờ của máy.
@@ -147,4 +148,25 @@ test('viết ngày đầy đủ và tên thứ', () => {
   assert.equal(formatFullDay('2027-01-05'), '05/01/2027')
   assert.equal(formatWeekdayName('2026-12-25'), 'Thứ Sáu')
   assert.equal(formatWeekdayName('2026-12-27'), 'Chủ Nhật')
+})
+
+test('lịch của một tháng', () => {
+  assert.equal(getDaysInMonth('2026-12'), 31)
+  assert.equal(getDaysInMonth('2026-11'), 30)
+  assert.equal(getDaysInMonth('2027-02'), 28)
+  assert.equal(getDaysInMonth('2028-02'), 29)
+  assert.equal(listDays('2028-02').at(-1), '2028-02-29')
+  assert.equal(getFirstWeekday('2026-12'), 1) // thứ Ba
+  assert.equal(getFirstWeekday('2027-02'), 0) // thứ Hai
+  assert.equal(getFirstWeekday('2026-11'), 6) // Chủ Nhật
+  assert.equal(previousMonth('2027-01'), '2026-12')
+  assert.equal(previousMonth('2026-12'), '2026-11')
+})
+
+test('ngày không có thật thì không chọn được', () => {
+  assert.equal(isAllowedDay('2026-02-31', '2026-12-25'), false)
+  assert.equal(isAllowedDay('2026-02-29', '2026-12-25'), false)
+  assert.equal(isAllowedDay('2024-02-29', '2026-12-25'), true)
+  assert.equal(isAllowedDay('2026-13-01', '2026-12-25'), false)
+  assert.equal(isAllowedDay('2026-12-00', '2026-12-25'), false)
 })

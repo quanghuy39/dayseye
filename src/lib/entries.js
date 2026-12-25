@@ -158,6 +158,29 @@ export async function getOldestDay() {
   return data[0]?.entry_date ?? null
 }
 
+// KHU VƯỜN VÀ LỊCH VIẾT
+
+// Bài hoàn thành trong một tháng, bài xong trước đứng trước. Không tải nội dung cho nhẹ.
+export async function getMonthEntries(month) {
+  const { data } = await run(
+    supabase
+      .from('entries')
+      .select('id, title, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
+      .eq('status', 'done')
+      .is('deleted_at', null)
+      .gte('entry_date', `${month}-01`)
+      .lt('entry_date', `${nextMonth(month)}-01`)
+      .order('published_at'),
+  )
+  return data
+}
+
+// Mọi ngày đã viết (written) và mọi ngày đúng ngày (on_time), từ cũ đến mới, tính cả câu trả lời.
+export async function getWrittenDays() {
+  const { data } = await run(supabase.rpc('get_written_days'))
+  return data
+}
+
 // Trả về cả bài đã xóa, trang đọc xem deleted_at để báo.
 export async function getEntryToRead(id) {
   if (!isId(id)) return null

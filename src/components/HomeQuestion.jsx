@@ -1,4 +1,5 @@
 // Phần câu hỏi hôm nay ở trang chủ, kèm nút mở thư đã đến ngày.
+// isNew: chưa viết gì bao giờ thì hiện lời chào mừng, câu hỏi mở bằng nút.
 import { useEffect, useState } from 'react'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
@@ -6,9 +7,9 @@ import { getAnswers, getQuestions } from '../lib/questions.js'
 import Button, { LinkButton } from './Button.jsx'
 import Icon from './Icon.jsx'
 
-const LONG_QUESTION = 80 // câu dài hơn số ký tự này thì dùng chữ nhỏ hơn, để không chạm mặt trời và đồi
+const LONG_QUESTION = 80 // câu dài hơn số ký tự này thì dùng chữ nhỏ hơn, để khu vườn không bị đẩy xuống xa
 
-export default function HomeQuestion({ today, isNight }) {
+export default function HomeQuestion({ today, isNight, isNew }) {
   const { dueIds } = useDueLetters()
   const [data, setData] = useState(null) // { day, question, isAnswered }
   const [error, setError] = useState('')
@@ -32,16 +33,41 @@ export default function HomeQuestion({ today, isNight }) {
 
   const question = data?.day === today ? data.question : null // sang ngày mới thì không hiện câu cũ
   const isLong = question?.text.length > LONG_QUESTION
+  const mainKind = isNight ? 'main' : 'dark'
+
+  const letterButton = dueIds.length > 0 && (
+    <LinkButton to={dueIds.length === 1 ? `/thu/${dueIds[0]}` : '/thu'} className="px-4.5">
+      <Icon name="letter" />
+      <span>
+        {dueIds.length} thư<span className="hidden md:inline"> đến ngày mở</span>
+      </span>
+    </LinkButton>
+  )
+
+  if (isNew) {
+    return (
+      <Frame label="Chào mừng bạn">
+        <p className={`${TITLE_CLASS} text-[23px] md:text-[32px]`}>Khu vườn của bạn đang chờ hạt giống đầu tiên</p>
+        <p className="mt-2 text-[15px] md:text-[17px] md:leading-[1.6]">
+          Chỉ cần vài dòng về hôm nay, hoặc trả lời câu hỏi của ngày, là mầm cây số {Number(today.slice(8))} sẽ lớn lên.
+        </p>
+        <Buttons>
+          <LinkButton to="/nhat-ky/viet" kind={mainKind}>
+            Viết bài đầu tiên
+          </LinkButton>
+          <LinkButton to="/cau-hoi">Trả lời câu hỏi</LinkButton>
+          {letterButton}
+        </Buttons>
+      </Frame>
+    )
+  }
 
   return (
-    <section className="mt-5 md:mt-9 md:max-w-125 lg:mr-78 xl:max-w-150">
-      <h2 className="text-[13px] font-semibold md:text-[15px]">Câu hỏi hôm nay</h2>
+    <Frame label="Câu hỏi hôm nay">
       {question && (
         <>
           <p
-            className={`mt-1 leading-[1.3] font-bold md:mt-2 md:leading-[1.26] md:tracking-[-0.01em] md:text-balance ${
-              isLong ? 'text-xl md:text-[26px]' : 'text-[23px] md:text-[32px]'
-            }`}
+            className={`${TITLE_CLASS} ${isLong ? 'text-xl md:text-[26px]' : 'text-[23px] md:text-[32px]'}`}
           >
             {question.text}
           </p>
@@ -56,21 +82,35 @@ export default function HomeQuestion({ today, isNight }) {
         </div>
       )}
 
-      <div className="mt-3.5 flex flex-wrap gap-2 md:mt-4 md:gap-3">
+      <Buttons>
         {question && (
-          <LinkButton to="/cau-hoi" kind={isNight ? 'main' : 'dark'}>
+          <LinkButton to="/cau-hoi" kind={mainKind}>
             {data.isAnswered ? 'Xem câu trả lời' : 'Trả lời'}
           </LinkButton>
         )}
-        {dueIds.length > 0 && (
-          <LinkButton to={dueIds.length === 1 ? `/thu/${dueIds[0]}` : '/thu'} className="px-4.5">
-            <Icon name="letter" />
-            <span>
-              {dueIds.length} thư<span className="hidden md:inline"> đến ngày mở</span>
-            </span>
-          </LinkButton>
-        )}
-      </div>
+        {letterButton}
+      </Buttons>
+    </Frame>
+  )
+}
+
+const TITLE_CLASS =
+  'mt-1 leading-[1.3] font-bold md:mt-2 md:leading-[1.26] md:tracking-[-0.01em] md:text-balance'
+
+function Frame({ label, children }) {
+  return (
+    <section className="mt-5 md:mt-9 md:max-w-125 lg:mr-78 xl:max-w-150">
+      <h2 className="text-[13px] font-semibold md:text-[15px]">{label}</h2>
+      {children}
     </section>
+  )
+}
+
+// Trên điện thoại, mặt trời nằm bên phải hàng nút (xem GardenScene), nên khối này chừa sẵn chỗ cho nó.
+function Buttons({ children }) {
+  return (
+    <div className="mt-3.5 flex min-h-34 flex-wrap content-start gap-2 pr-34 md:mt-4 md:min-h-0 md:gap-3 md:pr-0">
+      {children}
+    </div>
   )
 }

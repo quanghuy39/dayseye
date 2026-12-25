@@ -9,7 +9,7 @@ import { IconButton } from '../components/Button.jsx'
 import ExpiredDraft from '../components/ExpiredDraft.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
-import { LeafDialog } from '../components/WriteDialogs.jsx'
+import { LeafDialog } from '../components/BloomDialogs.jsx'
 import LoadError from '../components/LoadError.jsx'
 import QuestionDays from '../components/QuestionDays.jsx'
 import QuestionScene from '../components/QuestionScene.jsx'
@@ -42,7 +42,7 @@ function QuestionOfDay({ day, today }) {
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
   const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
-  const [leafDay, setLeafDay] = useState(null)
+  const [leaf, setLeaf] = useState(null) // { day, answeredAt }: hộp "vừa mọc cây lá"
 
   useEffect(() => {
     let ignore = false
@@ -85,13 +85,13 @@ function QuestionOfDay({ day, today }) {
     (draft) => draft.day !== day && data.answers[draft.day] !== undefined && data.answers[draft.day] !== draft.text,
   )
 
-  async function handleSaved(content, { isNew }) {
+  async function handleSaved(content, { isNew, answeredAt }) {
     setData((old) => ({ ...old, answers: { ...old.answers, [day]: content } }))
     setSavedCount((count) => count + 1)
     if (!isNew) return
     // Ngày đã có bài nhật ký thì đã có cây hoặc hoa. Không kiểm tra được thì thôi, ô viết đã báo "Đã lưu".
     const hasEntry = await hasDoneEntry(day).catch(() => true)
-    if (!hasEntry) setLeafDay(day)
+    if (!hasEntry) setLeaf({ day, answeredAt })
   }
 
   const renderExpired = (draft) => (
@@ -184,7 +184,7 @@ function QuestionOfDay({ day, today }) {
         </div>
       </div>
 
-      {leafDay && <LeafDialog day={leafDay} onClose={() => setLeafDay(null)} />}
+      {leaf && <LeafDialog {...leaf} onClose={() => setLeaf(null)} />}
     </main>
   )
 }

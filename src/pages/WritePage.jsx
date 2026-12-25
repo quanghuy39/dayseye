@@ -7,7 +7,7 @@ import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
 import WriteForm from '../components/WriteForm.jsx'
 import { DraftDialog } from '../components/WriteDialogs.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { toDay } from '../lib/dates.js'
+import { isAllowedDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { getLatestDraft } from '../lib/drafts.js'
 import { entryDb } from '../lib/entries.js'
@@ -25,6 +25,8 @@ export default function WritePage() {
   const [params] = useSearchParams()
   const id = useMatch('/nhat-ky/:id/sua')?.params.id
   const tempKey = params.get('tam') // mở một bản tạm chưa có trên Supabase
+
+  const wantedDay = params.get('ngay') ?? '' // ngày chọn sẵn cho bài mới, khi bấm "Viết bù" hoặc "Viết thêm"
 
   const [page, setPage] = useState({ kind: 'loading' })
   const [draft, setDraft] = useState(null) // bản nháp đang được hỏi
@@ -70,7 +72,10 @@ export default function WritePage() {
         return
       }
       const blank = { title: '', content: EMPTY_CONTENT, content_text: '', mood_id: null }
-      open(startNew({ ...blank, entry_date: toDay(new Date()), category_id: defaultCategoryId, ...savedFields }))
+      const today = toDay(new Date())
+      const day = isAllowedDay(wantedDay, today) ? wantedDay : today
+      // Ngày chọn sẵn chỉ dùng cho bài mới. Bên dưới vẫn hỏi về bản nháp, chọn "Viết tiếp" thì nháp giữ ngày của nó.
+      open(startNew({ ...blank, entry_date: day, category_id: defaultCategoryId, ...savedFields }))
       if (savedFields) return // vừa từ trang Cảm xúc quay lại, đã hỏi về bản nháp rồi
 
       const latest = await getLatestDraft(user.id)
@@ -83,7 +88,8 @@ export default function WritePage() {
     return () => {
       ignore = true
     }
-    // savedFields chỉ cần đọc lúc mở trang, nên không nằm trong danh sách này.
+    // savedFields và wantedDay chỉ cần đọc lúc mở trang, nên không nằm trong danh sách này.
+    // Nếu có, địa chỉ đổi giữa chừng sẽ mở lại trang và xóa chữ đang gõ.
   }, [id, tempKey, loadCount, defaultCategoryId, user.id])
 
   function handleCreated(newId) {

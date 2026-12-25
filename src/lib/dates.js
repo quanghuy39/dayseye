@@ -74,9 +74,11 @@ export function fromDay(day) {
   return new Date(`${day}T12:00:00+07:00`)
 }
 
-// Ngày bài chọn được: đúng dạng, từ năm 1900 đến hôm nay.
+// Ngày bài chọn được: đúng dạng, có thật (không phải 31/02), từ năm 1900 đến hôm nay.
 export function isAllowedDay(day, today) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= '1900-01-01' && day <= today
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < '1900-01-01' || day > today) return false
+  const month = day.slice(0, 7)
+  return isMonth(month) && listDays(month).includes(day)
 }
 
 // Bài được tính là đúng ngày khi hoàn thành trong chính ngày của bài. Ngược lại là viết bù.
@@ -114,6 +116,12 @@ export function getDaysLeft(deletedAt, now) {
   const KEEP_DAYS = 30 // giống hàm clean_old_data trong database
   const passed = (now - new Date(deletedAt)) / (24 * 60 * 60 * 1000)
   return Math.min(KEEP_DAYS, Math.max(0, Math.ceil(KEEP_DAYS - passed)))
+}
+
+// "25 tháng 12"
+export function formatDayMonth(day) {
+  const [, month, date] = day.split('-')
+  return `${Number(date)} tháng ${Number(month)}`
 }
 
 // "25/12/2026"
@@ -185,6 +193,25 @@ export function isMonth(text) {
 export function nextMonth(month) {
   const [year, number] = month.split('-').map(Number)
   return number === 12 ? `${String(year + 1).padStart(4, '0')}-01` : `${month.slice(0, 4)}-${String(number + 1).padStart(2, '0')}`
+}
+
+// Tháng liền trước: "2027-01" thành "2026-12".
+export function previousMonth(month) {
+  return addDays(`${month}-01`, -1).slice(0, 7)
+}
+
+export function getDaysInMonth(month) {
+  return countDays(`${month}-01`, `${nextMonth(month)}-01`)
+}
+
+// Mọi ngày trong tháng: ['2026-12-01', '2026-12-02', ...]
+export function listDays(month) {
+  return Array.from({ length: getDaysInMonth(month) }, (_, index) => addDays(`${month}-01`, index))
+}
+
+// Ngày 1 nằm ở cột nào của lịch bắt đầu từ thứ Hai: 0 là T2, 6 là CN.
+export function getFirstWeekday(month) {
+  return (fromDay(`${month}-01`).getUTCDay() + 6) % 7
 }
 
 // Danh sách tháng từ ngày cũ nhất đến hôm nay, mới nhất đứng trước.

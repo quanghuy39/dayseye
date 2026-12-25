@@ -12,11 +12,12 @@ import { moveToTrash } from '../lib/trash.js'
 import { useEntrySaver } from '../lib/useEntrySaver.js'
 import { useNow } from '../lib/useNow.js'
 import Button, { IconButton } from './Button.jsx'
+import { BloomDialog } from './BloomDialogs.jsx'
 import EditorToolbar from './EditorToolbar.jsx'
 import EntryOptions from './EntryOptions.jsx'
 import Icon from './Icon.jsx'
 import SaveNotice from './SaveNotice.jsx'
-import { BloomDialog, ConflictDialog } from './WriteDialogs.jsx'
+import { ConflictDialog } from './WriteDialogs.jsx'
 
 const editorProps = {
   attributes: { class: 'entry-content min-h-40 outline-none', 'aria-label': 'Nội dung' },
