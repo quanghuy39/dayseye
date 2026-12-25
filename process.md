@@ -4,7 +4,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy) và phần 3 (nền tương tác, kiểm tra mục 9) đã lên web thật. Phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã commit trên máy, chờ người dùng đồng ý mới push
+- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy), phần 3 (nền tương tác, kiểm tra mục 9) và phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã lên web thật
 - Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`. Chưa làm trước khi người dùng thử xong trên thiết bị thật
 - Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (ba dòng còn trống ở mục 9 của bản thiết kế)
 
@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3 xong, phần 4 chờ push, còn dọn dẹp và thử trên thiết bị thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3, 4 xong, còn dọn dẹp và thử trên thiết bị thật | |
 
 ## Đường dẫn
 
@@ -142,7 +142,9 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
 - Tốc độ: kéo và cuộn 40 bài khoảng 60 hình/giây. Cuộn 10 thư trên máy thử là 55, bằng bản trước.
 - Lỗi đã sửa khi kiểm tra: kéo lá ngang ô tìm kiếm thì Safari đưa con trỏ vào ô; kéo lại hoa đang bay về thì hộp của ngày mở ra; kéo lá bị giật.
 - WebKit không giả lập được cuộn bằng ngón tay, nên "vuốt thì cuộn, giữ thì kéo" mới thử thật trên Chromium.
-- Còn lại: push khi người dùng đồng ý, rồi kiểm tra link thật. Chưa thử trên iPad, điện thoại và Safari thật.
+- Database thật: sao lưu trước khi push, `test:db` đạt 197 mục. Số dòng lệch đúng một lá thư, người dùng xác nhận tự viết lúc `test:db` đang chạy; đếm lại trước và sau khi thử link thật thì khớp.
+- Trên link thật bằng tài khoản A, Chrome giả lập cảm ứng cỡ iPad ngang, bản ngày và tối: 66 mục đạt, gồm chạm và kéo hình ở 5 trang, hòm thư trống và 2 thư, kéo hoa của ngày không mở hộp, chạm thì mở hộp, gõ câu trả lời rồi chạm và kéo hình. Đã dọn sạch.
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 3
 
