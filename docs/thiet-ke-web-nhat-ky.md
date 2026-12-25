@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 3, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5.
+Phiên bản 4, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -131,6 +131,8 @@ Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lư
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
 | Cài đặt | `/cai-dat` | Tên, loại nhật ký, cảm xúc, đổi mật khẩu, sao lưu, đăng xuất |
 
+Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
+
 Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp, xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, mất mạng, đủ số tài khoản.
 
 ## 4. Giao diện
@@ -195,7 +197,7 @@ Ba màu còn lại để chọn: `#C9DB6A` `#F3B8C6` `#7CC4B4`.
 
 - Từ 1024px (iPad ngang, laptop): sidebar trái và nội dung.
 - 768–1023px (iPad dọc): vẫn có sidebar, cột phụ xuống dưới nội dung chính.
-- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Cài đặt mở từ ảnh đại diện, Câu hỏi mở từ trang chủ, Cảm xúc mở từ Cài đặt.
+- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Cài đặt và Cảm xúc mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
 
 ## 5. Công nghệ
 
@@ -268,7 +270,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và th
 |---|---|---|
 | 1 | Tạo dự án, khung giao diện, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Mở được link trên iPad và điện thoại, cảnh đổi đúng giờ |
 | 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Tắt trang giữa chừng vẫn còn nháp |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản | Tắt trang giữa chừng vẫn còn nháp |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
 
