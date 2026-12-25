@@ -84,6 +84,19 @@ function Stem({ color, path = 'M0 2C-3 -22 3 -37 0 -54' }) {
   )
 }
 
+// Bông hoa không có thân, tâm ở điểm (0, 0). Cũng dùng cho các cành trong bó hoa của tháng.
+export function FlowerHead({ flower, color, face, playful = false }) {
+  return (
+    <>
+      <g fill={color}>
+        <Petals flower={flower} />
+      </g>
+      <circle r="11.5" fill="#fff6dd" />
+      <Face face={face} playful={playful} />
+    </>
+  )
+}
+
 // Lớp stalk và flower-head để index.css biết phần nào chuyển động. Thẻ đã có transform="translate(...)"
 // thì phải bọc thêm một thẻ bên trong, nếu không chuyển động sẽ thay mất vị trí của hình.
 export default function Flower({ flower, color, face, stem, playful = false }) {
@@ -93,11 +106,7 @@ export default function Flower({ flower, color, face, stem, playful = false }) {
         <Stem color={stem} />
         <g transform="translate(0 -62)">
           <g className={playful ? 'flower-head' : undefined}>
-            <g fill={color}>
-              <Petals flower={flower} />
-            </g>
-            <circle r="11.5" fill="#fff6dd" />
-            <Face face={face} playful={playful} />
+            <FlowerHead {...{ flower, color, face, playful }} />
           </g>
         </g>
       </g>

@@ -25,6 +25,7 @@ const PLAY_TIMES = {
   bubble: 1300,
   mailbox: 1600,
   asker: 1500,
+  guest: 700,
 }
 const SHOOTING_STAR_TIME = 1100
 const BREEZE_TIME = 2200 // hoa dưới mây rung trong lúc này
@@ -141,6 +142,7 @@ function touchShape(shape) {
   if (kind === 'leaf') dropLeaf(shape)
   play(shape, PLAY_TIMES[kind])
   if (kind === 'cloud') shakePlantsUnder(shape)
+  if (kind === 'guest') shape.dispatchEvent(new Event('guest-touch', { bubbles: true })) // guestFlight.js cho khách bay
   if (kind === 'sun') {
     const sunMiddle = getMiddle(shape)
     leanPlants((plant) => (getMiddle(plant) < sunMiddle ? 10 : -10), 'sun', SUNNY_TIME)
@@ -181,6 +183,7 @@ export function startScenePlay() {
     if (!startDrag(kind, shape, { onReturn, leanPlants })) return false
     press.hasDragged = true
     root.setAttribute('data-dragging', '')
+    if (kind === 'day') shape.dispatchEvent(new Event('flower-drag', { bubbles: true })) // khách đậu trên hoa bay đi
     return true
   }
 

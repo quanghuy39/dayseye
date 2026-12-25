@@ -246,6 +246,14 @@
   --plant-stem: #2c3d12; /* thân cây trong các hộp thoại và ô hôm nay của Lịch viết */
   --mood-track: #f6f0dd; /* nền của thanh đếm cảm xúc */
 
+  /* Bó hoa của tháng */
+  --bouquet-stem: #5f8a35;
+  --bouquet-leaf: #8fae45;
+  --bouquet-hidden: #d8cfb4; /* bóng hoa khi chưa hết tháng */
+  --bouquet-paper: #ffe09a;
+  --bouquet-paper-front: #fff1cf;
+  --bouquet-paper-fold: #f6e3b4;
+
   /* Hoa trang trí trên tem và ở cảnh mở thư. Màu hoa cảm xúc thì nằm trong bảng moods. */
   --flower-yellow: #fdbb2e;
   --flower-purple: #c6b5f5;
@@ -286,6 +294,7 @@
   --day-border: #fdbb2e;
 
   --mood-track: #1d2a40;
+  --bouquet-hidden: #6b7d97;
 }
 
 /* Cảnh thư dùng lại đồi, mây, sao của trang chủ (SceneParts.jsx) nhưng tô bằng màu riêng. */
@@ -1127,6 +1136,186 @@ body:has(.calendar-scene) {
   82% {
     rotate: calc(var(--tilt) - 1deg);
   }
+}
+
+/* 13. Khách ghé vườn và đom đóm ở trang chủ (GardenGuests.jsx). src/lib/guestFlight.js đặt vị trí và gắn
+   data-flying lúc bay, data-asleep lúc ngủ, data-hopping lúc chim nhảy. data-playing do scenePlay.js gắn khi chạm. */
+.guest {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.guest > svg {
+  position: absolute;
+  bottom: 0;
+  max-width: none;
+  overflow: visible;
+  transform: translateX(-50%);
+}
+/* Chỉ phần có màu nhận chạm, chỗ trống quanh khách vẫn chạm được vào hoa. */
+.guest > svg * {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+.asleep,
+[data-asleep] .awake {
+  display: none;
+}
+[data-asleep] .asleep {
+  display: inline;
+}
+
+/* Bướm khép mở cánh */
+.guest-butterfly .guest-wing {
+  animation: wing-fold 1.7s ease-in-out infinite;
+}
+.guest-butterfly[data-flying] .guest-wing {
+  animation-duration: 0.3s;
+}
+.guest-butterfly[data-asleep] .guest-wing {
+  animation: wing-sleep 4s ease-in-out infinite;
+}
+@keyframes wing-fold {
+  50% {
+    transform: scaleX(0.5);
+  }
+}
+@keyframes wing-sleep {
+  0%,
+  100% {
+    transform: scaleX(0.6);
+  }
+  50% {
+    transform: scaleX(0.7);
+  }
+}
+/* Ong rung cánh */
+.guest-bee .guest-wing {
+  animation: wing-buzz 1.4s ease-in-out infinite;
+}
+.guest-bee[data-flying] .guest-wing {
+  animation-duration: 0.12s;
+}
+.guest-bee[data-asleep] .guest-wing {
+  animation: none;
+  transform: rotate(-38deg);
+}
+@keyframes wing-buzz {
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+/* Chim đập cánh khi bay, thỉnh thoảng nhảy khi đậu */
+.guest-bird[data-flying] .guest-wing {
+  animation: wing-beat 0.26s ease-in-out infinite;
+}
+.guest-bird[data-flying] .guest-feet {
+  display: none;
+}
+@keyframes wing-beat {
+  0%,
+  100% {
+    transform: rotate(70deg);
+  }
+  50% {
+    transform: rotate(-30deg);
+  }
+}
+.guest-bird[data-hopping]:not([data-asleep]) .guest-body {
+  animation: guest-hop 0.9s ease-in-out;
+}
+@keyframes guest-hop {
+  22%,
+  72% {
+    transform: translateY(-11px);
+  }
+  50% {
+    transform: none;
+  }
+}
+/* Ngủ thì thở nhẹ. Chạm vào thì mở mắt, cựa mình rồi ngủ tiếp. */
+[data-asleep] .guest-body {
+  animation: guest-breathe 4s ease-in-out infinite;
+}
+@keyframes guest-breathe {
+  50% {
+    transform: scale(1.04);
+  }
+}
+[data-asleep] [data-playing] .guest-body {
+  animation: guest-stir 0.7s ease-in-out;
+}
+[data-asleep] [data-playing] .awake {
+  display: inline;
+}
+[data-asleep] [data-playing] .asleep {
+  display: none;
+}
+@keyframes guest-stir {
+  25% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+/* Khách vừa tới, trong hộp báo hoa nở */
+.guest-arrive {
+  animation: guest-arrive 2.2s ease-out both;
+}
+@keyframes guest-arrive {
+  0% {
+    transform: translate(150px, -50px);
+  }
+  35% {
+    transform: translate(60px, -4px);
+  }
+  60% {
+    transform: translate(24px, -20px);
+  }
+}
+/* Đom đóm: lớp ngoài bay lượn, lớp trong nhấp nháy */
+.firefly {
+  animation: firefly-drift 8s ease-in-out infinite alternate;
+}
+.firefly > g {
+  animation: firefly-glow 3s ease-in-out infinite;
+}
+@keyframes firefly-drift {
+  35% {
+    transform: translate(26px, -22px);
+  }
+  70% {
+    transform: translate(-14px, -38px);
+  }
+  100% {
+    transform: translate(34px, -8px);
+  }
+}
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 14. Bó hoa của tháng (BouquetDialog.jsx). Vòng vàng chỉ hiện khi chọn cành bằng bàn phím. */
+.bouquet-stem {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.stem-ring {
+  visibility: hidden;
+}
+.bouquet-stem:focus-visible .stem-ring {
+  visibility: visible;
 }
 
 /* Tắt mọi chuyển động khi thiết bị bật "Giảm chuyển động" */

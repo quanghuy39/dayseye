@@ -1,11 +1,15 @@
-// Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi), có chuỗi ngày.
+// Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi), có chuỗi ngày
+// và khách vừa ghé vườn, nếu có.
 import { useEffect, useState } from 'react'
 import { formatShortDay, isOnTime } from '../lib/dates.js'
-import { getWrittenDays } from '../lib/entries.js'
-import { getStreak } from '../lib/garden.js'
+import { getMonthEntries, getWrittenDays } from '../lib/entries.js'
+import { getMonthDays, getStreak } from '../lib/garden.js'
+import { findNewGuest, PERCHES } from '../lib/guests.js'
+import { getMonthAnswers } from '../lib/questions.js'
 import Button, { LinkButton } from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
+import Guest, { GUEST_NAMES } from './Guest.jsx'
 
 const STEM = 'var(--plant-stem)'
 
@@ -48,17 +52,34 @@ export function LeafDialog({ day, answeredAt, onClose }) {
 }
 
 function PlantDialog({ title, message, plant, day, onTime, onClose, replaceAddress }) {
+  const { streak, newGuest, failed } = useSavedDay(day, onTime)
+  // Có khách mới thì sang trang chủ, vì khách chỉ sống trong khu vườn ở đó.
+  const garden = newGuest ? { to: '/', state: { newGuest } } : { to: `/lich?thang=${day.slice(0, 7)}` }
+
   return (
     <Dialog title={title} onClose={onClose}>
       <p className="text-ink-soft">{message}</p>
       <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
-        <svg width="110" height="145" viewBox="-39 -98 78 103" aria-hidden="true">
+        <svg
+          width="110"
+          height="145"
+          viewBox="-39 -98 78 103"
+          className={newGuest ? 'mt-5 overflow-visible' : ''}
+          aria-hidden="true"
+        >
           <g className="sway">{plant}</g>
+          {newGuest && <ArrivingGuest kind={newGuest} plantState={plant.type === Leaf ? 'leaf' : 'flower'} />}
         </svg>
       </div>
-      {onTime ? <StreakLine day={day} /> : <p>Viết bù hoặc trả lời bù không cộng vào chuỗi ngày.</p>}
+      {!onTime && <p>Viết bù hoặc trả lời bù không cộng vào chuỗi ngày.</p>}
+      {onTime && !failed && <StreakLine streak={streak} />}
+      {newGuest && (
+        <p className="rounded-2xl bg-highlight px-4 py-3 font-semibold text-on-brand">
+          Có một {GUEST_NAMES[newGuest]} vừa ghé vườn bạn.
+        </p>
+      )}
       <DialogButtons>
-        <LinkButton to={`/lich?thang=${day.slice(0, 7)}`} replace={replaceAddress}>
+        <LinkButton {...garden} replace={replaceAddress}>
           Xem khu vườn
         </LinkButton>
         <Button kind="main" autoFocus onClick={onClose}>
@@ -69,24 +90,51 @@ function PlantDialog({ title, message, plant, day, onTime, onClose, replaceAddre
   )
 }
 
-// Bài đã lưu xong trước khi hộp này hiện. Tải chuỗi bị lỗi thì chỉ thiếu dòng này, hộp vẫn dùng được.
-function StreakLine({ day }) {
-  const [streak, setStreak] = useState(null) // null: đang tải
-  const [failed, setFailed] = useState(false)
+// Chim đứng trên đất cạnh gốc cây, bướm và ong đậu trên cây như trong khu vườn.
+function ArrivingGuest({ kind, plantState }) {
+  const { x, y } = kind === 'bird' ? { x: 40, y: -3 } : PERCHES[plantState]
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={`guest-arrive guest-${kind}`}>
+        <Guest kind={kind} />
+      </g>
+    </g>
+  )
+}
+
+// Tính chuỗi ngày và khách vừa tới. Bài đã lưu xong trước khi hộp này hiện, nên tải bị lỗi (failed)
+// thì chỉ thiếu hai dòng đó, hộp vẫn dùng được. streak là null khi đang tải.
+function useSavedDay(day, onTime) {
+  const [result, setResult] = useState({ streak: null, newGuest: null, failed: false })
 
   useEffect(() => {
+    if (!onTime) return
     let ignore = false
-    getWrittenDays().then(
-      // Đúng ngày nên day chính là hôm nay.
-      ({ on_time: days }) => !ignore && setStreak(getStreak(days, day)),
-      () => !ignore && setFailed(true),
+    const month = day.slice(0, 7) // đúng ngày nên day chính là hôm nay
+    Promise.all([getWrittenDays(), getMonthEntries(month), getMonthAnswers(month)]).then(
+      ([{ on_time: onTimeDays }, entries, answers]) => {
+        if (ignore) return
+        const today = getMonthDays(month, day, entries, answers).find((item) => item.day === day)
+        const times = today.entries.map((entry) => entry.published_at)
+        if (today.answer) times.push(today.answer.answered_at)
+        const onTimeCount = times.filter((time) => isOnTime(time, day)).length
+        setResult({
+          streak: getStreak(onTimeDays, day),
+          newGuest: findNewGuest({ onTimeDays, today: day, onTimeCount }),
+          failed: false,
+        })
+      },
+      () => !ignore && setResult({ streak: null, newGuest: null, failed: true }),
     )
     return () => {
       ignore = true
     }
-  }, [day])
+  }, [day, onTime])
 
-  if (failed) return null
+  return result
+}
+
+function StreakLine({ streak }) {
   if (streak === null) return <p className="flex h-12 items-center text-ink-soft">Đang đếm chuỗi ngày…</p>
   return (
     <p className="h-12 font-semibold">

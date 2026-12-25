@@ -1,14 +1,16 @@
 // Khu vườn tháng này ở trang chủ: mỗi ngày một cây đứng trên đồi. Đồi vẽ ở GardenScene.jsx, cùng cỡ với khung này.
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getDayLabel } from '../lib/garden.js'
 import { placeDays } from '../lib/gardenLayout.js'
+import { getGuests, getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
 import DayPlant from './DayPlant.jsx'
+import GardenGuests, { Fireflies } from './GardenGuests.jsx'
 import LoadError from './LoadError.jsx'
 
-// onDayClick(event, item) do useDayTouch.js tạo ra.
-export default function HomeGarden({ days, error, onRetry, onDayClick }) {
+// onDayClick(event, item) do useDayTouch.js tạo ra. longest là chuỗi dài nhất, quyết định có những khách nào.
+export default function HomeGarden({ days, error, onRetry, onDayClick, longest = 0, isNight, newGuest }) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -32,7 +34,11 @@ export default function HomeGarden({ days, error, onRetry, onDayClick }) {
     return () => observer.disconnect()
   }, [])
 
-  const places = days && box ? placeDays(days.length, box) : []
+  // useMemo: trang chủ vẽ lại mỗi phút, chỗ đậu chỉ tính lại khi dữ liệu hoặc cỡ màn hình đổi.
+  const places = useMemo(() => (days && box ? placeDays(days.length, box) : []), [days, box])
+  const spots = useMemo(() => (places.length > 0 ? getSpots(days, places) : []), [days, places])
+  const guests = useMemo(() => getGuests(longest), [longest])
+  const hasGuests = guests.length > 0 && spots.length > 0
 
   return (
     <section ref={outer} aria-label="Khu vườn tháng này" className="relative h-(--garden-height) shrink-0">
@@ -63,9 +69,13 @@ export default function HomeGarden({ days, error, onRetry, onDayClick }) {
         Mở Lịch viết
       </LinkButton>
 
+      {hasGuests && isNight && <Fireflies isPhone={box.isPhone} />}
       {places.map((place, index) => (
         <GardenDay key={days[index].day} item={days[index]} place={place} onClick={onDayClick} />
       ))}
+      {hasGuests && (
+        <GardenGuests kinds={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuest={newGuest} />
+      )}
     </section>
   )
 }
@@ -75,6 +85,7 @@ function GardenDay({ item, place, onClick }) {
   const { x, y, scale, space, tone, isFront } = place
 
   const props = {
+    'data-day': day, // guestFlight.js dựa vào đây để biết hoa nào đang bị kéo
     // Khung vẽ cao 103 (từ -97 đến 6), gốc cây ở 0, nên mép trên cách gốc cây 97.
     style: { left: x, top: y - 97 * scale, width: Math.min(space, 72) },
     className: `day-button garden-row-${tone} absolute flex -translate-x-1/2 flex-col items-center rounded-2xl`,

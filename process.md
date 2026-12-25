@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 5. Phần 1 (khu vườn, Lịch viết, chuỗi ngày, hộp của ngày), phần 2 (lịch chọn ngày, cảm xúc đã ẩn, thông báo, tải về máy), phần 3 (nền tương tác, kiểm tra mục 9) và phần 4 (nâng cấp nền tương tác theo thiết kế phiên bản 11) đã lên web thật. Phần 5 (sửa tranh trang đăng nhập, lệnh đặt lại mật khẩu, thiết kế phiên bản 12) đã xong
-- Việc tiếp theo, khi người dùng giao: bước dọn dẹp, gồm xóa tài khoản thử A và B, xóa `?gio=`. Chưa làm trước khi người dùng thử xong trên thiết bị thật
-- Đang chờ người dùng: thử giai đoạn 3, 4, 5 và nền tương tác trên iPad và điện thoại thật (ba dòng còn trống ở mục 9 của bản thiết kế)
+- Giai đoạn hiện tại: 6 (khách ghé vườn, bó hoa của tháng, thiết kế phiên bản 13) đã xong. Giai đoạn 5 còn phần dọn dẹp
+- Việc còn lại: dọn tài khoản thử A và B, xóa `?gio=`. Chờ người dùng báo mới làm
+- Đang chờ người dùng: xem khách ghé vườn và bó hoa trên iPad và điện thoại thật
 
 ## Các giai đoạn
 
@@ -16,7 +16,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đang làm: phần 1, 2, 3, 4, 5 xong, còn dọn dẹp và thử trên thiết bị thật | |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Phần 1 đến 5 xong, còn dọn tài khoản thử và `?gio=` | |
+| 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 
 ## Đường dẫn
 
@@ -98,6 +99,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Ô ngày ở Lịch viết trên laptop, iPad ngang cao thêm tối đa 10px mỗi ô | Bù chỗ của chú thích vừa bỏ |
 | 25/12/2026 | Mặt trời, mặt trăng lớn ở tranh đăng nhập từ 1024px: tâm (510, 450), bán kính 160, quầng 221 và 280 | Người dùng duyệt mẫu. Cửa sổ thấp không đè lên chữ |
 | 25/12/2026 | Đặt lại mật khẩu bằng lệnh trên máy chủ dự án, gọi Supabase CLI, không dùng `service_role`. Câu SQL đi qua stdin | Mật khẩu tạm không nằm trên dòng lệnh hay trong file |
+| 25/12/2026 | Nâng bản thiết kế lên phiên bản 13, vì số 12 đã dùng cho đặt lại mật khẩu và mặt trăng ở trang đăng nhập | Người dùng duyệt |
+| 25/12/2026 | Biết lần lưu này làm hôm nay thành đúng ngày bằng cách đếm bài và câu trả lời đúng ngày của hôm nay sau khi lưu: đúng 1 thì phải | Không phải hỏi database trước khi lưu, mất mạng không cản việc lưu |
+| 25/12/2026 | Có khách mới thì "Xem khu vườn" mở trang chủ. Không có thì vẫn mở Lịch viết như cũ | Khách chỉ sống ở trang chủ |
+| 25/12/2026 | Bó hoa chưa mở: mọi bông hoa dùng chung một hình bóng (bản mẫu giữ hình từng loài) | Loài hoa cũng cho biết cảm xúc |
+| 25/12/2026 | Nút "Bó hoa tháng ..." nằm trong thẻ "ngày đã viết" ở Lịch viết. Thẻ ở trang chủ nằm giữa lời chào và câu hỏi | Trên điện thoại, chỗ cạnh nút chuyển tháng là mặt trời. Nằm trong dòng chảy của trang nên không che gì |
+| 25/12/2026 | Chữ và nút ở trang chủ nằm trên khách đang bay | Khách không che nút |
 
 ## Kiểm tra phân quyền
 
@@ -135,6 +142,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 6
+
+- Đã làm: bướm, ong, chim, đom đóm ở trang chủ; dòng báo khách vừa tới; bó hoa của tháng ở Lịch viết và thẻ mời ở trang chủ ngày 1 đến 3. Không có migration, không thêm thư viện.
+- File chính: `src/lib/guests.js` (có khách nào, ai vừa tới, chỗ đậu), `guestFlight.js` (việc bay), `bouquet.js` (các cành và cách xếp); `src/components/Guest.jsx`, `GardenGuests.jsx`, `BouquetDialog.jsx`, `BouquetInvite.jsx`; mục 13 và 14 của `src/index.css`.
+- Đã kiểm tra trên Docker bằng Chromium và WebKit: mốc 2, 3, 7, 30 ngày, đứt chuỗi; ảnh 4 cỡ, 4 khung giờ; chạm, kéo, đổi sang tối khi đang bay, "Giảm chuyển động", chuyển trang 10 lần không còn vòng lặp; khách vừa tới bằng bài viết và câu trả lời, viết bù, bài thứ hai, đạt lại mốc cũ, mất mạng; bó hoa 1, 5, 10, 20, 30, 31 cành, qua 00:00 ngày 1, thẻ ngày 1 đến 4. Thao tác cảm ứng (vuốt, chạm) mới giả lập trên Chromium. 109 test, build.
+- 12 trang ở 2 cỡ, hai bản: giống bản cũ, trừ Lịch viết có thêm nút.
+- Ba dòng còn trống của giai đoạn 5 ở mục 9 được đánh dấu theo lời người dùng (đã kiểm tra bằng tay).
+- Còn lại: chưa thử trên iPad, điện thoại và Safari thật.
 
 ### 25/12/2026: Giai đoạn 5, phần 5
 

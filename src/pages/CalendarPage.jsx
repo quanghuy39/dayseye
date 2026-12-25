@@ -2,7 +2,8 @@
 // Tháng đang xem nằm trên địa chỉ trang (?thang=2026-12), không có thì là tháng này.
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
-import { IconButton } from '../components/Button.jsx'
+import BouquetDialog from '../components/BouquetDialog.jsx'
+import Button, { IconButton } from '../components/Button.jsx'
 import CalendarGrid from '../components/CalendarGrid.jsx'
 import CalendarScene from '../components/CalendarScene.jsx'
 import DayDialog from '../components/DayDialog.jsx'
@@ -10,6 +11,7 @@ import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MonthMoods from '../components/MonthMoods.jsx'
 import StreakSun from '../components/StreakSun.jsx'
+import { getStems } from '../lib/bouquet.js'
 import { formatMonth, isMonth, nextMonth, previousMonth, toDay } from '../lib/dates.js'
 import { countMoods } from '../lib/garden.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
@@ -21,6 +23,7 @@ export default function CalendarPage() {
   const thisMonth = today.slice(0, 7)
   const [params, setParams] = useSearchParams()
   const [openDay, setOpenDay] = useState(null)
+  const [isBouquetShown, setIsBouquetShown] = useState(false)
 
   const wanted = params.get('thang') ?? thisMonth
   const isValid = isMonth(wanted) && wanted <= thisMonth
@@ -103,6 +106,11 @@ export default function CalendarPage() {
                 <strong className="text-[32px] leading-[1.2]">{stats.writtenCount}</strong> ngày đã viết
               </p>
               <p className="text-[13px] text-ink-soft">Chuỗi dài nhất: {stats.longest} ngày</p>
+              {days && getStems(days).length > 0 && (
+                <Button kind="main" onClick={() => setIsBouquetShown(true)} className="mt-3 w-full px-3">
+                  Bó hoa {monthName.toLowerCase()}
+                </Button>
+              )}
             </>
           ) : (
             <p className="text-ink-soft">{error ? 'Chưa tải được số ngày.' : 'Đang tải…'}</p>
@@ -112,6 +120,9 @@ export default function CalendarPage() {
       </div>
 
       {openItem && <DayDialog item={openItem} today={today} onClose={() => setOpenDay(null)} />}
+      {isBouquetShown && days && (
+        <BouquetDialog month={month} days={days} today={today} onClose={() => setIsBouquetShown(false)} />
+      )}
     </main>
   )
 }

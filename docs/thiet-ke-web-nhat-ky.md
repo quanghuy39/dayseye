@@ -1,11 +1,12 @@
 # Thiết kế web nhật ký
 
-Phiên bản 12, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập.
+Phiên bản 13, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
 Bản thử nền tương tác: https://claude.ai/artifact/H2wfTcyrt3VYjrLg24iyJ8, trên máy là `docs/mau-giao-dien/nen-moi/nen-tuong-tac.html`
 Mẫu giai đoạn 5, phần 2 (lịch chọn ngày, cảm xúc đã ẩn, tải về máy, thông báo): https://claude.ai/artifact/BEdSCm5CugwEtAqEX1hoZZ, trên máy là `docs/mau-giao-dien/giai-doan-5-phan-2.html`
+Mẫu giai đoạn 6 (khách ghé vườn, bó hoa của tháng): https://claude.ai/artifact/83JgoS2ipXQXCibuGsPZ3S, trên máy là `docs/mau-giao-dien/khach-va-bo-hoa.html`
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -154,13 +155,38 @@ File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài 
 
 **Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở kèm phản hồi. Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu hoặc mất mạng giữa chừng thì báo lỗi, không cho tải file thiếu.
 
+### 2.10 Khách ghé vườn
+
+Khách sống trong khu vườn ở trang chủ, không có ở Lịch viết. Khách có mặt theo **chuỗi dài nhất**, nên đứt chuỗi khách vẫn ở lại. Chỉ khi xóa bài làm chuỗi dài nhất ngắn đi thì khách mới có thể biến mất. Không lưu gì thêm vào database.
+
+| Chuỗi dài nhất | Khách | Sáng, trưa, hoàng hôn | Tối |
+|---|---|---|---|
+| Từ 3 ngày | Bướm | Bay từ bông này sang bông khác | Đậu ngủ, có đom đóm bay trong vườn |
+| Từ 7 ngày | Ong | Như bướm, bay nhanh hơn | Đậu ngủ |
+| Từ 30 ngày | Chim nhỏ | Đậu ở khoảng trống giữa hai ngày, thỉnh thoảng nhảy | Ngủ, rúc đầu vào cánh |
+
+- Bướm và ong đậu ở mép trên bên phải bông hoa, không che mặt hoa. Không đủ hoa (như đầu tháng) thì đậu ở nụ, cây lá, mầm, hết chỗ thì đậu ở khoảng trống trên đất. Hai khách không đậu cùng một chỗ.
+- Chạm vào khách: ban ngày bay sang chỗ khác, buổi tối cựa mình rồi ngủ tiếp. Khách không kéo được. Chỉ phần có màu của khách nhận chạm, chạm bông hoa vẫn mở hộp của ngày.
+- Kéo bông hoa đang có khách đậu thì khách bay sang chỗ khác.
+- Đom đóm nằm sau hoa, không nhận chạm.
+- Khách vừa tới: hộp "hoa vừa nở" hoặc "vừa mọc cây lá" có thêm dòng "Có một chú bướm (chú ong, chú chim nhỏ) vừa ghé vườn bạn." và hình khách bay tới. Chỉ hiện ở lần viết làm ngày hôm nay thành đúng ngày, và làm chuỗi dài nhất lần đầu chạm mốc 3, 7 hoặc 30. Bấm "Xem khu vườn" thì khách mới bay vào từ bên phải.
+- Bật "Giảm chuyển động": khách và đom đóm đứng yên, chạm không phản ứng.
+
+### 2.11 Bó hoa của tháng
+
+- Mỗi ngày đã viết là một cành: hoa, nụ hoặc cây lá, đúng như ngày đó trong khu vườn. Tính trực tiếp từ dữ liệu, nên viết bù, xóa bài hay sửa cảm xúc thì bó hoa đổi theo. Không lưu gì thêm vào database, không lưu thành ảnh.
+- Mở ở trang Lịch viết, nút "Bó hoa tháng ..." theo tháng đang xem. Tháng không có ngày nào đã viết thì không có nút.
+- Hết tháng (00:00 ngày 1 tháng sau, giờ Hà Nội) mới thấy hoa. Trong tháng, hộp có tên "Bó hoa đang được gom", chỉ có bóng hoa một màu, số cành và ngày mở, không chạm được vào cành.
+- Đã hết tháng: chạm một cành thì mở hộp của ngày đó, đóng hộp thì quay lại bó hoa. Dùng được bằng bàn phím.
+- Từ ngày 1 đến hết ngày 3, trang chủ có thẻ nhỏ mời xem bó hoa của tháng vừa rồi. Tháng đó không viết gì thì không có thẻ.
+
 ## 3. Các màn hình
 
 | Màn hình | Đường dẫn | Nội dung chính |
 |---|---|---|
 | Đăng nhập | `/dang-nhap` | Email, mật khẩu, link đăng ký |
 | Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
-| Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn |
+| Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn, khách ghé vườn, thẻ bó hoa (ngày 1 đến 3) |
 | Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
 | Đã xóa gần đây | `/da-xoa` | Mở từ menu tài khoản, danh sách nhật ký và danh sách thư. Hai phần Nhật ký và Thư. Tên, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn. Thư không hiện nội dung. Đường dẫn cũ `/nhat-ky/da-xoa` chuyển sang trang này |
 | Bản cũ | `/nhat-ky/:id/ban-cu` | Mở từ trang đọc và trang viết. Danh sách theo giờ, xem trước, khôi phục |
@@ -170,7 +196,7 @@ File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài 
 | Danh sách thư | `/thu` | Đến ngày mở, đang niêm phong, đã mở |
 | Viết thư | `/thu/viet` | Tiêu đề, nội dung, ngày mở |
 | Mở thư | `/thu/:id` | Lần đầu: chạm dấu niêm phong để bóc. Sau đó: thư và ô phản hồi |
-| Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuyển tháng, chuỗi ngày, cảm xúc. Tháng đang xem nằm trên địa chỉ (`?thang=2026-12`) |
+| Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuyển tháng, chuỗi ngày, cảm xúc. Tháng đang xem nằm trên địa chỉ (`?thang=2026-12`). Nút mở bó hoa của tháng |
 | Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước, bật lại cảm xúc đã ẩn |
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
@@ -178,7 +204,7 @@ File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài 
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
-Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá (hai hộp này có chuỗi ngày và nút "Xem khu vườn"), hộp của ngày, lịch chọn ngày, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
+Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá (hai hộp này có chuỗi ngày và nút "Xem khu vườn"), hộp của ngày, lịch chọn ngày, xem câu trả lời cũ, bó hoa của tháng, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
@@ -387,6 +413,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản (đổi ảnh đại diện, tên, mật khẩu, chuyển từ giai đoạn 5) | Tắt trang giữa chừng vẫn còn nháp |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư và lối vào từ menu tài khoản; số thư đến hạn | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
 | 5 | Khu vườn ở trang chủ và lịch viết, chuỗi ngày, hộp của ngày; thông báo, tải về máy, bật lại cảm xúc, lịch chọn ngày; nền tương tác; kiểm tra trên các thiết bị; dọn tài khoản thử và `?gio=` | Đạt toàn bộ mục 9 |
+| 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11). Làm trước phần dọn tài khoản thử và `?gio=` của giai đoạn 5 | Đạt các dòng của giai đoạn 6 ở mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -417,9 +444,20 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [x] Mất mạng khi đang gom dữ liệu tải về: báo lỗi, không ra file thiếu.
 - [x] Đang gõ, mở lịch chọn ngày rồi đóng: chữ còn đủ, gõ tiếp được đúng chỗ.
 - [x] Ẩn một cảm xúc rồi "Dùng lại": chọn được như trước.
-- [ ] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
+- [x] Chạm hình nền không làm mất chữ, không đóng bàn phím ảo khi đang gõ. Cuộn trang không kích hoạt hình.
 - [x] Kéo hoa của một ngày rồi thả: hoa về chỗ cũ, không mở hộp, ngày của bài không đổi.
-- [ ] Trên iPad: vuốt từ trên một hình thì trang cuộn, giữ yên rồi kéo thì hình đi theo và trang không cuộn.
+- [x] Trên iPad: vuốt từ trên một hình thì trang cuộn, giữ yên rồi kéo thì hình đi theo và trang không cuộn.
 - [x] Hòm thư hiện đúng số thư (0, 1, 5, hơn 5), không báo trống khi mất mạng.
 - [x] Bật "Giảm chuyển động": không hình nào chuyển động.
-- [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.
+- [x] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.
+
+Giai đoạn 6:
+
+- [x] Chuỗi dài nhất 2, 3, 7, 30 ngày: có 0, 1, 2, 3 khách. Đứt chuỗi thì khách vẫn ở lại.
+- [x] Dòng "vừa ghé vườn bạn" chỉ hiện đúng một lần cho mỗi mốc, không hiện lại khi viết thêm trong ngày hoặc khi đạt lại mốc cũ.
+- [x] Có khách đậu trên hoa: chạm hoa vẫn mở hộp của ngày, chạm khách thì khách bay và không mở hộp.
+- [x] Đầu tháng chưa có bông hoa nào: khách vẫn có chỗ đậu, không lỗi.
+- [x] Khung tối: khách ngủ, có đom đóm. Bật "Giảm chuyển động": khách và đom đóm đứng yên.
+- [x] Bó hoa của tháng chưa hết không lộ màu và cảm xúc. Sang 00:00 ngày 1 giờ Hà Nội thì mở.
+- [x] Bó hoa có đủ mọi ngày đã viết, mỗi ngày đúng một cành (thử 1, 10 và 31 ngày).
+- [x] Thẻ bó hoa ở trang chủ có vào ngày 1, 2, 3, không có vào ngày 4.
