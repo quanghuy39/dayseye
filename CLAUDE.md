@@ -48,6 +48,9 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 - Giao diện chỉ dùng khóa công khai của Supabase (publishable hoặc anon). Không đưa `service_role`, secret key hay mật khẩu database vào code, GitHub, `process.md` hoặc câu trả lời.
 - `.env.local` nằm trong `.gitignore`. Kiểm tra lại trước mỗi lần push.
 - Thay đổi database bằng file mới trong `supabase/migrations`. Không sửa file đã chạy.
+- Trước khi đẩy migration hoặc xóa, sửa dữ liệu hàng loạt, chạy `npm run backup`.
+- Mọi câu lệnh hiện bài, đếm bài từ `entries` phải có điều kiện `deleted_at` trống.
+- `BACKUP_TOKEN` và file trong `backups/` đọc được nhật ký của mọi người: không in ra, không commit, không mở xem nội dung.
 
 ## Kết thúc một giai đoạn
 
@@ -70,5 +73,8 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npx supabase db query --remote --read-only "select ..."`: đọc database bằng quyền quản trị
 - `npx supabase db advisors --remote`: chạy công cụ kiểm tra bảo mật của Supabase
 - `npx supabase config diff`: so cấu hình đăng nhập trong `supabase/config.jsonc` với Supabase. Đẩy lên bằng `config push`
+- `npm run backup`: tải một bản sao lưu về `backups/` (không nằm trong git)
+- `npm run restore -- <file>`: khôi phục vào Supabase trong Docker. Thêm mã dự án ở cuối để khôi phục vào dự án thật, chỉ làm khi người dùng yêu cầu
+- `npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`: bật Supabase trong Docker để thử, tắt bằng `npx supabase stop`
 - Không chạy `vercel env pull`, vì sẽ ghi đè `.env.local`
 - Thử cảnh theo giờ: mở http://localhost:5173/?gio=18:29

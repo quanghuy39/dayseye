@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 5, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản.
+Phiên bản 6, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm.
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -39,7 +39,10 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 - Sửa bài đã hoàn thành thì tự lưu thẳng vào bài, bài vẫn là đã hoàn thành.
 - Được chọn ngày cũ để viết bù, không giới hạn số ngày. Không được chọn ngày tương lai.
 - Tìm theo tiêu đề và nội dung, phải gõ đúng dấu, không phân biệt chữ hoa và chữ thường. Lọc theo loại, tháng, cảm xúc.
-- Xóa phải hỏi lại, và xóa là mất hẳn.
+- Xóa phải hỏi lại. Bài bị xóa (cả bản nháp) chuyển vào "Đã xóa gần đây", giữ 30 ngày rồi database tự xóa hẳn. Trong 30 ngày đó khôi phục được, nội dung, loại, cảm xúc và giờ hoàn thành như cũ. Xóa hẳn sớm hơn thì phải hỏi lại lần nữa.
+- Bài đã xóa không tính vào danh sách, tìm kiếm, số bài, bản nháp, bài trước, bài sau. **Mọi phần làm sau này có đọc `entries` (khu vườn, lịch viết, chuỗi ngày, thông báo, tải về máy) phải bỏ qua bài có `deleted_at`.**
+- Bản nháp bị xóa trắng rồi quay lại thì cũng vào "Đã xóa gần đây", khôi phục sẽ có lại chữ trước lúc xóa trắng. Nháp chưa từng có chữ thì xóa luôn.
+- Bản cũ: khi tiêu đề hoặc nội dung thay đổi, database cất bản trước đó, giữ 30 ngày. Mỗi bài tối đa một bản trong 10 phút, trừ ba trường hợp luôn cất: nội dung mới ngắn hơn một nửa nội dung cũ (hoặc bị xóa trắng), khôi phục một bản cũ, chọn giữ bản trên máy này khi bài bị sửa ở hai nơi. Khôi phục bản cũ không đổi trạng thái và giờ hoàn thành.
 
 ### 2.3 Câu hỏi mỗi ngày
 
@@ -116,7 +119,11 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1.
 
 ### 2.9 Sao lưu
 
-Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở. Không gồm thư còn niêm phong.
+**Tự động.** Mỗi đêm khoảng 3 giờ sáng, Google Apps Script tải toàn bộ dữ liệu của mọi người vào Google Drive của một tài khoản Google riêng. Mỗi lần một file `.json.gz` mới, giữ mọi file, không tự xóa. Có lỗi, số bài giảm hơn 20% hoặc Drive còn dưới 2 GB thì gửi email. Sáng thứ Hai gửi email ngắn báo vẫn chạy. Cách cài và khôi phục: `docs/huong-dan-sao-luu.md`.
+
+File sao lưu gồm cả bản nháp, bài đã xóa gần đây và thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
+
+**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở. Không gồm thư còn niêm phong và bài đã xóa.
 
 ## 3. Các màn hình
 
@@ -126,8 +133,10 @@ Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lư
 | Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
 | Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn |
 | Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
+| Đã xóa gần đây | `/nhat-ky/da-xoa` | Mở từ danh sách nhật ký. Tên bài, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn |
+| Bản cũ | `/nhat-ky/:id/ban-cu` | Mở từ trang đọc và trang viết. Danh sách theo giờ, xem trước, khôi phục |
 | Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu |
-| Đọc bài | `/nhat-ky/:id` | Nội dung, nút sửa và xóa |
+| Đọc bài | `/nhat-ky/:id` | Nội dung, nút bản cũ, sửa và xóa |
 | Câu hỏi mỗi ngày | `/cau-hoi` | 4 ngày gần nhất, ô trả lời, các câu đã trả lời |
 | Danh sách thư | `/thu` | Đến ngày mở, đang niêm phong, đã mở |
 | Viết thư | `/thu/viet` | Tiêu đề, nội dung, ngày mở |
@@ -140,7 +149,7 @@ Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lư
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
-Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
+Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
@@ -255,7 +264,9 @@ process.md      nhật ký tiến độ
 | `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống) |
 | `categories` | `id`, `user_id`, `name`, `color`, `is_default` |
 | `moods` | `id`, `user_id`, `name`, `flower`, `color`, `face`, `position`, `is_hidden` |
-| `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at` |
+| `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at`, `deleted_at` (trống nghĩa là chưa xóa) |
+| `entry_versions` | `id`, `entry_id`, `user_id`, `title`, `content`, `content_text`, `saved_at` (lúc bản này được viết), `created_at` (lúc bị thay) |
+| `backup_access` | `id` (=1), `token_hash` (bản băm SHA-256 của mã sao lưu) |
 | `questions` | `position` (1–365), `topic`, `level`, `text`, `follow_up` (theo cột `so_thu_tu`, `chu_de`, `muc_do`, `cau_hoi`, `goi_mo` của file CSV) |
 | `answers` | `id`, `user_id`, `question_date`, `question_position`, `content`, `answered_at`; mỗi người một dòng cho mỗi `question_date` |
 | `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at` |
@@ -272,16 +283,22 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 7. Trigger khi tạo tài khoản: chặn nếu đã đủ `max_users`; nếu không thì tạo `profiles`, loại "Cá nhân" và 5 cảm xúc mặc định. Trang đăng ký gọi hàm `signup_open()` trước để báo đúng lý do.
 8. Không cho xóa hẳn dòng trong `moods`, chỉ đổi `is_hidden`.
 9. Tính là đúng ngày khi `published_at` hoặc `answered_at`, đổi sang giờ Việt Nam, trùng với ngày của bài.
+10. Không ai xóa thẳng được `entries`. Xóa, khôi phục, xóa hẳn qua hàm `trash_entry`, `restore_entry`, `purge_entry`; `purge_entry` chỉ nhận bài của mình đang ở "Đã xóa gần đây". Bài có `deleted_at` thì không sửa được.
+11. Hai bài của một người không được trùng `draftKey`, kể cả bài đã xóa.
+12. `entry_versions` do trigger ghi, người dùng chỉ đọc được bản cũ của mình. Khôi phục qua hàm `restore_version`.
+13. `pg_cron` chạy `clean_old_data` lúc 1 giờ sáng giờ Hà Nội, xóa hẳn bài đã xóa và bản cũ quá 30 ngày.
+14. Hàm `backup_rows` chỉ đọc, phải có đúng mã bí mật. Mã chỉ nằm trong `.env.local` và Apps Script. Thêm bảng mới có dữ liệu người dùng thì phải thêm vào hàm này (bằng migration mới), `Code.gs`, `download.mjs` và `restore.sql`.
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và thư chỉ lưu trên trình duyệt, xóa khi lưu xong hoặc khi đăng xuất.
 
 ## 7. Giới hạn cần biết
 
 - **Tạm dừng:** Supabase Free tạm dừng dự án nếu gần như không có hoạt động trong 1 tuần. Vào trang quản lý Supabase bấm Resume để bật lại.
-- **Không có sao lưu tự động** ở gói Free. Mỗi người nên tải nhật ký về máy hằng tháng.
+- **Gói Free không có sao lưu của Supabase**, nên web tự sao lưu mỗi đêm sang Google Drive (mục 2.9). Mất dự án Supabase thì mất tối đa phần viết từ lần sao lưu gần nhất, khoảng một ngày. Bản cũ của bài không nằm trong file sao lưu.
+- **Khôi phục phải đăng ký lại:** file sao lưu không có mật khẩu. Mọi người đăng ký lại bằng đúng email cũ rồi mới khôi phục được.
 - **Dung lượng 500 MB.** Ước lượng: 5 KB mỗi bài, 2 bài mỗi ngày thì mỗi người dùng khoảng 4 MB một năm. 10 người dùng được hơn 10 năm, nên dung lượng không phải là điểm nghẽn.
 - **Email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án, nên chưa làm được "quên mật khẩu" tự động. Muốn có thì cần nối thêm một dịch vụ gửi email.
-- **Quyền riêng tư:** chủ dự án có quyền quản lý database nên về kỹ thuật vẫn đọc được dữ liệu của mọi người, kể cả thư còn niêm phong. Cần nói rõ với người dùng.
+- **Quyền riêng tư:** chủ dự án có quyền quản lý database nên về kỹ thuật vẫn đọc được dữ liệu của mọi người, kể cả thư còn niêm phong. Ai vào được tài khoản Google chứa bản sao lưu hoặc có mã sao lưu cũng đọc được như vậy, nên tài khoản đó phải bật xác minh 2 bước. Bài đã xóa hẳn vẫn còn trong các file sao lưu cũ. Cần nói rõ với người dùng.
 - **Khóa bí mật:** chỉ đưa khóa công khai của Supabase (publishable/anon key) vào giao diện. Không bao giờ đưa `service_role` hoặc secret key vào code hay GitHub.
 
 ## 8. Các giai đoạn
@@ -311,5 +328,7 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [ ] Trả lời câu hỏi của 3 ngày trước được, của 4 ngày trước thì không.
 - [ ] Thư niêm phong: không xem, không sửa, xóa được.
 - [ ] Xóa một loại nhật ký không làm mất bài.
+- [ ] Xóa bài rồi khôi phục: nội dung, loại, cảm xúc, giờ hoàn thành như cũ. Bài đã xóa không làm hoa nở.
+- [ ] Xóa gần hết chữ rồi tự lưu: lấy lại được trong "Bản cũ".
 - [ ] Mất mạng khi đang viết không làm mất chữ.
 - [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.

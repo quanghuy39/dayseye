@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 3 đã xong, gồm cả phần bổ sung (hiệu ứng nút, trang Tài khoản, danh sách chọn), chờ người dùng kiểm tra
-- Việc tiếp theo: giai đoạn 4 (câu hỏi mỗi ngày, thư tương lai)
-- Đang chờ người dùng: thử trên iPad và điện thoại thật: viết lúc bàn phím ảo mở, chọn ảnh đại diện từ thư viện ảnh, mở danh sách chọn, rồi giao giai đoạn 4
+- Giai đoạn hiện tại: 3 đã xong. Phần An toàn dữ liệu (Đã xóa gần đây, bản cũ của bài, sao lưu) đã xong phần code
+- Việc tiếp theo: người dùng cài Apps Script theo `docs/huong-dan-sao-luu.md`. Sau đó là giai đoạn 4 (câu hỏi mỗi ngày, thư tương lai)
+- Đang chờ người dùng: cài Apps Script; thử trên iPad và điện thoại thật: viết lúc bàn phím ảo mở, chọn ảnh đại diện từ thư viện ảnh, mở danh sách chọn, rồi giao giai đoạn 4
 
 ## Các giai đoạn
 
@@ -57,14 +57,27 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Hiệu ứng nút là các lớp `press-*` trong `src/index.css`. Nút mới dùng `Button.jsx` hoặc thêm một lớp này | Màu khai báo một chỗ |
 | 25/12/2026 | Danh sách chọn tự vẽ trong `PillSelect.jsx`, không dùng `<select>` | Người dùng yêu cầu, đồng bộ với menu tài khoản |
 
+| 25/12/2026 | Xóa bài thì giữ 30 ngày trong "Đã xóa gần đây"; bản cũ của bài giữ 30 ngày; mỗi đêm sao lưu sang Google Drive riêng, giữ mọi file | Người dùng chọn, đã ghi vào bản thiết kế phiên bản 6 |
+| 25/12/2026 | Nút "Bản cũ" có cả ở trang viết, không chỉ ở trang đọc | Bản nháp không có trang đọc, nếu không có nút này thì không lấy lại được chữ của nháp |
+| 25/12/2026 | Nháp bị xóa trắng thì database lấy lại chữ ngay lúc chuyển vào "Đã xóa gần đây", chọn bản dài nhất trong 10 phút xóa cuối | Người dùng có thể xóa làm nhiều lần, bản cuối chỉ còn vài chữ |
+| 25/12/2026 | Bỏ nháp hoặc xóa bài khi máy còn chữ chưa lưu thì đưa chữ đó lên Supabase trước, mất mạng thì báo lỗi và giữ nguyên | Để khôi phục có đủ chữ |
+| 25/12/2026 | Hai bài của một người không được trùng `draftKey`, chặn ở database | Chắc chắn không có dòng trùng, kể cả khi mở hai tab |
+| 25/12/2026 | Khôi phục chỉ ghi vào tài khoản còn mới tinh, một lần ghi hết hoặc không ghi gì | Không đè lên bài đang có |
+
 ## Kiểm tra phân quyền
 
 - Chạy `npm run test:db`, khoảng 30 giây. Cần file `.env.local` có email và mật khẩu của tài khoản thử A, B.
 - Chạy lại sau mỗi lần thêm migration.
+- Đừng ngắt giữa chừng: tài khoản A sẽ còn mang tên và ảnh giả, lần sau báo lỗi "Chặn kiểu ảnh khi chưa có ảnh". Khi đó đổi lại tên và ảnh của A rồi chạy lại.
 - Nếu tự trả lời câu hỏi bằng tài khoản A thì phải xóa câu trả lời của 4 ngày gần nhất trước khi chạy.
-- `supabase db advisors` còn 6 cảnh báo về hàm và 1 ghi chú về bảng, đều là cố ý: `signup_open` cho người chưa đăng nhập gọi, 5 hàm cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư), và `app_settings` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
+- `supabase db advisors` còn 12 cảnh báo về hàm và 2 ghi chú về bảng, đều là cố ý: `signup_open` và `backup_rows` cho người chưa đăng nhập gọi (`backup_rows` phải có mã bí mật), 10 hàm cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư, chủ bài), và `app_settings`, `backup_access` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
 
 ## Vấn đề còn mở
+
+- Apps Script chưa chạy thật trên Google, mới chạy thử trên máy với Google giả lập. Cần người dùng cài và xem file đầu tiên trong Drive.
+- Giai đoạn 4, 5: khu vườn, lịch, chuỗi ngày, thông báo, tải về máy đều phải bỏ qua bài có `deleted_at`.
+- Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
+- Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
 
 - Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
 
@@ -87,6 +100,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: An toàn dữ liệu
+
+- Đã làm: "Đã xóa gần đây", bản cũ của bài, hàm lấy dữ liệu sao lưu, Apps Script, script khôi phục, hướng dẫn. Bản thiết kế lên phiên bản 6.
+- File chính: 3 migration `20261225170000` đến `170200`; `src/lib/trash.js`, `entrySaver.js`, `src/pages/TrashPage.jsx`, `VersionsPage.jsx`; `scripts/backup/`; `docs/huong-dan-sao-luu.md`.
+- Database thật: sao lưu trước khi đẩy, số dòng mọi bảng trước và sau khớp.
+- Đã kiểm tra: 46 test; `test:db` 145 mục; trên Docker: mốc 29 và 30 ngày, quy tắc 10 phút, xóa tài khoản, hai cửa sổ cùng sửa và cùng xóa, nháp xóa trắng, khôi phục 640 bài và ảnh đại diện khớp hoàn toàn; ảnh chụp 4 cỡ, hai nền.
+- Lỗi cũ đã sửa: chọn bản xong ở hộp "Bài này đã được sửa ở nơi khác" thì gõ không ra chữ.
+- Còn lại: người dùng cài Apps Script. Chưa thử trên iPad và điện thoại thật.
 
 ### 25/12/2026: Bổ sung giai đoạn 3
 
