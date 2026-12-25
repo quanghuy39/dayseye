@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const MARK = '[test:db]'
 const env = process.env
-const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions']
+const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
 
 let failCount = 0
 
@@ -58,10 +58,15 @@ async function cleanUp({ client }) {
     await must(client.rpc('trash_entry', { p_id: id })) // bài đã ở "Đã xóa gần đây" thì bước này không làm gì
     await must(client.rpc('purge_entry', { p_id: id }))
   }
+  const letters = await must(client.from('letters').select('id').like('title', `${MARK}%`))
+  for (const { id } of letters) {
+    await must(client.rpc('trash_letter', { p_id: id }))
+    await must(client.rpc('purge_letter', { p_id: id })) // nháp phản hồi mất theo thư
+  }
   await Promise.all([
     must(client.from('categories').delete().like('name', `${MARK}%`)),
     must(client.from('answers').delete().like('content', `${MARK}%`)),
-    must(client.from('letters').delete().like('title', `${MARK}%`)),
+    must(client.from('drafts').delete().or(`title.like."${MARK}%",content.like."${MARK}%"`)),
   ])
 }
 
@@ -164,9 +169,18 @@ async function run(A, B) {
   await checkAllowed('Xóa câu trả lời', a.from('answers').delete().eq('question_date', day(-3)).select())
 
   console.log('\n5. Thư chưa đến ngày')
-  const letter = (openDate) => ({ p_title: `${MARK} thư`, p_content: 'nội dung kín', p_open_date: openDate })
-  const letterId = await checkAllowed('Tạo thư mở ngày mai', a.rpc('create_letter', letter(day(1))), Boolean)
-  await checkBlocked('Không tạo được thư mở hôm nay', a.rpc('create_letter', letter(day())), 'P0001', [A])
+  const letterId = crypto.randomUUID()
+  const letter = (openDate, id = letterId) => ({ p_id: id, p_title: `${MARK} thư`, p_content: 'nội dung kín', p_open_date: openDate })
+  const letterDraft = { id: letterId, kind: 'letter', title: `${MARK} thư`, content: 'nội dung kín', open_date: day(1) }
+  await must(a.from('drafts').insert(letterDraft))
+  await checkBlocked('Không niêm phong được thư mở hôm nay, nháp còn nguyên', a.rpc('seal_letter', letter(day())), 'P0001', [A])
+  await checkAllowed('Niêm phong thư mở ngày mai', a.rpc('seal_letter', letter(day(1))), (id) => id === letterId)
+  await checkAllowed('Niêm phong xong thì nháp bị xóa', a.from('drafts').select().eq('id', letterId), (rows) => rows.length === 0)
+  await checkBlocked('Lần tự lưu bị trễ không tạo lại được nháp của thư đã niêm phong', a.from('drafts').insert(letterDraft).select(), 'P0001', [A])
+  const twice = await a.rpc('seal_letter', { ...letter(day()), p_title: `${MARK} khác` })
+  const sameLetters = await must(a.from('letters').select().like('title', `${MARK}%`))
+  report(twice.data === letterId && sameLetters.length === 1 && sameLetters[0].title === `${MARK} thư`, 'Niêm phong lần hai cùng id: vẫn một thư, không báo lỗi ngày')
+  await checkBlocked('B dùng id thư của A thì bị chặn', b.rpc('seal_letter', letter(day(1))), 'P0001', both)
   await checkAllowed('Chính chủ thấy tiêu đề', a.from('letters').select().eq('id', letterId))
   const noRow = (rows) => rows.length === 0
   await checkAllowed('Chính chủ không đọc được nội dung', a.from('letter_contents').select().eq('letter_id', letterId), noRow)
@@ -175,10 +189,15 @@ async function run(A, B) {
     ([row]) => !JSON.stringify(row).includes('nội dung kín'))
   await checkBlocked('Không mở được', a.rpc('open_letter', { p_letter_id: letterId }), 'P0001', [A])
   await checkBlocked('Không phản hồi được', a.rpc('save_reply', { p_letter_id: letterId, p_reply: 'x' }), 'P0001', [A])
+  await checkBlocked('Không xóa thẳng được', a.from('letters').delete().eq('id', letterId).select(), '42501', [A])
+  await checkBlocked('Không tự ghi được deleted_at', a.from('letters').update({ deleted_at: '2026-01-01' }).eq('id', letterId).select(), '42501', [A])
   await checkBlocked('Không đổi được ngày mở', a.from('letters').update({ open_date: day() }).eq('id', letterId).select(), '42501', [A])
   await checkBlocked('Không sửa được nội dung', a.from('letter_contents').update({ content: 'x' }).eq('letter_id', letterId).select(), '42501', [A])
   await checkBlocked('Không thêm thẳng vào bảng thư',
     a.from('letters').insert({ user_id: A.id, title: MARK, open_date: day() }).select(), '42501', [A])
+
+  await checkLetterTrash(A, B, letterId)
+  const draftId = await checkDrafts(A, B, letterId)
 
   console.log('\n6. Các cột và bảng bị khóa')
   await checkBlocked('Không đọc được app_settings', a.from('app_settings').select(), '42501', [A])
@@ -200,10 +219,11 @@ async function run(A, B) {
   const newValue = {
     profiles: { display_name: 'x' }, categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
     answers: { content: 'x' }, letters: { title: 'x' }, letter_contents: { content: 'x' }, entry_versions: { title: 'x' },
+    drafts: { content: 'x' },
   }
   // Bảng không cấp quyền sửa hoặc xóa cho ai thì báo thiếu quyền, bảng còn lại thì RLS trả về 0 dòng.
   const noUpdate = ['letters', 'letter_contents', 'entry_versions']
-  const noDelete = ['profiles', 'moods', 'letter_contents', 'entries', 'entry_versions']
+  const noDelete = ['profiles', 'moods', 'letters', 'letter_contents', 'entries', 'entry_versions']
   for (const table of TABLES) {
     const owner = table === 'profiles' ? 'id' : 'user_id'
     await checkAllowed(`${table}: B không đọc được`, b.from(table).select().eq(owner, A.id), noRow)
@@ -222,6 +242,7 @@ async function run(A, B) {
     letters: { user_id: A.id, title: MARK, open_date: day(1) },
     letter_contents: { user_id: A.id, letter_id: letterId, content: MARK },
     entry_versions: { user_id: A.id, entry_id: entry.id, title: MARK, content_text: 'x', saved_at: past },
+    drafts: { user_id: A.id, id: crypto.randomUUID(), kind: 'letter', content: MARK },
   }
   for (const table of TABLES) {
     await checkBlocked(`${table}: B không thêm được dữ liệu mang tên A`, b.from(table).insert(forA[table]).select(), '42501', both)
@@ -239,9 +260,12 @@ async function run(A, B) {
   }))
   await checkAllowed('Gọi được signup_open, chỉ trả về đúng hoặc sai', guest.rpc('signup_open'), (open) => typeof open === 'boolean')
   await checkBlocked('Không gọi được get_question_start_date', guest.rpc('get_question_start_date'), '42501', [])
-  await checkBlocked('Không tạo được thư', guest.rpc('create_letter', letter(day(1))), '42501', both)
+  await checkBlocked('Không gọi được seal_letter', guest.rpc('seal_letter', letter(day(1), crypto.randomUUID())), '42501', both)
   for (const name of ['trash_entry', 'restore_entry', 'purge_entry']) {
     await checkBlocked(`Không gọi được ${name}`, guest.rpc(name, { p_id: entry.id }), '42501', [A])
+  }
+  for (const name of ['trash_letter', 'restore_letter', 'purge_letter']) {
+    await checkBlocked(`Không gọi được ${name}`, guest.rpc(name, { p_id: letterId }), '42501', [A])
   }
 
   console.log('\n10. Sao lưu')
@@ -254,7 +278,7 @@ async function run(A, B) {
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
   if (env.BACKUP_TOKEN) {
     await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'entries' }),
-      ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 8)
+      ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 9)
     await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
       guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
   } else {
@@ -262,7 +286,68 @@ async function run(A, B) {
   }
 
   console.log('\nDọn dẹp')
-  await checkAllowed('A xóa được thư còn niêm phong', a.from('letters').delete().eq('id', letterId).select())
+  await must(a.rpc('trash_letter', { p_id: letterId }))
+  await checkAllowed('A xóa hẳn được thư còn niêm phong', a.rpc('purge_letter', { p_id: letterId }), (data) => data === null)
+  await checkAllowed('Xóa hẳn thư thì nháp phản hồi mất theo', a.from('drafts').select().eq('id', draftId), noRow)
+}
+
+// Thư đang niêm phong: xóa, khôi phục, và các việc B không được làm.
+// Thư đã mở chỉ thử được trên Docker, vì phải đổi ngày mở bằng quyền quản trị.
+async function checkLetterTrash(A, B, id) {
+  const a = A.client
+  const b = B.client
+  const read = () => must(a.from('letters').select().eq('id', id)).then((rows) => rows[0])
+  const call = (name, client = a) => client.rpc(name, { p_id: id })
+
+  console.log('\n11. Đã xóa gần đây của thư')
+  const original = await read()
+  await checkBlocked('Không xóa hẳn được thư chưa vào "Đã xóa gần đây"', call('purge_letter'), 'P0001', [A])
+  const before = await Promise.all([A, B].map(snapshot))
+  const trashedByB = await call('trash_letter', b)
+  report(trashedByB.data === false && before.join() === (await Promise.all([A, B].map(snapshot))).join(), 'B không xóa được thư của A')
+
+  await checkAllowed('A chuyển thư vào "Đã xóa gần đây"', call('trash_letter'), (moved) => moved === true)
+  await checkAllowed('Thư đã xóa: không đọc được nội dung', a.from('letter_contents').select().eq('letter_id', id), (rows) => rows.length === 0)
+  await checkBlocked('Thư đã xóa: không mở được', a.rpc('open_letter', { p_letter_id: id }), 'P0001', [A])
+  await checkBlocked('Thư đã xóa: không phản hồi được', a.rpc('save_reply', { p_letter_id: id, p_reply: 'x' }), 'P0001', [A])
+  await checkBlocked('B không khôi phục được thư của A', call('restore_letter', b), 'P0001', [A, B])
+  await checkBlocked('B không xóa hẳn được thư của A', call('purge_letter', b), 'P0001', [A, B])
+
+  await must(call('restore_letter'))
+  report(JSON.stringify(await read()) === JSON.stringify(original), 'Khôi phục thư: mọi cột như cũ')
+  await checkAllowed('Khôi phục thư chưa đến ngày: vẫn không đọc được nội dung', a.from('letter_contents').select().eq('letter_id', id), (rows) => rows.length === 0)
+}
+
+// Trả về id của nháp phản hồi, để cuối cùng xem nó có mất theo thư không.
+async function checkDrafts(A, B, letterId) {
+  const a = A.client
+  const b = B.client
+  const add = (row, client = a) => client.from('drafts').insert({ id: crypto.randomUUID(), content: `${MARK} nháp`, ...row }).select()
+  const oldDay = day(-30)
+
+  console.log('\n12. Nháp câu trả lời, thư, phản hồi')
+  const [answer] = await checkAllowed('Thêm nháp câu trả lời', add({ kind: 'answer', question_date: oldDay }))
+  const [letter] = await checkAllowed('Thêm nháp thư', add({ kind: 'letter', title: 'x', open_date: day(5) }))
+  const [reply] = await checkAllowed('Thêm nháp phản hồi', add({ kind: 'reply', letter_id: letterId }))
+  await checkAllowed('Sửa nháp thì updated_at đổi', a.from('drafts').update({ content: `${MARK} sửa` }).eq('id', letter.id).select(),
+    ([row]) => row.updated_at > letter.updated_at)
+  await checkBlocked('Mỗi câu hỏi chỉ một nháp', add({ kind: 'answer', question_date: oldDay }), '23505', [A])
+  await checkBlocked('Mỗi người chỉ một nháp thư', add({ kind: 'letter' }), '23505', [A])
+  await checkBlocked('Mỗi thư chỉ một nháp phản hồi', add({ kind: 'reply', letter_id: letterId }), '23505', [A])
+  const wrongRows = {
+    'nháp câu trả lời thiếu ngày': { kind: 'answer' },
+    'nháp phản hồi thiếu thư': { kind: 'reply' },
+    'nháp thư có ngày câu hỏi': { kind: 'letter', question_date: oldDay },
+    'nháp câu trả lời có tiêu đề': { kind: 'answer', question_date: day(-31), title: 'x' },
+    'nháp câu trả lời có ngày mở': { kind: 'answer', question_date: day(-31), open_date: oldDay },
+    'loại nháp lạ': { kind: 'x' },
+  }
+  for (const [label, row] of Object.entries(wrongRows)) await checkBlocked(`Chặn ${label}`, add(row), '23514', [A])
+  await checkBlocked('Không tự ghi được updated_at', a.from('drafts').update({ updated_at: '2026-01-01' }).eq('id', answer.id).select(), '42501', [A])
+  await checkBlocked('Không đổi được chủ của nháp', a.from('drafts').update({ user_id: B.id }).eq('id', answer.id).select(), '42501', [A, B])
+  await checkBlocked('B không gắn được nháp phản hồi vào thư của A', add({ kind: 'reply', letter_id: letterId }, b), '23503', [A, B])
+  await checkAllowed('Xóa nháp', a.from('drafts').delete().eq('id', letter.id).select())
+  return reply.id
 }
 
 async function checkTrashAndVersions(A, B, newEntry) {

@@ -18,6 +18,14 @@ if (!file || (projectRef && !/^[a-z]{20}$/.test(projectRef))) {
 
 const backup = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'))
 if (backup.app !== 'dayseye' || backup.format !== 1) throw new Error('Đây không phải file sao lưu của dayseye')
+// Bảng drafts có từ giai đoạn 4. File cũ hơn, hoặc file do bản Code.gs cũ tạo ra, không có bảng này.
+if (!backup.tables.drafts) {
+  if (backup.counts.drafts > 0) {
+    console.log(`CHÚ Ý: file này thiếu ${backup.counts.drafts} bản nháp câu trả lời và thư, vì được tạo bằng bản Code.gs cũ.`)
+  }
+  backup.tables.drafts = []
+  backup.counts.drafts = 0
+}
 for (const [table, count] of Object.entries(backup.counts)) {
   if (backup.tables[table]?.length !== count) throw new Error(`File bị thiếu dòng ở bảng ${table}`)
 }
@@ -85,6 +93,7 @@ try {
     'Bài': countOf('entries', old_id),
     'Câu trả lời': countOf('answers', old_id),
     'Thư': countOf('letters', old_id),
+    'Nháp trả lời, thư': countOf('drafts', old_id),
   })))
   const skipped = people.filter((person) => person.result !== 'đã khôi phục')
   if (skipped.length > 0) {

@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 6, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm.
+Phiên bản 7, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây".
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Bộ câu hỏi: file `cau-hoi-365.csv`
@@ -50,16 +50,21 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 - Mỗi câu gồm câu hỏi chính (`cau_hoi`) và phần gợi mở (`goi_mo`), luôn hiện cả hai. Có 3 mức: Nhẹ, Vừa, Sâu, đã xếp sẵn theo nhịp 7 ngày.
 - Thứ tự câu của ngày D: `((D - ngày bắt đầu) mod 365) + 1`. Ngày bắt đầu lưu trong `app_settings`. Hết 365 câu thì quay lại từ đầu.
 - Trả lời bù trong 3 ngày: câu của ngày D nhận câu trả lời mới đến hết ngày D+3. Quá hạn thì chỉ xem được câu hỏi.
-- Câu đã trả lời thì sửa được bất cứ lúc nào.
+- Câu đã trả lời thì sửa được bất cứ lúc nào. Lưu là ghi đè, không có bản cũ. Giao diện không có nút xóa câu trả lời.
 - Mỗi người có một câu trả lời cho mỗi ngày. Đây là chữ thường, không định dạng.
+- Đang gõ mà qua 00:00 thì chữ vẫn thuộc câu hỏi của ngày cũ.
+- Nháp đã quá hạn 3 ngày thì không lưu thành câu trả lời được, nhưng chữ vẫn còn, có nút "Chép" và "Chuyển thành bài nhật ký" (tạo một bài nháp có ngày là ngày của câu hỏi).
 
 ### 2.4 Thư tương lai
 
-- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai. Chọn nhanh: 1 tháng, 6 tháng, 1 năm.
+- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai. Chọn nhanh: 1 tháng, 6 tháng, 1 năm; tháng đến không có ngày đó thì lấy ngày cuối tháng.
 - Sau khi niêm phong: không xem nội dung, không sửa, không đổi ngày mở. Chỉ được xóa.
+- Mỗi người có một nháp thư. Mở lại trang viết thư thì viết tiếp nháp đó, có nút bỏ nháp. Niêm phong xong thì nháp bị xóa ở mọi nơi.
+- Niêm phong lại do mất mạng không được tạo ra hai thư.
+- Xóa thư thì thư vào "Đã xóa gần đây", giữ 30 ngày. Trong lúc đó không xem được nội dung. Khôi phục xong thì thư trở lại như trước khi xóa, thư còn niêm phong thì vẫn niêm phong. Thư đã xóa không tính vào số thư đến hạn.
 - Trước ngày mở chỉ hiện tiêu đề, ngày viết, ngày mở và số ngày còn lại.
 - Đến 00:00 ngày mở, web hiện thông báo và cho mở thư.
-- Khi đã mở, người dùng viết một phản hồi, lưu cùng thư và sửa lại được.
+- Khi đã mở, người dùng viết một phản hồi, lưu cùng thư và sửa lại được. Sửa là ghi đè, không có bản cũ.
 - Viết thư không được tính tick trên lịch.
 
 ### 2.5 Khu vườn và lịch viết
@@ -95,7 +100,7 @@ Tính trực tiếp khi mở web, không cần bảng riêng:
 2. Có câu hỏi trong 3 ngày gần nhất chưa trả lời.
 3. Hôm nay chưa viết.
 
-Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1.
+Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trên menu và nút thư đến hạn ở trang chủ làm ở giai đoạn 4, chấm trên chuông và trang Thông báo làm ở giai đoạn 5.
 
 ### 2.7 Cảnh nền theo giờ Hà Nội
 
@@ -121,7 +126,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1.
 
 **Tự động.** Mỗi đêm khoảng 3 giờ sáng, Google Apps Script tải toàn bộ dữ liệu của mọi người vào Google Drive của một tài khoản Google riêng. Mỗi lần một file `.json.gz` mới, giữ mọi file, không tự xóa. Có lỗi, số bài giảm hơn 20% hoặc Drive còn dưới 2 GB thì gửi email. Sáng thứ Hai gửi email ngắn báo vẫn chạy. Cách cài và khôi phục: `docs/huong-dan-sao-luu.md`.
 
-File sao lưu gồm cả bản nháp, bài đã xóa gần đây và thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
+File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài và thư đã xóa gần đây, thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
 
 **Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở. Không gồm thư còn niêm phong và bài đã xóa.
 
@@ -133,7 +138,7 @@ File sao lưu gồm cả bản nháp, bài đã xóa gần đây và thư còn n
 | Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
 | Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn |
 | Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
-| Đã xóa gần đây | `/nhat-ky/da-xoa` | Mở từ danh sách nhật ký. Tên bài, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn |
+| Đã xóa gần đây | `/da-xoa` | Mở từ menu tài khoản, danh sách nhật ký và danh sách thư. Hai phần Nhật ký và Thư. Tên, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn. Thư không hiện nội dung. Đường dẫn cũ `/nhat-ky/da-xoa` chuyển sang trang này |
 | Bản cũ | `/nhat-ky/:id/ban-cu` | Mở từ trang đọc và trang viết. Danh sách theo giờ, xem trước, khôi phục |
 | Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu |
 | Đọc bài | `/nhat-ky/:id` | Nội dung, nút bản cũ, sửa và xóa |
@@ -147,9 +152,9 @@ File sao lưu gồm cả bản nháp, bài đã xóa gần đây và thư còn n
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
 | Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, sao lưu, đăng xuất |
 
-Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
+Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
-Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
+Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
@@ -269,15 +274,16 @@ process.md      nhật ký tiến độ
 | `backup_access` | `id` (=1), `token_hash` (bản băm SHA-256 của mã sao lưu) |
 | `questions` | `position` (1–365), `topic`, `level`, `text`, `follow_up` (theo cột `so_thu_tu`, `chu_de`, `muc_do`, `cau_hoi`, `goi_mo` của file CSV) |
 | `answers` | `id`, `user_id`, `question_date`, `question_position`, `content`, `answered_at`; mỗi người một dòng cho mỗi `question_date` |
-| `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at` |
+| `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at`, `deleted_at` (trống nghĩa là chưa xóa) |
 | `letter_contents` | `letter_id`, `user_id`, `content` |
+| `drafts` | `id` (do web đặt), `user_id`, `kind` (`answer`/`letter`/`reply`), `question_date` (cho `answer`), `letter_id` (cho `reply`), `title`, `content`, `open_date`, `updated_at`; mỗi người một nháp thư, một nháp cho mỗi câu hỏi, một nháp phản hồi cho mỗi thư |
 
 Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 
 1. Bật Row Level Security cho **mọi** bảng. Bảng của người dùng chỉ cho truy cập khi `user_id = auth.uid()` (`profiles` dùng `id = auth.uid()`). `questions` chỉ cho người đã đăng nhập đọc. `app_settings` chỉ cho đọc `question_start_date` qua hàm.
-2. Nội dung thư nằm ở bảng riêng `letter_contents`. Quyền đọc chỉ có khi `open_date <= ngày hôm nay (giờ Việt Nam)`. Nếu chỉ ẩn trên giao diện, người dùng vẫn xem được bằng công cụ của trình duyệt.
-3. Niêm phong thư bằng hàm `create_letter` để ghi hai bảng cùng lúc, có kiểm tra ngày mở từ ngày mai trở đi. Không cho sửa trực tiếp `letters` và `letter_contents`.
-4. Mở thư và lưu phản hồi bằng hàm `open_letter`, `save_reply`, có kiểm tra chủ thư và ngày mở.
+2. Nội dung thư nằm ở bảng riêng `letter_contents`. Quyền đọc chỉ có khi `open_date <= ngày hôm nay (giờ Việt Nam)` và thư chưa bị xóa. Nếu chỉ ẩn trên giao diện, người dùng vẫn xem được bằng công cụ của trình duyệt.
+3. Niêm phong thư bằng hàm `seal_letter` (thay cho `create_letter`): ghi hai bảng và xóa nháp cùng lúc, có kiểm tra ngày mở từ ngày mai trở đi. Id của thư do web gửi lên, gọi lại với cùng id thì không tạo thêm thư. Không cho sửa trực tiếp `letters` và `letter_contents`.
+4. Mở thư và lưu phản hồi bằng hàm `open_letter`, `save_reply`, có kiểm tra chủ thư, ngày mở và thư chưa bị xóa.
 5. `published_at` và `answered_at` do database ghi ở lần hoàn thành đầu tiên. Sửa bài sau đó không đổi giá trị này. Nếu người dùng đổi `entry_date` của bài đã hoàn thành, trạng thái ngày tính theo ngày mới.
 6. Trigger khi thêm `answers`: chặn ngày tương lai và ngày cũ hơn 3 ngày.
 7. Trigger khi tạo tài khoản: chặn nếu đã đủ `max_users`; nếu không thì tạo `profiles`, loại "Cá nhân" và 5 cảm xúc mặc định. Trang đăng ký gọi hàm `signup_open()` trước để báo đúng lý do.
@@ -286,10 +292,12 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 10. Không ai xóa thẳng được `entries`. Xóa, khôi phục, xóa hẳn qua hàm `trash_entry`, `restore_entry`, `purge_entry`; `purge_entry` chỉ nhận bài của mình đang ở "Đã xóa gần đây". Bài có `deleted_at` thì không sửa được.
 11. Hai bài của một người không được trùng `draftKey`, kể cả bài đã xóa.
 12. `entry_versions` do trigger ghi, người dùng chỉ đọc được bản cũ của mình. Khôi phục qua hàm `restore_version`.
-13. `pg_cron` chạy `clean_old_data` lúc 1 giờ sáng giờ Hà Nội, xóa hẳn bài đã xóa và bản cũ quá 30 ngày.
+13. `pg_cron` chạy `clean_old_data` lúc 1 giờ sáng giờ Hà Nội, xóa hẳn bài đã xóa, thư đã xóa và bản cũ quá 30 ngày.
 14. Hàm `backup_rows` chỉ đọc, phải có đúng mã bí mật. Mã chỉ nằm trong `.env.local` và Apps Script. Thêm bảng mới có dữ liệu người dùng thì phải thêm vào hàm này (bằng migration mới), `Code.gs`, `download.mjs` và `restore.sql`.
+15. Không ai xóa thẳng được `letters`. Xóa, khôi phục, xóa hẳn qua hàm `trash_letter`, `restore_letter`, `purge_letter`; `purge_letter` chỉ nhận thư của mình đang ở "Đã xóa gần đây".
+16. `updated_at` của `drafts` do database ghi. Web chỉ ghi đè nháp khi `updated_at` vẫn như lần cuối máy đó biết, khác thì hỏi giữ bản nào.
 
-Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và thư chỉ lưu trên trình duyệt, xóa khi lưu xong hoặc khi đăng xuất.
+Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
 ## 7. Giới hạn cần biết
 
@@ -308,7 +316,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và th
 | 1 | Tạo dự án, khung giao diện, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Mở được link trên iPad và điện thoại, cảnh đổi đúng giờ |
 | 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản (đổi ảnh đại diện, tên, mật khẩu, chuyển từ giai đoạn 5) | Tắt trang giữa chừng vẫn còn nháp |
-| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
+| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư và lối vào từ menu tài khoản; số thư đến hạn | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
@@ -327,6 +335,9 @@ Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiế
 - [ ] Viết lúc 23:59 và 00:01 giờ Việt Nam được tính vào hai ngày khác nhau.
 - [ ] Trả lời câu hỏi của 3 ngày trước được, của 4 ngày trước thì không.
 - [ ] Thư niêm phong: không xem, không sửa, xóa được.
+- [ ] Xóa thư rồi khôi phục: thư như cũ, thư chưa đến ngày vẫn không xem được nội dung.
+- [ ] Mất mạng lúc niêm phong rồi bấm lại: chỉ có một thư, đủ chữ.
+- [ ] Viết dở câu trả lời hoặc thư ở máy này, mở tiếp được ở máy khác.
 - [ ] Xóa một loại nhật ký không làm mất bài.
 - [ ] Xóa bài rồi khôi phục: nội dung, loại, cảm xúc, giờ hoàn thành như cũ. Bài đã xóa không làm hoa nở.
 - [ ] Xóa gần hết chữ rồi tự lưu: lấy lại được trong "Bản cũ".

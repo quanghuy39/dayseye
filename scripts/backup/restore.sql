@@ -19,6 +19,7 @@ begin
       when exists (select 1 from public.entries where user_id = u.id)
         or exists (select 1 from public.answers where user_id = u.id)
         or exists (select 1 from public.letters where user_id = u.id)
+        or exists (select 1 from public.drafts where user_id = u.id)
         or (select count(*) from public.categories where user_id = u.id) > 1
         or (select count(*) from public.moods where user_id = u.id) > 5
         then 'tài khoản đã có dữ liệu'
@@ -38,7 +39,7 @@ begin
 
   -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at
   --    và chặn câu trả lời quá 3 ngày. Khóa ngoại vẫn được kiểm tra.
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers'] loop
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts'] loop
     execute format('alter table public.%I disable trigger user', t);
   end loop;
 
@@ -50,7 +51,7 @@ begin
 
   -- 5. Ghi từng bảng, bảng được tham chiếu đứng trước. Ghi xong so lại từng dòng với file.
   foreach t in array array[
-    'app_settings', 'profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents'
+    'app_settings', 'profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts'
   ] loop
     execute format(
       'insert into public.%1$I select r.* from restore_tmp.data d,
@@ -65,7 +66,7 @@ begin
     end if;
   end loop;
 
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers'] loop
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts'] loop
     execute format('alter table public.%I enable trigger user', t);
   end loop;
 end $$;

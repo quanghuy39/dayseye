@@ -5,7 +5,7 @@
 //   SUPABASE_URL, SUPABASE_KEY (khóa công khai), BACKUP_TOKEN (mã bí mật), ALERT_EMAIL
 // Script tự ghi thêm: FOLDER_ID, LAST_SUCCESS, LAST_ENTRY_COUNT, LAST_WEEKLY_EMAIL
 
-var TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'app_settings']
+var TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts', 'app_settings']
 var TIME_ZONE = 'Asia/Ho_Chi_Minh'
 var FOLDER_NAME = 'dayseye-backup'
 var MAX_TRIES = 3
