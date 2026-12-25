@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 2 đã xong, chờ người dùng kiểm tra
-- Việc tiếp theo: giai đoạn 3 (nhật ký, trang Cảm xúc của tôi)
-- Đang chờ người dùng: đăng ký tài khoản của mình trên web thật, thử trên iPad và điện thoại, rồi giao giai đoạn 3
+- Giai đoạn hiện tại: 3 đã xong, chờ người dùng kiểm tra
+- Việc tiếp theo: giai đoạn 4 (câu hỏi mỗi ngày, thư tương lai)
+- Đang chờ người dùng: thử viết trên iPad và điện thoại thật, nhất là lúc bàn phím ảo mở, rồi giao giai đoạn 4
 
 ## Các giai đoạn
 
@@ -14,7 +14,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 |---|---|---|---|
 | 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Xong, chờ thử trên thiết bị thật | 25/12/2026 |
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Chưa làm | |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
 
@@ -43,6 +43,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | `replied_at` là lần lưu phản hồi gần nhất, `opened_at` là lần mở đầu tiên | Bản thiết kế chưa nói rõ `replied_at` |
 | 25/12/2026 | Đăng xuất chỉ áp dụng trên thiết bị đang dùng | Đăng xuất ở điện thoại không làm iPad bị đăng xuất |
 | 25/12/2026 | Giữ tài khoản thử A và B đến giai đoạn 5 | Người dùng đồng ý, để chạy lại `test:db` ở các giai đoạn sau |
+| 25/12/2026 | Sửa bài đã hoàn thành thì tự lưu thẳng vào bài; hộp nháp có 3 lựa chọn; mất mạng dùng dải thông báo nhỏ; tìm phải gõ đúng dấu | Người dùng chọn, đã ghi vào bản thiết kế phiên bản 5 |
+| 25/12/2026 | Trong `content` có thêm `draftKey`, mã riêng của mỗi bài do web đặt | Mất mạng đúng lúc tạo bài thì web dựa vào mã này để không tạo hai dòng. Không cần migration |
+| 25/12/2026 | Chỉ sửa bài khi `updated_at` vẫn như lần cuối máy biết, khác thì hỏi giữ bản nào | Mở một bài ở hai máy không ghi đè lên nhau |
+| 25/12/2026 | Bấm quay lại khi bản nháp đã bị xóa trắng thì xóa luôn dòng trống, không hỏi | Không còn chữ nào để mất, tránh lần sau hỏi về một nháp trống |
+| 25/12/2026 | Có nút Hoàn tác trên thanh định dạng, có nút xóa ở danh sách nháp (khác ảnh mẫu) | iPad và điện thoại không có Ctrl+Z. Hộp nháp chỉ hỏi nháp mới nhất nên cần chỗ xóa nháp cũ |
+| 25/12/2026 | Bàn phím ảo mở thì ẩn phần ngày, loại, cảm xúc, chỉ giữ thanh định dạng | Còn đủ chỗ để thấy dòng đang gõ |
+| 25/12/2026 | Màu `mac-dinh` là chữ không tô màu, không ghi gì vào `content` | Đơn giản, chữ tự đổi theo nền |
 
 ## Kiểm tra phân quyền
 
@@ -56,8 +63,11 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
 
 - Giai đoạn 5: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
+- Bài hoàn thành từ giai đoạn 3 đã có `published_at`, giai đoạn 5 dùng để vẽ khu vườn. Hộp "hoa nở" chưa có chuỗi ngày và nút "Xem khu vườn".
+- Hộp nháp so giờ của máy (bản tạm) với giờ của Supabase (nháp đã lưu). Đồng hồ máy sai nhiều phút thì có thể hỏi nhầm nháp không phải mới nhất, nhưng không mất nháp nào.
+- Cảm xúc đã ẩn chưa có chỗ bật lại, vì thiết kế không nêu.
 - Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
-- Chưa thử trên iPad và điện thoại thật.
+- Chưa thử trên iPad và điện thoại thật. Bàn phím ảo ở trang viết mới chỉ kiểm tra bằng cách giả lập.
 - Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
 
 ## Thay đổi trên máy Windows
@@ -70,6 +80,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 3
+
+- Đã làm: menu tài khoản, trang Cảm xúc của tôi, trang viết có tự lưu và bản tạm trên máy, trang đọc, danh sách có tìm và lọc, bản nháp, quản lý loại nhật ký. Không thêm migration.
+- File chính: `src/lib/entrySaver.js` (bộ tự lưu), `localCopies.js`, `entries.js`, `drafts.js`; `src/pages/WritePage.jsx`, `EntryPage.jsx`, `JournalPage.jsx`, `MoodsPage.jsx`; `src/components/WriteForm.jsx`, `Dialog.jsx`, `AccountMenu.jsx`.
+- Thư viện mới: TipTap (`@tiptap/react`, `pm`, `starter-kit`, `extensions`).
+- Đã kiểm tra trên máy: 29 test, build, `test:db` 92 mục; 12 mục tự kiểm tra về nháp, mất mạng, chuyển cảnh, múi giờ, tìm và lọc với 68 bài, loại, cảm xúc, quyền của B, menu; ảnh chụp 4 cỡ, nền sáng và tối.
+- Lỗi đã sửa khi kiểm tra: bấm Enter ở tiêu đề rồi gõ ngay thì chữ đầu rơi vào tiêu đề.
+- Còn lại: thử trên iPad và điện thoại thật.
 
 ### 25/12/2026: Giai đoạn 2
 
