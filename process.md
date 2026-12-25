@@ -87,6 +87,7 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
 - File chính: `src/lib/entrySaver.js` (bộ tự lưu), `localCopies.js`, `entries.js`, `drafts.js`; `src/pages/WritePage.jsx`, `EntryPage.jsx`, `JournalPage.jsx`, `MoodsPage.jsx`; `src/components/WriteForm.jsx`, `Dialog.jsx`, `AccountMenu.jsx`.
 - Thư viện mới: TipTap (`@tiptap/react`, `pm`, `starter-kit`, `extensions`).
 - Đã kiểm tra trên máy: 29 test, build, `test:db` 92 mục; 12 mục tự kiểm tra về nháp, mất mạng, chuyển cảnh, múi giờ, tìm và lọc với 68 bài, loại, cảm xúc, quyền của B, menu; ảnh chụp 4 cỡ, nền sáng và tối.
+- Trên link thật, bằng tài khoản A: đăng nhập, viết, tự lưu, đóng tab mở lại còn nháp, hoàn thành, đọc, xóa. Dữ liệu thử của A và B đã dọn sạch.
 - Lỗi đã sửa khi kiểm tra: bấm Enter ở tiêu đề rồi gõ ngay thì chữ đầu rơi vào tiêu đề.
 - Còn lại: thử trên iPad và điện thoại thật.
 
