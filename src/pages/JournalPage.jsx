@@ -77,7 +77,7 @@ export default function JournalPage() {
   const writeLink = (className) => (
     <Link
       to="/nhat-ky/viet"
-      className={`h-12 shrink-0 items-center gap-2 rounded-full bg-brand px-6 font-semibold text-on-brand ${className}`}
+      className={`h-12 shrink-0 items-center gap-2 press-main rounded-full bg-brand px-6 font-semibold text-on-brand ${className}`}
     >
       <Icon name="plus" size={18} strokeWidth={2.2} />
       Viết nhật ký

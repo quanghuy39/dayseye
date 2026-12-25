@@ -16,7 +16,7 @@ import { deleteEntry, getEntryToRead, getNeighbors } from '../lib/entries.js'
 import { fromRow } from '../lib/entryFields.js'
 import { findCopy, removeCopy } from '../lib/localCopies.js'
 
-const circleClass = 'flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
+const circleClass = 'press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
 const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
 
 export default function EntryPage() {

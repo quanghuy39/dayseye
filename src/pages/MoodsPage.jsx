@@ -96,13 +96,13 @@ export default function MoodsPage() {
               <li key={mood.id} className="flex min-h-15 items-center gap-3">
                 <FlowerIcon {...mood} size={46} />
                 <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{mood.name}</span>
-                <IconButton label={`Sửa ${mood.name}`} onClick={() => openForm(mood)} className="hover:bg-selected">
+                <IconButton label={`Sửa ${mood.name}`} onClick={() => openForm(mood)}>
                   <Icon name="edit" />
                 </IconButton>
                 <IconButton
                   label={`Xóa ${mood.name}`}
                   onClick={() => askToHide(mood)}
-                  className="text-error hover:bg-selected"
+                  className="text-error"
                 >
                   <Icon name="trash" />
                 </IconButton>

@@ -41,7 +41,7 @@ export default function DraftList({ drafts, userId, onChanged }) {
                   </span>
                 </span>
               </Link>
-              <IconButton label="Xóa bản nháp" onClick={() => setDeleting(draft)} className="text-error hover:bg-selected">
+              <IconButton label="Xóa bản nháp" onClick={() => setDeleting(draft)} className="text-error">
                 <Icon name="trash" />
               </IconButton>
             </li>

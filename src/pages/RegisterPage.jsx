@@ -89,7 +89,7 @@ export default function RegisterPage() {
           </p>
           <Link
             to="/dang-nhap"
-            className="mt-2 flex h-12 items-center self-end rounded-full bg-brand px-6 font-semibold text-on-brand"
+            className="mt-2 flex h-12 items-center self-end press-main rounded-full bg-brand px-6 font-semibold text-on-brand"
           >
             Về trang đăng nhập
           </Link>
@@ -119,7 +119,7 @@ export default function RegisterPage() {
           </p>
         )}
         <button type="submit" disabled={sending}
-          className="h-12 rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60">
+          className="h-12 press-main rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60">
           {sending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
         </button>
         <p className="text-center">

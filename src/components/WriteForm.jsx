@@ -128,7 +128,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
   return (
     <div className="fixed inset-x-0 top-(--view-top) flex h-(--view-height) flex-col bg-write-page pr-[env(safe-area-inset-right)] pl-(--safe-left)">
       <header className="flex shrink-0 items-center gap-2.5 px-4.5 pt-[calc(20px+env(safe-area-inset-top))] md:gap-3.5 md:px-7">
-        <IconButton label="Quay lại" onClick={handleBack} disabled={busy} className="bg-field">
+        <IconButton label="Quay lại" onClick={handleBack} disabled={busy} className="press-strong bg-field">
           <Icon name="back" />
         </IconButton>
         <p aria-live="polite" className="min-w-0 flex-1 text-[13px] leading-tight text-ink-soft lg:text-sm">

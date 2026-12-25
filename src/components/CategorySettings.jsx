@@ -53,14 +53,13 @@ export default function CategorySettings({ categories, onReload }) {
                 <IconButton
                   label={`Sửa loại ${category.name}`}
                   onClick={() => setEditing(category)}
-                  className="hover:bg-selected"
                 >
                   <Icon name="edit" />
                 </IconButton>
                 <IconButton
                   label={`Xóa loại ${category.name}`}
                   onClick={() => askToDelete(category)}
-                  className="text-error hover:bg-selected"
+                  className="text-error"
                 >
                   <Icon name="trash" />
                 </IconButton>

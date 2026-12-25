@@ -1,8 +1,8 @@
 // Nút bấm dùng chung. kind: "main" nút chính màu vàng, "plain" nút viền, "danger" nút xóa.
 const KINDS = {
-  main: 'bg-brand text-on-brand',
-  plain: 'border-[1.5px] border-line bg-card text-ink',
-  danger: 'bg-danger text-white',
+  main: 'press-main bg-brand text-on-brand',
+  plain: 'press-plain border-[1.5px] border-line bg-card text-ink',
+  danger: 'press-danger bg-danger text-white',
 }
 
 export default function Button({ kind = 'plain', className = '', ...props }) {
@@ -21,7 +21,7 @@ export function IconButton({ label, className = '', ...props }) {
     <button
       type="button"
       aria-label={label}
-      className={`flex size-11.5 shrink-0 items-center justify-center rounded-full disabled:opacity-60 ${className}`}
+      className={`press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full disabled:opacity-60 ${className}`}
       {...props}
     />
   )

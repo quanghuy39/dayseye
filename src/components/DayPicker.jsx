@@ -24,7 +24,7 @@ export default function DayPicker({ day, today, onChange, onFutureDay }) {
   }
 
   return (
-    <span className="relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-line px-4 text-sm font-medium has-focus-visible:outline-3 has-focus-visible:outline-brand">
+    <span className="press-plain relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border-[1.5px] border-line px-4 text-sm font-medium has-focus-visible:outline-3 has-focus-visible:outline-brand">
       <Icon name="calendar" size={18} />
       {formatDayLabel(day, today)}
       <input

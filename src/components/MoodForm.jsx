@@ -23,7 +23,7 @@ function OptionRow({ title, options, value, onChange, drawOption }) {
             aria-label={option.label}
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`flex size-12 items-center justify-center rounded-[18px] border-[2.5px] bg-field ${
+            className={`press-soft press-strong flex size-12 items-center justify-center rounded-[18px] border-[2.5px] bg-field ${
               option.value === value ? 'border-ink' : 'border-transparent'
             }`}
           >

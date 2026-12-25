@@ -47,7 +47,7 @@ export default function SettingsPage() {
             </div>
             <Link
               to="/cam-xuc"
-              className="flex h-12 shrink-0 items-center rounded-full border-[1.5px] border-line px-6 font-semibold"
+              className="press-plain flex h-12 shrink-0 items-center rounded-full border-[1.5px] border-line px-6 font-semibold"
               aria-label="Sửa cảm xúc của tôi"
             >
               Sửa

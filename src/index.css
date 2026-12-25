@@ -16,6 +16,7 @@
   --date: #8a4a12; /* dòng ngày ở trang đọc bài */
   --flower-option: #74443a; /* hình loài hoa ở trang Cảm xúc */
   --mood-selected: #ffe09a; /* cảm xúc đang chọn ở trang viết */
+  --selected-strong: #e2d9ba; /* nền khi di chuột, cho nút có nền cũ gần giống --selected */
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
   --text-mac-dinh: #23211d;
   --text-do: #9a3b26;
@@ -48,6 +49,7 @@
   --date: #fdbb2e;
   --flower-option: #f3b8c6;
   --mood-selected: #3a4d68;
+  --selected-strong: #4b5e7a;
   --text-mac-dinh: #f8f2e2;
   --text-do: #f0957f;
   --text-cam: #fdbb2e;
@@ -130,9 +132,13 @@
   /* Các màu giống nhau ở cả bộ sáng và bộ tối */
   --color-brand: #fdbb2e;
   --color-on-brand: #23211d;
+  --color-brand-hover: #f0a81a;
+  --color-brand-press: #e0980c;
   --color-avatar: #e3daff;
   --color-highlight: #ffd069; /* thẻ nổi bật */
   --color-danger: #a5301f; /* nút xóa */
+  --color-danger-hover: #8a2618;
+  --color-danger-press: #741e12;
   --color-seal: #74443a;
   --color-garden: #6e8430; /* nền đất có cây */
 }
@@ -150,9 +156,63 @@
     outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-/* 6. Màu của cảnh chuyển từ từ khi đổi khung giờ */
+/* 6. Nút đổi màu khi di chuột (hover) và khi nhấn (active). Thêm một trong các lớp này vào nút:
+   press-main    nút vàng
+   press-plain   nút viền
+   press-danger  nút xóa màu đỏ
+   press-soft    nút chỉ có icon, các mục trong menu
+   press-strong  thêm vào cạnh press-plain hoặc press-soft khi nền cũ quá giống màu "Mục đang chọn" */
+.press-main,
+.press-plain,
+.press-danger,
+.press-soft {
+  --press-background: var(--selected);
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+  -webkit-tap-highlight-color: transparent; /* bỏ ô xám mặc định của điện thoại khi chạm */
+}
+.press-strong {
+  --press-background: var(--selected-strong);
+}
+/* Chỉ thiết bị có chuột mới có hover. Nếu không, màn hình cảm ứng sẽ giữ màu sau khi thả tay. */
+@media (hover: hover) {
+  .press-main:hover:not(:disabled) {
+    background-color: var(--color-brand-hover);
+  }
+  .press-plain:hover:not(:disabled) {
+    background-color: var(--press-background);
+    border-color: var(--ink-soft);
+  }
+  .press-danger:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
+  }
+  .press-soft:hover:not(:disabled) {
+    background-color: var(--press-background);
+  }
+}
+/* active đứng sau hover, để lúc nhấn bằng chuột thì màu nhấn được dùng. */
+.press-main:active:not(:disabled) {
+  background-color: var(--color-brand-press);
+}
+.press-plain:active:not(:disabled) {
+  background-color: var(--press-background);
+  border-color: var(--ink);
+}
+.press-danger:active:not(:disabled) {
+  background-color: var(--color-danger-press);
+}
+.press-soft:active:not(:disabled) {
+  background-color: var(--press-background);
+}
+
+/* 7. Màu của cảnh chuyển từ từ khi đổi khung giờ */
 .scene,
 .scene * {
   transition:
@@ -162,7 +222,7 @@
     top 1.5s;
 }
 
-/* 7. Hoa đung đưa nhẹ quanh gốc cây */
+/* 8. Hoa đung đưa nhẹ quanh gốc cây */
 .sway {
   animation: sway 5s ease-in-out infinite alternate;
 }
@@ -175,7 +235,7 @@
   }
 }
 
-/* 8. Nội dung bài viết, dùng chung cho ô soạn thảo và trang đọc */
+/* 9. Nội dung bài viết, dùng chung cho ô soạn thảo và trang đọc */
 .entry-content {
   overflow-wrap: anywhere;
 }

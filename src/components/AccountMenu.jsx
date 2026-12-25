@@ -13,7 +13,7 @@ const ITEMS = [
 ]
 
 const itemClass =
-  'flex h-11.5 w-full items-center gap-3 rounded-2xl px-3.5 text-left font-medium whitespace-nowrap hover:bg-selected'
+  'press-soft flex h-11.5 w-full items-center gap-3 rounded-2xl px-3.5 text-left font-medium whitespace-nowrap'
 
 export default function AccountMenu({ placement, className = '', buttonClassName, buttonLabel, children }) {
   const [open, setOpen] = useState(false)

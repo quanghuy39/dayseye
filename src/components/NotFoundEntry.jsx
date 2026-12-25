@@ -8,7 +8,7 @@ export default function NotFoundEntry() {
       <p className="mt-1 text-ink-soft">Bài đã bị xóa hoặc đường dẫn không đúng.</p>
       <Link
         to="/nhat-ky"
-        className="mt-5 inline-flex h-12 items-center rounded-full bg-brand px-6 font-semibold text-on-brand"
+        className="mt-5 inline-flex h-12 items-center press-main rounded-full bg-brand px-6 font-semibold text-on-brand"
       >
         Về danh sách nhật ký
       </Link>

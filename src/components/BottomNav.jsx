@@ -34,7 +34,7 @@ export default function BottomNav() {
       <Link
         to="/nhat-ky/viet"
         aria-label="Viết nhật ký"
-        className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
+        className="flex size-14 shrink-0 items-center justify-center press-main rounded-full bg-brand text-on-brand"
       >
         <Icon name="plus" size={24} strokeWidth={2.2} />
       </Link>

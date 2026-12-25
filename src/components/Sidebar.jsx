@@ -15,7 +15,7 @@ const ITEMS = [
 
 // NavLink tự cho biết mục nào đang mở (isActive), mục đó được tô nổi.
 function itemClass({ isActive }) {
-  const state = isActive ? 'bg-selected font-bold' : 'font-medium hover:bg-selected/60'
+  const state = isActive ? 'bg-selected font-bold' : 'press-soft font-medium'
   return `flex h-11.5 shrink-0 items-center gap-3 rounded-2xl px-3.5 ${state}`
 }
 
@@ -36,7 +36,7 @@ export default function Sidebar() {
 
         <Link
           to="/nhat-ky/viet"
-          className="mb-3.5 flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand font-semibold text-on-brand"
+          className="mb-3.5 flex h-12 shrink-0 items-center justify-center gap-2 press-main rounded-full bg-brand font-semibold text-on-brand"
         >
           <Icon name="plus" size={18} strokeWidth={2.2} />
           Viết nhật ký
@@ -53,7 +53,7 @@ export default function Sidebar() {
       <AccountMenu
         placement="top"
         className="mx-3.5"
-        buttonClassName="flex h-13.5 w-full items-center gap-3 rounded-2xl px-2 text-left font-semibold hover:bg-selected/60 aria-expanded:bg-selected"
+        buttonClassName="press-soft flex h-13.5 w-full items-center gap-3 rounded-2xl px-2 text-left font-semibold aria-expanded:bg-selected"
       >
         <Avatar name={displayName} className="size-9" />
         <span className="truncate">{displayName}</span>

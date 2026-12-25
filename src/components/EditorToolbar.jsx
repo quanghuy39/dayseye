@@ -13,7 +13,7 @@ function ToolButton({ label, pressed, className = '', ...props }) {
       // Không cho nút lấy con trỏ, nếu không bàn phím ảo sẽ đóng và mất phần chữ đang bôi đen.
       onPointerDown={(event) => event.preventDefault()}
       onMouseDown={(event) => event.preventDefault()}
-      className={`flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl text-[17px] disabled:opacity-35 md:w-10 md:flex-none lg:w-11 ${
+      className={`press-soft press-strong flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl text-[17px] disabled:opacity-35 md:w-10 md:flex-none lg:w-11 ${
         pressed ? 'bg-ink/10' : ''
       } ${className}`}
       {...props}

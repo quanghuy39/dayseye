@@ -57,7 +57,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={sending}
-          className="mt-1.5 h-12 rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60"
+          className="mt-1.5 h-12 press-main rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60"
         >
           {sending ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>

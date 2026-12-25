@@ -25,7 +25,7 @@ export default function HomePage({ now, greeting }) {
           <Link
             to="/thong-bao"
             aria-label="Thông báo"
-            className="flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
+            className="press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
           >
             <Icon name="bell" size={22} />
           </Link>
