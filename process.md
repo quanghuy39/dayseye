@@ -4,16 +4,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 1 đã xong, chờ người dùng thử trên iPad và điện thoại thật
-- Việc tiếp theo: giai đoạn 2 (database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập)
-- Đang chờ người dùng: mở link web trên iPad và điện thoại, rồi giao giai đoạn 2
+- Giai đoạn hiện tại: 2 đã xong, chờ người dùng kiểm tra
+- Việc tiếp theo: giai đoạn 3 (nhật ký, trang Cảm xúc của tôi)
+- Đang chờ người dùng: đăng ký tài khoản của mình trên web thật, thử trên iPad và điện thoại, rồi giao giai đoạn 3
 
 ## Các giai đoạn
 
 | # | Việc | Trạng thái | Ngày xong |
 |---|---|---|---|
 | 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Xong, chờ thử trên thiết bị thật | 25/12/2026 |
-| 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Chưa làm | |
+| 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi | Chưa làm | |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
@@ -22,7 +22,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - Web: https://dayseye.vercel.app (Vercel gói Hobby, dự án `dayseye`)
 - GitHub: https://github.com/quanghuy39/dayseye (riêng tư, nhánh `main`)
-- Supabase (mã dự án): chưa có
+- Supabase (mã dự án): `znmfomwvqteitubvhulx`, tên `dayseye`, gói Free, vùng Singapore. Trang quản lý: https://supabase.com/dashboard/project/znmfomwvqteitubvhulx
+- Mật khẩu database: tạo ngẫu nhiên, không lưu ở đâu. Cần thì đặt lại trên trang Supabase, mục Database > Settings. Supabase CLI không cần mật khẩu này.
 
 ## Quyết định đã chốt
 
@@ -35,8 +36,24 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Gộp 7 giai đoạn thành 5 | Người dùng đồng ý |
 | 25/12/2026 | Tên repo, dự án và link là "dayseye". Đẩy code lên `main` thì Vercel cập nhật web thật | Người dùng chọn |
 | 25/12/2026 | Cấu hình build của Vercel ghi trong `vercel.json` | Đọc được ngay trong code, được ưu tiên hơn cài đặt trên trang Vercel |
+| 25/12/2026 | `question_start_date` = 2026-12-21 | Người dùng chọn: 25/12 là câu 5, câu Sâu rơi vào thứ Bảy và Chủ Nhật |
+| 25/12/2026 | GRANT ghi rõ từng bảng, từng cột cho người đã đăng nhập, không cấp bảng nào cho người chưa đăng nhập | Dự án Supabase mới không tự mở bảng cho API. Cột không có trong GRANT (`user_id`, `is_default`, `published_at`...) thì người dùng không ghi được |
+| 25/12/2026 | Khi thêm dữ liệu, giao diện không gửi `user_id`, database tự điền người đang đăng nhập. Gửi `user_id` lên sẽ báo lỗi thiếu quyền | Không ai ghi được dữ liệu mang tên người khác |
+| 25/12/2026 | Người dùng xóa được câu trả lời của mình ở database, giao diện chưa có nút xóa | Mục 2.1 cho mỗi người xóa dữ liệu của mình, và `test:db` cần để tự dọn |
+| 25/12/2026 | `replied_at` là lần lưu phản hồi gần nhất, `opened_at` là lần mở đầu tiên | Bản thiết kế chưa nói rõ `replied_at` |
+| 25/12/2026 | Đăng xuất chỉ áp dụng trên thiết bị đang dùng | Đăng xuất ở điện thoại không làm iPad bị đăng xuất |
+| 25/12/2026 | Giữ tài khoản thử A và B đến giai đoạn 5 | Người dùng đồng ý, để chạy lại `test:db` ở các giai đoạn sau |
+
+## Kiểm tra phân quyền
+
+- Chạy `npm run test:db`, khoảng 30 giây. Cần file `.env.local` có email và mật khẩu của tài khoản thử A, B.
+- Chạy lại sau mỗi lần thêm migration.
+- Nếu tự trả lời câu hỏi bằng tài khoản A thì phải xóa câu trả lời của 4 ngày gần nhất trước khi chạy.
+- `supabase db advisors` còn 6 cảnh báo về hàm và 1 ghi chú về bảng, đều là cố ý: `signup_open` cho người chưa đăng nhập gọi, 5 hàm cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư), và `app_settings` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
 
 ## Vấn đề còn mở
+
+- Giai đoạn 5: xóa hai tài khoản thử A và B (`TEST_A_EMAIL`, `TEST_B_EMAIL` trong `.env.local`) trên trang Supabase, mục Authentication > Users. Hai tài khoản này đang chiếm 2 trong 10 chỗ.
 
 - Giai đoạn 5: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
 - Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
@@ -53,6 +70,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 2
+
+- Đã làm: tạo dự án Supabase, 9 bảng, phân quyền, hàm và trigger, nạp 365 câu hỏi; trang đăng nhập, đăng ký, cài đặt; tên người dùng ở sidebar và lời chào.
+- File chính: `supabase/migrations/` (4 file), `supabase/config.jsonc`, `src/lib/AuthContext.jsx`, `src/components/RouteGuards.jsx`, `src/pages/LoginPage.jsx`, `RegisterPage.jsx`, `scripts/check-db.mjs`.
+- Đã kiểm tra: `test:db` đạt hết; thư đến ngày, giới hạn người dùng (cả khi hai người đăng ký cùng lúc), 365 câu khớp CSV, xóa tài khoản C không sót dữ liệu; đăng ký và đăng nhập trên trình duyệt; ảnh chụp 4 cỡ, nền sáng và tối.
+- Còn lại: người dùng thử trên iPad và điện thoại thật. Lỗi "thử quá nhiều lần" mới kiểm tra bằng cách giả lập.
 
 ### 25/12/2026: Giai đoạn 1, phần B
 

@@ -1,5 +1,7 @@
 // Menu bên trái, chỉ hiện từ 768px trở lên.
 import { Link, NavLink } from 'react-router'
+import { useAuth } from '../lib/AuthContext.jsx'
+import Avatar from './Avatar.jsx'
 import Icon from './Icon.jsx'
 
 const ITEMS = [
@@ -22,6 +24,8 @@ function settingsClass({ isActive }) {
 }
 
 export default function Sidebar() {
+  const { displayName } = useAuth()
+
   return (
     <nav
       aria-label="Menu chính"
@@ -48,10 +52,12 @@ export default function Sidebar() {
       ))}
 
       <NavLink to="/cai-dat" className={settingsClass}>
-        <span className="flex size-9 items-center justify-center rounded-full bg-avatar text-on-brand">
-          <Icon name="user" />
+        <Avatar name={displayName} className="size-9" />
+        {/* Tên dài thì cắt bớt bằng dấu ba chấm, chữ "cài đặt" luôn còn. */}
+        <span className="flex min-w-0">
+          <span className="truncate">{displayName}</span>
+          <span className="shrink-0">, cài đặt</span>
         </span>
-        Cài đặt
       </NavLink>
     </nav>
   )

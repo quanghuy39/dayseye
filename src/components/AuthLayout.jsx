@@ -1,0 +1,57 @@
+// Khung chung của trang đăng nhập và đăng ký: tranh khu vườn và phần nội dung.
+// Từ 1024px tranh nằm bên trái, màn hình hẹp hơn thì tranh nằm trên.
+import Flower from './Flower.jsx'
+
+// Vị trí từng bông: x, y là gốc cây. Hàng sau xếp trước để hàng trước đè lên.
+const FLOWERS = [
+  { x: 70, y: 619, scale: 0.9, flower: 'cuc', color: '#fdbb2e', face: 'cuoi' },
+  { x: 190, y: 601, scale: 0.9, flower: 'mai', color: '#c6b5f5', face: 'nhe' },
+  { x: 430, y: 612, scale: 0.9, flower: 'sen', color: '#8fb6ea', face: 'buon' },
+  { x: 110, y: 713, scale: 1.25, flower: 'cam', color: '#f6ebcf', face: 'thang' },
+  { x: 260, y: 725, scale: 1.25, flower: 'cuc', color: '#fdbb2e', face: 'cuoi' },
+  { x: 410, y: 736, scale: 1.25, flower: 'sao', color: '#f0957f', face: 'lo' },
+]
+
+// "slice" phóng tranh cho kín khung và cắt phần thừa, nên không bị méo.
+function GardenArt({ viewBox, align, className }) {
+  return (
+    <svg
+      viewBox={viewBox}
+      preserveAspectRatio={`${align} slice`}
+      aria-hidden="true"
+      className={`scene absolute inset-0 size-full ${className}`}
+    >
+      <circle cx="350" cy="400" r="210" fill="var(--halo-outer)" />
+      <circle cx="350" cy="400" r="155" fill="var(--halo-inner)" />
+      <circle cx="350" cy="400" r="100" fill="var(--sun)" />
+      <path d="M0 520C50 532 95 540 140 540C240 540 320 500 420 500C455 500 490 504 520 510V820H0z" fill="var(--hill-1)" />
+      <path d="M0 624C90 620 170 594 270 594C360 594 430 616 520 623V820H0z" fill="var(--hill-2)" />
+      <path d="M0 711C30 708 60 708 80 708C190 708 310 732 420 732C455 732 490 730 520 728V820H0z" fill="var(--hill-3)" />
+      {FLOWERS.map(({ x, y, scale, ...flower }, index) => (
+        <g key={x} transform={`translate(${x} ${y}) scale(${scale})`}>
+          {/* Độ trễ khác nhau để các bông không đung đưa cùng nhịp. */}
+          <g className="sway" style={{ animationDelay: `${index * -0.9}s` }}>
+            <Flower {...flower} stem="var(--stem)" />
+          </g>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+export default function AuthLayout({ children }) {
+  return (
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <div className="relative h-50 shrink-0 bg-(--sky) md:h-95 lg:sticky lg:top-0 lg:h-dvh lg:w-[44%]">
+        <GardenArt viewBox="0 420 520 330" align="xMidYMax" className="lg:hidden" />
+        <GardenArt viewBox="0 0 520 820" align="xMidYMax" className="hidden lg:block" />
+        <p className="relative hidden max-w-121 px-13 pt-14 text-[38px] leading-[1.3] font-semibold lg:block">
+          Một chỗ riêng để viết mỗi ngày
+        </p>
+      </div>
+      <main className="flex flex-1 justify-center px-5 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] md:items-center">
+        <div className="w-full max-w-100">{children}</div>
+      </main>
+    </div>
+  )
+}

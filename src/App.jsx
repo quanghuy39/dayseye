@@ -2,15 +2,19 @@
 import { useLayoutEffect } from 'react'
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
+import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
+import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, getTestOffset } from './lib/dates.js'
 import { useNow } from './lib/useNow.js'
 import CalendarPage from './pages/CalendarPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import JournalPage from './pages/JournalPage.jsx'
 import LettersPage from './pages/LettersPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import WritePage from './pages/WritePage.jsx'
 
@@ -19,6 +23,7 @@ import WritePage from './pages/WritePage.jsx'
 const testOffset = getTestOffset(window.location.search, new Date())
 
 export default function App() {
+  const { loading } = useAuth()
   const now = useNow() // giờ thật, dùng cho ngày
   const sceneTime = new Date(now.getTime() + testOffset) // giờ dùng cho cảnh và lời chào
   const scene = getScene(sceneTime)
@@ -29,20 +34,30 @@ export default function App() {
     document.documentElement.dataset.scene = scene
   }, [scene])
 
+  // Chỉ xảy ra lúc mới mở web, khi chưa biết đã đăng nhập hay chưa.
+  if (loading) return <p className="p-6 text-ink-soft">Đang mở…</p>
+
   return (
     <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} />} />
-        <Route path="/nhat-ky" element={<JournalPage />} />
-        <Route path="/cau-hoi" element={<QuestionPage />} />
-        <Route path="/thu" element={<LettersPage />} />
-        <Route path="/lich" element={<CalendarPage />} />
-        <Route path="/thong-bao" element={<NotificationsPage />} />
-        <Route path="/cai-dat" element={<SettingsPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+      <Route element={<GuestOnly />}>
+        <Route path="/dang-nhap" element={<LoginPage />} />
+        <Route path="/dang-ky" element={<RegisterPage />} />
       </Route>
-      {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. */}
-      <Route path="/nhat-ky/viet" element={<WritePage />} />
+
+      <Route element={<RequireAuth />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} />} />
+          <Route path="/nhat-ky" element={<JournalPage />} />
+          <Route path="/cau-hoi" element={<QuestionPage />} />
+          <Route path="/thu" element={<LettersPage />} />
+          <Route path="/lich" element={<CalendarPage />} />
+          <Route path="/thong-bao" element={<NotificationsPage />} />
+          <Route path="/cai-dat" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+        {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. */}
+        <Route path="/nhat-ky/viet" element={<WritePage />} />
+      </Route>
     </Routes>
   )
 }

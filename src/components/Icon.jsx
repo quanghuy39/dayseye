@@ -8,7 +8,6 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   bell: 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4',
   back: 'M15 5l-7 7 7 7',
-  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1-3.5 4-5 7.5-5s6.5 1.5 7.5 5',
 }
 
 export default function Icon({ name, size = 20, strokeWidth = 1.8 }) {

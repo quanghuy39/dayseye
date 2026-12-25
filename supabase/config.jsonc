@@ -1,0 +1,18 @@
+{
+  // Cấu hình đăng nhập của Supabase. File chỉ ghi các mục web cần đổi,
+  // mục nào không có ở đây thì giữ nguyên trên Supabase.
+  // Xem khác biệt: npx supabase config diff. Đẩy lên: npx supabase config push.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "dayseye",
+
+  "auth": {
+    "site_url": "https://dayseye.vercel.app",
+    "enable_signup": true,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      // Không cần xác nhận email: đăng ký xong là dùng được ngay.
+      "enable_confirmations": false
+    }
+  }
+}

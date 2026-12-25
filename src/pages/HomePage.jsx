@@ -1,34 +1,36 @@
 // Trang chủ: cảnh nền, lời chào, ngày và chỗ dành cho câu hỏi hôm nay.
 import { Link } from 'react-router'
+import Avatar from '../components/Avatar.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import Icon from '../components/Icon.jsx'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate } from '../lib/dates.js'
 
 export default function HomePage({ now, greeting }) {
+  const { displayName } = useAuth()
+
   return (
     <>
       <GardenScene />
 
       <main className="relative px-5 pt-[calc(22px+env(safe-area-inset-top))] pb-32 md:pt-7.5 md:pr-7 md:pb-7 md:pl-[calc(276px+var(--safe-left))]">
         <header className="flex items-center gap-2.5 md:items-start">
-          <div className="flex-1 md:pt-1">
-            <h1 className="text-lg leading-[1.3] font-semibold md:text-[22px]">{greeting}</h1>
+          <div className="min-w-0 flex-1 md:pt-1">
+            <h1 className="line-clamp-2 text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[22px]">
+              {greeting}, {displayName}
+            </h1>
             <p className="text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
           </div>
           <Link
             to="/thong-bao"
             aria-label="Thông báo"
-            className="flex size-11.5 items-center justify-center rounded-full bg-card md:size-12"
+            className="flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
           >
             <Icon name="bell" size={22} />
           </Link>
           {/* Từ 768px, Cài đặt đã có trong sidebar. */}
-          <Link
-            to="/cai-dat"
-            aria-label="Cài đặt"
-            className="flex size-11.5 items-center justify-center rounded-full bg-avatar text-on-brand md:hidden"
-          >
-            <Icon name="user" size={22} />
+          <Link to="/cai-dat" aria-label="Cài đặt" className="shrink-0 rounded-full md:hidden">
+            <Avatar name={displayName} className="size-11.5" />
           </Link>
         </header>
 

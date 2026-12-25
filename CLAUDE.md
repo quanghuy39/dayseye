@@ -65,4 +65,10 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npm run dev`: chạy web trên máy, mở http://localhost:5173
 - `npm test`: kiểm tra các hàm ngày giờ trong `src/lib/dates.js`
 - `npm run build`: tạo bản chính thức trong `dist/`, phải không có lỗi
+- `npm run test:db`: kiểm tra phân quyền trên database thật bằng tài khoản thử A và B trong `.env.local`, tự dọn dữ liệu
+- `npx supabase db push --remote --dry-run`: xem migration nào sẽ được đẩy lên. Bỏ `--dry-run` để đẩy thật
+- `npx supabase db query --remote --read-only "select ..."`: đọc database bằng quyền quản trị
+- `npx supabase db advisors --remote`: chạy công cụ kiểm tra bảo mật của Supabase
+- `npx supabase config diff`: so cấu hình đăng nhập trong `supabase/config.jsonc` với Supabase. Đẩy lên bằng `config push`
+- Không chạy `vercel env pull`, vì sẽ ghi đè `.env.local`
 - Thử cảnh theo giờ: mở http://localhost:5173/?gio=18:29
