@@ -1,0 +1,71 @@
+-- Bước cuối của việc khôi phục, do restore.mjs chạy sau khi đã đưa dữ liệu vào bảng tạm
+-- restore_tmp.data (table_name, item). Cả file là một khối: có lỗi ở bất kỳ đâu thì không đổi gì.
+do $$
+declare
+  t text;
+  wrong int;
+begin
+  perform set_config('TimeZone', 'UTC', true); -- file ghi giờ theo UTC, đặt giống nhau để so được từng dòng
+
+  -- 1. Ghép người dùng theo email, vì tài khoản đăng ký lại có id mới.
+  --    Chỉ khôi phục cho tài khoản còn mới tinh, để không đè lên bài vừa viết.
+  create table restore_tmp.people as
+  select
+    d.item ->> 'id' as old_id,
+    d.item ->> 'email' as email,
+    u.id as new_id,
+    case
+      when u.id is null then 'chưa đăng ký lại'
+      when exists (select 1 from public.entries where user_id = u.id)
+        or exists (select 1 from public.answers where user_id = u.id)
+        or exists (select 1 from public.letters where user_id = u.id)
+        or (select count(*) from public.categories where user_id = u.id) > 1
+        or (select count(*) from public.moods where user_id = u.id) > 5
+        then 'tài khoản đã có dữ liệu'
+      else 'đã khôi phục'
+    end as result
+  from restore_tmp.data d
+  left join auth.users u on lower(u.email) = lower(d.item ->> 'email')
+  where d.table_name = 'profiles';
+
+  -- 2. Bỏ các dòng của người không khôi phục, đổi id cũ thành id mới.
+  delete from restore_tmp.data d using restore_tmp.people p
+  where p.result <> 'đã khôi phục' and p.old_id = coalesce(d.item ->> 'user_id', d.item ->> 'id');
+  update restore_tmp.data d set item = d.item || jsonb_build_object('user_id', p.new_id)
+  from restore_tmp.people p where d.item ->> 'user_id' = p.old_id;
+  update restore_tmp.data d set item = (d.item - 'email') || jsonb_build_object('id', p.new_id)
+  from restore_tmp.people p where d.table_name = 'profiles' and d.item ->> 'id' = p.old_id;
+
+  -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at
+  --    và chặn câu trả lời quá 3 ngày. Khóa ngoại vẫn được kiểm tra.
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers'] loop
+    execute format('alter table public.%I disable trigger user', t);
+  end loop;
+
+  -- 4. Tài khoản mới có sẵn loại và cảm xúc mặc định. Bỏ đi để lấy đúng bản trong file, không bị trùng.
+  delete from public.categories where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
+  delete from public.moods where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
+  delete from public.profiles where id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
+  delete from public.app_settings;
+
+  -- 5. Ghi từng bảng, bảng được tham chiếu đứng trước. Ghi xong so lại từng dòng với file.
+  foreach t in array array[
+    'app_settings', 'profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents'
+  ] loop
+    execute format(
+      'insert into public.%1$I select r.* from restore_tmp.data d,
+       jsonb_populate_record(null::public.%1$I, d.item) r where d.table_name = %1$L', t);
+    execute format(
+      'select count(*) from restore_tmp.data d where d.table_name = %1$L and not exists (
+         select 1 from public.%1$I r where to_jsonb(r) = to_jsonb(jsonb_populate_record(null::public.%1$I, d.item))
+           and to_jsonb(r) @> d.item)', t)
+    into wrong;
+    if wrong > 0 then
+      raise exception 'Bảng % có % dòng không khớp với file', t, wrong;
+    end if;
+  end loop;
+
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers'] loop
+    execute format('alter table public.%I enable trigger user', t);
+  end loop;
+end $$;
