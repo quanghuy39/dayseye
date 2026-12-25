@@ -12,14 +12,14 @@ const FLOWERS = [
   { x: 410, y: 736, scale: 1.25, flower: 'sao', color: '#f0957f', face: 'lo' },
 ]
 
-// "slice" phóng tranh cho kín khung và cắt phần thừa, nên không bị méo.
-function GardenArt({ viewBox, align, className }) {
+// "slice" phóng tranh cho kín khung và cắt phần thừa phía trên, nên không bị méo.
+function GardenArt({ viewBox, className }) {
   return (
     <svg
       viewBox={viewBox}
-      preserveAspectRatio={`${align} slice`}
+      preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
-      className={`scene absolute inset-0 size-full ${className}`}
+      className={`scene absolute bottom-0 w-full ${className}`}
     >
       <circle cx="350" cy="400" r="210" fill="var(--halo-outer)" />
       <circle cx="350" cy="400" r="155" fill="var(--halo-inner)" />
@@ -42,9 +42,11 @@ function GardenArt({ viewBox, align, className }) {
 export default function AuthLayout({ children }) {
   return (
     <div className="flex min-h-dvh flex-col lg:flex-row">
-      <div className="relative h-50 shrink-0 bg-(--sky) md:h-95 lg:sticky lg:top-0 lg:h-dvh lg:w-[44%]">
-        <GardenArt viewBox="0 420 520 330" align="xMidYMax" className="lg:hidden" />
-        <GardenArt viewBox="0 0 520 820" align="xMidYMax" className="hidden lg:block" />
+      {/* 47vw: khung cao dần theo chiều rộng, nếu không thì hoa hàng sau bị cắt phần đầu khi rộng gần 1024px. */}
+      <div className="relative h-50 shrink-0 overflow-hidden bg-(--sky) md:h-[max(380px,47vw)] lg:sticky lg:top-0 lg:h-dvh lg:w-[44%]">
+        <GardenArt viewBox="0 420 520 330" className="h-full lg:hidden" />
+        {/* Không đặt chiều cao: tranh cao theo chiều rộng nên hoa hai bên không bị cắt, phía trên là màu trời. */}
+        <GardenArt viewBox="0 0 520 820" className="hidden lg:block" />
         <p className="relative hidden max-w-121 px-13 pt-14 text-[38px] leading-[1.3] font-semibold lg:block">
           Một chỗ riêng để viết mỗi ngày
         </p>
