@@ -109,6 +109,13 @@ export function formatTime(date) {
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 }
 
+// Bài đã xóa còn được giữ mấy ngày nữa. Phần lẻ được tính là một ngày, 0 là sắp bị xóa hẳn.
+export function getDaysLeft(deletedAt, now) {
+  const KEEP_DAYS = 30 // giống hàm clean_old_data trong database
+  const passed = (now - new Date(deletedAt)) / (24 * 60 * 60 * 1000)
+  return Math.min(KEEP_DAYS, Math.max(0, Math.ceil(KEEP_DAYS - passed)))
+}
+
 // CÁC HÀM VỀ THÁNG, dạng "2026-12".
 
 // "Tháng 12, 2026"

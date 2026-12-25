@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getGreeting,
+  formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
   getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listMonths, nextMonth, toDay,
 } from './dates.js'
 
@@ -97,4 +97,13 @@ test('tháng: tên, tháng sau, danh sách từ cũ nhất đến nay', () => {
   assert.deepEqual(listMonths('2026-12-25', '2026-12-25'), ['2026-12'])
   assert.equal(isMonth('2026-12'), true)
   assert.equal(isMonth('2026-13'), false)
+})
+
+test('bài đã xóa còn được giữ mấy ngày', () => {
+  const now = hanoi('10:00')
+  assert.equal(getDaysLeft('2026-12-25T10:00:00+07:00', now), 30)
+  assert.equal(getDaysLeft('2026-12-25T10:01:00+07:00', now), 30) // đồng hồ máy chậm hơn máy chủ
+  assert.equal(getDaysLeft('2026-12-24T09:00:00+07:00', now), 29)
+  assert.equal(getDaysLeft('2026-11-26T09:00:00+07:00', now), 1)
+  assert.equal(getDaysLeft('2026-11-20T09:00:00+07:00', now), 0)
 })

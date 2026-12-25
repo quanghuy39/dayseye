@@ -15,7 +15,9 @@ const SAVE_DELAY = 2000
 const RETRY_DELAY = 10000
 
 export function createEntrySaver({ start, db, copies, onState, onCreated }) {
-  let { id, draftKey, status, updatedAt, publishedAt, fields, sent, conflictRow, gone } = start
+  let { id, draftKey, status, updatedAt, publishedAt, fields, sent, conflictRow, gone, inTrash } = start
+  // Còn phải cất bản trên Supabase vào "Bản cũ" trước khi ghi đè (người dùng chọn giữ bản trên máy này).
+  let keepRow = Boolean(start.keepRow)
   let version = start.unsaved ? 1 : 0
   let savedVersion = 0
   let running = null // lần lưu đang chạy
@@ -27,7 +29,7 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
   function keepCopy() {
     // Bài trống thì không có gì để giữ. Bài đã hoàn thành mà xóa trắng thì giữ bản trên Supabase.
     if (isBlank(fields) && (!id || status === 'done')) copies.remove({ id, draftKey })
-    else copyKept = copies.write({ id, draftKey, status, updatedAt, sent, fields })
+    else copyKept = copies.write({ id, draftKey, status, updatedAt, sent, fields, keepRow })
   }
 
   function change(newFields) {
@@ -61,7 +63,8 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
   async function saveOnce() {
     if (gone || conflictRow) {
       finishing = false
-      onState({ kind: gone ? 'gone' : 'conflict' })
+      keepCopy() // chữ chỉ còn trên máy này, nên cất lại cho chắc
+      onState(gone ? { kind: 'gone', inTrash } : { kind: 'conflict' })
       return false
     }
     if (isBlank(fields) && (status === 'done' || finishing)) {
@@ -84,6 +87,10 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
       const sendingStatus = finishing ? 'done' : null
       sent = fields
       keepCopy()
+      if (id && keepRow) {
+        await db.keepCurrentVersion(id)
+        keepRow = false
+      }
       const row = id
         ? await db.update({ id, draftKey, updatedAt, fields, status: sendingStatus })
         : await db.insert({ draftKey, fields, status: sendingStatus })
@@ -118,6 +125,13 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
       gone = Boolean(id)
       sent = null
       return !gone
+    }
+    if (row.deleted_at) {
+      // Bài đang ở "Đã xóa gần đây": không ghi đè, cũng không tạo bài mới trùng draftKey.
+      gone = true
+      inTrash = true
+      sent = null
+      return false
     }
     if (compareWithRow({ fields, sent, updatedAt }, row) === 'conflict') {
       conflictRow = row
@@ -172,6 +186,7 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
       const row = conflictRow
       conflictRow = null
       sent = null
+      keepRow = true
       version += 1
       acceptRow(row)
       return saveNow()
@@ -193,6 +208,7 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
       updatedAt = null
       sent = null
       gone = false
+      inTrash = false
       version += 1
       return saveNow()
     },
@@ -205,7 +221,7 @@ export function createEntrySaver({ start, db, copies, onState, onCreated }) {
 
     // Rời trang có mất chữ không?
     isSafeToLeave: () => version === savedVersion || copyKept || (status === 'done' && isBlank(fields)),
-    // Bản nháp đã bị xóa trắng thì xóa luôn dòng trống trên Supabase.
+    // Bản nháp đã bị xóa trắng thì lúc rời trang được chuyển vào "Đã xóa gần đây".
     getBlankDraftId: () => (id && status === 'draft' && isBlank(fields) ? id : null),
     getInfo: () => ({ id, draftKey, isBlank: isBlank(fields) }),
   }
@@ -234,9 +250,10 @@ export function startFromCopy(copy, row) {
   // Coi như bản tạm có thể đang được gửi dở, nên lần lưu đầu sẽ hỏi lại Supabase trước.
   const start = { ...copy, sent: copy.sent ?? copy.fields, unsaved: true }
   if (!row) return { ...start, gone: Boolean(copy.id) }
+  if (row.deleted_at) return { ...start, gone: true, inTrash: true }
 
   const result = compareWithRow(copy, row)
   if (result === 'same') return startFromRow(row)
   if (result === 'conflict') return { ...start, conflictRow: row }
-  return { ...startFromRow(row), fields: copy.fields, unsaved: true }
+  return { ...startFromRow(row), fields: copy.fields, keepRow: copy.keepRow, unsaved: true }
 }

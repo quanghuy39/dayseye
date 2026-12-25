@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatShortDay, formatTime, toDay } from '../lib/dates.js'
-import { discardDraft } from '../lib/drafts.js'
+import { moveToTrash } from '../lib/trash.js'
 import { IconButton } from './Button.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import { DayNumber } from './EntryList.jsx'
@@ -12,7 +12,7 @@ export default function DraftList({ drafts, userId, onChanged }) {
   const [deleting, setDeleting] = useState(null)
 
   async function handleDelete() {
-    const message = await discardDraft(userId, deleting)
+    const message = await moveToTrash(userId, deleting)
     if (message) return message
     setDeleting(null)
     onChanged()
@@ -55,7 +55,7 @@ export default function DraftList({ drafts, userId, onChanged }) {
           onConfirm={handleDelete}
           onClose={() => setDeleting(null)}
         >
-          Bản nháp sẽ mất hẳn, không khôi phục được.
+          Bản nháp sẽ được giữ 30 ngày trong “Đã xóa gần đây”, rồi mới xóa hẳn.
         </ConfirmDialog>
       )}
     </>

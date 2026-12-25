@@ -3,17 +3,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import LoadError from '../components/LoadError.jsx'
-import NotFoundEntry from '../components/NotFoundEntry.jsx'
+import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
 import WriteForm from '../components/WriteForm.jsx'
 import { DraftDialog } from '../components/WriteDialogs.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
-import { discardDraft, getLatestDraft } from '../lib/drafts.js'
+import { getLatestDraft } from '../lib/drafts.js'
 import { entryDb } from '../lib/entries.js'
-import { EMPTY_CONTENT, fromRow } from '../lib/entryFields.js'
+import { compareWithRow, EMPTY_CONTENT, fromRow, isBlank } from '../lib/entryFields.js'
 import { startFromCopy, startFromRow, startNew } from '../lib/entrySaver.js'
 import { findCopy, listCopies, removeCopy, writeCopy } from '../lib/localCopies.js'
+import { moveToTrash } from '../lib/trash.js'
 import { useLists } from '../lib/useLists.js'
 
 export default function WritePage() {
@@ -50,7 +51,11 @@ export default function WritePage() {
         const row = await entryDb.get(id)
         if (ignore) return
         const copy = findCopy(user.id, id, row && fromRow(row).draftKey)
-        if (copy) open(startWithCopy(user.id, { ...copy, id }, row, copy))
+        const hasUnsaved = copy && !isBlank(copy.fields) && !(row && compareWithRow(copy, row) === 'same')
+        if (row?.deleted_at && !hasUnsaved) {
+          if (copy) removeCopy(user.id, copy)
+          setPage({ kind: 'deleted' })
+        } else if (copy) open(startWithCopy(user.id, { ...copy, id }, row, copy))
         else if (row) open(startFromRow(row))
         else setPage({ kind: 'missing' })
       } catch (error) {
@@ -99,7 +104,7 @@ export default function WritePage() {
   }
 
   async function handleDiscard() {
-    const message = await discardDraft(user.id, draft)
+    const message = await moveToTrash(user.id, draft)
     if (message) return message
     setDraft(null)
   }
@@ -109,6 +114,7 @@ export default function WritePage() {
     return <Message><LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} /></Message>
   }
   if (page.kind === 'missing') return <Message><NotFoundEntry /></Message>
+  if (page.kind === 'deleted') return <Message><DeletedEntry /></Message>
   if (page.kind === 'loading' || !lists) return <Message><p className="text-ink-soft">Đang mở bài…</p></Message>
 
   return (

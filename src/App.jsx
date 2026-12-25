@@ -20,6 +20,8 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+import TrashPage from './pages/TrashPage.jsx'
+import VersionsPage from './pages/VersionsPage.jsx'
 import WritePage from './pages/WritePage.jsx'
 
 // TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 5.
@@ -53,6 +55,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} />} />
           <Route path="/nhat-ky" element={<JournalPage />} />
+          <Route path="/nhat-ky/da-xoa" element={<TrashPage />} />
           <Route path="/cau-hoi" element={<QuestionPage />} />
           <Route path="/thu" element={<LettersPage />} />
           <Route path="/lich" element={<CalendarPage />} />
@@ -61,9 +64,10 @@ export default function App() {
           <Route path="/cai-dat" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-        {/* Hai trang này trên điện thoại có nút quay lại thay cho menu dưới. */}
+        {/* Ba trang này trên điện thoại có nút quay lại thay cho menu dưới. */}
         <Route element={<Layout bottomNav={false} />}>
           <Route path="/nhat-ky/:id" element={<EntryPage />} />
+          <Route path="/nhat-ky/:id/ban-cu" element={<VersionsPage />} />
           <Route path="/cam-xuc" element={<MoodsPage />} />
         </Route>
         {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một

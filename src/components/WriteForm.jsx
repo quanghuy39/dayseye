@@ -6,10 +6,9 @@ import { useNavigate } from 'react-router'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatTime, toDay } from '../lib/dates.js'
 import { editorExtensions } from '../lib/editorExtensions.js'
-import { deleteEntry } from '../lib/entries.js'
 import { isBlank, normalize } from '../lib/entryFields.js'
 import { goBack } from '../lib/goBack.js'
-import { removeCopy } from '../lib/localCopies.js'
+import { moveToTrash } from '../lib/trash.js'
 import { useEntrySaver } from '../lib/useEntrySaver.js'
 import { useNow } from '../lib/useNow.js'
 import Button, { IconButton } from './Button.jsx'
@@ -70,6 +69,16 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
     return () => window.visualViewport?.removeEventListener('resize', showCursor)
   }, [editor])
 
+  // Hộp chọn bản mở ra khi đang gõ làm ô soạn thảo mất vị trí con trỏ: đóng hộp xong gõ không ra chữ.
+  // Bỏ chọn ô rồi chọn lại thì con trỏ về đúng chỗ cũ.
+  function closeChoosing() {
+    setChoosing(false)
+    setTimeout(() => {
+      editor.view.dom.blur()
+      editor.view.focus()
+    })
+  }
+
   // Lưu rồi mới rời trang. Mất mạng thì chờ tối đa 4 giây, vì chữ đã có bản tạm.
   async function saveThenLeave(leave) {
     setBusy(true)
@@ -82,8 +91,9 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
   function handleBack() {
     saveThenLeave(async () => {
       const blankId = saver.getBlankDraftId()
-      // Xóa dòng trống không được thì cũng không sao, lần sau vẫn thấy trong danh sách nháp.
-      if (blankId) await deleteEntry(blankId).then(() => removeCopy(user.id, { id: blankId }), () => {})
+      // Nháp bị xóa trắng thì vào "Đã xóa gần đây", database tự lấy lại chữ trước lúc xóa trắng.
+      // Không chuyển được thì cũng không sao, lần sau vẫn thấy trong danh sách nháp.
+      if (blankId) await moveToTrash(user.id, { id: blankId })
       goBack(navigate, '/nhat-ky')
     })
   }
@@ -97,6 +107,10 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       else if (!id) navigate(`/nhat-ky/viet?tam=${draftKey}`, { replace: true })
       navigate('/cam-xuc', { state: { fromEntry: true } })
     })
+  }
+
+  function handleVersions() {
+    saveThenLeave(() => navigate(`/nhat-ky/${saver.getInfo().id}/ban-cu`, { state: { listSearch } }))
   }
 
   function openReader() {
@@ -134,6 +148,11 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
         <p aria-live="polite" className="min-w-0 flex-1 text-[13px] leading-tight text-ink-soft lg:text-sm">
           {getStatusText(saveState, isDone)}
         </p>
+        {saver.getInfo().id && (
+          <IconButton label="Bản cũ" onClick={handleVersions} disabled={busy} className="press-strong bg-field">
+            <Icon name="history" />
+          </IconButton>
+        )}
         {toolbar('hidden shrink-0 rounded-full bg-field px-2.5 py-0.5 md:flex')}
         <div className="flex shrink-0 justify-end lg:flex-1">
           <Button kind="main" onClick={handleFinish} disabled={busy}>
@@ -215,11 +234,11 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       {choosing && (
         <ConflictDialog
           onKeepMine={() => {
-            setChoosing(false)
+            closeChoosing()
             saver.keepMine()
           }}
           onUseSaved={() => onReload(saver.useSaved())}
-          onClose={() => setChoosing(false)}
+          onClose={closeChoosing}
         />
       )}
       {bloom && (

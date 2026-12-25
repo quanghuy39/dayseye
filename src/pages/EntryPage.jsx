@@ -8,13 +8,14 @@ import EntryContent from '../components/EntryContent.jsx'
 import Flower from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
-import NotFoundEntry from '../components/NotFoundEntry.jsx'
+import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate, fromDay, isOnTime } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
-import { deleteEntry, getEntryToRead, getNeighbors } from '../lib/entries.js'
+import { getEntryToRead, getNeighbors } from '../lib/entries.js'
 import { fromRow } from '../lib/entryFields.js'
-import { findCopy, removeCopy } from '../lib/localCopies.js'
+import { findCopy } from '../lib/localCopies.js'
+import { moveToTrash } from '../lib/trash.js'
 
 const circleClass = 'press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
 const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
@@ -37,9 +38,10 @@ export default function EntryPage() {
       try {
         const entry = await getEntryToRead(id)
         if (ignore) return
-        setPage(entry ? { kind: 'ready', entry } : { kind: 'missing' })
+        if (!entry) setPage({ kind: 'missing' })
+        else setPage({ kind: entry.deleted_at ? 'deleted' : 'ready', entry })
         window.scrollTo(0, 0)
-        if (entry?.status !== 'done') return
+        if (entry?.status !== 'done' || entry.deleted_at) return
         const found = await getNeighbors(entry).catch(() => null) // lỗi thì chỉ thiếu hai nút dưới cùng
         if (!ignore) setNeighbors(found)
       } catch (error) {
@@ -53,12 +55,8 @@ export default function EntryPage() {
   }, [id, loadCount])
 
   async function handleDelete() {
-    try {
-      await deleteEntry(id)
-    } catch (error) {
-      return getDbErrorMessage(error)
-    }
-    removeCopy(user.id, { id })
+    const message = await moveToTrash(user.id, { id, draftKey: fromRow(entry).draftKey })
+    if (message) return message
     navigate(`/nhat-ky?${listSearch}`, { replace: true })
   }
 
@@ -73,6 +71,9 @@ export default function EntryPage() {
         </Link>
         {kind === 'ready' && (
           <>
+            <Link to={`/nhat-ky/${id}/ban-cu`} state={{ listSearch }} aria-label="Bản cũ" className={circleClass}>
+              <Icon name="history" />
+            </Link>
             <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} aria-label="Sửa bài" className={circleClass}>
               <Icon name="edit" />
             </Link>
@@ -88,6 +89,11 @@ export default function EntryPage() {
       {kind === 'missing' && (
         <div>
           <NotFoundEntry />
+        </div>
+      )}
+      {kind === 'deleted' && (
+        <div>
+          <DeletedEntry />
         </div>
       )}
       {kind === 'ready' && (
@@ -112,7 +118,8 @@ export default function EntryPage() {
           onConfirm={handleDelete}
           onClose={() => setDeleting(false)}
         >
-          Bài sẽ mất hẳn, không khôi phục được. Nếu đây là bài duy nhất trong ngày, bông hoa của ngày đó cũng mất.
+          Bài sẽ được giữ 30 ngày trong “Đã xóa gần đây”, rồi mới xóa hẳn. Nếu đây là bài duy nhất trong ngày, bông hoa
+          của ngày đó cũng mất cho đến khi bạn khôi phục bài.
         </ConfirmDialog>
       )}
     </main>

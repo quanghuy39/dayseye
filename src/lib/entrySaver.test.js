@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { compareWithRow, EMPTY_CONTENT, isBlank, toRow } from './entryFields.js'
 import { createEntrySaver, startFromCopy, startFromRow, startNew } from './entrySaver.js'
 
-let rows, stored, states, created, network
+let rows, stored, states, created, network, versions
 
 const clone = (value) => structuredClone(value)
 const fieldsOf = (title, text = '') => ({
@@ -30,9 +30,10 @@ const db = {
       rows.push(row)
       return row
     }),
+  keepCurrentVersion: (id) => reply(() => void versions.push(rows.find((row) => row.id === id).title)),
   update: ({ id, updatedAt, draftKey, fields, status }) =>
     reply(() => {
-      const row = rows.find((item) => item.id === id && item.updated_at === updatedAt)
+      const row = rows.find((item) => item.id === id && item.updated_at === updatedAt && !item.deleted_at)
       if (!row) return null
       Object.assign(row, toRow(fields, draftKey), { updated_at: ++clock })
       if (status) Object.assign(row, { status, published_at: row.published_at ?? clock })
@@ -63,6 +64,7 @@ beforeEach(() => {
   stored = {}
   states = []
   created = []
+  versions = []
   network = 'on'
 })
 
@@ -142,6 +144,7 @@ test('bài bị sửa từ máy khác: không ghi đè, chờ chọn', async () 
   assert.equal(stored.id1.fields.title, 'máy này')
 
   assert.equal(await saver.keepMine(), true)
+  assert.deepEqual(versions, ['máy khác']) // bản kia được cất trước khi bị ghi đè
   assert.equal(rows[0].title, 'máy này')
   assert.deepEqual(stored, {})
   close(saver)
@@ -191,6 +194,61 @@ test('bài bị xóa ở nơi khác: báo ra, lưu thành bài mới được', 
   assert.equal(await saver.saveAsNew(), true)
   assert.deepEqual(rows.map((row) => row.title), ['ab'])
   assert.deepEqual(stored, {})
+  close(saver)
+})
+
+test('chọn giữ bản trên máy này rồi mất mạng, đóng tab: mở lại vẫn cất bản kia trước khi ghi đè', async () => {
+  rows = [{ ...toRow(fieldsOf('a'), 'k'), id: 'id9', status: 'draft', updated_at: ++clock, published_at: null }]
+  const saver = open(startFromRow(rows[0]))
+  Object.assign(rows[0], { title: 'máy khác', updated_at: ++clock })
+  saver.change({ title: 'máy này' })
+  await saver.saveNow()
+  network = 'off'
+  assert.equal(await saver.keepMine(), false)
+  close(saver)
+  await saver.saveNow()
+  assert.deepEqual(versions, [])
+
+  network = 'on'
+  const reopened = open(startFromCopy(clone(stored.id9), clone(rows[0])))
+  assert.equal(await reopened.saveNow(), true)
+  assert.deepEqual(versions, ['máy khác'])
+  assert.equal(rows[0].title, 'máy này')
+  reopened.change({ title: 'máy này 2' })
+  await reopened.saveNow()
+  assert.equal(versions.length, 1) // chỉ cất một lần
+  close(reopened)
+})
+
+test('bài vào "Đã xóa gần đây" khi máy này đang gõ: không ghi đè, giữ bản tạm', async () => {
+  rows = [{ ...toRow(fieldsOf('a'), 'k'), id: 'id9', status: 'draft', updated_at: ++clock, published_at: null }]
+  const saver = open(startFromRow(rows[0]))
+  Object.assign(rows[0], { deleted_at: 'x', updated_at: ++clock })
+  saver.change({ title: 'ab' })
+  assert.equal(await saver.saveNow(), false)
+  assert.equal(states.at(-1), 'gone')
+  assert.equal(rows[0].title, 'a')
+  assert.equal(stored.id9.fields.title, 'ab')
+  assert.equal(startFromCopy(stored.id9, rows[0]).inTrash, true)
+
+  assert.equal(await saver.saveAsNew(), true)
+  assert.deepEqual(rows.map((row) => row.title), ['a', 'ab'])
+  assert.notEqual(rows[1].content.draftKey, 'k')
+  assert.deepEqual(stored, {})
+  close(saver)
+})
+
+test('bài mới bị xóa ở máy khác trước khi máy này biết id: không tạo dòng trùng draftKey', async () => {
+  const saver = open(startNew(fieldsOf('')))
+  network = 'lost'
+  saver.change({ title: 'a' })
+  await saver.saveNow()
+  Object.assign(rows[0], { deleted_at: 'x', updated_at: ++clock })
+  network = 'on'
+  saver.change({ title: 'ab' })
+  assert.equal(await saver.saveNow(), false)
+  assert.equal(states.at(-1), 'gone')
+  assert.deepEqual(rows.map((row) => row.title), ['a'])
   close(saver)
 })
 

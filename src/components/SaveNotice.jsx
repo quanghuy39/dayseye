@@ -2,7 +2,7 @@
 import Button from './Button.jsx'
 
 export default function SaveNotice({ state, onRetry, onChoose, onSaveAsNew, onDiscard }) {
-  const { kind, isNetwork, copyKept, message } = state
+  const { kind, isNetwork, copyKept, message, inTrash } = state
   let text = ''
   let buttons = null
 
@@ -18,7 +18,9 @@ export default function SaveNotice({ state, onRetry, onChoose, onSaveAsNew, onDi
     text = 'Chưa lưu. Bài này đã được sửa ở nơi khác.'
     buttons = <Button onClick={onChoose}>Chọn bản giữ lại</Button>
   } else if (kind === 'gone') {
-    text = 'Chưa lưu. Bài này đã bị xóa ở nơi khác, phần chữ chỉ còn trên máy này.'
+    text = inTrash
+      ? 'Chưa lưu. Bài này đã bị xóa ở nơi khác và đang ở “Đã xóa gần đây”. Phần chữ bạn đang thấy vẫn được giữ tạm trên máy này.'
+      : 'Chưa lưu. Bài này đã bị xóa hẳn ở nơi khác, phần chữ chỉ còn trên máy này.'
     buttons = (
       <>
         <Button onClick={onDiscard}>Bỏ</Button>

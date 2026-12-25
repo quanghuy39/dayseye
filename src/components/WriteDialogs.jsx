@@ -32,14 +32,14 @@ export function DraftDialog({ draft, onContinue, onStartNew, onDiscard }) {
   if (confirming) {
     // key khác nhau để React tạo hộp mới, con trỏ bàn phím vào đúng hộp này.
     return (
-      <Dialog key="confirm" title="Bỏ hẳn bản nháp này?" onClose={() => setConfirming(false)}>
+      <Dialog key="confirm" title="Bỏ bản nháp này?" onClose={() => setConfirming(false)}>
         <Preview {...draft} />
-        <p className="text-ink-soft">Bản nháp sẽ mất hẳn, không khôi phục được.</p>
+        <p className="text-ink-soft">Bản nháp sẽ được giữ 30 ngày trong “Đã xóa gần đây”, rồi mới xóa hẳn.</p>
         <ErrorText>{error}</ErrorText>
         <DialogButtons>
           <Button onClick={() => setConfirming(false)}>Giữ lại</Button>
           <Button kind="danger" onClick={handleDiscard} disabled={working}>
-            Bỏ hẳn
+            Bỏ bản nháp
           </Button>
         </DialogButtons>
       </Dialog>
@@ -68,8 +68,11 @@ export function ConflictDialog({ onKeepMine, onUseSaved, onClose }) {
   return (
     <Dialog title="Bài này đã được sửa ở nơi khác" onClose={onClose}>
       <p className="text-ink-soft">
-        Bản đang có trên máy này khác với bản đã lưu, có thể do bạn vừa sửa bài ở máy khác. Bản không được chọn sẽ mất
-        hẳn.
+        Bản đang có trên máy này khác với bản đã lưu, có thể do bạn vừa sửa bài ở máy khác.
+      </p>
+      <p className="text-ink-soft">
+        Nếu dùng bản trên máy này, bản đã lưu được cất vào “Bản cũ”. Nếu dùng bản đã lưu, phần chữ chưa lưu trên máy này
+        sẽ mất.
       </p>
       <div className="mt-2 flex flex-col gap-2.5">
         <Button onClick={onKeepMine}>Dùng bản trên máy này</Button>

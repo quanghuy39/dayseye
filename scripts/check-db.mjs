@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 
 const MARK = '[test:db]'
 const env = process.env
-const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents']
+const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions']
 
 let failCount = 0
 
@@ -53,7 +53,11 @@ async function snapshot({ client }) {
 }
 
 async function cleanUp({ client }) {
-  await must(client.from('entries').delete().like('title', `${MARK}%`))
+  const entries = await must(client.from('entries').select('id').like('title', `${MARK}%`))
+  for (const { id } of entries) {
+    await must(client.rpc('trash_entry', { p_id: id })) // bài đã ở "Đã xóa gần đây" thì bước này không làm gì
+    await must(client.rpc('purge_entry', { p_id: id }))
+  }
   await Promise.all([
     must(client.from('categories').delete().like('name', `${MARK}%`)),
     must(client.from('answers').delete().like('content', `${MARK}%`)),
@@ -142,6 +146,8 @@ async function run(A, B) {
   await checkAllowed('Đọc 365 câu hỏi', a.from('questions').select('position'), (rows) => rows.length === 365)
   await checkAllowed('Đọc ngày bắt đầu qua hàm', a.rpc('get_question_start_date'), (date) => date === '2026-12-21')
 
+  await checkTrashAndVersions(A, B, newEntry)
+
   console.log('\n4. Câu trả lời')
   for (const offset of [0, -1, -2, -3]) {
     await checkAllowed(`Trả lời câu của ${offset === 0 ? 'hôm nay' : `${-offset} ngày trước`}`,
@@ -193,11 +199,11 @@ async function run(A, B) {
   console.log('\n1. B không đụng được dữ liệu của A')
   const newValue = {
     profiles: { display_name: 'x' }, categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
-    answers: { content: 'x' }, letters: { title: 'x' }, letter_contents: { content: 'x' },
+    answers: { content: 'x' }, letters: { title: 'x' }, letter_contents: { content: 'x' }, entry_versions: { title: 'x' },
   }
   // Bảng không cấp quyền sửa hoặc xóa cho ai thì báo thiếu quyền, bảng còn lại thì RLS trả về 0 dòng.
-  const noUpdate = ['letters', 'letter_contents']
-  const noDelete = ['profiles', 'moods', 'letter_contents']
+  const noUpdate = ['letters', 'letter_contents', 'entry_versions']
+  const noDelete = ['profiles', 'moods', 'letter_contents', 'entries', 'entry_versions']
   for (const table of TABLES) {
     const owner = table === 'profiles' ? 'id' : 'user_id'
     await checkAllowed(`${table}: B không đọc được`, b.from(table).select().eq(owner, A.id), noRow)
@@ -215,6 +221,7 @@ async function run(A, B) {
     answers: { user_id: A.id, question_date: day(-3), content: MARK },
     letters: { user_id: A.id, title: MARK, open_date: day(1) },
     letter_contents: { user_id: A.id, letter_id: letterId, content: MARK },
+    entry_versions: { user_id: A.id, entry_id: entry.id, title: MARK, content_text: 'x', saved_at: past },
   }
   for (const table of TABLES) {
     await checkBlocked(`${table}: B không thêm được dữ liệu mang tên A`, b.from(table).insert(forA[table]).select(), '42501', both)
@@ -226,17 +233,113 @@ async function run(A, B) {
 
   console.log('\n2. Người chưa đăng nhập')
   const guest = connect()
-  await Promise.all([...TABLES, 'questions', 'app_settings'].map(async (table) => {
+  await Promise.all([...TABLES, 'questions', 'app_settings', 'backup_access'].map(async (table) => {
     const { error } = await guest.from(table).select()
     report(error?.code === '42501', `Không đọc được ${table}`, error?.message ?? 'đọc được')
   }))
   await checkAllowed('Gọi được signup_open, chỉ trả về đúng hoặc sai', guest.rpc('signup_open'), (open) => typeof open === 'boolean')
   await checkBlocked('Không gọi được get_question_start_date', guest.rpc('get_question_start_date'), '42501', [])
   await checkBlocked('Không tạo được thư', guest.rpc('create_letter', letter(day(1))), '42501', both)
+  for (const name of ['trash_entry', 'restore_entry', 'purge_entry']) {
+    await checkBlocked(`Không gọi được ${name}`, guest.rpc(name, { p_id: entry.id }), '42501', [A])
+  }
+
+  console.log('\n10. Sao lưu')
+  const wrongTokens = { 'thiếu mã': {}, 'mã trống': { p_token: '' }, 'mã null': { p_token: null }, 'sai mã': { p_token: 'x'.repeat(64) } }
+  for (const [label, token] of Object.entries(wrongTokens)) {
+    const { data, error } = await guest.rpc('backup_rows', { p_table: 'entries', ...token })
+    report(error && data === null, `Không lấy được dữ liệu khi ${label}`, 'lấy được dữ liệu')
+  }
+  await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
+  await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
+  if (env.BACKUP_TOKEN) {
+    await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'entries' }),
+      ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 8)
+    await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
+      guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
+  } else {
+    console.log('BỎ QUA  Chưa có BACKUP_TOKEN trong .env.local')
+  }
 
   console.log('\nDọn dẹp')
   await checkAllowed('A xóa được thư còn niêm phong', a.from('letters').delete().eq('id', letterId).select())
-  await checkAllowed('A xóa được bài', a.from('entries').delete().eq('id', entry.id).select())
+}
+
+async function checkTrashAndVersions(A, B, newEntry) {
+  const a = A.client
+  const b = B.client
+  const read = (id) => must(a.from('entries').select().eq('id', id)).then((rows) => rows[0])
+  const versionsOf = (id) => must(a.from('entry_versions').select().eq('entry_id', id).order('created_at'))
+  const call = (name, id, client = a) => client.rpc(name, { p_id: id })
+  const draftKey = crypto.randomUUID()
+  const write = (id, title, text) =>
+    must(a.from('entries').update({ title, content: { draftKey, text }, content_text: text }).eq('id', id).select())
+
+  console.log('\n9. Đã xóa gần đây và bản cũ')
+  const long = 'chữ dài '.repeat(100)
+  const [entry] = await must(a.from('entries').insert({
+    ...newEntry, content: { draftKey, text: long }, content_text: long, status: 'done',
+  }).select())
+  await checkBlocked('Không tạo được hai bài cùng draftKey',
+    a.from('entries').insert({ ...newEntry, content: { draftKey } }).select(), '23505', [A])
+
+  await write(entry.id, `${MARK} bài`, 'x')
+  await write(entry.id, `${MARK} bài`, 'xy')
+  const versions = await versionsOf(entry.id)
+  report(versions.length === 1 && versions[0].content_text === long, 'Xóa gần hết chữ thì bản dài được cất, sửa tiếp trong 10 phút thì không cất thêm', versions.length)
+
+  await checkBlocked('Không tự thêm được bản cũ',
+    a.from('entry_versions').insert({ entry_id: entry.id, user_id: A.id, title: 'x', content_text: 'x', saved_at: entry.updated_at }).select(), '42501', [A])
+  await checkBlocked('Không sửa được bản cũ', a.from('entry_versions').update({ title: 'x' }).eq('id', versions[0].id).select(), '42501', [A])
+  await checkBlocked('Không xóa được bản cũ', a.from('entry_versions').delete().eq('id', versions[0].id).select(), '42501', [A])
+  await checkAllowed('B không đọc được bản cũ của A', b.from('entry_versions').select().eq('entry_id', entry.id), (rows) => rows.length === 0)
+  await checkBlocked('B không khôi phục được bản cũ của A', b.rpc('restore_version', { p_version_id: versions[0].id }), 'P0001', [A, B])
+  const forced = await b.rpc('keep_current_version', { p_entry_id: entry.id })
+  report(!forced.error && (await versionsOf(entry.id)).length === 1, 'B không cất thêm được bản cũ cho bài của A')
+
+  await must(a.rpc('restore_version', { p_version_id: versions[0].id }))
+  const restored = await read(entry.id)
+  report(restored.content_text === long && restored.content.draftKey === draftKey && restored.status === 'done' &&
+    restored.published_at === entry.published_at, 'Khôi phục bản cũ: đúng chữ, status và published_at giữ nguyên')
+  report((await versionsOf(entry.id)).at(-1).content_text === 'xy', 'Bản đang có được cất trước khi khôi phục')
+
+  await checkBlocked('Không xóa thẳng được entries', a.from('entries').delete().eq('id', entry.id).select(), '42501', [A])
+  await checkBlocked('Không tự ghi được deleted_at', a.from('entries').update({ deleted_at: entry.updated_at }).eq('id', entry.id).select(), '42501', [A])
+  await checkBlocked('Không xóa hẳn được bài chưa vào "Đã xóa gần đây"', call('purge_entry', entry.id), 'P0001', [A])
+  const before = await Promise.all([A, B].map(snapshot))
+  const trashedByB = await call('trash_entry', entry.id, b)
+  report(trashedByB.data === false && before.join() === (await Promise.all([A, B].map(snapshot))).join(), 'B không xóa được bài của A')
+
+  await checkAllowed('A chuyển bài vào "Đã xóa gần đây"', call('trash_entry', entry.id), (moved) => moved === true)
+  await checkBlocked('Bài đã xóa không sửa được', a.from('entries').update({ title: 'x' }).eq('id', entry.id).select(), null, [A])
+  await checkBlocked('Bài đã xóa không khôi phục bản cũ được', a.rpc('restore_version', { p_version_id: versions[0].id }), 'P0001', [A])
+  await checkBlocked('B không khôi phục được bài của A', call('restore_entry', entry.id, b), 'P0001', [A, B])
+  await checkBlocked('B không xóa hẳn được bài của A', call('purge_entry', entry.id, b), 'P0001', [A, B])
+
+  await must(call('restore_entry', entry.id))
+  const back = await read(entry.id)
+  const same = ['title', 'content_text', 'category_id', 'mood_id', 'entry_date', 'status', 'published_at'].every((name) => back[name] === restored[name])
+  report(same && back.deleted_at === null, 'Khôi phục bài: nội dung, loại, cảm xúc, published_at như cũ')
+
+  const [category] = await must(a.from('categories').insert({ name: `${MARK} loại`, color: '#C9DDF5' }).select())
+  await must(a.from('entries').update({ category_id: category.id }).eq('id', entry.id))
+  await must(call('trash_entry', entry.id))
+  await must(a.from('categories').delete().eq('id', category.id))
+  report((await read(entry.id)).category_id === newEntry.category_id, 'Xóa loại khi bài đang ở "Đã xóa gần đây": bài về "Cá nhân"')
+  await must(call('restore_entry', entry.id))
+
+  const [draft] = await must(a.from('entries').insert({ ...newEntry, title: `${MARK} nháp`, content: { text: 'chữ cũ' }, content_text: 'chữ cũ' }).select())
+  await must(a.from('entries').update({ title: '', content: {}, content_text: '' }).eq('id', draft.id))
+  await must(call('trash_entry', draft.id))
+  await must(call('restore_entry', draft.id))
+  report((await read(draft.id)).content_text === 'chữ cũ', 'Nháp bị xóa trắng: khôi phục lấy lại được chữ')
+  const [empty] = await must(a.from('entries').insert({ category_id: newEntry.category_id }).select())
+  await must(call('trash_entry', empty.id))
+  report((await read(empty.id)) === undefined, 'Nháp chưa từng có chữ thì xóa luôn')
+
+  await must(call('trash_entry', entry.id))
+  await checkAllowed('A xóa hẳn được bài đã xóa', call('purge_entry', entry.id), (data) => data === null)
+  report((await read(entry.id)) === undefined && (await versionsOf(entry.id)).length === 0, 'Xóa hẳn bài thì các bản cũ cũng mất')
 }
 
 const [A, B] = await Promise.all([

@@ -1,5 +1,7 @@
 // Mọi câu lệnh đọc, ghi bài nhật ký trên Supabase. Có lỗi thì ném ra (throw) để nơi gọi xử lý.
 // Không bao giờ gửi user_id và published_at, database tự ghi hai cột này.
+// Bài đã xóa vẫn nằm trong bảng entries thêm 30 ngày và có deleted_at. Vì vậy mọi câu lệnh hiện bài,
+// đếm bài đều phải có .is('deleted_at', null).
 import { normalize, toRow } from './entryFields.js'
 import { nextMonth } from './dates.js'
 import { supabase } from './supabase.js'
@@ -7,7 +9,7 @@ import { supabase } from './supabase.js'
 export const PAGE_SIZE = 30
 
 const SAVED_COLUMNS =
-  'id, title, content, content_text, entry_date, category_id, mood_id, status, published_at, updated_at'
+  'id, title, content, content_text, entry_date, category_id, mood_id, status, published_at, updated_at, deleted_at'
 const LIST_COLUMNS =
   'id, title, content_text, entry_date, published_at, updated_at, category:categories(name, color), mood:moods(name, flower, color, face)'
 
@@ -23,7 +25,8 @@ export function isId(text) {
   return /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(text)
 }
 
-// Các lệnh mà bộ tự lưu (entrySaver.js) cần.
+// Các lệnh mà bộ tự lưu (entrySaver.js) cần. get và findByDraftKey trả về cả bài đã xóa,
+// để bộ tự lưu biết mà không ghi đè và không tạo thêm một bài trùng.
 export const entryDb = {
   async get(id) {
     if (!isId(id)) return null
@@ -40,8 +43,13 @@ export const entryDb = {
 
   async insert({ draftKey, fields, status }) {
     const row = { ...toRow(fields, draftKey), ...(status && { status }) }
-    const { data } = await run(supabase.from('entries').insert(row).select(SAVED_COLUMNS))
-    return data[0]
+    try {
+      const { data } = await run(supabase.from('entries').insert(row).select(SAVED_COLUMNS))
+      return data[0]
+    } catch (error) {
+      if (error.code === '23505') return undefined // đã có bài mang draftKey này, bộ tự lưu sẽ tìm lại bài đó
+      throw error
+    }
   },
 
   // Chỉ sửa khi updated_at vẫn như lần cuối máy này biết. Nếu bài vừa bị sửa ở máy khác
@@ -53,15 +61,58 @@ export const entryDb = {
     )
     return data[0]
   },
+
+  // Cất bản đang có trên Supabase vào "Bản cũ", gọi trước khi ghi đè.
+  async keepCurrentVersion(id) {
+    await run(supabase.rpc('keep_current_version', { p_entry_id: id }))
+  },
 }
 
-export async function deleteEntry(id) {
-  await run(supabase.from('entries').delete().eq('id', id))
+// ĐÃ XÓA GẦN ĐÂY. Khi xóa bài, trang web gọi moveToTrash trong trash.js, không gọi thẳng trashEntry.
+
+export async function trashEntry(id) {
+  await run(supabase.rpc('trash_entry', { p_id: id }))
+}
+
+export async function restoreEntry(id) {
+  await run(supabase.rpc('restore_entry', { p_id: id }))
+}
+
+export async function purgeEntry(id) {
+  await run(supabase.rpc('purge_entry', { p_id: id }))
+}
+
+export async function getTrash() {
+  const { data } = await run(
+    supabase
+      .from('entries')
+      .select('id, title, content_text, entry_date, status, deleted_at')
+      .not('deleted_at', 'is', null)
+      .order('deleted_at', { ascending: false }),
+  )
+  return data
+}
+
+// BẢN CŨ của một bài, mới nhất đứng trước.
+
+export async function getVersions(entryId) {
+  const { data } = await run(
+    supabase
+      .from('entry_versions')
+      .select('id, title, content, content_text, saved_at')
+      .eq('entry_id', entryId)
+      .order('created_at', { ascending: false }),
+  )
+  return data
+}
+
+export async function restoreVersion(id) {
+  await run(supabase.rpc('restore_version', { p_version_id: id }))
 }
 
 // Tìm và lọc bài đã hoàn thành, trên toàn bộ bài. offset là số bài đã tải.
 export async function searchEntries({ text, category, month, mood }, offset) {
-  let query = supabase.from('entries').select(LIST_COLUMNS, { count: 'exact' }).eq('status', 'done')
+  let query = supabase.from('entries').select(LIST_COLUMNS, { count: 'exact' }).eq('status', 'done').is('deleted_at', null)
   if (category) query = query.eq('category_id', category)
   if (mood) query = query.eq('mood_id', mood)
   if (month) query = query.gte('entry_date', `${month}-01`).lt('entry_date', `${nextMonth(month)}-01`)
@@ -94,6 +145,7 @@ export async function getDrafts() {
       .from('entries')
       .select(`${LIST_COLUMNS}, draftKey:content->>draftKey`)
       .eq('status', 'draft')
+      .is('deleted_at', null)
       .order('updated_at', { ascending: false }),
   )
   return data
@@ -102,14 +154,21 @@ export async function getDrafts() {
 // Ngày của bài cũ nhất, để biết danh sách tháng bắt đầu từ đâu.
 export async function getOldestDay() {
   const { data } = await run(
-    supabase.from('entries').select('entry_date').eq('status', 'done').order('entry_date').limit(1),
+    supabase
+      .from('entries')
+      .select('entry_date')
+      .eq('status', 'done')
+      .is('deleted_at', null)
+      .order('entry_date')
+      .limit(1),
   )
   return data[0]?.entry_date ?? null
 }
 
+// Trả về cả bài đã xóa, trang đọc xem deleted_at để báo.
 export async function getEntryToRead(id) {
   if (!isId(id)) return null
-  const { data } = await run(supabase.from('entries').select(`${LIST_COLUMNS}, content, status`).eq('id', id))
+  const { data } = await run(supabase.from('entries').select(`${LIST_COLUMNS}, content, status, deleted_at`).eq('id', id))
   return data[0] ?? null
 }
 
@@ -122,6 +181,7 @@ export async function getNeighbors(entry) {
         .from('entries')
         .select('id, title')
         .eq('status', 'done')
+        .is('deleted_at', null)
         .or(
           `entry_date.${compare}.${day},` +
             `and(entry_date.eq.${day},published_at.${compare}."${time}"),` +

@@ -100,13 +100,16 @@ export default function JournalPage() {
           onAddCategory={() => setAddingCategory(true)}
         />
       )}
-      {drafts.length > 0 && (
-        <p className="mt-2 text-right text-sm">
+      <p className="mt-2 flex justify-end gap-5 text-sm">
+        {drafts.length > 0 && (
           <Link to="/nhat-ky?nhap=1" className="inline-flex min-h-11 items-center underline">
             {drafts.length} bản nháp
           </Link>
-        </p>
-      )}
+        )}
+        <Link to="/nhat-ky/da-xoa" className="inline-flex min-h-11 items-center underline">
+          Đã xóa gần đây
+        </Link>
+      </p>
 
       {/* Đang tìm lại thì làm mờ danh sách cũ, không xóa trắng trang. */}
       <div aria-busy={loading} className={loading && entries ? 'opacity-60' : ''}>
