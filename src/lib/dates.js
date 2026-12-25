@@ -60,6 +60,81 @@ export function formatLongDate(date) {
   return `${WEEKDAYS[weekday]}, ${day} tháng ${month}, ${year}`
 }
 
+// CÁC HÀM VỀ "NGÀY". Database lưu ngày của bài dạng chữ "2026-12-25", gọi là day.
+// So sánh hai day bằng < và > được luôn, vì năm đứng trước, rồi đến tháng và ngày.
+
+// Đổi một thời điểm thành day theo giờ Hà Nội. toDay(new Date()) là hôm nay.
+export function toDay(date) {
+  const { year, month, day } = getHanoiParts(date)
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+// Đổi day thành thời điểm 12 giờ trưa của ngày đó ở Hà Nội, để dùng lại các hàm nhận Date.
+export function fromDay(day) {
+  return new Date(`${day}T12:00:00+07:00`)
+}
+
+// Ngày bài chọn được: đúng dạng, từ năm 1900 đến hôm nay.
+export function isAllowedDay(day, today) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= '1900-01-01' && day <= today
+}
+
+// Bài được tính là đúng ngày khi hoàn thành trong chính ngày của bài. Ngược lại là viết bù.
+export function isOnTime(publishedAt, day) {
+  return toDay(new Date(publishedAt)) === day
+}
+
+// "25/12"
+export function formatShortDay(day) {
+  const [, month, date] = day.split('-')
+  return `${Number(date)}/${Number(month)}`
+}
+
+// "Hôm nay, 25/12", "24/12" hoặc "24/12/2025" nếu khác năm nay.
+export function formatDayLabel(day, today) {
+  const short = formatShortDay(day)
+  if (day === today) return `Hôm nay, ${short}`
+  return day.slice(0, 4) === today.slice(0, 4) ? short : `${short}/${day.slice(0, 4)}`
+}
+
+// "T2" đến "T7", Chủ Nhật là "CN".
+export function formatWeekday(day) {
+  const index = fromDay(day).getUTCDay()
+  return index === 0 ? 'CN' : `T${index + 1}`
+}
+
+// "08:42" theo giờ Hà Nội.
+export function formatTime(date) {
+  const { hour, minute } = getHanoiParts(date)
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
+// CÁC HÀM VỀ THÁNG, dạng "2026-12".
+
+// "Tháng 12, 2026"
+export function formatMonth(month) {
+  const [year, number] = month.split('-')
+  return `Tháng ${Number(number)}, ${year}`
+}
+
+export function isMonth(text) {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(text)
+}
+
+// Tháng liền sau: "2026-12" thành "2027-01".
+export function nextMonth(month) {
+  const [year, number] = month.split('-').map(Number)
+  return number === 12 ? `${String(year + 1).padStart(4, '0')}-01` : `${month.slice(0, 4)}-${String(number + 1).padStart(2, '0')}`
+}
+
+// Danh sách tháng từ ngày cũ nhất đến hôm nay, mới nhất đứng trước.
+export function listMonths(oldestDay, today) {
+  const months = []
+  const last = today.slice(0, 7)
+  for (let month = oldestDay.slice(0, 7); month <= last; month = nextMonth(month)) months.unshift(month)
+  return months
+}
+
 // TÍNH NĂNG THỬ, xóa ở giai đoạn 5.
 // Địa chỉ có ?gio=18:29 thì trả về số mili giây cần cộng vào giờ thật để thành 18:29.
 // Không có tham số hoặc giá trị sai thì trả về 0.

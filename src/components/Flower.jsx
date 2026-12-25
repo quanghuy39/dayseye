@@ -1,4 +1,5 @@
-// Vẽ một bông hoa có thân, đặt bên trong thẻ <svg>. Gốc cây nằm ở điểm (0, 0).
+// Các hình vẽ hoa. Flower, Bud, Leaf là cây có thân, đặt bên trong thẻ <svg>, gốc cây ở điểm (0, 0).
+// FlowerIcon là hình chỉ có bông hoa, dùng như một icon.
 
 // Mỗi loài: số cánh và hình một cánh hướng lên trên. Các cánh khác là cánh này xoay đi.
 const FLOWERS = {
@@ -18,32 +19,102 @@ const MOUTHS = {
   lo: 'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5',
 }
 
-export default function Flower({ flower, color, face, stem }) {
+function Petals({ flower }) {
   const { count, petal, center } = FLOWERS[flower]
+  return (
+    <>
+      {Array.from({ length: count }, (_, index) => (
+        <g key={index} transform={`rotate(${(360 / count) * index})`}>
+          {petal}
+        </g>
+      ))}
+      {center}
+    </>
+  )
+}
 
+// Khuôn mặt, tâm ở điểm (0, 0).
+export function Face({ face, color = '#23211d' }) {
+  return (
+    <>
+      <g fill={color}>
+        <circle cx="-3.5" cy="-1.5" r="1.3" />
+        <circle cx="3.5" cy="-1.5" r="1.3" />
+      </g>
+      <path d={MOUTHS[face]} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  )
+}
+
+function Stem({ color, path = 'M0 2C-3 -22 3 -37 0 -54' }) {
+  return (
+    <>
+      <path d={path} fill="none" stroke={color} strokeWidth="4" strokeLinecap="round" />
+      <path
+        d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z"
+        fill={color}
+      />
+    </>
+  )
+}
+
+export default function Flower({ flower, color, face, stem }) {
+  return (
+    <>
+      <Stem color={stem} />
+      <g transform="translate(0 -62)">
+        <g fill={color}>
+          <Petals flower={flower} />
+        </g>
+        <circle r="11.5" fill="#fff6dd" />
+        <Face face={face} />
+      </g>
+    </>
+  )
+}
+
+// Nụ hoa của ngày viết bù.
+export function Bud({ color, stem }) {
+  return (
+    <>
+      <Stem color={stem} path="M0 2C-3 -18 3 -31 0 -44" />
+      <path d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z" fill={color} />
+      <path d="M-12 -50C-8 -38 8 -38 12 -50C8 -46 -8 -46 -12 -50z" fill={stem} />
+    </>
+  )
+}
+
+// Cây lá xanh của ngày không có cảm xúc.
+export function Leaf({ stem }) {
   return (
     <>
       <path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke={stem} strokeWidth="4" strokeLinecap="round" />
       <path
-        d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z"
-        fill={stem}
+        d="M0 -20C-17 -20 -22 -31 -23 -38C-11 -37 -2 -31 0 -20zM0 -20C17 -20 22 -31 23 -38C11 -37 2 -31 0 -20z
+           M0 -38C-15 -38 -20 -49 -21 -56C-9 -55 -2 -49 0 -38zM0 -38C15 -38 20 -49 21 -56C9 -55 2 -49 0 -38z
+           M0 -57C-11 -57 -16 -68 -17 -75C-5 -74 -2 -68 0 -57zM0 -57C11 -57 16 -68 17 -75C5 -74 2 -68 0 -57z"
+        fill="#c9db6a"
       />
-      <g transform="translate(0 -62)">
-        <g fill={color}>
-          {Array.from({ length: count }, (_, index) => (
-            <g key={index} transform={`rotate(${(360 / count) * index})`}>
-              {petal}
-            </g>
-          ))}
-          {center}
-        </g>
-        <circle r="11.5" fill="#fff6dd" />
-        <g fill="#23211d">
-          <circle cx="-3.5" cy="-1.5" r="1.3" />
-          <circle cx="3.5" cy="-1.5" r="1.3" />
-        </g>
-        <path d={MOUTHS[face]} fill="none" stroke="#23211d" strokeWidth="1.6" strokeLinecap="round" />
-      </g>
     </>
+  )
+}
+
+// Bông hoa không có thân. Không truyền face thì ở giữa là khoảng trống, dùng khi chọn loài hoa.
+// Bóng mờ quanh hoa để hoa màu kem vẫn thấy rõ trên nền sáng.
+export function FlowerIcon({ flower, color, face, size = 40 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="-30 -30 60 60"
+      aria-hidden="true"
+      className="shrink-0 drop-shadow-[0_0_0.6px_rgb(0_0_0/0.45)]"
+    >
+      <g fill={color}>
+        <Petals flower={flower} />
+      </g>
+      <circle r={face ? 11.5 : 9} fill={face ? '#fff6dd' : 'var(--field)'} />
+      {face && <Face face={face} />}
+    </svg>
   )
 }

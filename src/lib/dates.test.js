@@ -1,7 +1,10 @@
 // Kiểm tra dates.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { formatLongDate, getGreeting, getHanoiParts, getScene, getTestOffset } from './dates.js'
+import {
+  formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getGreeting,
+  getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listMonths, nextMonth, toDay,
+} from './dates.js'
 
 // Tạo thời điểm từ giờ Hà Nội. "+07:00" là múi giờ Hà Nội, nên không phụ thuộc giờ của máy.
 function hanoi(time, day = '2026-12-25') {
@@ -52,4 +55,46 @@ test('?gio= đổi được giờ, giá trị sai thì bỏ qua', () => {
   for (const search of ['', '?gio=', '?gio=25:00', '?gio=18:60', '?gio=abc', '?gio=18']) {
     assert.equal(getTestOffset(search, now), 0)
   }
+})
+
+test('toDay lấy ngày theo Hà Nội, dù ở nơi khác vẫn là hôm trước', () => {
+  assert.equal(toDay(hanoi('23:59')), '2026-12-25')
+  assert.equal(toDay(hanoi('00:01', '2026-12-26')), '2026-12-26')
+  assert.equal(toDay(new Date('2026-12-25T17:00:00Z')), '2026-12-26')
+  assert.equal(toDay(fromDay('2026-01-05')), '2026-01-05')
+  assert.equal(toDay(fromDay('1950-01-05')), '1950-01-05')
+})
+
+test('không chọn được ngày mai và ngày sai', () => {
+  assert.equal(isAllowedDay('2026-12-25', '2026-12-25'), true)
+  assert.equal(isAllowedDay('2020-01-01', '2026-12-25'), true)
+  for (const day of ['2026-12-26', '2027-01-01', '0002-12-25', '', '25/12/2026']) {
+    assert.equal(isAllowedDay(day, '2026-12-25'), false)
+  }
+})
+
+test('đúng ngày và viết bù, tính theo giờ Hà Nội', () => {
+  assert.equal(isOnTime('2026-12-25T16:59:00Z', '2026-12-25'), true) // 23:59 ở Hà Nội
+  assert.equal(isOnTime('2026-12-25T17:01:00Z', '2026-12-25'), false) // 00:01 hôm sau
+  assert.equal(isOnTime('2026-12-25T17:01:00Z', '2026-12-26'), true)
+})
+
+test('chữ hiển thị của ngày, thứ và giờ', () => {
+  assert.equal(formatShortDay('2026-12-05'), '5/12')
+  assert.equal(formatDayLabel('2026-12-25', '2026-12-25'), 'Hôm nay, 25/12')
+  assert.equal(formatDayLabel('2026-12-24', '2026-12-25'), '24/12')
+  assert.equal(formatDayLabel('2025-12-24', '2026-12-25'), '24/12/2025')
+  assert.equal(formatWeekday('2026-12-24'), 'T5')
+  assert.equal(formatWeekday('2026-12-27'), 'CN')
+  assert.equal(formatTime(hanoi('08:02')), '08:02')
+})
+
+test('tháng: tên, tháng sau, danh sách từ cũ nhất đến nay', () => {
+  assert.equal(formatMonth('2026-02'), 'Tháng 2, 2026')
+  assert.equal(nextMonth('2026-12'), '2027-01')
+  assert.equal(nextMonth('2026-08'), '2026-09')
+  assert.deepEqual(listMonths('2025-11-30', '2026-02-01'), ['2026-02', '2026-01', '2025-12', '2025-11'])
+  assert.deepEqual(listMonths('2026-12-25', '2026-12-25'), ['2026-12'])
+  assert.equal(isMonth('2026-12'), true)
+  assert.equal(isMonth('2026-13'), false)
 })

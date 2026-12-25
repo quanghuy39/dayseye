@@ -13,7 +13,21 @@
   --line: #dad7cd;
   --error: #a5301f; /* chữ báo lỗi */
   --stem: #1f3d10; /* thân và lá hoa */
+  --date: #8a4a12; /* dòng ngày ở trang đọc bài */
+  --flower-option: #74443a; /* hình loài hoa ở trang Cảm xúc */
+  --mood-selected: #ffe09a; /* cảm xúc đang chọn ở trang viết */
+  /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
+  --text-mac-dinh: #23211d;
+  --text-do: #9a3b26;
+  --text-cam: #925400;
+  --text-xanh-la: #58690f;
+  --text-xanh-duong: #2a5ca0;
+  --text-tim: #6a45b5;
   color-scheme: light;
+
+  /* Phần màn hình còn nhìn thấy khi bàn phím ảo mở, do src/lib/useViewport.js cập nhật */
+  --view-top: 0px;
+  --view-height: 100dvh;
 
   /* Khoảng trống cạnh trái cho phần tai thỏ khi xoay ngang điện thoại */
   --safe-left: env(safe-area-inset-left, 0px);
@@ -31,6 +45,15 @@
   --line: #4b5e7a;
   --error: #f0957f;
   --stem: #7fa27b;
+  --date: #fdbb2e;
+  --flower-option: #f3b8c6;
+  --mood-selected: #3a4d68;
+  --text-mac-dinh: #f8f2e2;
+  --text-do: #f0957f;
+  --text-cam: #fdbb2e;
+  --text-xanh-la: #c9db6a;
+  --text-xanh-duong: #9cc3f5;
+  --text-tim: #c6b5f5;
   color-scheme: dark;
 }
 
@@ -101,11 +124,17 @@
   --color-selected: var(--selected);
   --color-line: var(--line);
   --color-error: var(--error);
+  --color-date: var(--date);
+  --color-mood-selected: var(--mood-selected);
 
   /* Các màu giống nhau ở cả bộ sáng và bộ tối */
   --color-brand: #fdbb2e;
   --color-on-brand: #23211d;
   --color-avatar: #e3daff;
+  --color-highlight: #ffd069; /* thẻ nổi bật */
+  --color-danger: #a5301f; /* nút xóa */
+  --color-seal: #74443a;
+  --color-garden: #6e8430; /* nền đất có cây */
 }
 
 /* 5. Cài đặt chung */
@@ -144,6 +173,46 @@
   to {
     transform: rotate(2.5deg);
   }
+}
+
+/* 8. Nội dung bài viết, dùng chung cho ô soạn thảo và trang đọc */
+.entry-content {
+  overflow-wrap: anywhere;
+}
+.entry-content p + p,
+.entry-content p + ul,
+.entry-content ul + p {
+  margin-top: 14px;
+}
+.entry-content ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.entry-content strong {
+  font-weight: 700;
+}
+.entry-content [data-color='do'] {
+  color: var(--text-do);
+}
+.entry-content [data-color='cam'] {
+  color: var(--text-cam);
+}
+.entry-content [data-color='xanh-la'] {
+  color: var(--text-xanh-la);
+}
+.entry-content [data-color='xanh-duong'] {
+  color: var(--text-xanh-duong);
+}
+.entry-content [data-color='tim'] {
+  color: var(--text-tim);
+}
+/* Dòng gợi ý khi ô soạn thảo còn trống */
+.entry-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--ink-soft);
+  pointer-events: none;
 }
 
 /* Tắt mọi chuyển động khi thiết bị bật "Giảm chuyển động" */
