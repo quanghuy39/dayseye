@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: 3 đã xong. Phần An toàn dữ liệu (Đã xóa gần đây, bản cũ của bài, sao lưu) đã xong phần code
-- Việc tiếp theo: người dùng cài Apps Script theo `docs/huong-dan-sao-luu.md`. Sau đó là giai đoạn 4 (câu hỏi mỗi ngày, thư tương lai)
-- Đang chờ người dùng: cài Apps Script; thử trên iPad và điện thoại thật: viết lúc bàn phím ảo mở, chọn ảnh đại diện từ thư viện ảnh, mở danh sách chọn, rồi giao giai đoạn 4
+- Giai đoạn hiện tại: 4 đã xong và đã lên web thật
+- Việc tiếp theo: giai đoạn 5, khi người dùng giao
+- Đang chờ người dùng: dán lại `Code.gs` vào Apps Script (`docs/huong-dan-sao-luu.md`, mục 1, phần "Dán lại khi Code.gs có bản mới"); thử giai đoạn 3 và 4 trên iPad và điện thoại thật
 
 ## Các giai đoạn
 
@@ -15,7 +15,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Xong, chờ thử trên thiết bị thật | 25/12/2026 |
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
+| 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Chưa làm | |
 
 ## Đường dẫn
@@ -63,6 +63,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Bỏ nháp hoặc xóa bài khi máy còn chữ chưa lưu thì đưa chữ đó lên Supabase trước, mất mạng thì báo lỗi và giữ nguyên | Để khôi phục có đủ chữ |
 | 25/12/2026 | Hai bài của một người không được trùng `draftKey`, chặn ở database | Chắc chắn không có dòng trùng, kể cả khi mở hai tab |
 | 25/12/2026 | Khôi phục chỉ ghi vào tài khoản còn mới tinh, một lần ghi hết hoặc không ghi gì | Không đè lên bài đang có |
+| 25/12/2026 | Câu trả lời, thư và phản hồi có nháp trong bảng `drafts`, bộ tự lưu riêng ở `draftSaver.js`. Sửa câu trả lời là ghi đè, không có bản cũ | Người dùng chọn, thiết kế phiên bản 7 |
+| 25/12/2026 | Mỗi cửa sổ cất bản tạm dưới một tên riêng (`nhap-chu:...`) | Hai cửa sổ không xóa nhầm chữ của nhau |
+| 25/12/2026 | Database chặn tạo lại nháp thư có id của thư đã niêm phong | Cửa sổ khác còn mở không để lại một nháp chép y lá thư kín |
+| 25/12/2026 | Mở thư: lấy nội dung trước, rồi mới ghi giờ mở. Hết cảnh thì bấm "Đọc thư" | Không có lúc thư đã mở mà không hiện được chữ |
+| 25/12/2026 | Nháp quá hạn có thêm nút "Bỏ nháp" ngoài "Chép" và "Chuyển thành bài nhật ký" | Không có nút này thì nháp nằm mãi trên trang |
+| 25/12/2026 | Thẻ thư đang niêm phong trên điện thoại là một hàng, từ 768px là hình phong bì. Tiêu đề trên 70 ký tự thì chữ nhỏ hơn ở trang mở thư | Theo ảnh mẫu, và đủ chỗ cho tiêu đề 200 ký tự |
 
 ## Kiểm tra phân quyền
 
@@ -70,12 +76,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Chạy lại sau mỗi lần thêm migration.
 - Đừng ngắt giữa chừng: tài khoản A sẽ còn mang tên và ảnh giả, lần sau báo lỗi "Chặn kiểu ảnh khi chưa có ảnh". Khi đó đổi lại tên và ảnh của A rồi chạy lại.
 - Nếu tự trả lời câu hỏi bằng tài khoản A thì phải xóa câu trả lời của 4 ngày gần nhất trước khi chạy.
-- `supabase db advisors` còn 12 cảnh báo về hàm và 2 ghi chú về bảng, đều là cố ý: `signup_open` và `backup_rows` cho người chưa đăng nhập gọi (`backup_rows` phải có mã bí mật), 10 hàm cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư, chủ bài), và `app_settings`, `backup_access` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
+- `supabase db advisors` còn 15 cảnh báo về hàm và 2 ghi chú về bảng, đều là cố ý: `signup_open` và `backup_rows` cho người chưa đăng nhập gọi (`backup_rows` phải có mã bí mật), các hàm còn lại cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư, chủ bài), và `app_settings`, `backup_access` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
 
 ## Vấn đề còn mở
 
-- Apps Script chưa chạy thật trên Google, mới chạy thử trên máy với Google giả lập. Cần người dùng cài và xem file đầu tiên trong Drive.
-- Giai đoạn 4, 5: khu vườn, lịch, chuỗi ngày, thông báo, tải về máy đều phải bỏ qua bài có `deleted_at`.
+- Apps Script người dùng đã cài và chạy thử thành công, nhưng đang là bản `Code.gs` cũ. Cho tới khi dán bản mới, sao lưu hằng đêm vẫn chạy nhưng thiếu bảng `drafts` (chỉ thiếu nháp).
+- Chỗ còn có thể mất chữ ở câu trả lời, thư, phản hồi: trình duyệt chặn lưu trên máy và mất mạng mà vẫn chuyển trang; người dùng tự chọn bỏ một bản, bỏ nháp, hoặc vẫn đăng xuất; xóa bớt chữ rồi dừng quá 2 giây thì bản ngắn ghi đè nháp, vì nháp không có bản cũ; sửa câu trả lời, phản hồi là ghi đè.
+- Giai đoạn 5: khu vườn, lịch, chuỗi ngày, thông báo, tải về máy đều phải bỏ qua bài và thư có `deleted_at`. Ô chọn ngày mở thư đang dùng lịch của trình duyệt, xem lại ở giai đoạn này.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
 - Lần chạy `test:db` đầu tiên sau khi đẩy migration bị ngắt giữa chừng, chưa rõ lý do (lúc đó chạy cùng nhiều lệnh khác). Chạy lại riêng thì đạt hết.
 
@@ -86,7 +93,6 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Hộp nháp so giờ của máy (bản tạm) với giờ của Supabase (nháp đã lưu). Đồng hồ máy sai nhiều phút thì có thể hỏi nhầm nháp không phải mới nhất, nhưng không mất nháp nào.
 - Cảm xúc đã ẩn chưa có chỗ bật lại, vì thiết kế không nêu.
 - Đổi mật khẩu thì Supabase đăng xuất các thiết bị khác. Trang Tài khoản có ghi rõ.
-- Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
 - Chưa thử trên iPad và điện thoại thật. Bàn phím ảo ở trang viết mới chỉ kiểm tra bằng cách giả lập.
 - Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
 
@@ -100,6 +106,14 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 4
+
+- Đã làm: bảng `drafts`, `seal_letter` thay `create_letter`, xóa và khôi phục thư, sao lưu nháp; trang câu hỏi, 3 trang thư, trang `/da-xoa` hai phần, số thư đến hạn, câu hỏi ở trang chủ, menu 5 mục.
+- File chính: 3 migration `20261225200000` đến `200200`; `src/lib/draftSaver.js`, `useDraftSaver.js`, `letters.js`, `questions.js`, `expiredDrafts.js`; `src/pages/QuestionPage.jsx`, `LettersPage.jsx`, `WriteLetterPage.jsx`, `LetterPage.jsx`, `TrashPage.jsx`; `src/components/TextForm.jsx`, `LetterForm.jsx`, `SealedLetter.jsx`.
+- Database thật: sao lưu trước và sau, số dòng mọi bảng khớp, `test:db` đạt hết.
+- Đã kiểm tra: 66 test, build. Trên Docker bằng trình duyệt: đóng tab, tải lại, mất mạng, đăng xuất, hai cửa sổ với cả 3 loại nháp; niêm phong mà mất trả lời; qua 00:00 (giả lập giờ); múi giờ Mỹ; 6 câu hỏi dài nhất ở trang chủ; 5 cỡ, hai nền; viết, xóa, khôi phục nhật ký. Khôi phục sao lưu kiểu mới, kiểu cũ và kiểu do `Code.gs` cũ tạo. Trên link thật bằng tài khoản A, đã dọn sạch.
+- Còn lại: chưa thử trên iPad, điện thoại thật và Safari. Bàn phím ảo mới giả lập.
 
 ### 25/12/2026: Sửa hoa bị cắt ở trang đăng nhập và đăng ký
 

@@ -42,6 +42,16 @@ Chuẩn bị: đăng nhập tài khoản Google riêng trên trình duyệt. Nê
 
 Chạy lại `setup` lúc nào cũng được, không tạo thêm lịch trùng.
 
+**Dán lại khi `Code.gs` có bản mới**
+
+Làm khi `process.md` hoặc Claude Code nói `Code.gs` đã đổi. Không cần điền lại Script Properties.
+
+1. Đăng nhập tài khoản Google riêng, mở https://script.google.com, bấm dự án `dayseye-backup`.
+2. Trong VS Code, mở `scripts/backup/Code.gs`, chọn hết (Ctrl+A) và copy (Ctrl+C).
+3. Quay lại Apps Script, mục **Editor**, bấm vào khung code, chọn hết (Ctrl+A), dán đè (Ctrl+V), rồi Ctrl+S để lưu.
+4. Ở chỗ chọn hàm, chọn **setup**, bấm **Run**. Chờ khung **Execution log** hiện "Đã cài xong". Google có thể hỏi quyền lại, làm như bước 9 đến 11 ở trên.
+5. Mở thư mục `dayseye-backup` trong Google Drive, xem có file mới của hôm nay.
+
 ## 2. Kiểm tra
 
 Ngay sau khi cài:

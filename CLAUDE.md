@@ -40,7 +40,7 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 - Đầu mỗi file có một dòng comment nói file này làm gì. Chỗ khó hiểu thì comment giải thích vì sao.
 - Mọi phép tính ngày giờ nằm trong `src/lib/dates.js`, dùng múi giờ `Asia/Ho_Chi_Minh`.
 - Màu và cỡ chữ lấy từ mục 4 của bản thiết kế, khai báo một chỗ.
-- Kiểm tra giao diện ở 4 cỡ: 1440x900, 1180x820, 820x1180, 390x844.
+- Kiểm tra giao diện ở 5 cỡ: 1440x900, 1180x820, 820x1180, 390x844, 1920x1080.
 
 ## Bảo mật
 
@@ -49,7 +49,7 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 - `.env.local` nằm trong `.gitignore`. Kiểm tra lại trước mỗi lần push.
 - Thay đổi database bằng file mới trong `supabase/migrations`. Không sửa file đã chạy.
 - Trước khi đẩy migration hoặc xóa, sửa dữ liệu hàng loạt, chạy `npm run backup`.
-- Mọi câu lệnh hiện bài, đếm bài từ `entries` phải có điều kiện `deleted_at` trống.
+- Mọi câu lệnh hiện hoặc đếm bài từ `entries`, thư từ `letters` phải có điều kiện `deleted_at` trống. Chỉ trang "Đã xóa gần đây" và trang báo "đang ở Đã xóa gần đây" được đọc dòng đã xóa.
 - `BACKUP_TOKEN` và file trong `backups/` đọc được nhật ký của mọi người: không in ra, không commit, không mở xem nội dung.
 
 ## Kết thúc một giai đoạn
