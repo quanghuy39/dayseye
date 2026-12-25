@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ, tự đổi theo giờ Hà Nội</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap&subset=vietnamese">
+<style>body{margin:0}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</helmet>
+<div style="position: relative; width: 1180px; height: 820px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; line-height: 1.5; color: #23211D"><sc-if value="{{sang}}" hint-placeholder-val="{{ true }}"><dc-import name="Main" hint-size="1180px,820px"></dc-import></sc-if><sc-if value="{{trua}}" hint-placeholder-val="{{ false }}"><dc-import name="Noon" hint-size="1180px,820px"></dc-import></sc-if><sc-if value="{{chieu}}" hint-placeholder-val="{{ false }}"><dc-import name="Dusk" hint-size="1180px,820px"></dc-import></sc-if><sc-if value="{{toi}}" hint-placeholder-val="{{ false }}"><dc-import name="Night" hint-size="1180px,820px"></dc-import></sc-if><div style="position: absolute; right: 90px; top: 32px; height: 44px; padding: 0 16px; border-radius: 22px; background: #FFFDF6; color: #23211D; font-size: 14px; font-weight: 600; display: flex; align-items: center"><span>Hà Nội, {{gio}}</span></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+componentDidMount() { this.timer = setInterval(() => this.forceUpdate(), 30000); }
+componentWillUnmount() { clearInterval(this.timer); }
+renderVals() {
+const gio = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const m = Number(gio.slice(0, 2)) * 60 + Number(gio.slice(3, 5));
+return { gio, sang: m >= 300 && m < 660, trua: m >= 660 && m < 960, chieu: m >= 960 && m < 1110, toi: m >= 1110 || m < 300 };
+}
+}
+</script>
+</body>
+</html>

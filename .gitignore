@@ -1,0 +1,11 @@
+# Thư viện và bản build, tạo lại được bằng lệnh
+node_modules
+dist
+
+# Khóa và cấu hình riêng, không đưa lên GitHub
+.env
+.env.*
+.vercel
+.claude/settings.local.json
+
+*.log

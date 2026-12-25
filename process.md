@@ -1,0 +1,69 @@
+# Tiến độ web nhật ký
+
+Claude Code cập nhật file này sau mỗi phần việc. Người dùng không cần sửa. Không ghi mật khẩu hay khóa bí mật ở đây.
+
+## Đang ở đâu
+
+- Giai đoạn hiện tại: 1. Phần A (khung web chạy trên máy) đã xong, phần B (đưa lên GitHub và Vercel) chưa làm
+- Việc tiếp theo: phần B. Máy chưa có GitHub CLI (`gh`) và Vercel CLI
+- Đang chờ người dùng: xem thử web trên máy, rồi giao phần B
+
+## Các giai đoạn
+
+| # | Việc | Trạng thái | Ngày xong |
+|---|---|---|---|
+| 1 | Khung web, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Phần A xong, phần B chưa làm | |
+| 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Chưa làm | |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, cảm xúc, tìm và lọc | Chưa làm | |
+| 4 | Câu hỏi mỗi ngày | Chưa làm | |
+| 5 | Thư tương lai, cảnh bóc dấu niêm phong | Chưa làm | |
+| 6 | Khu vườn ở trang chủ và lịch viết, thông báo | Chưa làm | |
+| 7 | Cài đặt, sao lưu, kiểm tra trên các thiết bị | Chưa làm | |
+
+## Đường dẫn
+
+- Web: chưa có
+- GitHub: chưa có
+- Supabase (mã dự án): chưa có
+
+## Quyết định đã chốt
+
+| Ngày | Quyết định | Lý do |
+|---|---|---|
+| 25/12/2026 | Phong cách Khu vườn, cảnh nền theo giờ Hà Nội | Người dùng duyệt |
+| 25/12/2026 | Không có tải ảnh, không có nút đổi câu hỏi | Người dùng chọn |
+| 25/12/2026 | Màu đổi bằng thuộc tính `data-scene` trên thẻ `<html>`, mọi màu nằm trong `src/index.css` | Đổi cảnh không tạo lại trang, không mất chữ đang gõ |
+| 25/12/2026 | Chưa có tài khoản nên dùng chữ "Cài đặt" với icon người thay cho tên | Người dùng yêu cầu |
+
+## Vấn đề còn mở
+
+- Giai đoạn 7: xóa tính năng thử `?gio=18:29`, gồm hàm `getTestOffset` trong `src/lib/dates.js`, test của nó và `testOffset` trong `src/App.jsx`.
+- Trên điện thoại chưa có nút mở `/cau-hoi`. Thiết kế mở trang này từ câu hỏi ở trang chủ, làm ở giai đoạn 4.
+- `vercel.json` chỉ thử được sau khi đưa lên Vercel (phần B): tải lại một trang con, không được lỗi 404.
+
+## Nhật ký thực hiện
+
+Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 25/12/2026: Giai đoạn 1, phần A
+
+- Đã làm: khung React + Vite + Tailwind, sidebar, menu dưới, cảnh nền 4 khung giờ, 8 trang và trang "Không tìm thấy". Giải nén 24 file mẫu vào `docs/mau-giao-dien/` rồi xóa file zip.
+- File chính: `src/App.jsx`, `src/index.css`, `src/lib/dates.js`, `src/components/GardenScene.jsx`, `Sidebar.jsx`, `BottomNav.jsx`, `src/pages/`.
+- Đã kiểm tra: 15 test ngày giờ, chạy ở 4 múi giờ máy; build không lỗi; ảnh chụp ở 4 cỡ chính và 7 cỡ phụ; tự chuyển sang cảnh tối lúc 18:30; bấm mọi mục menu; tải lại trang con.
+- Còn lại: phần B. Chưa thử trên iPad và điện thoại thật.
+
+## Mẫu báo cáo giai đoạn
+
+```
+BÁO CÁO GIAI ĐOẠN [số]: [tên]
+Trạng thái: xong / còn dở
+Đã làm: ...
+File chính và vai trò: ...
+Đã kiểm tra và kết quả: ...
+Chưa kiểm tra được: ...
+Quyết định mới, khác thiết kế: ...
+Lỗi hoặc việc còn mở: ...
+Link web, link GitHub: ...
+Người dùng cần kiểm tra bằng tay: ...
+Giai đoạn tiếp theo cần chuẩn bị: ...
+```

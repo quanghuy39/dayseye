@@ -1,0 +1,295 @@
+# Thiết kế web nhật ký
+
+Phiên bản 2, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá.
+
+Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
+Bộ câu hỏi: file `cau-hoi-365.csv`
+
+## 1. Tổng quan
+
+- Web viết nhật ký cá nhân, dưới 5 người dùng, phi thương mại, chi phí 0 đồng.
+- Mở bằng trình duyệt (Chrome, Safari). Ưu tiên iPad, dùng tốt trên laptop và điện thoại.
+- Giao diện tiếng Việt. Mọi phép tính ngày và cảnh nền dùng giờ Hà Nội (múi giờ `Asia/Ho_Chi_Minh`), không dùng giờ của thiết bị.
+- Chủ dự án chưa từng làm web, đọc hiểu code ở mức cơ bản. Code phải đơn giản, dễ đọc.
+
+Không làm trong phiên bản này: tải ảnh, thông báo qua email, chia sẻ bài viết, đăng nhập bằng Google, trang quản trị, nút đổi câu hỏi khác.
+
+## 2. Chức năng và quy tắc
+
+### 2.1 Tài khoản
+
+- Ai có link đều đăng ký được, bằng email và mật khẩu (ít nhất 8 ký tự). Không cần xác nhận email.
+- Có giới hạn số tài khoản, lưu trong bảng `app_settings`, mặc định 10. Đủ số thì trang đăng ký báo "Web đã đủ người dùng".
+- Mỗi người chỉ đọc, sửa, xóa được dữ liệu của mình.
+- Quên mật khẩu: người dùng liên hệ chủ dự án để đặt lại (lý do ở mục 7).
+
+### 2.2 Nhật ký
+
+- Một ngày viết được nhiều bài. Mỗi bài có: tiêu đề, nội dung, ngày, loại, cảm xúc.
+- Định dạng chữ: đậm, nghiêng, danh sách, 6 màu chữ. Không có ảnh.
+- Loại nhật ký: mặc định chỉ có "Cá nhân", không xóa được. Người dùng tự thêm, sửa, xóa loại khác. Xóa một loại thì các bài của nó chuyển về "Cá nhân".
+- Cảm xúc không bắt buộc, chọn từ danh sách riêng của mỗi người (mục 2.8).
+- Tự lưu nháp 2 giây sau khi ngừng gõ. Khi mất mạng, giữ tạm trên trình duyệt và lưu lại khi có mạng.
+- Bấm "Hoàn thành" thì bài mới được tính là đã viết. Bài nháp không làm hoa nở.
+- Được chọn ngày cũ để viết bù, không giới hạn số ngày. Không được chọn ngày tương lai.
+- Tìm theo tiêu đề và nội dung. Lọc theo loại, tháng, cảm xúc.
+- Xóa phải hỏi lại, và xóa là mất hẳn.
+
+### 2.3 Câu hỏi mỗi ngày
+
+- Mọi người dùng chung một câu mỗi ngày, lấy từ 365 câu có sẵn. Không đổi sang câu khác được.
+- Mỗi câu gồm câu hỏi chính (`cau_hoi`) và phần gợi mở (`goi_mo`), luôn hiện cả hai. Có 3 mức: Nhẹ, Vừa, Sâu, đã xếp sẵn theo nhịp 7 ngày.
+- Thứ tự câu của ngày D: `((D - ngày bắt đầu) mod 365) + 1`. Ngày bắt đầu lưu trong `app_settings`. Hết 365 câu thì quay lại từ đầu.
+- Trả lời bù trong 3 ngày: câu của ngày D nhận câu trả lời mới đến hết ngày D+3. Quá hạn thì chỉ xem được câu hỏi.
+- Câu đã trả lời thì sửa được bất cứ lúc nào.
+- Mỗi người có một câu trả lời cho mỗi ngày. Đây là chữ thường, không định dạng.
+
+### 2.4 Thư tương lai
+
+- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai. Chọn nhanh: 1 tháng, 6 tháng, 1 năm.
+- Sau khi niêm phong: không xem nội dung, không sửa, không đổi ngày mở. Chỉ được xóa.
+- Trước ngày mở chỉ hiện tiêu đề, ngày viết, ngày mở và số ngày còn lại.
+- Đến 00:00 ngày mở, web hiện thông báo và cho mở thư.
+- Khi đã mở, người dùng viết một phản hồi, lưu cùng thư và sửa lại được.
+- Viết thư không được tính tick trên lịch.
+
+### 2.5 Khu vườn và lịch viết
+
+Mỗi ngày trong tháng là một ô đất. Trạng thái của ngày quyết định ô đó mọc gì:
+
+| Trạng thái của ngày | Hiển thị |
+|---|---|
+| Có bài nhật ký hoàn thành đúng ngày, có chọn cảm xúc | Hoa nở, theo loài hoa, màu và khuôn mặt của cảm xúc |
+| Có bài nhật ký hoàn thành sau ngày đó (viết bù), có chọn cảm xúc | Nụ hoa, theo màu của cảm xúc |
+| Chỉ trả lời câu hỏi, hoặc có bài nhưng không chọn cảm xúc | Cây lá xanh |
+| Ngày đã qua, không viết gì | Đất trống |
+| Hôm nay, chưa viết | Mầm cây, bấm vào để viết |
+| Ngày chưa tới | Ô trống viền đứt |
+
+Quy tắc:
+
+- Ngày có nhiều bài: ưu tiên bài đúng ngày hơn bài viết bù, trong nhóm đó lấy cảm xúc của bài hoàn thành sau cùng có chọn cảm xúc.
+- Ngày được tính là **đã viết** khi có ít nhất một bài hoàn thành hoặc một câu trả lời. Có dấu tick trên lịch.
+- Ngày được tính là **đúng ngày** khi có bài hoặc câu trả lời hoàn thành trong chính ngày đó.
+- Chuỗi liên tiếp chỉ đếm ngày đúng ngày. Ngày chỉ có viết bù không được cộng và làm ngắt chuỗi.
+- Hôm nay chưa viết thì chuỗi chưa bị ngắt, chỉ ngắt khi hết ngày.
+- Xóa bài thì tính lại trạng thái của ngày đó.
+- Trang chủ hiện khu vườn của tháng hiện tại, chia 3 hàng (điện thoại 4 hàng), số ngày liên tiếp nằm trong mặt trời hoặc mặt trăng.
+- Trang Lịch viết hiện lưới tháng, chuỗi hiện tại, chuỗi dài nhất, số ngày đã viết và cảm xúc trong tháng.
+- Phần cảm xúc trong tháng đếm theo ngày, mỗi ngày một cảm xúc theo quy tắc chọn ở trên. Ngày cây lá không được đếm.
+
+### 2.6 Thông báo trong web
+
+Tính trực tiếp khi mở web, không cần bảng riêng:
+
+1. Có thư đã đến ngày mở mà chưa mở.
+2. Có câu hỏi trong 3 ngày gần nhất chưa trả lời.
+3. Hôm nay chưa viết.
+
+Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1.
+
+### 2.7 Cảnh nền theo giờ Hà Nội
+
+| Khung giờ | Cảnh | Lời chào |
+|---|---|---|
+| 05:00–10:59 | Sáng: trời xanh, mặt trời vàng | Chào buổi sáng |
+| 11:00–15:59 | Trưa: trời vàng, mặt trời cam | 11:00–12:59 Chào buổi trưa, từ 13:00 Chào buổi chiều |
+| 16:00–18:29 | Hoàng hôn: trời cam đất | Chào buổi chiều |
+| 18:30–04:59 | Tối: trời xanh đậm, trăng và sao | Chào buổi tối |
+
+- Lấy giờ bằng `Intl.DateTimeFormat` với `timeZone: 'Asia/Ho_Chi_Minh'`. Người dùng ở nước khác vẫn thấy cảnh theo giờ Hà Nội.
+- Kiểm tra lại mỗi phút, tự đổi cảnh khi đang mở trang. Không đổi trang và không làm mất chữ đang gõ.
+- Khung tối áp dụng nền tối cho toàn bộ web. Ba khung còn lại chỉ đổi cảnh ở trang chủ, các trang khác giữ nền sáng.
+
+### 2.8 Cảm xúc của tôi
+
+- Mỗi tài khoản có danh sách cảm xúc riêng. Tài khoản mới có sẵn 5 cảm xúc ở mục 4, sửa và ẩn được.
+- Mỗi cảm xúc gồm tên, loài hoa (5 loài), màu (8 màu) và khuôn mặt (5 kiểu).
+- Sửa một cảm xúc thì hoa của các ngày cũ đổi theo.
+- "Xóa" chỉ ẩn khỏi danh sách chọn, các bài cũ giữ nguyên hoa. Phải còn ít nhất một cảm xúc.
+
+### 2.9 Sao lưu
+
+Nút "Tải về máy" xuất 2 file: `.html` để đọc và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở. Không gồm thư còn niêm phong.
+
+## 3. Các màn hình
+
+| Màn hình | Đường dẫn | Nội dung chính |
+|---|---|---|
+| Đăng nhập | `/dang-nhap` | Email, mật khẩu, link đăng ký |
+| Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
+| Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn |
+| Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
+| Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu |
+| Đọc bài | `/nhat-ky/:id` | Nội dung, nút sửa và xóa |
+| Câu hỏi mỗi ngày | `/cau-hoi` | 4 ngày gần nhất, ô trả lời, các câu đã trả lời |
+| Danh sách thư | `/thu` | Đến ngày mở, đang niêm phong, đã mở |
+| Viết thư | `/thu/viet` | Tiêu đề, nội dung, ngày mở |
+| Mở thư | `/thu/:id` | Lần đầu: chạm dấu niêm phong để bóc. Sau đó: thư và ô phản hồi |
+| Lịch viết | `/lich` | Khu vườn dạng lịch tháng, chuỗi ngày, cảm xúc |
+| Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước |
+| Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
+| Cài đặt | `/cai-dat` | Tên, loại nhật ký, cảm xúc, đổi mật khẩu, sao lưu, đăng xuất |
+
+Hộp thoại: thêm loại, xóa bài, xóa thư, xóa loại, ẩn cảm xúc, khôi phục nháp, xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá, xem câu trả lời cũ, mất mạng, đủ số tài khoản.
+
+## 4. Giao diện
+
+- Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px, câu hỏi ở trang chủ 32px.
+- Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
+- Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
+- Đồi, mặt trời, hoa đều vẽ bằng SVG trong code, không dùng file ảnh. Hoa ở hàng trước đung đưa nhẹ. Tắt chuyển động khi thiết bị bật "Giảm chuyển động".
+
+**Màu chung**
+
+| Vai trò | Sáng | Tối |
+|---|---|---|
+| Nền trang | `#F1F0EB` | `#1D2A40` |
+| Thẻ, sidebar, nền trang viết | `#FFFDF6` | `#26364D` (nền trang viết: `#1D2A40`) |
+| Ô nhập, thanh công cụ | `#F6F0DD` | `#26364D` |
+| Chữ chính / phụ | `#23211D` / `#6B675F` | `#F8F2E2` / `#B9C2CF` |
+| Mục đang chọn | `#F1EDDD` | `#3A4D68` |
+| Viền | `#DAD7CD` | `#4B5E7A` |
+| Nút chính (chữ `#23211D`) | `#FDBB2E` | `#FDBB2E` |
+| Thẻ nổi bật (chữ `#23211D`) | `#FFD069` | `#FFD069` |
+| Dấu niêm phong, số báo | `#74443A` | `#74443A` |
+| Nút xóa | `#A5301F` | `#A5301F` |
+
+**Cảnh trang chủ**
+
+| Cảnh | Trời | Mặt trời/trăng | Đồi, từ xa đến gần |
+|---|---|---|---|
+| Sáng | `#CBE4E6` | `#FDBB2E` | `#CFE09A` `#9FBE5A` `#5F8A35` `#3F6826` |
+| Trưa | `#FFD069` | `#F58A1F` | `#D2D480` `#A9B84A` `#6E8430` `#4C6122` |
+| Hoàng hôn | `#F6A868` | `#FFE3A3` | `#D98A5B` `#A9643F` `#6E4634` `#472F2A` |
+| Tối | `#1D2A40` | `#FBEFC9` | `#35506A` `#2A4256` `#1F3342` `#15242F` |
+
+**Cảm xúc mặc định**
+
+| Tên | Loài hoa (`flower`) | Màu | Khuôn mặt (`face`) |
+|---|---|---|---|
+| Vui | Hoa cúc, 8 cánh tròn (`cuc`) | `#FDBB2E` | cười (`cuoi`) |
+| Bình yên | Hoa mai, 5 cánh tròn (`mai`) | `#C6B5F5` | cười nhẹ (`nhe`) |
+| Bình thường | Cẩm tú cầu, viền 13 cánh nhỏ (`cam`) | `#F6EBCF` | bình thản (`thang`) |
+| Buồn | Hoa sen, 8 cánh nhọn (`sen`) | `#8FB6EA` | buồn (`buon`) |
+| Lo lắng | Hoa sao, 12 cánh nhọn mảnh (`sao`) | `#F0957F` | lo (`lo`) |
+
+Ba màu còn lại để chọn: `#C9DB6A` `#F3B8C6` `#7CC4B4`.
+
+**Màu khác**
+
+- Lịch viết: nền vườn `#4C6122`, ô có cây `#6E8430`, đất trống `#7A5140`, hôm nay `#FDBB2E`, cây lá `#C9DB6A`.
+- Loại nhật ký: `#F3D3CC` `#E3DAFF` `#DDE3B5` `#C9DDF5` `#FFE09A` `#E9E2D6`.
+- Chữ khi viết có 6 màu, lưu theo tên, hiển thị theo nền để luôn đọc được:
+
+| Tên lưu | Nền sáng | Nền tối |
+|---|---|---|
+| `mac-dinh` | `#23211D` | `#F8F2E2` |
+| `do` | `#9A3B26` | `#F0957F` |
+| `cam` | `#925400` | `#FDBB2E` |
+| `xanh-la` | `#58690F` | `#C9DB6A` |
+| `xanh-duong` | `#2A5CA0` | `#9CC3F5` |
+| `tim` | `#6A45B5` | `#C6B5F5` |
+
+**Bố cục theo chiều rộng**
+
+- Từ 1024px (iPad ngang, laptop): sidebar trái và nội dung.
+- 768–1023px (iPad dọc): vẫn có sidebar, cột phụ xuống dưới nội dung chính.
+- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Cài đặt mở từ ảnh đại diện, Câu hỏi mở từ trang chủ, Cảm xúc mở từ Cài đặt.
+
+## 5. Công nghệ
+
+| Phần | Chọn | Lý do |
+|---|---|---|
+| Giao diện | React + Vite, JavaScript | Phổ biến, ít cấu hình |
+| Chuyển trang | React Router | Chuẩn thông dụng |
+| CSS | Tailwind CSS | Sửa giao diện ngay trong file |
+| Ô soạn thảo | TipTap | Có sẵn đậm, nghiêng, màu, danh sách |
+| Đăng nhập, dữ liệu | Supabase gói Free | Có sẵn đăng nhập và Postgres |
+| Đưa web lên mạng | Vercel gói Hobby | Link `*.vercel.app` miễn phí |
+| Lưu code | GitHub | Vercel tự cập nhật khi có code mới |
+
+Không viết server riêng: giao diện gọi thẳng Supabase, quyền truy cập do database kiểm soát.
+
+Cấu trúc thư mục:
+
+```
+src/
+  pages/        mỗi màn hình một file
+  components/   phần dùng chung: Sidebar, BottomNav, Dialog, Editor, Flower, GardenScene...
+  lib/          supabase.js, dates.js (giờ Hà Nội, chuỗi ngày), garden.js (trạng thái từng ngày)
+supabase/
+  migrations/   tạo bảng, phân quyền, nạp 365 câu hỏi
+docs/           bản thiết kế, bộ câu hỏi, ảnh mẫu giao diện
+CLAUDE.md       quy tắc cho Claude Code
+process.md      nhật ký tiến độ
+```
+
+## 6. Dữ liệu
+
+| Bảng | Cột chính |
+|---|---|
+| `app_settings` | `id` (=1), `max_users`, `question_start_date` |
+| `profiles` | `id` (= id tài khoản), `display_name` |
+| `categories` | `id`, `user_id`, `name`, `color`, `is_default` |
+| `moods` | `id`, `user_id`, `name`, `flower`, `color`, `face`, `position`, `is_hidden` |
+| `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at` |
+| `questions` | `position` (1–365), `topic`, `level`, `text`, `follow_up` (theo cột `so_thu_tu`, `chu_de`, `muc_do`, `cau_hoi`, `goi_mo` của file CSV) |
+| `answers` | `id`, `user_id`, `question_date`, `question_position`, `content`, `answered_at`; mỗi người một dòng cho mỗi `question_date` |
+| `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at` |
+| `letter_contents` | `letter_id`, `user_id`, `content` |
+
+Quy tắc bắt buộc ở database, không chỉ ở giao diện:
+
+1. Bật Row Level Security cho **mọi** bảng. Bảng của người dùng chỉ cho truy cập khi `user_id = auth.uid()` (`profiles` dùng `id = auth.uid()`). `questions` chỉ cho người đã đăng nhập đọc. `app_settings` chỉ cho đọc `question_start_date` qua hàm.
+2. Nội dung thư nằm ở bảng riêng `letter_contents`. Quyền đọc chỉ có khi `open_date <= ngày hôm nay (giờ Việt Nam)`. Nếu chỉ ẩn trên giao diện, người dùng vẫn xem được bằng công cụ của trình duyệt.
+3. Niêm phong thư bằng hàm `create_letter` để ghi hai bảng cùng lúc, có kiểm tra ngày mở từ ngày mai trở đi. Không cho sửa trực tiếp `letters` và `letter_contents`.
+4. Mở thư và lưu phản hồi bằng hàm `open_letter`, `save_reply`, có kiểm tra chủ thư và ngày mở.
+5. `published_at` và `answered_at` do database ghi ở lần hoàn thành đầu tiên. Sửa bài sau đó không đổi giá trị này. Nếu người dùng đổi `entry_date` của bài đã hoàn thành, trạng thái ngày tính theo ngày mới.
+6. Trigger khi thêm `answers`: chặn ngày tương lai và ngày cũ hơn 3 ngày.
+7. Trigger khi tạo tài khoản: chặn nếu đã đủ `max_users`; nếu không thì tạo `profiles`, loại "Cá nhân" và 5 cảm xúc mặc định. Trang đăng ký gọi hàm `signup_open()` trước để báo đúng lý do.
+8. Không cho xóa hẳn dòng trong `moods`, chỉ đổi `is_hidden`.
+9. Tính là đúng ngày khi `published_at` hoặc `answered_at`, đổi sang giờ Việt Nam, trùng với ngày của bài.
+
+Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời và thư chỉ lưu trên trình duyệt, xóa khi lưu xong hoặc khi đăng xuất.
+
+## 7. Giới hạn cần biết
+
+- **Tạm dừng:** Supabase Free tạm dừng dự án nếu gần như không có hoạt động trong 1 tuần. Vào trang quản lý Supabase bấm Resume để bật lại.
+- **Không có sao lưu tự động** ở gói Free. Mỗi người nên tải nhật ký về máy hằng tháng.
+- **Dung lượng 500 MB.** Ước lượng: 5 KB mỗi bài, 2 bài mỗi ngày thì mỗi người dùng khoảng 4 MB một năm. 10 người dùng được hơn 10 năm, nên dung lượng không phải là điểm nghẽn.
+- **Email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án, nên chưa làm được "quên mật khẩu" tự động. Muốn có thì cần nối thêm một dịch vụ gửi email.
+- **Quyền riêng tư:** chủ dự án có quyền quản lý database nên về kỹ thuật vẫn đọc được dữ liệu của mọi người, kể cả thư còn niêm phong. Cần nói rõ với người dùng.
+- **Khóa bí mật:** chỉ đưa khóa công khai của Supabase (publishable/anon key) vào giao diện. Không bao giờ đưa `service_role` hoặc secret key vào code hay GitHub.
+
+## 8. Các giai đoạn
+
+| # | Việc | Xong khi |
+|---|---|---|
+| 1 | Tạo dự án, khung giao diện, sidebar, menu dưới, cảnh nền theo giờ Hà Nội, đưa lên Vercel | Mở được link trên iPad và điện thoại, cảnh đổi đúng giờ |
+| 2 | Tạo bảng, phân quyền, nạp câu hỏi, đăng ký và đăng nhập | Hai tài khoản thử không đọc được dữ liệu của nhau |
+| 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, cảm xúc, tìm và lọc | Tắt trang giữa chừng vẫn còn nháp |
+| 4 | Câu hỏi mỗi ngày | Quá 3 ngày thì không trả lời bù được |
+| 5 | Thư tương lai, cảnh bóc dấu niêm phong | Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
+| 6 | Khu vườn ở trang chủ và lịch viết, thông báo | Hoa và chuỗi ngày đúng với các trường hợp ở mục 9 |
+| 7 | Cài đặt, sao lưu, kiểm tra trên các thiết bị | Đạt toàn bộ mục 9 |
+
+Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
+
+## 9. Danh sách kiểm tra
+
+- [ ] Tài khoản B không đọc, sửa, xóa được bài, câu trả lời, thư của tài khoản A.
+- [ ] Đủ số tài khoản thì không đăng ký thêm được.
+- [ ] Bài nháp không làm hoa nở.
+- [ ] Viết bù hôm qua: ngày đó mọc nụ, chuỗi không tăng.
+- [ ] Chỉ trả lời câu hỏi: ngày đó mọc cây lá, chuỗi có tăng. Viết thêm nhật ký và chọn cảm xúc: cây lá thành hoa.
+- [ ] Ẩn một cảm xúc: không chọn được nữa, hoa cũ vẫn còn.
+- [ ] Đổi múi giờ của máy: cảnh nền và ngày vẫn theo giờ Hà Nội.
+- [ ] Đang viết lúc 18:30: nền chuyển tối, chữ không mất và vẫn đọc được.
+- [ ] Hôm nay chưa viết: chuỗi của hôm qua vẫn còn.
+- [ ] Viết lúc 23:59 và 00:01 giờ Việt Nam được tính vào hai ngày khác nhau.
+- [ ] Trả lời câu hỏi của 3 ngày trước được, của 4 ngày trước thì không.
+- [ ] Thư niêm phong: không xem, không sửa, xóa được.
+- [ ] Xóa một loại nhật ký không làm mất bài.
+- [ ] Mất mạng khi đang viết không làm mất chữ.
+- [ ] Dùng được trên iPad ngang, iPad dọc, laptop, điện thoại.

@@ -1,0 +1,137 @@
+/* Màu, font và cài đặt chung của web. Mọi màu lấy từ mục 4 của bản thiết kế. */
+@import 'tailwindcss';
+
+/* 1. Màu chung, bộ sáng */
+:root {
+  --page: #f1f0eb;
+  --card: #fffdf6;
+  --write-page: #fffdf6;
+  --field: #f6f0dd;
+  --ink: #23211d;
+  --ink-soft: #6b675f;
+  --selected: #f1eddd;
+  --line: #dad7cd;
+  color-scheme: light;
+
+  /* Khoảng trống cạnh trái cho phần tai thỏ khi xoay ngang điện thoại */
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* 2. Màu chung, bộ tối: dùng cho toàn bộ web khi cảnh là buổi tối */
+:root[data-scene='toi'] {
+  --page: #1d2a40;
+  --card: #26364d;
+  --write-page: #1d2a40;
+  --field: #26364d;
+  --ink: #f8f2e2;
+  --ink-soft: #b9c2cf;
+  --selected: #3a4d68;
+  --line: #4b5e7a;
+  color-scheme: dark;
+}
+
+/* 3. Màu cảnh trang chủ. halo là hai vòng sáng quanh mặt trời, hill-1 là đồi xa nhất.
+   sun-top là độ cao của mặt trời trên màn hình ngang. */
+:root,
+:root[data-scene='sang'] {
+  --sky: #cbe4e6;
+  --sun: #fdbb2e;
+  --halo-outer: #dbedec;
+  --halo-inner: #ebf5f1;
+  --cloud: #fffdf6;
+  --hill-1: #cfe09a;
+  --hill-2: #9fbe5a;
+  --hill-3: #5f8a35;
+  --hill-4: #3f6826;
+  --sun-top: 37.5%;
+  --cloud-opacity: 0.85;
+  --stars-opacity: 0;
+}
+:root[data-scene='trua'] {
+  --sky: #ffd069;
+  --sun: #f58a1f;
+  --halo-outer: #ffd97f;
+  --halo-inner: #ffe19a;
+  --hill-1: #d2d480;
+  --hill-2: #a9b84a;
+  --hill-3: #6e8430;
+  --hill-4: #4c6122;
+  --sun-top: 25%;
+}
+:root[data-scene='hoang-hon'] {
+  --sky: #f6a868;
+  --sun: #ffe3a3;
+  --halo-outer: #f9b67c;
+  --halo-inner: #fcc592;
+  --cloud: #ffd9b0;
+  --hill-1: #d98a5b;
+  --hill-2: #a9643f;
+  --hill-3: #6e4634;
+  --hill-4: #472f2a;
+  --sun-top: 42%;
+}
+:root[data-scene='toi'] {
+  --sky: #1d2a40;
+  --sun: #fbefc9;
+  --halo-outer: #24334c;
+  --halo-inner: #2d3e59;
+  --hill-1: #35506a;
+  --hill-2: #2a4256;
+  --hill-3: #1f3342;
+  --hill-4: #15242f;
+  --sun-top: 30%;
+  --cloud-opacity: 0;
+  --stars-opacity: 1;
+}
+
+/* 4. Đặt tên màu cho Tailwind, ví dụ --color-card dùng được là bg-card, text-card */
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-write-page: var(--write-page);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-selected: var(--selected);
+  --color-line: var(--line);
+
+  /* Các màu giống nhau ở cả bộ sáng và bộ tối */
+  --color-brand: #fdbb2e;
+  --color-on-brand: #23211d;
+  --color-avatar: #e3daff;
+}
+
+/* 5. Cài đặt chung */
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* 6. Màu của cảnh chuyển từ từ khi đổi khung giờ */
+.scene,
+.scene * {
+  transition:
+    background-color 1.5s,
+    fill 1.5s,
+    opacity 1.5s,
+    top 1.5s;
+}
+
+/* Tắt mọi chuyển động khi thiết bị bật "Giảm chuyển động" */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

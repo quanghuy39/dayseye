@@ -1,0 +1,48 @@
+// Khai báo đường dẫn của các trang và đổi cảnh nền theo giờ Hà Nội.
+import { useLayoutEffect } from 'react'
+import { Route, Routes } from 'react-router'
+import Layout from './components/Layout.jsx'
+import { getGreeting, getScene, getTestOffset } from './lib/dates.js'
+import { useNow } from './lib/useNow.js'
+import CalendarPage from './pages/CalendarPage.jsx'
+import HomePage from './pages/HomePage.jsx'
+import JournalPage from './pages/JournalPage.jsx'
+import LettersPage from './pages/LettersPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import QuestionPage from './pages/QuestionPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
+import WritePage from './pages/WritePage.jsx'
+
+// TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 7.
+// Chỉ tính một lần lúc mở web, nên vẫn giữ khi chuyển trang và mất khi tải lại.
+const testOffset = getTestOffset(window.location.search, new Date())
+
+export default function App() {
+  const now = useNow() // giờ thật, dùng cho ngày
+  const sceneTime = new Date(now.getTime() + testOffset) // giờ dùng cho cảnh và lời chào
+  const scene = getScene(sceneTime)
+
+  // Chỉ đổi một thuộc tính trên thẻ <html>, màu do index.css quyết định.
+  // Nhờ vậy các trang không bị tạo lại và chữ đang gõ không mất.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.scene = scene
+  }, [scene])
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} />} />
+        <Route path="/nhat-ky" element={<JournalPage />} />
+        <Route path="/cau-hoi" element={<QuestionPage />} />
+        <Route path="/thu" element={<LettersPage />} />
+        <Route path="/lich" element={<CalendarPage />} />
+        <Route path="/thong-bao" element={<NotificationsPage />} />
+        <Route path="/cai-dat" element={<SettingsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. */}
+      <Route path="/nhat-ky/viet" element={<WritePage />} />
+    </Routes>
+  )
+}
