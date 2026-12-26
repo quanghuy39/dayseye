@@ -9,6 +9,7 @@ import Button from './Button.jsx'
 import DayDialog from './DayDialog.jsx'
 import DayPlant from './DayPlant.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
+import ErrorText from './ErrorText.jsx'
 import { FlowerHead, Petals } from './Flower.jsx'
 
 const HIDDEN = 'var(--bouquet-hidden)'
@@ -121,8 +122,11 @@ function getCountText(stems) {
 }
 
 // days là các ngày của tháng, do getMonthDays trong garden.js tạo ra.
-export default function BouquetDialog({ month, days, today, onClose }) {
+// onPutOnTable và isOnTable chỉ được truyền khi mở từ Nhà kính (mục 2.16).
+export default function BouquetDialog({ month, days, today, onClose, onPutOnTable, isOnTable = false }) {
   const [openDay, setOpenDay] = useState(null)
+  const [tableError, setTableError] = useState('')
+  const [savingTable, setSavingTable] = useState(false)
   const handleStemClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const stems = getStems(days)
   const isOpen = isBouquetOpen(month, today)
@@ -131,6 +135,15 @@ export default function BouquetDialog({ month, days, today, onClose }) {
   const monthName = isThisYear ? formatMonth(month).split(',')[0] : formatMonth(month)
 
   if (stems.length === 0) return null // bài cuối cùng của tháng vừa bị xóa ở máy khác
+
+  async function handlePutOnTable() {
+    if (!onPutOnTable) return
+    setTableError('')
+    setSavingTable(true)
+    const err = await onPutOnTable(month)
+    setSavingTable(false)
+    if (err) setTableError(err)
+  }
 
   return (
     <>
@@ -151,7 +164,13 @@ export default function BouquetDialog({ month, days, today, onClose }) {
             <p className="text-sm text-ink-soft">Khi chưa hết tháng chỉ thấy bóng hoa, chưa thấy màu.</p>
           </div>
         )}
+        {tableError && <ErrorText>{tableError}</ErrorText>}
         <DialogButtons>
+          {onPutOnTable && isOpen && (
+            <Button onClick={handlePutOnTable} disabled={savingTable || isOnTable}>
+              {isOnTable ? 'Đang đặt trên bàn' : savingTable ? 'Đang đặt…' : 'Đặt lên bàn'}
+            </Button>
+          )}
           <Button kind="main" autoFocus onClick={onClose}>
             Đóng
           </Button>

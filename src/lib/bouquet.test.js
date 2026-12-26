@@ -1,7 +1,7 @@
 // Kiểm tra bouquet.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { arrangeStems, getInvitedMonth, getOpenDay, getStems, isBouquetOpen } from './bouquet.js'
+import { arrangeStems, getInvitedMonth, getOpenDay, getStems, isBouquetOpen, pickMiniStems } from './bouquet.js'
 import { listDays, toDay } from './dates.js'
 import { getMonthDays } from './garden.js'
 
@@ -54,4 +54,15 @@ test('thẻ mời chỉ có vào ngày 1, 2, 3', () => {
   assert.deepEqual(months, ['2026-11', '2026-11', '2026-11', null, null])
   assert.equal(getInvitedMonth(hanoi('2026-12-03T23:59:59')), '2026-11')
   assert.equal(getInvitedMonth(hanoi('2026-12-04T00:00:00')), null)
+})
+
+test('pickMiniStems: chọn tối đa 14 cành rải đều trong tháng', () => {
+  const ten = getStems(getDecember(10))
+  assert.equal(pickMiniStems(ten).length, 10)
+  const full = getStems(getDecember(31))
+  const picked = pickMiniStems(full, 14)
+  assert.equal(picked.length, 14)
+  assert.equal(picked[0].day, '2026-12-01')
+  assert.equal(picked.at(-1).day, '2026-12-31')
+  assert.equal(new Set(picked.map((item) => item.day)).size, 14)
 })

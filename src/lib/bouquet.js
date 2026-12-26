@@ -7,6 +7,17 @@ export function getStems(days) {
   return days.filter(({ state }) => ['flower', 'bud', 'leaf'].includes(state))
 }
 
+// Chọn tối đa max cành (mặc định 14) rải đều trong tháng để vẽ bó hoa nhỏ trên kệ nhà kính.
+export function pickMiniStems(stems, max = 14) {
+  if (stems.length <= max) return stems
+  const result = []
+  for (let i = 0; i < max; i++) {
+    const index = Math.round((i * (stems.length - 1)) / (max - 1))
+    result.push(stems[index])
+  }
+  return result
+}
+
 // Ngày bó hoa mở: ngày 1 của tháng sau.
 export const getOpenDay = (month) => `${nextMonth(month)}-01`
 
