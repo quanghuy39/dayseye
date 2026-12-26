@@ -51,12 +51,37 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     actor.el.toggleAttribute('data-asleep', isNight && !actor.m)
   }
 
-  // Khởi tạo vị trí nhân vật.
+  // Lọc bỏ các điểm quá gần vị trí hiện tại hoặc đích đến của bất kỳ con vật khác để không đậu chồng nhau.
+  function pickFreePoint(list, current, selfKind) {
+    if (list.length === 0) return null
+    const minDist = 52 * layout.k
+    const others = Object.values(state.actors).filter((actor) => actor.kind !== selfKind)
+    const isFree = (candidate) => {
+      if (candidate === 'seat') return !others.some((other) => other.on === 'seat' || other.m?.to === 'seat')
+      return !others.some((other) => {
+        const ox = other.m?.to && other.m.to !== 'seat' ? other.m.to.x : other.x
+        const oy = other.m?.to && other.m.to !== 'seat' ? other.m.to.y : other.y
+        return Math.hypot(candidate.x - ox, candidate.y - oy) < minDist
+      })
+    }
+    const free = list.filter((pt) => pt !== current && isFree(pt))
+    if (free.length > 0) return free[Math.floor(Math.random() * free.length)]
+    return pickOther(list, current)
+  }
+
+  // Khởi tạo vị trí nhân vật: hai con không chồng lên nhau.
   const placeInit = (kind) => {
-    if (kind === 'bird') return layout.birdAt[0] ?? { x: layout.P(0.25), y: layout.height * 0.88 }
-    if (kind === 'butterfly') return layout.butterflyAt[0] ?? { x: layout.P(0.35), y: layout.height * 0.62 }
-    if (kind === 'bee') return layout.beeAt[0] ?? { x: layout.P(0.42), y: layout.height * 0.62 }
-    if (kind === 'rabbit') return layout.rabbitAt[0] ?? { x: layout.P(0.2), y: layout.height * 0.84 }
+    const pick = (list, fallback) => {
+      if (!list || list.length === 0) return fallback
+      return pickFreePoint(list, null, kind) ?? list[0]
+    }
+    if (kind === 'bird') return pick(layout.birdAt, { x: layout.P(0.25), y: layout.height * 0.88 })
+    if (kind === 'butterfly') {
+      const preferred = layout.butterflyAt.length > 1 ? [layout.butterflyAt[1], ...layout.butterflyAt.filter((_, i) => i !== 1)] : layout.butterflyAt
+      return pick(preferred, { x: layout.P(0.35), y: layout.height * 0.62 })
+    }
+    if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.height * 0.62 })
+    if (kind === 'rabbit') return pick(layout.rabbitAt, { x: layout.P(0.2), y: layout.height * 0.84 })
     return { x: (layout.snailBounds.minX + layout.snailBounds.maxX) / 2, y: layout.snailBounds.y }
   }
 
@@ -105,7 +130,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     const actor = state.actors[kind]
     if (!actor || actor.m || isNight) return
     const list = kind === 'bee' ? layout.beeAt : layout.butterflyAt
-    if (list.length > 0) moveActor(actor, pickOther(list, actor.on), kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
+    const target = pickFreePoint(list, actor.on, kind)
+    if (target) moveActor(actor, target, kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
   }
 
   function tapBird() {
@@ -116,7 +142,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
       return
     }
     if (actor.on === 'seat') state.sw.v -= 0.6
-    const to = pickOther(layout.birdAt, actor.on)
+    const to = pickFreePoint(layout.birdAt, actor.on, 'bird')
     if (to) moveActor(actor, to, 1.4, 82 * layout.k)
     ensureLoop()
   }
@@ -391,7 +417,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
         wobble(actor.el.querySelector('.guest-in'), 7, 380)
         ensureLoop()
       } else if (kind === 'rabbit' && !actor.m) {
-        moveActor(actor, pickOther(layout.rabbitAt, actor.on), 1.25, 36 * layout.k, 3, eatApple)
+        const to = pickFreePoint(layout.rabbitAt, actor.on, 'rabbit')
+        if (to) moveActor(actor, to, 1.25, 36 * layout.k, 3, eatApple)
       } else if (kind === 'butterfly' || kind === 'bee') {
         flit(kind)
       }
@@ -440,6 +467,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
       stopLoop()
       timers.forEach(clearTimeout)
       timers.clear()
+      fxLayer?.replaceChildren()
       svg.removeEventListener('pointerdown', onPointerDown)
       svg.removeEventListener('pointermove', onPointerMove)
       svg.removeEventListener('pointerup', onPointerUp)

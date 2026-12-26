@@ -53,5 +53,9 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
     for (let x = minX; x <= maxX; x += 10) {
       assert.equal(isInsidePondWater(x, y, layout.pond), false, `snail inside pond at ${size.width}x${size.height} x=${x}`)
     }
+    assert.ok(layout.props.length > 0, `props should exist at ${size.width}x${size.height}`)
+    for (const prop of layout.props) {
+      assert.equal(isInsidePondWater(prop.x, prop.y, layout.pond, 1.24), false, `prop inside pond at ${size.width}x${size.height}`)
+    }
   }
 })

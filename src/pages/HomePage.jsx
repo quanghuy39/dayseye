@@ -2,7 +2,7 @@
 //   - "Tháng này" (mặc định): cảnh nền, lời chào, câu hỏi hôm nay và khu vườn tháng này.
 //   - "Khu vườn" (/?xem=vuon): khu vườn lớn dần theo tổng số ngày đã viết.
 // Chỉ dựng và chạy cảnh đang xem.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
@@ -61,30 +61,32 @@ function ViewSwitch({ view, onChange }) {
 function MobileDots({ view, onChange }) {
   return (
     <div
-      className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center gap-2 md:hidden"
+      className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden"
       role="tablist"
       aria-label="Chọn cảnh trang chủ"
     >
-      {[
-        { id: 'month', label: 'Tháng này' },
-        { id: 'garden', label: 'Khu vườn' },
-      ].map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="tab"
-          aria-selected={view === item.id}
-          aria-label={item.label}
-          onClick={() => onChange(item.id)}
-          className="flex min-h-11 min-w-8 items-center justify-center rounded-full"
-        >
-          <span
-            className={`block h-2.5 rounded-full shadow-xs transition-all ${
-              view === item.id ? 'w-6 bg-cream' : 'w-2.5 bg-cream/60 ring-1 ring-ink/20'
-            }`}
-          />
-        </button>
-      ))}
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-line/70 bg-card/90 px-2 shadow-xs">
+        {[
+          { id: 'month', label: 'Tháng này' },
+          { id: 'garden', label: 'Khu vườn' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={view === item.id}
+            aria-label={item.label}
+            onClick={() => onChange(item.id)}
+            className="flex min-h-11 min-w-8 items-center justify-center rounded-full"
+          >
+            <span
+              className={`block h-2.5 rounded-full transition-all ${
+                view === item.id ? 'w-6 bg-brand' : 'w-2.5 bg-ink/35'
+              }`}
+            />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -109,7 +111,7 @@ export default function HomePage({ now, greeting, scene }) {
 
   const location = useLocation()
   const navigate = useNavigate()
-  const [newGuests] = useState(() => {
+  const [newGuests, setNewGuests] = useState(() => {
     const incoming = location.state?.newGuests
     if (Array.isArray(incoming)) return incoming
     return location.state?.newGuest ? [location.state.newGuest] : []
@@ -120,9 +122,21 @@ export default function HomePage({ now, greeting, scene }) {
     }
   }, [location, navigate])
 
+  // Khách mới chỉ bay vào một lần, đổi cảnh qua lại không bay vào lần nữa.
+  useEffect(() => {
+    if (newGuests.length === 0) return
+    if (view === 'garden') {
+      setNewGuests([])
+      return
+    }
+    const timer = setTimeout(() => setNewGuests([]), 2600)
+    return () => clearTimeout(timer)
+  }, [view, newGuests.length])
+
   const changeView = useCallback(
     (next) => {
       if (next === view) return
+      setNewGuests([])
       const nextParams = new URLSearchParams(searchParams)
       if (next === 'garden') nextParams.set('xem', 'vuon')
       else nextParams.delete('xem')
@@ -136,10 +150,10 @@ export default function HomePage({ now, greeting, scene }) {
     onPrev: () => changeView('month'),
   })
 
-  const shownCharacters =
-    showCharacters && charactersState.status === 'ready'
-      ? (charactersState.characters ?? []).filter((row) => row.is_shown !== false)
-      : []
+  const shownCharacters = useMemo(() => {
+    if (!showCharacters || charactersState.status !== 'ready') return []
+    return (charactersState.characters ?? []).filter((row) => row.is_shown !== false)
+  }, [showCharacters, charactersState.status, charactersState.characters])
 
   const bellLink = (
     <Link

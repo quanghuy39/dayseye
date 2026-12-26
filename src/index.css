@@ -1472,6 +1472,8 @@ body:has(.calendar-scene) {
   --gh-sky: #d5eef0;
   --gh-hill-1: #bcd48a;
   --gh-hill-2: #9fbe5a;
+  --gh-table: #b57438;
+  --gh-table-edge: #7c4d24;
 }
 :root[data-scene='trua'] {
   --bg-path: #e9d29c;
@@ -1495,6 +1497,8 @@ body:has(.calendar-scene) {
   --gh-sky: #ffe6a8;
   --gh-hill-1: #c5cb74;
   --gh-hill-2: #a9b84a;
+  --gh-table: #b57438;
+  --gh-table-edge: #7c4d24;
 }
 :root[data-scene='hoang-hon'] {
   --bg-path: #d9a77e;
@@ -1518,6 +1522,8 @@ body:has(.calendar-scene) {
   --gh-sky: #f6b680;
   --gh-hill-1: #c97f57;
   --gh-hill-2: #9d5c3c;
+  --gh-table: #965b32;
+  --gh-table-edge: #5d351d;
 }
 :root[data-scene='toi'] {
   --bg-path: #4b5a70;
@@ -1541,6 +1547,8 @@ body:has(.calendar-scene) {
   --gh-sky: #22344f;
   --gh-hill-1: #2a4256;
   --gh-hill-2: #1f3342;
+  --gh-table: #543f2d;
+  --gh-table-edge: #2f2318;
 }
 
 .big-hot {

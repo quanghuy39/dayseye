@@ -18,7 +18,12 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
       const width = outer.current.clientWidth
       const height = outer.current.clientHeight
       const hasSidebar = window.matchMedia('(min-width: 768px)').matches
-      setSize({ width, height, sidebarWidth: hasSidebar ? 256 : 0 })
+      const sidebarWidth = hasSidebar ? 256 : 0
+      setSize((old) =>
+        old && old.width === width && old.height === height && old.sidebarWidth === sidebarWidth
+          ? old
+          : { width, height, sidebarWidth },
+      )
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -32,7 +37,8 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
     () => (size && totalDays !== null ? getBigGardenLayout({ ...size, totalDays }) : null),
     [size, totalDays],
   )
-  const kinds = useMemo(() => (shownCharacters ?? []).map((row) => row.kind), [shownCharacters])
+  const kindsKey = (shownCharacters ?? []).map((row) => row.kind).join(',')
+  const kinds = useMemo(() => (kindsKey ? kindsKey.split(',') : []), [kindsKey])
 
   return (
     <main ref={outer} className="relative isolate flex min-h-dvh flex-col overflow-hidden">
@@ -41,6 +47,7 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
           layout={layout}
           isNight={isNight}
           kinds={kinds}
+          kindsKey={kindsKey}
           onEnterGreenhouse={() => navigate('/nha-kinh')}
         />
       )}

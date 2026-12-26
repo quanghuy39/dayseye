@@ -1,5 +1,6 @@
 // Hình vẽ SVG toàn cảnh Khu vườn lớn ở trang chủ (/?xem=vuon).
-// Dùng lại Guest.jsx cho mọi nhân vật đang bật. Phần chuyển động nằm ở src/lib/bigGardenMotion.js.
+// Dùng lại Guest.jsx cho mọi nhân vật đang bật và GardenProps.jsx cho cỏ/nấm/sỏi/hoa dại.
+// Phần chuyển động nằm ở src/lib/bigGardenMotion.js.
 import { useLayoutEffect, useRef } from 'react'
 import { createBigGardenMotion } from '../lib/bigGardenMotion.js'
 import {
@@ -12,31 +13,26 @@ import {
   TreeArt,
 } from './BigGardenItems.jsx'
 import { Fireflies } from './GardenGuests.jsx'
+import { GrassTuft, Mushroom, Pebbles, Wildflower } from './GardenProps.jsx'
 import Guest from './Guest.jsx'
 
 const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
-const GUEST_VIEWBOX = {
-  butterfly: '-28 -45 56 50',
-  bee: '-28 -45 56 50',
-  snail: '-22 -32 48 36',
-  bird: '-34 -48 66 52',
-  rabbit: '-30 -66 60 70',
-}
 
-export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse }) {
+export default function BigGardenArt({ layout, isNight, kinds, kindsKey, onEnterGreenhouse }) {
   const svgRef = useRef(null)
   const motionRef = useRef(null)
 
   useLayoutEffect(() => {
     if (!svgRef.current) return undefined
-    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight, kinds })
+    const activeKinds = kindsKey ? kindsKey.split(',') : []
+    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight, kinds: activeKinds })
     return () => {
       motionRef.current?.destroy()
       motionRef.current = null
     }
-  }, [layout, isNight, kinds])
+  }, [layout, isNight, kindsKey])
 
-  const { width, height, horizon: b, P, sun, house, pond, tree, mill, bushes, progress, k, wide } = layout
+  const { width, height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k, wide } = layout
   const isPhone = !wide
   const handleKey = (event, fn) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -44,6 +40,17 @@ export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse
       fn()
     }
   }
+
+  // Vòng nét đứt chỉ hiện cho món sắp có (đủ cả 5 mốc 14, 30, 60, 120, 365).
+  const nextSpot = (() => {
+    const nextDays = progress.next?.days
+    if (nextDays === 14) return { x: bushes[1].x, y: bushes[1].y - 8, r: 62 * k, days: 14 }
+    if (nextDays === 30) return { x: pond.x, y: pond.y, r: 120 * k, days: 30 }
+    if (nextDays === 60) return { x: house.x, y: house.y - 6, r: 120 * k, days: 60 }
+    if (nextDays === 120) return { x: tree.x, y: tree.y - 6, r: 84 * k, days: 120 }
+    if (nextDays === 365) return { x: mill.x, y: mill.y - 4, r: 68 * k, days: 365 }
+    return null
+  })()
 
   return (
     <div className="absolute inset-0 overflow-hidden">
@@ -108,6 +115,16 @@ export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse
           aria-hidden="true"
         />
 
+        {/* Phụ kiện cỏ, nấm, sỏi, hoa dại (có từ 0 ngày, đứng yên, không nhận chạm) */}
+        <g className="pointer-events-none" aria-hidden="true">
+          {props.map((item, i) => {
+            if (item.kind === 'grass') return <GrassTuft key={i} x={item.x} y={item.y} scale={item.scale} isNear={item.y > height * 0.76} />
+            if (item.kind === 'mushroom') return <Mushroom key={i} x={item.x} y={item.y} scale={item.scale} />
+            if (item.kind === 'pebbles') return <Pebbles key={i} x={item.x} y={item.y} scale={item.scale} />
+            return <Wildflower key={i} x={item.x} y={item.y} scale={item.scale} />
+          })}
+        </g>
+
         {/* Cây lớn và xích đu (120 ngày) */}
         {progress.hasTree && (
           <g transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}>
@@ -122,8 +139,8 @@ export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse
           </g>
         )}
 
-        {/* Nhà kính (60 ngày) hoặc vòng nét đứt */}
-        {progress.hasHouse ? (
+        {/* Nhà kính (60 ngày) */}
+        {progress.hasHouse && (
           <g transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
             <g
               className="big-hot"
@@ -136,8 +153,6 @@ export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse
               <GreenhouseItemArt isNight={isNight} />
             </g>
           </g>
-        ) : (
-          <SpotPlaceholder x={house.x} y={house.y - 6} r={120 * k} days={60} />
         )}
 
         {/* 3 bụi hoa (14 ngày) */}
@@ -150,22 +165,17 @@ export default function BigGardenArt({ layout, isNight, kinds, onEnterGreenhouse
             </g>
           ))}
 
-        {/* Ao sen (30 ngày) hoặc vòng nét đứt */}
-        {progress.hasPond ? (
+        {/* Ao sen (30 ngày): chỉ chạm để gợn sóng, chưa vào trong được nên không nhận phím Tab */}
+        {progress.hasPond && (
           <g transform={`translate(${pond.x} ${pond.y}) scale(${pond.scale})`}>
-            <g
-              data-toy="pond"
-              role="button"
-              tabIndex={0}
-              aria-label="Ao sen"
-              className="cursor-pointer"
-            >
+            <g data-toy="pond" className="cursor-pointer" aria-hidden="true">
               <PondArt />
             </g>
           </g>
-        ) : (
-          <SpotPlaceholder x={pond.x} y={pond.y} r={130 * k} days={30} />
         )}
+
+        {/* Vòng nét đứt duy nhất cho món sắp mở khóa */}
+        {nextSpot && <SpotPlaceholder {...nextSpot} />}
 
         {/* Nhân vật đang bật (đủ tất cả trên cả desktop và điện thoại) */}
         <g data-actors="" aria-hidden="true">

@@ -143,6 +143,21 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
 
+### 26/12/2026: Giai đoạn 8, phần B (sửa 9 lỗi sau kiểm tra)
+
+- Đã sửa đủ 9 mục:
+  1. Giữ nguyên vị trí con vật khi `HomePage` vẽ lại hoặc mở/đóng hộp nhân vật (`useMemo` cho `shownCharacters`, `kindsKey` trong `BigGarden`/`BigGardenArt`, chỉ `setSize` khi kích thước đổi, xóa sạch `data-fx` trong `destroy()`).
+  2. `useSwipeView.js`: cho phép vuốt ngang từ `.day-button`, mây, mặt trời, khoảng trống; chặn mở hộp của ngày sau khi vuốt; không chuyển cảnh khi đang kéo (`data-dragging`).
+  3. `newGuests` chỉ bay vào một lần, dọn về `[]` khi rời cảnh hoặc sau 2,6 giây.
+  4. `bigGardenMotion.js`: thêm `pickFreePoint` để hai con không đậu chồng lên nhau (bướm và ong tách riêng).
+  5. Thêm cỏ, nấm, sỏi, hoa dại từ 0 ngày (dùng lại `GardenProps.jsx`, đứng yên, không nhận chạm, tránh ao sen và lối đi).
+  6. Vòng nét đứt chỉ hiện cho món sắp có (đủ 5 mốc 14, 30, 60, 120, 365), chữ `{days} ngày` nằm trên miếng nền màu thẻ đọc rõ ở cả 4 cảnh.
+  7. Điện thoại: 2 dấu chấm nằm trên viên thuốc nền thẻ rõ nét; dời ao sen (`0.69*H`) và vùng ốc sên (`0.58*H`) lên trên để không chồng lên cầu gỗ và dấu chấm.
+  8. Ao sen: bỏ `role`, `tabIndex`, `aria-label` (để dành giai đoạn 9).
+  9. Nhà kính: bàn gỗ đậm hơn và có viền (`--gh-table`, `--gh-table-edge`) nổi rõ khỏi sàn trên điện thoại; tiêu đề `"Nhà kính"` và dòng phụ đặt trên miếng nền màu thẻ (1 dòng gọn trên điện thoại); dời điểm đậu của chim trên nhà kính để không che nhãn `"Nhà kính >"`.
+- Đã kiểm tra: `npm test` 114/114 ĐẠT; `npm run build` sạch; kiểm tra trực tiếp trên `http://localhost:5173` nối Docker với các mốc `0, 13, 30, 60, 120, 365` ngày, mở/đóng hộp nhân vật không reset vị trí, cảm ứng giả lập ở `390x844` và `820x1180` (vuốt ngang từ hoa chuyển cảnh và không mở hộp), bật "Giảm chuyển động" vẫn vào được `/nha-kinh`, cảnh trưa và hoàng hôn; đã chụp và mở xem 7 ảnh trong `docs/mau-giao-dien/giai-doan-8/anh-that/`.
+- Còn lại: để bản thử Docker + `http://localhost:5173` chạy tiếp với tài khoản 365 ngày (`thu365@example.com` / `Dayseye365Test!`).
+
 ### 26/12/2026: Giai đoạn 8, phần B
 
 - Đã làm:

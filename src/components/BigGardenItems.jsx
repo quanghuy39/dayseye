@@ -254,12 +254,13 @@ export function SpotPlaceholder({ x, y, r, days }) {
       <ellipse
         rx={r}
         ry={r * 0.27}
-        fill="#fffdf6"
-        fillOpacity="0.16"
+        fill="var(--card)"
+        fillOpacity="0.22"
         stroke="#fffdf6"
         strokeWidth="2.5"
         strokeDasharray="7 7"
       />
+      <rect x="-42" y="-14" width="84" height="28" rx="14" fill="var(--card)" fillOpacity="0.92" />
       <text y="5" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--ink)">
         {days} ngày
       </text>

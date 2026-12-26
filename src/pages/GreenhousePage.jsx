@@ -214,26 +214,28 @@ export default function GreenhousePage({ now, scene }) {
         />
       )}
 
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-start gap-2.5 px-4 pt-[calc(16px+env(safe-area-inset-top))] md:px-6 md:pt-5">
-        <Button onClick={() => navigate('/?xem=vuon')} className="pointer-events-auto min-h-11 bg-card px-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-10 flex items-start gap-2 px-3 pt-[calc(16px+env(safe-area-inset-top))] md:gap-2.5 md:px-6 md:pt-5">
+        <Button onClick={() => navigate('/?xem=vuon')} className="pointer-events-auto min-h-11 bg-card px-3.5 md:px-4">
           <Icon name="back" size={18} />
           <span className="hidden sm:inline">Khu vườn</span>
         </Button>
-        <div className="pointer-events-auto min-w-0 flex-1">
-          <h1 className="text-xl leading-tight font-bold text-ink md:text-[28px]">Nhà kính</h1>
-          <p className="hidden text-[13px] text-ink-soft sm:block">Chạm một bó hoa để xem lại tháng đó.</p>
+        <div className="pointer-events-auto min-w-0">
+          <div className="inline-block rounded-2xl bg-card/92 px-3 py-2 shadow-xs md:px-3.5 md:py-1.5">
+            <h1 className="whitespace-nowrap text-[18px] leading-tight font-bold text-ink md:text-[26px]">Nhà kính</h1>
+            <p className="hidden text-[13px] text-ink-soft sm:block">Chạm một bó hoa để xem lại tháng đó.</p>
+          </div>
         </div>
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+        <div className="pointer-events-auto ml-auto flex shrink-0 items-center gap-1 md:gap-1.5">
           {prevYear && (
-            <Button onClick={() => setSelectedYear(prevYear)} className="min-h-11 bg-card px-3 text-sm">
+            <Button onClick={() => setSelectedYear(prevYear)} className="min-h-11 bg-card px-2.5 text-[13px] md:px-3 md:text-sm">
               ← {prevYear}
             </Button>
           )}
-          <span className="flex min-h-11 items-center rounded-full bg-brand px-4 text-sm font-bold text-on-brand">
+          <span className="flex min-h-11 items-center rounded-full bg-brand px-3 text-[13px] font-bold text-on-brand md:px-4 md:text-sm">
             {activeYear}
           </span>
           {nextYear && (
-            <Button onClick={() => setSelectedYear(nextYear)} className="min-h-11 bg-card px-3 text-sm">
+            <Button onClick={() => setSelectedYear(nextYear)} className="min-h-11 bg-card px-2.5 text-[13px] md:px-3 md:text-sm">
               {nextYear} →
             </Button>
           )}

@@ -54,9 +54,9 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, totalDays 
     rCore: 46 * k + 18,
   }
 
-  const house = { x: P(wide ? 0.5 : 0.66), y: height * (wide ? 0.69 : 0.55), scale: 1.12 * k }
-  const pondCenter = { x: P(wide ? 0.77 : 0.48), y: height * (wide ? 0.84 : 0.78) }
-  const pondScale = (wide ? 1.08 : 0.92) * k
+  const house = { x: P(wide ? 0.5 : 0.66), y: height * (wide ? 0.69 : 0.49), scale: 1.12 * k }
+  const pondCenter = { x: P(wide ? 0.77 : 0.5), y: height * (wide ? 0.84 : 0.69) }
+  const pondScale = (wide ? 1.08 : 0.8) * k
   const pond = {
     x: pondCenter.x,
     y: pondCenter.y,
@@ -66,20 +66,26 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, totalDays 
   }
 
   const treeScale = (wide ? 1.1 : 0.85) * k
-  const tree = { x: P(0.17), y: height * (wide ? 0.75 : 0.6), scale: treeScale }
+  const tree = { x: P(0.17), y: height * (wide ? 0.75 : 0.56), scale: treeScale }
   const swingPivot = { x: tree.x + 67 * treeScale, y: tree.y - 138 * treeScale, length: 92 * treeScale }
   const mill = { x: P(wide ? 0.31 : 0.4), y: b + (wide ? 2 : 8), scale: (wide ? 1.05 : 0.72) * k + 0.1 }
 
-  const bushes = [
-    { x: P(0.06), y: height * (wide ? 0.93 : 0.88), scale: 1.15 * k },
-    { x: P(0.33), y: height * (wide ? 0.72 : 0.66), scale: 0.95 * k },
-    { x: P(0.95), y: height * (wide ? 0.66 : 0.68), scale: 0.8 * k },
-  ]
+  const bushes = wide
+    ? [
+        { x: P(0.06), y: height * 0.93, scale: 1.15 * k },
+        { x: P(0.33), y: height * 0.72, scale: 0.95 * k },
+        { x: P(0.95), y: height * 0.66, scale: 0.8 * k },
+      ]
+    : [
+        { x: P(0.09), y: height * 0.77, scale: 0.95 * k },
+        { x: P(0.28), y: height * 0.58, scale: 0.82 * k },
+        { x: P(0.91), y: height * 0.59, scale: 0.72 * k },
+      ]
 
   // Điểm đứng của chim, lọc chắc chắn không rơi vào mặt nước ao.
   const rawBirdAt = [
-    ...(wide ? [{ x: P(0.21), y: height * 0.89 }, { x: P(0.36), y: height * 0.92 }] : [{ x: P(0.76), y: height * 0.9 }, { x: P(0.2), y: height * 0.88 }]),
-    ...(progress.hasHouse ? [{ x: house.x, y: house.y - 262 * house.scale }] : []),
+    ...(wide ? [{ x: P(0.21), y: height * 0.89 }, { x: P(0.36), y: height * 0.92 }] : [{ x: P(0.84), y: height * 0.78 }, { x: P(0.2), y: height * 0.79 }]),
+    ...(progress.hasHouse ? [{ x: house.x - 102 * house.scale, y: house.y - 134 * house.scale }] : []),
     ...(progress.hasTree ? [{ x: tree.x - 10 * tree.scale, y: tree.y - 262 * tree.scale }, 'seat'] : []),
     ...(progress.hasPond ? [{ x: pond.x - 94 * pond.scale, y: pond.y - 122 * pond.scale }] : []),
   ]
@@ -92,24 +98,51 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, totalDays 
   ]
 
   const beeAt = [
-    ...(progress.hasBush ? bushes.map((bush) => ({ x: bush.x + 16 * bush.scale, y: bush.y - 34 * bush.scale })) : [{ x: P(0.45), y: height * 0.62 }]),
+    ...(progress.hasBush ? bushes.map((bush) => ({ x: bush.x + 22 * bush.scale, y: bush.y - 30 * bush.scale })) : [{ x: P(0.45), y: height * 0.62 }]),
     ...(progress.hasHouse ? [{ x: house.x + 92 * k, y: house.y - 68 * k }] : []),
   ]
 
   const rawRabbitAt = wide
     ? [{ x: P(0.14), y: height * 0.84 }, { x: P(0.27), y: height * 0.84 }, { x: P(0.4), y: height * 0.86 }, { x: P(0.08), y: height * 0.8 }]
-    : [{ x: P(0.84), y: height * 0.64 }, { x: P(0.18), y: height * 0.72 }, { x: P(0.82), y: height * 0.9 }]
+    : [{ x: P(0.84), y: height * 0.56 }, { x: P(0.18), y: height * 0.62 }, { x: P(0.76), y: height * 0.78 }]
   const rabbitAt = rawRabbitAt.filter((pt) => !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
 
-  // Giới hạn bò của ốc sên nằm trên vùng cỏ bên trái/trước, không bao giờ chạm vào mặt ao.
-  const snailY = wide ? height * 0.94 : height * 0.89
-  const snailMinX = P(wide ? 0.34 : 0.14)
-  const snailMaxX = wide ? Math.min(P(0.6), pond.x - pond.rx - 22) : P(0.82)
+  // Giới hạn bò của ốc sên nằm trên bãi cỏ, cách xa ao sen, cầu gỗ và 2 dấu chấm ở đáy màn hình.
+  const snailY = wide ? height * 0.94 : height * 0.58
+  const snailMinX = P(wide ? 0.34 : 0.12)
+  const snailMaxX = wide ? Math.min(P(0.6), pond.x - pond.rx - 22) : P(0.42)
   const snailBounds = {
     y: snailY,
     minX: snailMinX,
     maxX: Math.max(snailMinX + 40, snailMaxX),
   }
+
+  // Phụ kiện cỏ, nấm, sỏi, hoa dại (có từ 0 ngày). Tránh ao sen và lối đi ở giữa.
+  const rawProps = wide
+    ? [
+        { kind: 'grass', x: P(0.04), y: height * 0.56, scale: 0.9 * k },
+        { kind: 'flower', x: P(0.16), y: height * 0.64, scale: 0.95 * k },
+        { kind: 'pebbles', x: P(0.26), y: height * 0.95, scale: 0.95 * k },
+        { kind: 'mushroom', x: P(0.11), y: height * 0.78, scale: 0.88 * k },
+        { kind: 'grass', x: P(0.47), y: height * 0.95, scale: 0.85 * k },
+        { kind: 'grass', x: P(0.6), y: height * 0.58, scale: 0.85 * k },
+        { kind: 'flower', x: P(0.64), y: height * 0.91, scale: 0.95 * k },
+        { kind: 'mushroom', x: P(0.89), y: height * 0.94, scale: 0.9 * k },
+        { kind: 'pebbles', x: P(0.92), y: height * 0.74, scale: 0.85 * k },
+        { kind: 'grass', x: P(0.74), y: height * 0.6, scale: 0.82 * k },
+      ]
+    : [
+        { kind: 'grass', x: P(0.08), y: height * 0.46, scale: 0.72 * k },
+        { kind: 'flower', x: P(0.2), y: height * 0.49, scale: 0.78 * k },
+        { kind: 'mushroom', x: P(0.88), y: height * 0.48, scale: 0.74 * k },
+        { kind: 'pebbles', x: P(0.14), y: height * 0.72, scale: 0.76 * k },
+        { kind: 'grass', x: P(0.88), y: height * 0.73, scale: 0.74 * k },
+      ]
+  const props = rawProps.filter((prop) => {
+    if (progress.hasPond && isInsidePondWater(prop.x, prop.y, pond, 1.24)) return false
+    const onPath = Math.abs(prop.x - P(0.39)) < 38 * k && prop.y > house.y
+    return !onPath
+  })
 
   return {
     width,
@@ -132,6 +165,7 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, totalDays 
     beeAt,
     rabbitAt,
     snailBounds,
+    props,
     progress,
   }
 }

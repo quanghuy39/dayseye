@@ -187,19 +187,23 @@ export default function GreenhouseArt({
         )
       })}
 
-      {/* Bàn gỗ ở giữa */}
+      {/* Bàn gỗ ở giữa (đậm hơn và có viền để nổi rõ khỏi sàn trên điện thoại) */}
       <g transform={`translate(${width / 2} ${tableY})`}>
+        <ellipse cx="0" cy={height - tableY - 8} rx={138 * tableScale} ry={12 * tableScale} fill="#000" opacity="0.16" aria-hidden="true" />
         <path
-          d={`M${-150 * tableScale} 0H${150 * tableScale}L${138 * tableScale} 14H${-138 * tableScale}z`}
-          fill="var(--bg-wood)"
+          d={`M${-150 * tableScale} 0H${150 * tableScale}L${138 * tableScale} 16H${-138 * tableScale}z`}
+          fill="var(--gh-table)"
+          stroke="var(--gh-table-edge)"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
         />
         <path
-          d={`M${-118 * tableScale} 14V${height - tableY - 14}M${118 * tableScale} 14V${height - tableY - 14}`}
-          stroke="var(--bg-wood-dark)"
+          d={`M${-118 * tableScale} 16V${height - tableY - 12}M${118 * tableScale} 16V${height - tableY - 12}`}
+          stroke="var(--gh-table-edge)"
           strokeWidth={12 * tableScale}
           strokeLinecap="round"
         />
-        <path d="M-70 0Q0 40 70 0z" fill="#fffdf6" opacity="0.88" aria-hidden="true" />
+        <path d="M-70 0Q0 40 70 0z" fill="#fffdf6" opacity="0.92" aria-hidden="true" />
 
         {/* Bình hoa trên bàn */}
         {vaseMonth && vaseStems.length > 0 && (
