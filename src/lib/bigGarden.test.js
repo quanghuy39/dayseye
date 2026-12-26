@@ -1,7 +1,8 @@
 // Kiểm tra bigGarden.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, isInsidePondWater } from './bigGarden.js'
+import { getAppleRollTarget, getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, getRabbitPath, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
+import { okAt } from './sceneryLayout.js'
 
 test('chiều rộng cảnh khu vườn lớn lướt ngang trên màn hình hẹp hoặc dọc', () => {
   assert.equal(getBigGardenWorldWidth(390, 844, 148), Math.round((844 - 148) * 1.3))
@@ -39,6 +40,70 @@ test('các mốc mở khóa của khu vườn lớn (14, 30, 60, 120, 365)', () 
 test('giảm tổng số ngày (khi xóa bài) thì món tự ẩn lại', () => {
   assert.equal(getBigGardenProgress(60).hasHouse, true)
   assert.equal(getBigGardenProgress(59).hasHouse, false)
+})
+
+test('thỏ đi vòng qua ao ở 5 cỡ màn hình khi tới ghế và quay về', () => {
+  const sizes = [
+    { width: 1920, height: 1080, sidebarWidth: 256 },
+    { width: 1440, height: 900, sidebarWidth: 256 },
+    { width: 1180, height: 820, sidebarWidth: 256 },
+    { width: 820, height: 1180, sidebarWidth: 256 },
+    { width: 390, height: 844, sidebarWidth: 0 },
+  ]
+  for (const size of sizes) {
+    const bottomInset = size.width < 768 ? 148 : 0
+    const worldWidth = getBigGardenWorldWidth(size.width, size.height, bottomInset)
+    const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, bottomInset, totalDays: 365 })
+    const stepX = Math.max(40, Math.round(layout.V / 10))
+    const stepY = Math.max(30, Math.round((layout.groundHeight - layout.horizon) / 7))
+
+    for (let x = layout.sidebarWidth + 40 * layout.k; x <= layout.sidebarWidth + layout.V - 40 * layout.k; x += stepX) {
+      for (let y = layout.horizon + 80 * layout.k; y <= layout.groundHeight * 0.965; y += stepY) {
+        if (!okAt('bench', x, y, layout)) continue
+        const benchPt = { x, y: y - 18 * layout.k }
+        for (const start of layout.rabbitAt) {
+          for (const [from, to, label] of [[start, benchPt, 'đi'], [benchPt, start, 'về']]) {
+            const path = getRabbitPath(from, to, layout)
+            assert.ok(path.length >= 1)
+            let prev = from
+            for (const wp of path) {
+              assert.equal(
+                segmentHitsPond(prev, wp, layout.pond, 1.0),
+                false,
+                `thỏ băng qua ao (${label}) tại ${size.width}x${size.height} từ (${prev.x.toFixed(0)},${prev.y.toFixed(0)}) tới (${wp.x.toFixed(0)},${wp.y.toFixed(0)})`,
+              )
+              prev = wp
+            }
+          }
+        }
+      }
+    }
+  }
+})
+
+test('giỏ táo sát mép phải hoặc sát ao thì táo lăn vào trong và không rơi xuống nước', () => {
+  const sizes = [
+    { width: 1920, height: 1080, sidebarWidth: 256 },
+    { width: 1440, height: 900, sidebarWidth: 256 },
+    { width: 1180, height: 820, sidebarWidth: 256 },
+    { width: 820, height: 1180, sidebarWidth: 256 },
+    { width: 390, height: 844, sidebarWidth: 0 },
+  ]
+  for (const size of sizes) {
+    const bottomInset = size.width < 768 ? 148 : 0
+    const worldWidth = getBigGardenWorldWidth(size.width, size.height, bottomInset)
+    const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, bottomInset, totalDays: 365 })
+    const rightEdge = { x: layout.sidebarWidth + layout.V - 40 * layout.k, y: layout.groundHeight * 0.85 }
+    const targetRight = getAppleRollTarget(rightEdge, layout)
+    assert.equal(targetRight.dir, -1, `táo phải lăn sang trái ở mép phải (${size.width}x${size.height})`)
+    assert.ok(targetRight.x <= layout.sidebarWidth + layout.V - 26 * layout.k)
+    assert.equal(isInsidePondWater(targetRight.x, targetRight.y, layout.pond, 1.0), false)
+
+    const nearPondLeft = { x: layout.pond.x - layout.pond.rx - 18 * layout.k, y: layout.pond.y }
+    const targetPond = getAppleRollTarget(nearPondLeft, layout)
+    assert.equal(targetPond.dir, -1, `táo sát bờ trái ao phải lăn sang trái (${size.width}x${size.height})`)
+    assert.equal(isInsidePondWater(targetPond.x, targetPond.y, layout.pond, 1.0), false)
+  }
 })
 
 test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm trên mặt nước ao ở cả 5 cỡ màn hình', () => {

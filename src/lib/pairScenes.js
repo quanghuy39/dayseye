@@ -168,9 +168,9 @@ export function createPairScenes({
     }
   }
 
-  function script(actor, dur, fn, end) {
+  function script(actor, dur, fn, end, { flying = false } = {}) {
     if (!actor) return
-    actor.scr = { t: 0, s: dur, fn, end }
+    actor.scr = { t: 0, s: dur, fn, end, flying }
     ensureLoop()
   }
 
@@ -201,6 +201,7 @@ export function createPairScenes({
       const R = 36 * k
       clearStage([[cx, cy]], [a, b])
       const start = bothDone(() => {
+        let ended = 0
         [[a, 0], [b, Math.PI]].forEach(([actor, phase]) => {
           actor.el.setAttribute('data-flying', '')
           script(
@@ -216,14 +217,17 @@ export function createPairScenes({
             },
             () => {
               if (!active) return
-              if (actor === a) {
+              if (++ended === 2) {
                 love(cx, cy - 70 * k)
                 active = null
+                releaseActor(a)
+                releaseActor(b)
+                flit(a)
+                flit(b)
                 scheduleNext()
               }
-              releaseActor(actor)
-              flit(actor)
             },
+            { flying: true },
           )
         })
       })

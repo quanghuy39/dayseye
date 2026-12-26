@@ -6,8 +6,12 @@ import { getHillY } from './hills.js'
 const STEP = 12 // lấy một điểm trên mép đồi mỗi 12px, nhìn không thấy góc cạnh
 
 // Đoạn nối giữa hai cảnh, tính theo chiều rộng màn hình: left từ "Tháng này" tới giữa suối, right từ giữa suối tới khu vườn.
-// Muốn khu vườn gần suối hơn nữa thì giảm right. Điện thoại hẹp nên cần đoạn nối dài hơn.
-const getBanks = (width) => (width < 768 ? { left: 0.5, right: 0.28 } : { left: 0.25, right: 0.15 })
+// Muốn khu vườn gần suối hơn nữa thì giảm right. Điện thoại và iPad dọc hẹp nên cần đoạn nối dài hơn.
+const getBanks = (width) => {
+  if (width < 768) return { left: 0.5, right: 0.28 }
+  if (width < 1024) return { left: 0.36, right: 0.15 }
+  return { left: 0.25, right: 0.15 }
+}
 export const getPan = (width) => Math.round(width * (1 + getBanks(width).left + getBanks(width).right))
 
 // Mép đồi của khu vườn lớn là đường cong "M Q T" trong BigGardenArt.jsx. Trả về y tại x.

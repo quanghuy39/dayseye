@@ -1,6 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
+import { getAppleRollTarget, getRabbitPath } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
@@ -82,7 +83,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function place(actor, up = 0, rot = 0) {
     actor.el.setAttribute('transform', `translate(${actor.x} ${actor.y - up}) rotate(${rot}) scale(${actor.dir} 1)`)
-    actor.el.toggleAttribute('data-flying', Boolean(actor.m && !actor.m.hops))
+    actor.el.toggleAttribute('data-flying', Boolean((actor.m && !actor.m.hops) || actor.scr?.flying))
     actor.el.toggleAttribute('data-asleep', isNight && !actor.m)
   }
 
@@ -180,10 +181,34 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function moveActor(actor, to, dur, arc, hops = 0, done) {
     if (!actor || isMotionReduced()) return
-    const end = to === 'seat' ? getSeat() : to
-    actor.m = { sx: actor.x, sy: actor.y, to, t: 0, dur, arc, hops, done }
+    const path = actor.kind === 'rabbit' && to !== 'seat' ? getRabbitPath({ x: actor.x, y: actor.y }, to, layout) : [to]
+    const totalDist = path.reduce((sum, pt, idx) => {
+      const prev = idx === 0 ? { x: actor.x, y: actor.y } : path[idx - 1]
+      const endPt = pt === 'seat' ? getSeat() : pt
+      return sum + Math.hypot(endPt.x - prev.x, endPt.y - prev.y)
+    }, 0)
+    const first = path[0]
+    const firstEnd = first === 'seat' ? getSeat() : first
+    const firstDist = Math.hypot(firstEnd.x - actor.x, firstEnd.y - actor.y)
+    const ratio = totalDist > 0 ? firstDist / totalDist : 1
+    const firstDur = path.length > 1 ? Math.max(0.25, dur * ratio) : dur
+    const firstHops = path.length > 1 && hops ? Math.max(1, Math.round(hops * ratio)) : hops
+    actor.m = {
+      sx: actor.x,
+      sy: actor.y,
+      to: first,
+      t: 0,
+      dur: firstDur,
+      totalDur: dur,
+      totalDist,
+      totalHops: hops,
+      arc,
+      hops: firstHops,
+      waypoints: path.slice(1),
+      done,
+    }
     actor.on = null
-    if (Math.abs(end.x - actor.x) > 3) actor.dir = end.x > actor.x ? 1 : -1
+    if (Math.abs(firstEnd.x - actor.x) > 3) actor.dir = firstEnd.x > actor.x ? 1 : -1
     place(actor)
     ensureLoop()
   }
@@ -367,11 +392,26 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         const rot = m.hops ? Math.cos(q * Math.PI * m.hops * 2) * -6 * actor.dir : 0
         place(actor, up, rot)
         if (m.t === 1) {
-          actor.m = null
-          actor.on = m.to
-          if (m.to === 'seat') state.sw.v += 0.9 * actor.dir
-          place(actor)
-          m.done?.()
+          if (m.waypoints && m.waypoints.length > 0) {
+            const next = m.waypoints.shift()
+            const nextEnd = next === 'seat' ? getSeat() : next
+            const legDist = Math.hypot(nextEnd.x - actor.x, nextEnd.y - actor.y)
+            const ratio = m.totalDist > 0 ? legDist / m.totalDist : 1
+            m.sx = actor.x
+            m.sy = actor.y
+            m.to = next
+            m.t = 0
+            m.dur = Math.max(0.25, (m.totalDur ?? m.dur) * ratio)
+            m.hops = m.totalHops ? Math.max(1, Math.round(m.totalHops * ratio)) : 0
+            if (Math.abs(nextEnd.x - actor.x) > 3) actor.dir = nextEnd.x > actor.x ? 1 : -1
+            place(actor)
+          } else {
+            actor.m = null
+            actor.on = m.to
+            if (m.to === 'seat') state.sw.v += 0.9 * actor.dir
+            place(actor)
+            m.done?.()
+          }
         }
       } else if (actor.on === 'seat') {
         const seat = getSeat()
@@ -641,16 +681,19 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       wobble(toyEl, 6, 480)
       const pt = getSceneryPoint('basket')
       if (!pt || isNight || state.apples.length >= 2) return
-      const dx = 52 * layout.k
-      const apple = { x: pt.x + dx, y: pt.y + 10 }
+      const target = getAppleRollTarget(pt, layout)
+      const startX = pt.x + target.dir * 16 * layout.k
+      const dx = target.x - startX
+      const dy = target.y - (pt.y - 22 * layout.k)
+      const apple = { x: target.x, y: target.y }
       apple.el = addFx(
-        pt.x + 16 * layout.k,
+        startX,
         pt.y - 22 * layout.k,
         '<circle r="8" fill="#d9745d"/><path d="M0 -7q1 -6 5 -7" stroke="#74443a" stroke-width="2" fill="none"/>',
         [
           { transform: 'none' },
-          { transform: `translate(${dx * 0.5}px, ${26 * layout.k}px) rotate(160deg)`, offset: 0.55 },
-          { transform: `translate(${dx - 16 * layout.k}px, ${22 * layout.k + 4}px) rotate(330deg)` },
+          { transform: `translate(${dx * 0.5}px, ${dy}px) rotate(${target.dir * 160}deg)`, offset: 0.55 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${target.dir * 330}deg)` },
         ],
         900,
         true,

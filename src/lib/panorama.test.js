@@ -66,13 +66,21 @@ function gardenCurveY(points, x) {
   return at(1, low)
 }
 
+function getGardenHeightCss(vw, vh) {
+  // Khớp với biến --garden-height trong src/index.css
+  if (vw < 768) return Math.max(vh * 0.488, 400)
+  if (vw < 1024) return Math.max(vh * 0.413, 340)
+  if (vw < 1280) return Math.max(vh * 0.478, 340)
+  return Math.max(vh * 0.436, 340)
+}
+
 function buildForSize(vw, vh, totalDays = 230) {
   const isPhone = vw < 768
   const sidebarWidth = isPhone ? 0 : 256
   const bottomInset = isPhone ? 148 : 0
   const width = getBigGardenWorldWidth(vw, vh, bottomInset)
   const garden = getBigGardenLayout({ width, height: vh, sidebarWidth, bottomInset, viewportWidth: vw, totalDays })
-  const monthHeight = isPhone ? 310 : 340
+  const monthHeight = getGardenHeightCss(vw, vh)
   const month = { top: vh - monthHeight, height: monthHeight, isPhone }
   const result = buildPanorama({ width: vw, height: vh, month, garden, scroll: 0 })
   return { vw, vh, isPhone, month, garden, result, pan: getPan(vw) }
@@ -171,6 +179,35 @@ test('bụi hoa bên trái ẩn (scale = 0) hoặc không chạm cây non sprout
     assert.ok(
       actualGap > minGap,
       `bushLeft overlaps sproutFront at ${vw}x${vh}: gap=${actualGap.toFixed(1)} <= minGap=${minGap.toFixed(1)}`,
+    )
+  }
+})
+
+test('iPad dọc: budFront, sproutFront, sproutNear không chạm bờ suối và sproutNear không bị lampLeft che', () => {
+  const ipadSizes = [
+    [768, 1024],
+    [810, 1080],
+    [820, 1180],
+    [834, 1194],
+  ]
+  for (const [vw, vh] of ipadSizes) {
+    const { result } = buildForSize(vw, vh)
+    const bankAt = parseWaterBounds(result.bank)
+    for (const [name, halfWidth] of [['budFront', 18], ['sproutFront', 16], ['sproutNear', 16]]) {
+      const p = result.props[name]
+      const bounds = bankAt(p.y)
+      assert.ok(bounds, `missing bank bounds at ${name}.y for ${vw}x${vh}`)
+      assert.ok(
+        p.x + halfWidth * p.scale < bounds.min,
+        `${name} chạm bờ suối ở ${vw}x${vh}: right=${(p.x + halfWidth * p.scale).toFixed(1)} >= bankMin=${bounds.min.toFixed(1)}`,
+      )
+    }
+    const { sproutNear, lampLeft } = result.props
+    const sproutRight = sproutNear.x + 16 * sproutNear.scale
+    const lampLeftEdge = lampLeft.x - 18 * lampLeft.scale
+    assert.ok(
+      sproutRight < lampLeftEdge,
+      `sproutNear bị lampLeft che ở ${vw}x${vh}: sproutRight=${sproutRight.toFixed(1)} >= lampLeftEdge=${lampLeftEdge.toFixed(1)}`,
     )
   }
 })

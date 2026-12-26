@@ -47,6 +47,110 @@ export function isInsidePondWater(x, y, pond, padding = 1.04) {
   return dx * dx + dy * dy < 1
 }
 
+// Kiểm tra đoạn thẳng a -> b có đi vào mặt nước ao sen (elip nở theo padding) hay không.
+export function segmentHitsPond(a, b, pond, padding = 1.06) {
+  if (!pond) return false
+  const rx = pond.rx * padding
+  const ry = pond.ry * padding
+  const ax = (a.x - pond.x) / rx
+  const ay = (a.y - pond.y) / ry
+  const bx = (b.x - pond.x) / rx
+  const by = (b.y - pond.y) / ry
+  const dx = bx - ax
+  const dy = by - ay
+  const lenSq = dx * dx + dy * dy
+  const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq))
+  const cx = ax + dx * t
+  const cy = ay + dy * t
+  return cx * cx + cy * cy < 1
+}
+
+// Tính đường đi của thỏ từ `from` tới `to`. Nếu đoạn thẳng cắt mặt nước ao thì đi vòng qua 1 hoặc 2 điểm ngoài mép ao.
+export function getRabbitPath(from, to, layout) {
+  const pond = layout?.pond
+  if (!layout?.progress?.hasPond || !pond || !segmentHitsPond(from, to, pond, 1.06)) {
+    return [to]
+  }
+  const { sidebarWidth = 0, V = layout.width - sidebarWidth, horizon = 0, groundHeight = layout.height, k = 1 } = layout
+  const minX = sidebarWidth + 20 * k
+  const maxX = sidebarWidth + V - 20 * k
+  const minY = horizon + 40 * k
+  const maxY = groundHeight * 0.965
+  const clampPt = (x, y) => ({
+    x: Math.max(minX, Math.min(maxX, x)),
+    y: Math.max(minY, Math.min(maxY, y)),
+  })
+  const padX = pond.rx * 1.18
+  const padY = pond.ry * 1.38
+  const sideX = pond.rx * 1.12
+  const waypoints = [
+    clampPt(pond.x - sideX, pond.y - padY), // TL
+    clampPt(pond.x, pond.y - padY),         // T
+    clampPt(pond.x + sideX, pond.y - padY), // TR
+    clampPt(pond.x - sideX, pond.y + padY), // BL
+    clampPt(pond.x, pond.y + padY),         // B
+    clampPt(pond.x + sideX, pond.y + padY), // BR
+    clampPt(pond.x - padX, pond.y),         // L
+    clampPt(pond.x + padX, pond.y),         // R
+  ]
+  const clear = (p, q) => !segmentHitsPond(p, q, pond, 1.04)
+  const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y)
+
+  let best = null
+  let bestLen = Infinity
+  // Thử đường 1 điểm trung gian
+  for (const w of waypoints) {
+    if (clear(from, w) && clear(w, to)) {
+      const len = dist(from, w) + dist(w, to)
+      if (len < bestLen) {
+        bestLen = len
+        best = [w, to]
+      }
+    }
+  }
+  if (best) return best
+
+  // Nếu không được, thử đường 2 điểm trung gian
+  for (let i = 0; i < waypoints.length; i++) {
+    const w1 = waypoints[i]
+    if (!clear(from, w1)) continue
+    for (let j = 0; j < waypoints.length; j++) {
+      if (i === j) continue
+      const w2 = waypoints[j]
+      if (clear(w1, w2) && clear(w2, to)) {
+        const len = dist(from, w1) + dist(w1, w2) + dist(w2, to)
+        if (len < bestLen) {
+          bestLen = len
+          best = [w1, w2, to]
+        }
+      }
+    }
+  }
+  return best ?? [to]
+}
+
+// Tính điểm dừng của quả táo khi lăn từ giỏ táo: thiếu chỗ bên phải thì lăn sang trái, và không lăn xuống nước ao.
+export function getAppleRollTarget(pt, layout) {
+  const { sidebarWidth = 0, V = layout.width - sidebarWidth, k = 1, pond, progress, horizon = 0, groundHeight = layout.height } = layout
+  const minX = sidebarWidth + 26 * k
+  const maxX = sidebarWidth + V - 26 * k
+  const baseDist = 52 * k
+  const baseY = Math.min(groundHeight * 0.965, pt.y + 10)
+  const ok = (x, y) => x >= minX && x <= maxX && y >= horizon + 20 * k && (!progress?.hasPond || !isInsidePondWater(x, y, pond, 1.08))
+
+  for (const dist of [baseDist, baseDist * 0.65, baseDist * 0.35]) {
+    for (const dir of [1, -1]) {
+      const x = pt.x + dir * dist
+      if (ok(x, baseY)) return { dir, x, y: baseY }
+    }
+  }
+  // Trường hợp hiếm cả hai bên đều sát ao: dịch nhẹ lên trên mép cỏ
+  const fallbackDir = pt.x > sidebarWidth + V * 0.5 ? -1 : 1
+  const fallbackX = Math.max(minX, Math.min(maxX, pt.x + fallbackDir * 24 * k))
+  const fallbackY = Math.max(horizon + 20 * k, baseY - 26 * k)
+  return { dir: fallbackDir, x: fallbackX, y: fallbackY }
+}
+
 // Luôn dùng bố cục laptop. Trên điện thoại và iPad dọc, `width` là chiều rộng cảnh lướt ngang (1,3 × chiều cao).
 // `bottomInset` là phần đáy bị menu dưới và 2 dấu chấm che (trên điện thoại). Cỏ và lối đi vẫn kéo dài xuống tận `height`.
 export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInset = 0, totalDays = 0, viewportWidth = width }) {
