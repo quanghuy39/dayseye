@@ -1718,3 +1718,106 @@ body:has(.calendar-scene) {
     animation: none !important;
   }
 }
+
+/* 18. Cửa hàng sạp gỗ (mục 2.19) và Kỷ niệm (mục 2.24) */
+:root {
+  --shop-sky: #ffdf9a;
+  --shop-h1: #f3c96b;
+  --shop-h2: #c6cf6d;
+  --shop-wood: #b9784a;
+  --shop-wood2: #a5663c;
+  --shop-wood3: #8a5130;
+  --shop-stripe: #e8826a;
+  --shop-stripe2: #fff3d6;
+  --shop-board: #2f5140;
+  --shop-niche-dim: 0;
+
+  --memo-bg: #a5d6cb;
+  --memo-table: #c98f5e;
+  --memo-table2: #b57b4b;
+  --memo-glass: rgb(255 255 255 / 0.4);
+  --memo-gl: rgb(255 255 255 / 0.69);
+  --memo-title: #17463f;
+}
+:root[data-scene='toi'] {
+  --shop-sky: #2c2a45;
+  --shop-h1: #3a3857;
+  --shop-h2: #2f4a4a;
+  --shop-wood: #6b4a45;
+  --shop-wood2: #5b3e3c;
+  --shop-wood3: #463031;
+  --shop-stripe: #a2554d;
+  --shop-stripe2: #d9cbb3;
+  --shop-board: #1d3630;
+  --shop-niche-dim: 0.34;
+
+  --memo-bg: #173a40;
+  --memo-table: #5e4642;
+  --memo-table2: #4d3937;
+  --memo-glass: rgb(207 232 255 / 0.12);
+  --memo-gl: rgb(223 240 255 / 0.34);
+  --memo-title: #bfe6da;
+}
+
+.shop-wall {
+  background: repeating-linear-gradient(90deg, var(--shop-wood) 0 78px, var(--shop-wood2) 78px 80px);
+}
+.shop-crate {
+  background: repeating-linear-gradient(0deg, var(--shop-wood) 0 30px, var(--shop-wood2) 30px 33px);
+}
+@keyframes shop-tag-swing {
+  25% { transform: rotate(6deg); }
+  60% { transform: rotate(-4deg); }
+}
+@media (hover: hover) {
+  .shop-price:hover:not(:disabled) {
+    animation: shop-tag-swing 0.7s ease-in-out;
+  }
+}
+@keyframes shop-hop {
+  30% { transform: translateY(-22px); }
+  60% { transform: none; }
+  80% { transform: translateY(-7px); }
+}
+.shop-hop {
+  animation: shop-hop 0.7s ease-out;
+}
+@keyframes memo-jig {
+  20% { transform: rotate(-3deg); }
+  45% { transform: rotate(3.4deg); }
+  70% { transform: rotate(-2deg); }
+}
+.memo-jar.is-jig .memo-jar-body {
+  animation: memo-jig 0.6s ease-in-out;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.memo-jar .memo-lid {
+  transition: transform 0.35s;
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+.memo-jar.is-jig .memo-lid,
+.memo-jar:not(.is-locked):hover .memo-lid {
+  transform: translate(6px, -14px) rotate(9deg);
+}
+@keyframes memo-unfurl {
+  0% { transform: translateY(110px) scale(0.14) rotate(-22deg); }
+  55% { transform: translateY(-10px) scale(1, 0.5) rotate(3deg); }
+  100% { transform: none; }
+}
+.memo-paper {
+  background: repeating-linear-gradient(#fffdf6 0 33px, #e9e1ca 33px 34px);
+  animation: memo-unfurl 0.58s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-price:hover:not(:disabled),
+  .shop-hop,
+  .memo-jar.is-jig .memo-jar-body,
+  .memo-paper {
+    animation: none !important;
+  }
+  .memo-jar .memo-lid {
+    transition: none !important;
+  }
+}
