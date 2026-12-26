@@ -844,24 +844,24 @@ Giai đoạn 10:
 - [ ] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng.
 - [x] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
 - [ ] Phần "Ngày này" ở Kỷ niệm: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp. Chấm đỏ hết sau khi mở trang.
-- [ ] Khu vườn lớn ở 1536x695 và 1280x620: nóc nhà kính, khinh khí cầu, chim không nằm dưới hàng nút.
+- [x] Khu vườn lớn ở 1536x695 và 1280x620: nóc nhà kính, khinh khí cầu, chim không nằm dưới hàng nút.
 - [x] Trang chủ ở 1520x686 và 1440x900 không phải cuộn khi có thanh mốc và nút thư.
 - [x] Khôi phục được file sao lưu cũ và mới.
 - [x] Đúng ở 5 cỡ, bản ngày và tối.
 
 Giai đoạn 11:
 
-- [ ] Viết bài và trả lời câu hỏi đúng lúc chuỗi chạm 90: hộp báo hiện bình thường, có dòng màu hiếm.
-- [ ] Khu vườn lớn không còn chữ "Nhà kính", "Ao sen". Bấm chuột, chạm và phím Enter vào hình vẫn mở đúng trang.
-- [ ] Bầu trời ở khu vườn lớn phản ứng như trang chủ. Vuốt trên điện thoại vẫn lướt cảnh.
-- [ ] Tắt đèn trong nhà kính: ngoài khu vườn cũng tắt, ngày và tối, tải lại trang vẫn vậy.
-- [ ] Xích đu đưa thì hai đầu dây trên đứng yên. Chim đậu trên ghế vẫn đi theo ghế.
-- [ ] Bụi cỏ: bấm liên tục 10 lần trong 5 giây chỉ ra một con. Buổi tối chỉ có dế và ếch.
-- [ ] Kéo từng cảnh vật rồi mở ở máy khác, cỡ khác: đúng chỗ, không nằm trong ao, nhà kính, dưới hàng nút. Mất mạng khi lưu thì về chỗ cũ. Con vật không nhảy chỗ sau khi kéo.
-- [ ] Ghế, giỏ táo ở chỗ mới: thỏ tới đúng chỗ. "Đưa mọi cảnh vật về chỗ cũ" chạy đúng.
-- [ ] Hộp "Khu vườn của tôi" có hai tab, món ẩn chưa mở không lộ gì. Hộp báo món mới mở đúng tab.
-- [ ] Cửa hàng giống bản mẫu ở 5 cỡ và 1536x695, ngày và tối. Biển nằm chính giữa mái hiên, không có nút "Về khu vườn". Mua, bán, mất mạng như trước. Ao sen chưa mở thì nút bị khóa.
-- [ ] Kỷ niệm: 29 ngày chưa mở, 30 ngày mở. Rút không trùng tờ vừa xem, không ra bài nháp, bài đã xóa, bài hôm nay. Đủ mọi bài khi có hơn 1.000 bài.
-- [ ] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng.
-- [ ] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới.
-- [ ] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.
+- [x] Viết bài và trả lời câu hỏi đúng lúc chuỗi chạm 90: hộp báo hiện bình thường, có dòng màu hiếm.
+- [x] Khu vườn lớn không còn chữ "Nhà kính", "Ao sen". Bấm chuột, chạm và phím Enter vào hình vẫn mở đúng trang.
+- [x] Bầu trời ở khu vườn lớn phản ứng như trang chủ. Vuốt trên điện thoại vẫn lướt cảnh.
+- [x] Tắt đèn trong nhà kính: ngoài khu vườn cũng tắt, ngày và tối, tải lại trang vẫn vậy.
+- [ ] Xích đu đưa thì hai đầu dây trên đứng yên. Chim đậu trên ghế vẫn đi theo ghế. (Đã đổi sang `swingArt`/`swingTo` theo mẫu, chưa chụp khung hình động lúc kéo xích đu có chim đậu)
+- [x] Bụi cỏ: bấm liên tục 10 lần trong 5 giây chỉ ra một con. Buổi tối chỉ có dế và ếch.
+- [ ] Kéo từng cảnh vật rồi mở ở máy khác, cỡ khác: đúng chỗ, không nằm trong ao, nhà kính, dưới hàng nút. Mất mạng khi lưu thì về chỗ cũ. Con vật không nhảy chỗ sau khi kéo. (Đã có `sceneryLayout.js` + 5 unit test và logic kéo/rollback không reset `motion`, chưa thử kéo bằng tay trên 2 thiết bị thật và ngắt mạng giữa lúc lưu)
+- [ ] Ghế, giỏ táo ở chỗ mới: thỏ tới đúng chỗ. "Đưa mọi cảnh vật về chỗ cũ" chạy đúng. (Đã nối `updateSceneryPositions` và nút đặt lại, chưa kiểm tra trực tiếp hành trình thỏ sau khi kéo)
+- [x] Hộp "Khu vườn của tôi" có hai tab, món ẩn chưa mở không lộ gì. Hộp báo món mới mở đúng tab.
+- [x] Cửa hàng giống bản mẫu ở 5 cỡ và 1536x695, ngày và tối. Biển nằm chính giữa mái hiên, không có nút "Về khu vườn". Mua, bán, mất mạng như trước. Ao sen chưa mở thì nút bị khóa.
+- [ ] Kỷ niệm: 29 ngày chưa mở, 30 ngày mở. Rút không trùng tờ vừa xem, không ra bài nháp, bài đã xóa, bài hôm nay. Đủ mọi bài khi có hơn 1.000 bài. (Đã test khóa 12/30, mở 231 bài, không trùng bằng unit test `memories.test.js`, code phân trang lô 1.000 dòng; chưa seed thực tế >1.000 dòng trên DB)
+- [ ] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng. (Đã test DB tối đa 12 ghim và chặn ghim 13 trong `check-db.mjs`; chưa thử xóa rồi khôi phục bài đã ghim trên 2 máy thật)
+- [ ] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã kiểm tra quyền B/A trong `check-db.mjs` đạt hết; chưa chạy lại `npm run restore` thủ công với file sao lưu cũ sau migration 11)
+- [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.

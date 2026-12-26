@@ -180,7 +180,7 @@ export default function ShopPage() {
           disabled={disabled}
           aria-label={`Mua ${item.label}, ${item.price} hạt`}
           onClick={() => handleBuy(item)}
-          className="shop-price relative mt-3.5 flex min-h-11.5 min-w-25 origin-[50%_-16px] items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-[18px] font-bold text-on-brand shadow-[0_4px_0_rgb(0_0_0/0.2)] hover:bg-[#f0a81a] disabled:cursor-default disabled:bg-[#cfc4ac] disabled:text-[#4d483f]"
+          className="shop-price relative mt-3.5 flex min-h-11.5 min-w-20 origin-[50%_-16px] items-center justify-center gap-1 rounded-xl bg-brand px-2 text-[16px] font-bold text-on-brand shadow-[0_4px_0_rgb(0_0_0/0.2)] hover:bg-[#f0a81a] disabled:cursor-default disabled:bg-[#cfc4ac] disabled:text-[#4d483f] lg:min-w-25 lg:gap-1.5 lg:px-3 lg:text-[18px]"
         >
           <span className="pointer-events-none absolute -top-4.25 left-1/2 h-4.5 w-0.5 -translate-x-1/2 bg-[#fff3d6]" aria-hidden="true" />
           <SeedIcon size={17} />
@@ -347,7 +347,7 @@ export default function ShopPage() {
         </div>
 
         {/* Quầy gỗ phía dưới: bảng phấn, hũ hạt giống, 2 thùng gỗ */}
-        <div className="-mx-1.5 grid grid-cols-1 items-stretch gap-4 rounded-b-[26px] bg-(--shop-wood3) p-4 md:-mx-3 md:grid-cols-[minmax(0,1.5fr)_170px_minmax(0,1.25fr)] md:p-5">
+        <div className="-mx-1.5 grid grid-cols-1 items-stretch gap-4 rounded-b-[26px] bg-(--shop-wood3) p-4 md:-mx-3 md:grid-cols-[1fr_150px] md:p-5 lg:grid-cols-[minmax(0,1.5fr)_170px_minmax(0,1.25fr)]">
           <section className="rounded-[16px] border-[7px] border-(--shop-wood) bg-(--shop-board) px-4.5 py-3 text-[#f6f3e4]">
             <h2 className="text-[17px] font-bold">Cách có hạt giống</h2>
             <ul className="mt-1.5 grid grid-cols-1 gap-x-3.5 gap-y-0.5 text-sm lg:grid-cols-2">
@@ -381,7 +381,7 @@ export default function ShopPage() {
             <small className="self-start text-[13px] text-[#ffe3b8] md:self-auto">hạt giống của bạn</small>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:col-span-2 lg:col-span-1">
             <button
               type="button"
               onClick={() => setIsMineOpen(true)}

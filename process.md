@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đang thực hiện **giai đoạn 11** (gồm cả sửa lỗi giai đoạn 9B và 10) từ chặng 1 đến chặng 6.
-- Trước đó đã hoàn thành giai đoạn 9B và 10 ngày 26/12/2026; đã đẩy migration và push lên `main`.
+- Đã hoàn thành **giai đoạn 11** (chặng 1 → chặng 6, gồm cả sửa lỗi 9B và 10) ngày 26/12/2026. Đã sao lưu, đẩy migration `20261226181500_scenery_spot_and_pinned_notes.sql` lên Supabase thật (số dòng mọi bảng khớp 100%) và push toàn bộ lên `main`.
+- Đang bật bản thử Docker (`http://localhost:5173`) với 2 tài khoản thử: `thu230@example.com` (231 bài thật sự đúng ngày, đủ 8 cảnh vật, bài năm trước & tháng trước) và `thu12@example.com` (12 ngày viết).
 
 ## Tiến độ giai đoạn 11
 
@@ -34,10 +34,10 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 5: Trang `/ky-niem` (hũ khóa <30 ngày, hũ mở, rút theo cảm xúc, tờ giấy kẻ dòng, Ngày này, Đã ghim)
 - [x] Chặng 5: Cập nhật `Sidebar`, `BottomNav` (Kỷ niệm thay Lịch), `AccountMenu` (Lịch viết, Cửa hàng trên mobile), chấm đỏ/đếm ngày
 - [x] Chặng 5: Kiểm tra `lint`, `test`, `build` và commit
-- [ ] Chặng 6: Kiểm tra toàn bộ (`lint`, `test`, `build`, `test:db`), thử từng dòng mục 9 Giai đoạn 11, đo FPS sau 3s
-- [ ] Chặng 6: Chụp và đối chiếu ảnh ở 7 cỡ (ngày/tối) tại `docs/mau-giao-dien/giai-doan-11/anh-that/`
-- [ ] Chặng 6: Backup, đẩy migration lên Supabase thật, so số dòng, `db advisors`, push `main`, kiểm tra web thật
-- [ ] Chặng 6: Để Docker + `http://localhost:5173` chạy với 2 tài khoản thử (230 ngày + 12 ngày), cập nhật `process.md`, hủy lịch, in BÁO CÁO GIAI ĐOẠN 11
+- [x] Chặng 6: Kiểm tra toàn bộ (`lint`, `test`, `build`, `test:db`), thử từng dòng mục 9 Giai đoạn 11, đo FPS sau 3s
+- [x] Chặng 6: Chụp và đối chiếu ảnh ở 7 cỡ (ngày/tối) tại `docs/mau-giao-dien/giai-doan-11/anh-that/`
+- [x] Chặng 6: Backup, đẩy migration lên Supabase thật, so số dòng, `db advisors`, push `main`, kiểm tra web thật
+- [x] Chặng 6: Để Docker + `http://localhost:5173` chạy với 2 tài khoản thử (230 ngày + 12 ngày), cập nhật `process.md`, hủy lịch, in BÁO CÁO GIAI ĐOẠN 11
 
 ## Tiến độ việc đêm
 
@@ -68,6 +68,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 9A | Database giai đoạn 9, hạt giống (mục 2.17), ao sen (`/ao-sen`, mục 2.18), khu vườn lớn lướt ngang (mục 2.15), sửa nút Thử lại Nhà kính | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
 | 9B | Sửa lỗi mobile Chặng 0, migration cảnh vật & màu hiếm, cửa hàng `/cua-hang`, hộp "Khu vườn của tôi", 8 cảnh vật, bộ đếm chạm hoa/táo | Xong, đã đẩy migration và push lên main | 26/12/2026 |
 | 10 | Màu hiếm 5 loài vật (mục 2.22), thẻ Nhìn lại ngày này (mục 2.23), 4 cảnh cặp (mục 2.21) | Xong, đã push lên main; chờ người dùng thử trên máy thật | 26/12/2026 |
+| 11 | Sửa lỗi 9B/10, ESLint, migration `spot`/`pinned_notes`, nâng cấp Khu vườn lớn, Cửa hàng sạp gỗ, trang Kỷ niệm & điều hướng mới | Xong, đã đẩy migration và push lên main; chờ người dùng thử máy thật | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -190,6 +191,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Giai đoạn 11 (Chặng 1 → Chặng 6, gồm sửa lỗi 9B/10)
+
+- Chặng 1 (`caadfff`): sửa `BloomDialogs.jsx` (import `CHARACTER_BY_KIND` + thêm `pendingRareUnlocks` cho StrictMode trong `characters.js`), `QuestionPage.jsx` (chuyển `useSeeds`/`useScenery` vào `QuestionOfDay`), cảnh cặp (`pairScenes.js`, `bigGardenMotion.js`), màu cột đèn lồng (`SceneryArt.jsx`, `index.css`), laptop màn hình thấp (`bigGarden.js`, `BigGarden.jsx`), ốc sên bỏ viền nâu (`Guest.jsx`), gỡ `LookbackCard.jsx`, bỏ `SidebarPlant`, thêm ESLint (`no-undef`, `react/jsx-no-undef`). Backup `backups/dayseye-2026-12-26_181039.json.gz`, đã push `main`.
+- Chặng 2 (`2bc4dd5`): migration `20261226181500_scenery_spot_and_pinned_notes.sql` thêm `characters.spot` (<=400 ký tự) và `profiles.pinned_notes` (<=12 phần tử); bổ sung kiểm tra trong `scripts/check-db.mjs`; `db reset` Docker + `npm run test:db` **Tất cả đều ĐẠT**.
+- Chặng 3 (`0dddce8`): bầu trời tương tác ở Khu vườn lớn (`sun`, `cloud`, `star`, `shooting-star`), bỏ nhãn chữ "Nhà kính" & "Ao sen", đồng bộ đèn nhà kính (`greenhouseLamp.js`), xích đu 2 đầu dây đứng yên (`swingArt`/`swingTo`), bụi cỏ ra côn trùng nghỉ 5s, kéo cảnh vật (`sceneryLayout.js` + 5 unit test) không khởi tạo lại `motion`, hộp "Khu vườn của tôi" 2 tab + nút đặt lại + nối `onOpenMine` từ `SceneryContext.jsx`.
+- Chặng 4 (`014f625`): làm lại `ShopPage.jsx` dạng sạp gỗ theo bản mẫu (ngày/tối), bỏ nút "Về khu vườn", biển chính giữa mái hiên (đo lệch tâm `0px` ở cả 7 cỡ), khóa "Đồ cho ao sen" khi `< 30` ngày.
+- Chặng 5 (`9554ffc`): trang Kỷ niệm `/ky-niem` (`MemoriesPage.jsx`, `memoryMath.js`, `memories.js`, `memories.test.js`, `MemoriesBadgeContext.jsx`), phân trang lô 1.000 dòng, ghim tối đa 12, `getLookbackEntries`, cập nhật `Sidebar`, `BottomNav` (Kỷ niệm thay Lịch trên điện thoại), `AccountMenu` (Lịch viết & Cửa hàng trên mobile), `Icon`.
+- Chặng 6: `npm run lint` sạch, `npm test` **144/144 ĐẠT**, `npm run build` sạch, `npm run test:db` **Tất cả đều ĐẠT**; chụp và mở xem ảnh thực tế tại `docs/mau-giao-dien/giai-doan-11/anh-that/` (sửa bố cục `820x1180` ở `ShopPage.jsx` và chiều cao bàn gỗ ở `MemoriesPage.jsx`); FPS CPU 4x sau 3s: `1440x900 = 59 fps`, `390x844 = 53 fps`. Backup `backups/dayseye-2026-12-26_183635.json.gz`, đẩy migration lên Supabase thật (số dòng mọi bảng khớp 100%, `db advisors` không có cảnh báo mới ngoài các cảnh báo cố ý).
+- Còn lại: các mục đánh `[ ]` ở mục 9 (thử kéo/ghim đồng thời 2 máy thật, seed thực tế >1.000 bài trên DB, thử `npm run restore` với file cũ sau migration 11, chụp khung hình động xích đu có chim đậu).
 
 ### 26/12/2026: Việc đêm — Giai đoạn 9, phần B và Giai đoạn 10
 

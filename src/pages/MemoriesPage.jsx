@@ -373,7 +373,7 @@ export default function MemoriesPage() {
                 {/* Mặt bàn gỗ kéo rộng hết màn hình */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-[calc(100%-20px)] -left-[100vw] -z-10 h-[1800px] w-[300vw]"
+                  className="pointer-events-none absolute top-[calc(100%-20px)] -left-[100vw] -z-10 h-[520px] w-[300vw] lg:h-[420px]"
                   style={{ background: 'linear-gradient(var(--memo-table) 0 14px, var(--memo-table2) 14px)' }}
                 />
                 <button
