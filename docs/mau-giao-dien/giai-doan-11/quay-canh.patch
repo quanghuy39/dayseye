@@ -1,0 +1,1922 @@
+diff --git a/src/components/BigGarden.jsx b/src/components/BigGarden.jsx
+index 5163cc4..9867286 100644
+--- a/src/components/BigGarden.jsx
++++ b/src/components/BigGarden.jsx
+@@ -1,6 +1,6 @@
+ // Cảnh thứ hai của trang chủ: "Khu vườn của bạn" (/?xem=vuon), lớn dần theo tổng số ngày đã viết.
+ // Xem mục 2.15 của bản thiết kế.
+-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { Link, useNavigate } from 'react-router'
+ import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth } from '../lib/bigGarden.js'
+ import BigGardenArt from './BigGardenArt.jsx'
+@@ -19,10 +19,10 @@ export default function BigGarden({
+   sceneryRows = [],
+   onSaveSpot,
+   onOpenCharacters,
+-  headerRight,
++  headerSpace,
+   seeds,
+   active = true,
+-  resetScrollTick = 0,
++  onLayout,
+ }) {
+   const outer = useRef(null)
+   const navigate = useNavigate()
+@@ -59,11 +59,15 @@ export default function BigGarden({
+             height: size.height,
+             sidebarWidth: size.sidebarWidth,
+             bottomInset: size.bottomInset,
++            viewportWidth: size.viewportWidth,
+             totalDays,
+           })
+         : null,
+     [size, totalDays],
+   )
++  useEffect(() => {
++    onLayout?.(layout)
++  }, [layout, onLayout])
+   const activeAnimals = shownAnimals ?? (shownCharacters ?? []).map((row) => ({ instanceId: `char:${row.id ?? row.kind}`, kind: row.kind, usesRare: Boolean(row.uses_rare && row.rare_unlocked_at) }))
+   const animalsKey = activeAnimals.map((a) => `${a.instanceId}:${a.kind}:${a.usesRare ? 1 : 0}`).join(',')
+ 
+@@ -83,11 +87,10 @@ export default function BigGarden({
+           onEnterPond={() => navigate('/ao-sen')}
+           onOpenLetters={() => navigate('/thu')}
+           active={active}
+-          resetScrollTick={resetScrollTick}
+         />
+       )}
+ 
+-      <div className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
++      <div data-pan="ui" className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
+         <header className="flex items-start gap-2.5">
+           <div className="pointer-events-none min-w-0 flex-1">
+             <h1 className="text-[22px] leading-[1.2] font-bold text-(--home-greeting) md:text-[34px]">
+@@ -101,7 +104,7 @@ export default function BigGarden({
+               <p className="mt-0.5 text-[12px] text-ink-soft md:text-[15px]">Đang tải khu vườn…</p>
+             )}
+           </div>
+-          <div className="pointer-events-auto flex shrink-0 items-center gap-2">{headerRight}</div>
++          {headerSpace}
+         </header>
+ 
+         {!stats && error && (
+diff --git a/src/components/BigGardenArt.jsx b/src/components/BigGardenArt.jsx
+index 6ba7976..1ffd939 100644
+--- a/src/components/BigGardenArt.jsx
++++ b/src/components/BigGardenArt.jsx
+@@ -18,6 +18,7 @@ import {
+   GreenhouseItemArt,
+   MillArt,
+   PondArt,
++  GreenhouseSiteArt,
+   SpotPlaceholder,
+   SwingArt,
+   TreeArt,
+@@ -38,8 +39,6 @@ const CLOUD_PUFFS = [
+   [110, 14, 0.6, 0.04, true], [62, 48, 0.5, 0.22, false], [22, 72, 0.42, 0.14, false],
+   [-18, 54, 0.62, 0.08, true], [-78, 42, 0.5, 0.28, false],
+ ]
+-const MOON_DUST = [[-120, -70], [-80, 95], [110, -100], [125, 55], [15, -130], [-30, 120]]
+-const STARS = [[0.1, 0.1, 2], [0.3, 0.2, 2], [0.45, 0.08, 2.6], [0.6, 0.22, 2], [0.7, 0.1, 2.6], [0.2, 0.3, 2], [0.5, 0.28, 2]]
+ 
+ function InteractiveGrassTuft({ id, x, y, scale, isNight }) {
+   return (
+@@ -70,7 +69,6 @@ export default function BigGardenArt({
+   onOpenLetters,
+   sceneryOverlay = null,
+   active = true,
+-  resetScrollTick = 0,
+ }) {
+   const { user } = useAuth() ?? {}
+   const scrollRef = useRef(null)
+@@ -173,14 +171,6 @@ export default function BigGardenArt({
+     }
+   }, [isPanning, layout.width, viewportWidth])
+ 
+-  // Khi vuốt từ "Tháng này" sang, đưa khu vườn về mép trái (còn quay lại từ Ao sen / Nhà kính vẫn giữ SCROLL_KEY).
+-  useLayoutEffect(() => {
+-    if (resetScrollTick <= 0) return
+-    sessionStorage.removeItem(SCROLL_KEY)
+-    if (scrollRef.current) scrollRef.current.scrollLeft = 0
+-    if (thumbRef.current) thumbRef.current.style.marginLeft = '0%'
+-  }, [resetScrollTick])
+-
+   useEffect(() => {
+     if (!isPanning || !active) return
+     if (sessionStorage.getItem(HINT_KEY)) return
+@@ -382,7 +372,6 @@ export default function BigGardenArt({
+     const nextDays = progress.next?.days
+     if (nextDays === 14) return { x: bushes[1].x, y: bushes[1].y - 8, r: 62 * k, days: 14 }
+     if (nextDays === 30) return { x: pond.x, y: pond.y, r: 120 * k, days: 30 }
+-    if (nextDays === 60) return { x: house.x, y: house.y - 6, r: 120 * k, days: 60 }
+     if (nextDays === 120) return { x: tree.x, y: tree.y - 6, r: 84 * k, days: 120 }
+     if (nextDays === 365) return { x: mill.x, y: mill.y - 4, r: 68 * k, days: 365 }
+     return null
+@@ -397,6 +386,7 @@ export default function BigGardenArt({
+     <>
+       <div
+         ref={scrollRef}
++        data-pan="art"
+         data-big-garden-pan={isPanning ? 'true' : 'false'}
+         className={`absolute inset-0 ${isPanning ? 'overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'overflow-hidden'}`}
+       >
+@@ -407,93 +397,6 @@ export default function BigGardenArt({
+           className="block select-none"
+           aria-label="Khu vườn của bạn"
+         >
+-          {/* Trời và mặt trời/trăng tương tác như trang chủ */}
+-          <rect width={width} height={height} fill="var(--sky)" />
+-          <g transform={`translate(${sun.x} ${sun.y})`}>
+-            <g data-play="sun">
+-              <circle r={sun.rOuter} fill="var(--halo-outer)" />
+-              <circle r={sun.rInner} fill="var(--halo-inner)" />
+-              <circle className="sun-ring extra" r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="7" />
+-              <circle className="sun-ring extra" style={{ animationDelay: '0.3s' }} r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="4" />
+-              <g className="sun-rays extra" fill="var(--sun)">
+-                {Array.from({ length: 12 }, (_, i) => (
+-                  <path key={i} d={`M-6 ${-sun.rCore - 10}L0 ${-sun.rCore - 34}L6 ${-sun.rCore - 10}z`} transform={`rotate(${i * 30})`} />
+-                ))}
+-              </g>
+-              <circle className="sun-ball" r={sun.rCore} fill="var(--sun)" />
+-              <clipPath id="bg-moon-clip">
+-                <circle r={sun.rCore} />
+-              </clipPath>
+-              <g clipPath="url(#bg-moon-clip)">
+-                <circle className="moon-shade extra" r={sun.rCore * 1.06} fill="var(--moon-shade)" />
+-              </g>
+-              {MOON_DUST.map(([dx, dy], i) => (
+-                <path
+-                  key={i}
+-                  className="moon-dust extra"
+-                  style={{ '--fly-x': `${dx}px`, '--fly-y': `${dy}px`, animationDelay: `${i * 0.08}s` }}
+-                  d="M0 -11Q1.3 -1.3 11 0Q1.3 1.3 0 11Q-1.3 1.3 -11 0Q-1.3 -1.3 0 -11z"
+-                  fill="var(--star)"
+-                />
+-              ))}
+-            </g>
+-          </g>
+-
+-          {isNight ? (
+-            <>
+-              {STARS.map(([rx, ry, r], i) => (
+-                <g key={i} transform={`translate(${P(rx)} ${height * ry})`}>
+-                  <g data-play="star" className="cursor-pointer">
+-                    <circle r="22" fill="transparent" />
+-                    <circle className="star-dot" r={r} fill="var(--star)" />
+-                    <path
+-                      className="star-spark extra"
+-                      d="M0 -13Q1.5 -1.5 13 0Q1.5 1.5 0 13Q-1.5 1.5 -13 0Q-1.5 -1.5 0 -13z"
+-                      fill="var(--star)"
+-                    />
+-                  </g>
+-                </g>
+-              ))}
+-              <g transform={`translate(${P(0.78)} ${height * 0.05})`}>
+-                <g className="shooting-star extra">
+-                  <path d="M4 52L112 5" stroke="var(--star)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+-                  <circle cx="5" cy="52" r="4" fill="var(--star)" />
+-                </g>
+-              </g>
+-            </>
+-          ) : (
+-            <g transform={`translate(${isPanning ? P(0.33) : P(0.52)} ${height * (isPanning ? 0.265 : 0.12)})`}>
+-              <g data-play="cloud">
+-                {CLOUD_PUFFS.map(([px, py, sc, delay, isCandy], i) => (
+-                  <g key={i} transform={`translate(50 20) scale(${sc})`}>
+-                    <g
+-                      className="puff extra"
+-                      style={{ '--fly-x': `${px / sc}px`, '--fly-y': `${py / sc}px`, animationDelay: `${delay}s` }}
+-                      fill={isCandy ? 'var(--candy)' : 'var(--puff, var(--cloud))'}
+-                    >
+-                      <g opacity="0.4">
+-                        <circle cx="-9" cy="3" r="13" />
+-                        <circle cx="9" cy="4" r="13" />
+-                        <circle cy="-6" r="14" />
+-                      </g>
+-                      <circle cx="-9" cy="3" r="9" />
+-                      <circle cx="9" cy="4" r="9" />
+-                      <circle cy="-6" r="10" />
+-                      <circle cy="6" r="9" />
+-                    </g>
+-                  </g>
+-                ))}
+-                <g className="cloud-body">
+-                  <path
+-                    d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z"
+-                    fill="var(--cloud)"
+-                    opacity="0.85"
+-                  />
+-                </g>
+-              </g>
+-            </g>
+-          )}
+-
+           {/* Cầu vồng sau đồi (chỉ hiện ban ngày, kéo ngang được) */}
+           {!isNight && positions.rainbow && (
+             <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
+@@ -519,6 +422,7 @@ export default function BigGardenArt({
+           {/* Đồi xa */}
+           <path
+             d={`M0 ${b + 18}Q${width * 0.35} ${b - 34} ${width * 0.65} ${b + 6}T${width} ${b - 6}V${height}H0z`}
++            className="own-hills"
+             fill="var(--hill-1)"
+             aria-hidden="true"
+           />
+@@ -535,11 +439,13 @@ export default function BigGardenArt({
+           {/* Đồi giữa và đồi gần */}
+           <path
+             d={`M0 ${b + 66}Q${width * 0.4} ${b + 14} ${width * 0.72} ${b + 56}T${width} ${b + 40}V${height}H0z`}
++            className="own-hills"
+             fill="var(--hill-2)"
+             aria-hidden="true"
+           />
+           <path
+             d={`M0 ${groundHeight * 0.8}Q${width * 0.45} ${groundHeight * 0.72} ${width} ${groundHeight * 0.81}V${height}H0z`}
++            className="own-hills"
+             fill="var(--hill-3)"
+             aria-hidden="true"
+           />
+@@ -593,6 +499,15 @@ export default function BigGardenArt({
+             </g>
+           )}
+ 
++          {/* Chưa đủ 60 ngày: nhà kính đang xây, mỗi 20 ngày viết thì xây thêm một phần */}
++          {!progress.hasHouse && (
++            <g transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
++              <g data-toy="site" role="img" aria-label="Nhà kính đang xây, xong khi viết đủ 60 ngày">
++                <GreenhouseSiteArt step={Math.min(3, Math.floor(progress.totalDays / 20) + 1)} days={60} isNight={isNight} />
++              </g>
++            </g>
++          )}
++
+           {/* 3 bụi hoa (14 ngày) */}
+           {progress.hasBush &&
+             bushes.map((bush, i) => (
+@@ -699,7 +614,7 @@ export default function BigGardenArt({
+       {isPanning && (
+         <div
+           aria-hidden="true"
+-          className="pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
++          className="garden-hint pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
+         >
+           <span
+             ref={thumbRef}
+@@ -712,7 +627,7 @@ export default function BigGardenArt({
+       {showHint && (
+         <div
+           role="status"
+-          className="pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
++          className="garden-hint pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
+         >
+           Lướt ngang để xem hết khu vườn
+         </div>
+diff --git a/src/components/BigGardenItems.jsx b/src/components/BigGardenItems.jsx
+index e576ca9..efe29ab 100644
+--- a/src/components/BigGardenItems.jsx
++++ b/src/components/BigGardenItems.jsx
+@@ -188,6 +188,78 @@ export function GreenhouseItemArt({ isNight, lampOn = true }) {
+   )
+ }
+ 
++// Nhà kính đang xây, để lối đi luôn dẫn tới một chỗ có ý nghĩa khi chưa đủ 60 ngày.
++// step 1: mới đóng cọc và chở vật liệu tới. step 2: dựng xong khung. step 3: đã lắp cửa và một phần kính.
++export function GreenhouseSiteArt({ step, days, isNight }) {
++  const glass = isNight ? '#5c7488' : 'var(--bg-glass-1)' // chưa có đèn nên buổi tối kính không sáng
++  return (
++    <>
++      <ellipse cy="4" rx="176" ry="24" fill="#a9774f" opacity="0.55" />
++      <ellipse cy="2" rx="150" ry="17" fill="#8a5a3e" opacity="0.55" />
++      {step === 1 && (
++        <>
++          {/* Cọc và dây căng đánh dấu nền nhà */}
++          <path d="M-140 -22L-70 -30H70L140 -22M-140 -22L-150 -4M140 -22L150 -4" stroke="#fff3d6" strokeWidth="2.5" fill="none" />
++          <path d="M-150 8V-22M-70 -14V-40M70 -14V-40M150 8V-22" stroke="#d6a15f" strokeWidth="8" strokeLinecap="round" />
++          <path d="M-54 6H54" stroke="var(--bg-stone-2)" strokeWidth="9" strokeLinecap="round" />
++        </>
++      )}
++      {step >= 2 && (
++        <>
++          <path d="M-164 0H164" stroke="var(--bg-stone-2)" strokeWidth="9" strokeLinecap="round" />
++          {step === 3 && (
++            <>
++              <path d="M-152 0V-88Q-150 -128 -66 -136V0z" fill={glass} opacity="0.75" />
++              <path d="M-70 0V-124H-36V0zM36 0V-124H70V0z" fill={glass} opacity="0.75" />
++              <path d="M-34 0V-74Q-34 -104 0 -106Q34 -104 34 -74V0z" fill={isNight ? '#4d8f84' : '#8fc7bd'} />
++              <path d="M-27 -8V-72Q-26 -96 -4 -98V-8zM27 -8V-72Q26 -96 4 -98V-8z" fill={isNight ? '#3f566b' : 'var(--bg-glass-2)'} />
++            </>
++          )}
++          <g fill="none" stroke="var(--bg-frame)" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
++            <path d="M-152 0V-88Q-150 -128 -66 -136M-124 0V-117M-96 0V-130M-152 -78H-70" strokeWidth="5" />
++            <path d="M-70 0V-128C-70 -190 -30 -214 0 -220C30 -214 70 -190 70 -128V0M-70 -124H70" />
++            {step === 3 ? (
++              <path d="M152 0V-88Q150 -128 66 -136M124 0V-117M96 0V-130M152 -78H70M-36 -124C-36 -170 -18 -204 0 -220M36 -124C36 -170 18 -204 0 -220" strokeWidth="5" />
++            ) : (
++              <path d="M152 0V-88M124 0V-60M96 0V-84M152 -78H70" strokeWidth="5" />
++            )}
++          </g>
++          {/* Thang dựa vào khung */}
++          <path d="M40 4L62 -146M62 4L82 -142" stroke="#b9813f" strokeWidth="5" strokeLinecap="round" />
++          <path d="M43 -14H64M47 -38H67M50 -62H70M54 -86H74M57 -110H77" stroke="#b9813f" strokeWidth="4" strokeLinecap="round" />
++        </>
++      )}
++      {/* Đống gỗ bên trái */}
++      <g transform={`translate(${step === 1 ? -78 : -112} 20)`}>
++        <path d="M-44 0H40M-38 -9H46M-30 -18H34" stroke="#d6a15f" strokeWidth="9" strokeLinecap="round" />
++        <circle cx="40" r="4" fill="#b9813f" />
++        <circle cx="46" cy="-9" r="4" fill="#b9813f" />
++        <circle cx="34" cy="-18" r="4" fill="#b9813f" />
++      </g>
++      {/* Mấy tấm kính chờ lắp, hoặc chồng gạch lúc mới làm */}
++      {step === 1 ? (
++        <g transform="translate(104 20)" fill="#c9775a" stroke="#a65a42" strokeWidth="2">
++          <path d="M-32 -12H-8V0H-32zM-6 -12H18V0H-6zM20 -12H44V0H20zM-20 -24H4V-12H-20zM6 -24H30V-12H6zM-6 -36H18V-24H-6z" />
++        </g>
++      ) : (
++        <g transform="translate(122 20)" fill={glass} stroke="var(--bg-frame)" strokeWidth="4" strokeLinejoin="round">
++          <path d="M-22 0L-8 -56H34L20 0z" opacity="0.9" />
++          <path d="M-6 4L8 -50H48L36 4z" opacity="0.9" />
++        </g>
++      )}
++      {/* Biển gỗ ghi mốc */}
++      <g transform="translate(0 30)">
++        <path d="M0 0V-34" stroke="#74443a" strokeWidth="7" strokeLinecap="round" />
++        <rect x="-46" y="-62" width="92" height="34" rx="8" fill="#8a5130" />
++        <rect x="-42" y="-58" width="84" height="26" rx="6" fill="#b9784a" />
++        <text y="-39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff8e6">
++          {days} ngày
++        </text>
++      </g>
++    </>
++  )
++}
++
+ export function TreeArt() {
+   return (
+     <>
+diff --git a/src/components/GardenScene.jsx b/src/components/GardenScene.jsx
+index e988259..8101f10 100644
+--- a/src/components/GardenScene.jsx
++++ b/src/components/GardenScene.jsx
+@@ -1,27 +1,21 @@
+-// Cảnh nền trang chủ: trời, mặt trời hoặc trăng, mây, sao và 4 lớp đồi.
+-// File này chỉ vẽ hình. Màu, mây hay sao do data-scene trong index.css quyết định.
++// Đồi của cảnh "Tháng này". Trời, mặt trời và mây nằm ở HomeSky.jsx vì dùng chung với khu vườn lớn.
+ // Cây của từng ngày là nội dung bấm được nên nằm riêng trong HomeGarden.jsx.
+-import { Cloud, Hills, PHONE_HILLS, Stars, WIDE_HILLS } from './SceneParts.jsx'
+-import StreakSun from './StreakSun.jsx'
++import { Hills, PHONE_HILLS, WIDE_HILLS } from './SceneParts.jsx'
+ 
+-export default function GardenScene({ streak }) {
++export default function GardenScene() {
+   return (
+     <div className="scene garden-scene absolute inset-0 -z-10" aria-hidden="true">
+-      <div className="absolute inset-0 bg-(--sky)">
+-        <Stars />
+-      </div>
+-
+-      {/* Dưới 1024px, mặt trời đặt theo mép đồi để luôn nằm giữa câu hỏi và khu vườn (HomePage chừa sẵn chỗ).
++      {/* Hai khung trống đánh dấu chỗ của mặt trời và mây, usePanorama.js đo rồi đặt hình thật vào.
++          Dưới 1024px, mặt trời đặt theo mép đồi để luôn nằm giữa câu hỏi và khu vườn (HomePage chừa sẵn chỗ).
+           Từ 1024px, mặt trời ở bên phải câu hỏi và cao thấp theo giờ. */}
+-      <StreakSun
+-        streak={streak}
+-        className="-right-9 bottom-[calc(var(--garden-height)-52px)] w-58 md:right-0.5 md:bottom-[calc(var(--garden-height)-31px)] md:w-89 lg:top-(--sun-top) lg:right-4 lg:bottom-auto lg:w-[min(390px,48dvh)] lg:-translate-y-1/2"
++      <div
++        data-sun-spot=""
++        className="invisible absolute -right-9 bottom-[calc(var(--garden-height)-52px)] aspect-square w-58 md:right-0.5 md:bottom-[calc(var(--garden-height)-31px)] md:w-89 lg:top-(--sun-top) lg:right-4 lg:bottom-auto lg:w-[min(390px,48dvh)] lg:-translate-y-1/2"
+       />
++      <div data-cloud-spot="" className="invisible absolute top-10 right-28 h-17 w-33 lg:right-91" />
+ 
+-      <Cloud className="top-10 right-28 hidden w-33 md:block lg:right-91" />
+-
+-      <Hills paths={PHONE_HILLS} viewBox="0 0 390 412" className="h-(--garden-height) md:hidden" />
+-      <Hills paths={WIDE_HILLS} viewBox="0 0 1180 392" className="hidden h-(--garden-height) md:block" />
++      <Hills paths={PHONE_HILLS} viewBox="0 0 390 412" className="month-hills own-hills h-(--garden-height) md:hidden" />
++      <Hills paths={WIDE_HILLS} viewBox="0 0 1180 392" className="month-hills own-hills hidden h-(--garden-height) md:block" />
+     </div>
+   )
+ }
+diff --git a/src/components/HomeGarden.jsx b/src/components/HomeGarden.jsx
+index cc49d0c..b9638a2 100644
+--- a/src/components/HomeGarden.jsx
++++ b/src/components/HomeGarden.jsx
+@@ -59,7 +59,7 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
+   const hasGuests = guests.length > 0 && spots.length > 0
+ 
+   return (
+-    <section ref={outer} aria-label="Khu vườn tháng này" className="relative h-(--garden-height) shrink-0">
++    <section ref={outer} data-pan="days" aria-label="Khu vườn tháng này" className="relative h-(--garden-height) shrink-0">
+       <div
+         ref={inner}
+         className="absolute inset-x-7 inset-y-0 md:right-10 md:left-[calc(300px+var(--safe-left))]"
+diff --git a/src/components/HomeSky.jsx b/src/components/HomeSky.jsx
+new file mode 100644
+index 0000000..dec999c
+--- /dev/null
++++ b/src/components/HomeSky.jsx
+@@ -0,0 +1,18 @@
++// Bầu trời dùng chung cho hai cảnh ở trang chủ: sao, mặt trời hoặc trăng, mây.
++// Chỉ có một mặt trời. Khi quay sang cảnh kia, usePanorama.js dời và phóng nó tới chỗ mới.
++import { Cloud, Stars } from './SceneParts.jsx'
++import StreakSun from './StreakSun.jsx'
++
++export default function HomeSky({ streak }) {
++  return (
++    <div className="scene absolute inset-0 overflow-hidden bg-(--sky)" aria-hidden="true">
++      <Stars />
++      <div data-pan="sun" className="absolute top-0 left-0 size-[410px] origin-top-left will-change-transform">
++        <StreakSun streak={streak} className="inset-0 size-full" />
++      </div>
++      <div data-pan="cloud" className="absolute top-0 left-0 w-33 will-change-transform">
++        <Cloud className="top-0 left-0 w-full" />
++      </div>
++    </div>
++  )
++}
+diff --git a/src/components/PanoramaHills.jsx b/src/components/PanoramaHills.jsx
+new file mode 100644
+index 0000000..174174c
+--- /dev/null
++++ b/src/components/PanoramaHills.jsx
+@@ -0,0 +1,103 @@
++// Đoạn đường giữa hai cảnh, chỉ hiện trong lúc quay: đồi nối liền, con suối và cây cầu ngăn vườn hoa của tháng với khu vườn lớn.
++// Ở đây chỉ có hình: usePanorama.js điền đường đồi, đường suối (data-hill) và chỗ của từng hình (data-hill-prop) trước mỗi lần quay.
++// Số liệu lấy từ panorama.js, tên phải khớp.
++import { BushArt, TreeArt } from './BigGardenItems.jsx'
++import { Bud, Sprout } from './Flower.jsx'
++import { GrassTuft, Mushroom, Wildflower } from './GardenProps.jsx'
++import SceneryArt from './SceneryArt.jsx'
++
++const LAYER = 'absolute top-0 left-0 h-full w-full overflow-visible will-change-transform'
++
++function At({ name, children }) {
++  return <g data-hill-prop={name}>{children}</g>
++}
++
++// Cầu gỗ cong bắc qua suối. Gốc (0, 0) ở giữa cầu, ngang mặt đất.
++function Bridge() {
++  return (
++    <>
++      <path d="M-92 20Q0 -14 92 20L92 30Q0 4 -92 30z" fill="#000" opacity="0.14" />
++      <path d="M-104 6Q0 -58 104 6L104 24Q0 -36 -104 24z" fill="var(--bg-wood-dark)" />
++      <path d="M-104 0Q0 -64 104 0L104 12Q0 -50 -104 12z" fill="var(--bg-wood)" />
++      <path
++        d="M-82 -11V2M-60 -20V-7M-38 -27V-14M-14 -31V-18M12 -31V-18M36 -27V-14M58 -21V-8M80 -12V1"
++        stroke="var(--bg-wood-dark)"
++        strokeWidth="3"
++      />
++      <g stroke="#74443a" strokeLinecap="round" fill="none">
++        <path d="M-98 4V-34M-52 -20V-58M0 -32V-70M52 -20V-58M98 4V-34" strokeWidth="6" />
++        <path d="M-98 -28Q0 -98 98 -28" strokeWidth="6" />
++        <path d="M-98 -12Q0 -80 98 -12" strokeWidth="4" />
++      </g>
++    </>
++  )
++}
++
++const Stone = () => (
++  <>
++    <ellipse rx="17" ry="11" fill="var(--bg-stone-2)" />
++    <ellipse cx="-3" cy="-3" rx="12" ry="7" fill="var(--bg-stone-3)" />
++  </>
++)
++
++export default function PanoramaHills({ isNight }) {
++  return (
++    <div className="panorama-hills pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
++      <svg data-pan="far-month" className={LAYER}>
++        <path data-hill="farMonth" fill="var(--hill-1)" />
++      </svg>
++      <svg data-pan="far-garden" className={LAYER}>
++        <path data-hill="farGarden" fill="var(--hill-1)" />
++      </svg>
++      <svg data-pan="ground" className={LAYER}>
++        <path data-hill="middle" fill="var(--hill-2)" />
++        <path data-hill="near" fill="var(--hill-3)" />
++        <path data-hill="front" fill="var(--hill-4)" />
++
++        <path data-hill="bank" fill="var(--bg-path)" />
++        <path data-hill="water" fill="var(--bg-pond-2)" />
++        <path data-hill="shine" fill="var(--bg-pond-1)" opacity="0.7" />
++        <path data-hill="flow" className="stream-flow" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="14 22" strokeLinecap="round" opacity="0.6" />
++
++        {/* Hàng xa */}
++        <g className="garden-row-1">
++          <At name="budFar"><Bud color="#F3B8C6" stem="var(--garden-stem)" /></At>
++          <At name="sproutFar"><Sprout color="var(--garden-stem)" /></At>
++        </g>
++        <At name="tuft"><GrassTuft x={0} y={0} /></At>
++        <At name="tree"><TreeArt /></At>
++        <g className="garden-row-2">
++          <At name="budNear"><Bud color="#FDBB2E" stem="var(--garden-stem)" /></At>
++          <At name="sproutNear"><Sprout color="var(--garden-stem)" /></At>
++        </g>
++        {['stone0', 'stone1', 'stone2'].map((name) => (
++          <At key={name} name={name}><Stone /></At>
++        ))}
++
++        {/* Cầu, có hai đèn lồng như dọc lối đi ở khu vườn lớn */}
++        <At name="lampRight"><SceneryArt kind="lantern" lit={isNight} /></At>
++        <At name="bridge"><Bridge /></At>
++        <At name="lampLeft"><g transform="scale(-1 1)"><SceneryArt kind="lantern" lit={isNight} /></g></At>
++
++        {/* Hàng gần */}
++        <At name="mushroom"><Mushroom x={0} y={0} /></At>
++        <g className="garden-row-3">
++          <At name="budFront"><Bud color="#C6B5F5" stem="var(--garden-stem)" /></At>
++          <At name="sproutFront"><Sprout color="var(--garden-stem)" /></At>
++        </g>
++        <At name="flowersLeft"><Wildflower x={0} y={0} /></At>
++        <At name="bushLeft"><BushArt /></At>
++        <At name="bushRight"><BushArt /></At>
++        <At name="lily">
++          <ellipse rx="34" ry="12" fill="#6b9a3a" />
++          <path d="M0 -4C-18 -8 -24 -20 -20 -30C-8 -26 0 -16 0 -4zM0 -4C18 -8 24 -20 20 -30C8 -26 0 -16 0 -4z" fill="#f9d5de" />
++          <path d="M0 -4C-10 -14 -9 -28 0 -38C9 -28 10 -14 0 -4z" fill="#fdeaf0" />
++        </At>
++        {['stone3', 'stone4', 'stone5', 'stone6'].map((name) => (
++          <At key={name} name={name}><Stone /></At>
++        ))}
++        <At name="flowersRight"><Wildflower x={0} y={0} /></At>
++      </svg>
++    </div>
++  )
++}
+diff --git a/src/components/StreakSun.jsx b/src/components/StreakSun.jsx
+index 0ac663b..f2e1cf9 100644
+--- a/src/components/StreakSun.jsx
++++ b/src/components/StreakSun.jsx
+@@ -60,7 +60,7 @@ export default function StreakSun({ streak, className }) {
+         ))}
+         {/* Số vẽ sau cùng nên luôn đọc được, và nằm ngoài sun-ball nên không phồng theo mặt trời. */}
+         {hasStreak && (
+-          <g textAnchor="middle" fill="var(--color-on-brand)">
++          <g data-pan="number" textAnchor="middle" fill="var(--color-on-brand)">
+             <text x="205" y="222" fontSize={NUMBER_SIZES[String(streak).length] ?? 48} fontWeight="700">
+               {streak}
+             </text>
+diff --git a/src/index.css b/src/index.css
+index 47815d9..507e2cf 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1575,6 +1575,10 @@ body:has(.calendar-scene) {
+ .mv-no {
+   opacity: 0.62;
+ }
++/* Bấm hoặc kéo bằng chuột thì không có khung đen của trình duyệt, dùng phím Tab vẫn có khung vàng. */
++.big-hot:focus:not(:focus-visible) {
++  outline: none;
++}
+ .big-hot:focus-visible {
+   transform: scale(1.045);
+   outline: 3px solid var(--color-brand);
+@@ -1827,3 +1831,32 @@ body:has(.calendar-scene) {
+ [data-scene-paused="true"] * {
+   animation-play-state: paused !important;
+ }
++
++/* Quay giữa hai cảnh ở trang chủ: lúc quay thì dùng dải đồi nối liền, lúc đứng yên thì mỗi cảnh dùng đồi của mình.
++   data-view do usePanorama.js ghi: month, garden hoặc moving. */
++.home-stage {
++  overscroll-behavior-x: none;
++}
++.home-stage:not([data-view='moving']) .panorama-hills,
++.home-stage:not([data-view='month']) .month-hills,
++.home-stage[data-view='moving'] .own-hills,
++.home-stage:not([data-view='garden']) .garden-hint {
++  visibility: hidden;
++}
++/* Nước chỉ chảy khi đứng lại ngắm, để lúc lướt nhẹ máy. */
++.home-stage[data-resting] .stream-flow {
++  animation: bg-flow 1.4s linear infinite;
++}
++/* Độ mờ và chỗ của các lớp do usePanorama.js ghi từng khung hình, không để CSS làm chậm lại. */
++.home-stage [data-pan],
++.home-stage .own-hills {
++  transition: none;
++}
++/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi. */
++.home-stage [data-mv='rainbow'] {
++  opacity: 0;
++}
++.home-stage[data-view='garden'] [data-mv='rainbow'] {
++  opacity: 1;
++  transition: opacity 300ms;
++}
+diff --git a/src/lib/bigGarden.js b/src/lib/bigGarden.js
+index e848c73..d9e2607 100644
+--- a/src/lib/bigGarden.js
++++ b/src/lib/bigGarden.js
+@@ -49,7 +49,7 @@ export function isInsidePondWater(x, y, pond, padding = 1.04) {
+ 
+ // Luôn dùng bố cục laptop. Trên điện thoại và iPad dọc, `width` là chiều rộng cảnh lướt ngang (1,3 × chiều cao).
+ // `bottomInset` là phần đáy bị menu dưới và 2 dấu chấm che (trên điện thoại). Cỏ và lối đi vẫn kéo dài xuống tận `height`.
+-export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInset = 0, totalDays = 0 }) {
++export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInset = 0, totalDays = 0, viewportWidth = width }) {
+   const progress = getBigGardenProgress(totalDays)
+   const V = Math.max(300, width - sidebarWidth)
+   const groundHeight = Math.max(320, height - bottomInset)
+@@ -71,6 +71,13 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
+     rCore: 46 * k + 18,
+   }
+ 
++  // Bầu trời đứng yên theo màn hình, không trôi theo khi lướt ngang (HomeSky.jsx).
++  const isPanning = bottomInset > 0 || viewportWidth < width
++  const sky = {
++    sun: isPanning ? { ...sun, x: sidebarWidth + (viewportWidth - sidebarWidth) * 0.27, y: b - groundHeight * 0.05 } : sun,
++    cloud: isPanning ? { x: sidebarWidth + (viewportWidth - sidebarWidth) * 0.72, y: groundHeight * 0.31 } : { x: P(0.52), y: height * 0.12 - 20 },
++  }
++
+   const house = { x: P(0.5), y: groundHeight * 0.69, scale: 1.12 * k }
+   const pondCenter = { x: P(0.77), y: groundHeight * 0.84 }
+   const pondScale = 1.08 * k
+@@ -176,6 +183,7 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
+   }
+ 
+   return {
++    sky,
+     width,
+     height,
+     groundHeight,
+diff --git a/src/lib/bigGardenMotion.js b/src/lib/bigGardenMotion.js
+index c14322e..d84eac9 100644
+--- a/src/lib/bigGardenMotion.js
++++ b/src/lib/bigGardenMotion.js
+@@ -556,6 +556,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
+     else if (toy === 'mill') {
+       state.mill.v = Math.min(720, state.mill.v + 300)
+       ensureLoop()
++    } else if (toy === 'site') {
++      wobble(toyEl, 1.2, 420)
+     } else if (toy === 'jar') {
+       wobble(toyEl, 4, 480)
+       const pt = getSceneryPoint('jar')
+diff --git a/src/lib/panorama.js b/src/lib/panorama.js
+new file mode 100644
+index 0000000..3fcd24f
+--- /dev/null
++++ b/src/lib/panorama.js
+@@ -0,0 +1,165 @@
++// Hàm thuần cho cảnh quay ngang ở trang chủ: nối đồi của "Tháng này" với đồi của "Khu vườn" thành một dải liền.
++// Mọi số tính bằng px trên màn hình. Xem usePanorama.js để biết dải đồi này được dời thế nào.
++import { PHONE_HILLS, WIDE_HILLS } from '../components/SceneParts.jsx'
++import { getHillY } from './hills.js'
++
++const STEP = 12 // lấy một điểm trên mép đồi mỗi 12px, nhìn không thấy góc cạnh
++
++// Mặt đất dời nhiều hơn một màn hình, phần dư là con suối ngăn giữa hai cảnh. Điện thoại hẹp nên cần phần dư dài hơn.
++export const getPan = (width) => Math.round(width * (width < 768 ? 2 : 1.5))
++
++// Mép đồi của khu vườn lớn là đường cong "M Q T" trong BigGardenArt.jsx. Trả về y tại x.
++function curveY(points, x) {
++  const [start, control, middle, end] = points
++  const control2 = [2 * middle[0] - control[0], 2 * middle[1] - control[1]]
++  const [a, b, c] = x <= middle[0] || !end ? [start, control, middle] : [middle, control2, end]
++  let low = 0
++  let high = 1
++  const at = (axis, t) => (1 - t) ** 2 * a[axis] + 2 * (1 - t) * t * b[axis] + t * t * c[axis]
++  for (let i = 0; i < 20; i++) {
++    const t = (low + high) / 2
++    if (at(0, t) < x) low = t
++    else high = t
++  }
++  return at(1, low)
++}
++
++function getGardenHills({ width: w, horizon: b, groundHeight: g }) {
++  return [
++    [[0, b + 18], [w * 0.35, b - 34], [w * 0.65, b + 6], [w, b - 6]],
++    [[0, b + 66], [w * 0.4, b + 14], [w * 0.72, b + 56], [w, b + 40]],
++    [[0, g * 0.8], [w * 0.45, g * 0.72], [w, g * 0.81]],
++  ]
++}
++
++// Đường cong nối hai điểm, giữ đúng độ dốc ở hai đầu nên không thấy chỗ nối.
++function bridgeY(t, y0, slope0, y1, slope1, length) {
++  const t2 = t * t
++  const t3 = t2 * t
++  return (
++    (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * slope0 * length + (3 * t2 - 2 * t3) * y1 + (t3 - t2) * slope1 * length
++  )
++}
++
++// Con suối chảy từ mép đồi ra phía trước, càng gần càng rộng. Trả về hàm cho biết tâm và nửa chiều rộng tại độ cao y.
++function getStream(middleX, top, bottom, unit) {
++  return (y) => {
++    const t = Math.max(0, Math.min(1, (y - top) / (bottom - top)))
++    return {
++      x: middleX + Math.sin(t * 5.2 + 0.4) * 46 * unit * (0.35 + t) - t * 40 * unit,
++      half: (2 + 7 * Math.min(1, t * 9) + 90 * t ** 1.35) * unit,
++    }
++  }
++}
++
++function streamPath(stream, top, bottom, extra) {
++  const left = []
++  const right = []
++  for (let y = top; y <= bottom; y += 8) {
++    const { x, half } = stream(y)
++    left.push(`${(x - half - extra).toFixed(1)} ${y}`)
++    right.unshift(`${(x + half + extra).toFixed(1)} ${y}`)
++  }
++  return `M${left.join('L')}L${right.join('L')}z`
++}
++
++function toPath(getY, from, to, bottom) {
++  let d = `M${from} ${bottom}`
++  for (let x = from; x < to; x += STEP) d += `L${x} ${getY(x).toFixed(1)}`
++  return `${d}L${to} ${getY(to).toFixed(1)}V${bottom}z`
++}
++
++// month: { top, height, isPhone } của khung đồi "Tháng này". garden: layout của khu vườn lớn. scroll: đoạn đang lướt tới.
++export function buildPanorama({ width, height, month, garden, scroll }) {
++  const hills = month.isPhone ? PHONE_HILLS : WIDE_HILLS
++  const view = month.isPhone ? [390, 412] : [1180, 392]
++  const monthY = (index, x) => month.top + (getHillY(hills[index], (x / width) * view[0]) / view[1]) * month.height
++  const gardenHills = getGardenHills(garden)
++  const gardenY = (index, x) => curveY(gardenHills[index], Math.max(0, Math.min(garden.width, x)))
++  const farGardenY = (x) => gardenY(0, x + scroll)
++
++  const pan = getPan(width)
++  const gap = pan - width
++  const joined = (index) => {
++    const y0 = monthY(index, width)
++    const y1 = gardenY(index, 0)
++    const slope0 = (y0 - monthY(index, width - 4)) / 4
++    const slope1 = (gardenY(index, 4) - y1) / 4
++    return (x) => {
++      if (x <= width) return monthY(index, x)
++      if (x >= pan) return gardenY(index, x - pan)
++      return bridgeY((x - width) / gap, y0, slope0, y1, slope1, gap)
++    }
++  }
++  const bottom = height + 2
++  const u = Math.max(0.55, Math.min(1.1, garden.k)) // cỡ hình, bằng cỡ hình ở khu vườn lớn
++  const at = (ratio) => width + gap * ratio
++
++  // Suối nằm giữa đoạn nối. Bờ trái là vườn hoa của tháng, bờ phải là khu vườn lớn.
++  const streamTop = Math.round(joined(1)(at(0.5)))
++  const stream = getStream(at(0.5), streamTop, height, u)
++  // Đồi gần nhất chỉ có ở "Tháng này" và dừng đúng ở lòng suối, nên màu đất hai bờ khác nhau là vì hai bờ khác nhau.
++  const monthEnd = monthY(3, width)
++  const front = (x) => (x <= width ? monthY(3, x) : monthEnd + Math.sin(((x - width) / gap) * 4) * 7 * u)
++  let shore = ''
++  for (let y = Math.round(monthEnd); y <= bottom; y += 8) shore += `L${stream(y).x.toFixed(1)} ${y}`
++  const frontEdge = Math.round(stream(monthEnd).x)
++
++  const bridgeY0 = Math.round(streamTop + (height - streamTop) * (month.isPhone ? 0.42 : 0.5))
++  const bridgeAt = stream(bridgeY0)
++  const bridgeScale = (bridgeAt.half + 34 * u) / 100
++  const stone = (y, side) => {
++    const { x, half } = stream(y)
++    return { x: x + side * (half + 5 * u), y, scale: u * (0.5 + ((y - streamTop) / (height - streamTop)) * 0.9) }
++  }
++  const down = (ratio) => streamTop + (height - streamTop) * ratio
++  const edge = 90 // vẽ dư hai bên để lúc kéo quá mép không hở
++  // Đồi xa của hai cảnh khác nhau: lúc đầu đồi của khu vườn nấp dưới đồi của "Tháng này", quay tới đâu nhô lên tới đó.
++  const xs = Array.from({ length: 60 }, (_, i) => (i / 59) * width)
++  const monthTopY = Math.min(...xs.map((x) => monthY(0, x)))
++  const gardenTopY = Math.min(...xs.map((x) => farGardenY(x)))
++  const monthLowY = Math.max(...xs.map((x) => monthY(0, x)))
++  const gardenLowY = Math.max(...xs.map((x) => farGardenY(x)))
++  return {
++    hideGarden: Math.max(0, monthLowY - gardenTopY) + 6,
++    hideMonth: Math.max(0, gardenLowY - monthTopY) + 6,
++    farMonth: toPath((x) => monthY(0, x), -edge, Math.round(width * 1.6), bottom),
++    farGarden: toPath(farGardenY, -Math.round(width * 0.6), width + edge, bottom),
++    middle: toPath(joined(1), -edge, pan + scroll + width + edge, bottom),
++    near: toPath(joined(2), -edge, pan + scroll + width + edge, bottom),
++    front: `${toPath(front, -edge, frontEdge, bottom).split('V')[0]}${shore}L${-edge} ${bottom}z`,
++    bank: streamPath(stream, streamTop, bottom, 6 * u),
++    water: streamPath(stream, streamTop, bottom, 0),
++    flow: Array.from({ length: Math.floor((bottom - streamTop - 30) / 10) }, (_, i) => {
++      const y = streamTop + 30 + i * 10
++      return `${i ? 'L' : 'M'}${(stream(y).x + stream(y).half * 0.32).toFixed(1)} ${y}`
++    }).join(''),
++    shine: streamPath((y) => ({ x: stream(y).x - stream(y).half * 0.25, half: stream(y).half * 0.16 }), streamTop + 14, bottom, 0),
++    // Chỗ của từng hình trên hai bờ, tên khớp với data-hill-prop trong PanoramaHills.jsx.
++    props: {
++      // Bờ trái: ba hàng hoa của tháng thưa dần thành nụ và mầm, không dừng đột ngột.
++      budFar: { x: at(0.08), y: joined(1)(at(0.08)) + 4, scale: month.isPhone ? 0.44 : 0.62 },
++      sproutFar: { x: at(0.22), y: joined(1)(at(0.22)) + 5, scale: month.isPhone ? 0.4 : 0.56 },
++      budNear: { x: at(0.1), y: joined(2)(at(0.1)) + 5, scale: month.isPhone ? 0.46 : 0.76 },
++      sproutNear: { x: at(0.25), y: joined(2)(at(0.25)) + 7, scale: month.isPhone ? 0.42 : 0.66 },
++      budFront: { x: at(0.06), y: front(at(0.06)) + 8, scale: month.isPhone ? 0.5 : 0.95 },
++      sproutFront: { x: at(0.2), y: front(at(0.2)) + 10, scale: month.isPhone ? 0.46 : 0.8 },
++      bushLeft: { x: Math.min(at(0.27), stream(down(0.76)).x - stream(down(0.76)).half - 66 * u), y: down(0.76), scale: u * 0.95 },
++      flowersLeft: { x: at(0.13), y: down(0.72), scale: u * 1.2 },
++      // Suối và cầu
++      ...Object.fromEntries(
++        [[0.13, -1], [0.2, 1], [0.32, -1], [0.62, 1], [0.7, -1], [0.86, 1], [0.95, -1]].map(([ratio, side], i) => [`stone${i}`, stone(down(ratio), side)]),
++      ),
++      lily: { x: stream(down(0.74)).x + 14 * u, y: down(0.74), scale: u * 0.62 },
++      bridge: { x: bridgeAt.x, y: bridgeY0, scale: bridgeScale },
++      lampLeft: { x: bridgeAt.x - bridgeScale * 112, y: bridgeY0 + 12 * u, scale: u * 0.95 },
++      lampRight: { x: bridgeAt.x + bridgeScale * 104, y: bridgeY0 + 12 * u, scale: u * 0.95 },
++      // Bờ phải: cây và bụi hoa như ở khu vườn lớn.
++      tree: { x: at(0.8), y: joined(2)(at(0.8)) - 4 * u, scale: u * 0.72 },
++      bushRight: { x: Math.max(at(0.77), stream(down(0.72)).x + stream(down(0.72)).half + 70 * u), y: down(0.72), scale: u },
++      mushroom: { x: at(0.9), y: down(0.6), scale: u * 1.2 },
++      flowersRight: { x: at(0.92), y: down(0.86), scale: u * 1.2 },
++      tuft: { x: at(0.68), y: joined(1)(at(0.68)) + 26 * u, scale: u * 1.2 },
++    },
++  }
++}
+diff --git a/src/lib/sceneryLayout.js b/src/lib/sceneryLayout.js
+index ad1dbd9..2f634fd 100644
+--- a/src/lib/sceneryLayout.js
++++ b/src/lib/sceneryLayout.js
+@@ -40,7 +40,7 @@ export function okAt(key, x, y, layout, others = {}) {
+     if (Math.abs(x - pond.x - 28 * k) < 88 * k && y > pond.y) return false
+     if (x > pond.x - 165 * k && x < pond.x + 88 * k && y < pond.y && y > pond.y - 162 * k) return false
+   }
+-  if (progress?.hasHouse && house) {
++  if (house) {
+     if (Math.abs(x - house.x) < 200 * k && y < house.y + 14 * k) return false
+   }
+   if (progress?.hasTree && tree) {
+diff --git a/src/lib/usePanorama.js b/src/lib/usePanorama.js
+new file mode 100644
+index 0000000..cce2557
+--- /dev/null
++++ b/src/lib/usePanorama.js
+@@ -0,0 +1,386 @@
++// Chuyển giữa "Tháng này" và "Khu vườn" như đứng trên một ngọn đồi rồi quay sang nhìn chỗ khác.
++// p là góc đang nhìn: 0 là "Tháng này", 1 là "Khu vườn", ở giữa là quãng có con suối.
++// Tay lướt tới đâu cảnh đi tới đó, thả tay thì trôi thêm một chút theo đà rồi dừng, dừng được ở cả quãng giữa.
++// Mỗi lớp cảnh dời một quãng khác nhau theo p (xa dời ít, gần dời nhiều) nên thấy được chiều sâu.
++// Lúc đứng yên, mỗi cảnh dùng đồi của riêng nó. Lúc quay thì thay bằng dải đồi nối liền (PanoramaHills.jsx),
++// hai đầu dải trùng khít với đồi của hai cảnh nên không thấy lúc thay.
++// Quan trọng: việc hiện, ẩn và dời các lớp đều ghi thẳng vào trang trong CÙNG một khung hình, không chờ React vẽ lại.
++// Cảnh không xem luôn nằm ngoài màn hình, kể cả lúc đứng yên, nên không bao giờ chớp hình của cảnh kia.
++import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
++import { buildPanorama, getPan } from './panorama.js'
++import { isMotionReduced } from './scenePlay.js'
++
++const LOCK_DISTANCE = 10 // đi đủ 10px mới biết là vuốt ngang hay cuộn dọc
++const NEAR_END = 0.14 // dừng cách một đầu ít hơn mức này thì trôi nốt vào đầu đó, để chữ không bị mờ dở
++const GLIDE = 300 // trôi thêm quãng bằng tốc độ tay x 300ms, giống cuộn trang trên điện thoại
++const MAX_GLIDE = 0.35 // một lần hất không trôi quá mức này, nên không vượt mất con suối
++const MOUSE_DISTANCE = 6
++const WHEEL_QUIET = 140 // bàn di chuột im bấy lâu (ms) thì coi như đã nhấc tay
++
++const mix = (a, b, t) => a + (b - a) * t
++const clamp01 = (value) => Math.max(0, Math.min(1, value))
++const isBlocked = (target) => {
++  const control = target.closest?.('a, button')
++  return Boolean(
++    document.querySelector('dialog[open]') ||
++      document.documentElement.hasAttribute('data-dragging') ||
++      target.closest?.('[data-swing], input, textarea') ||
++      (control && !control.classList.contains('day-button')),
++  )
++}
++
++function blockNextClick() {
++  const block = (event) => {
++    event.preventDefault()
++    event.stopPropagation()
++  }
++  document.addEventListener('click', block, { capture: true, once: true })
++  setTimeout(() => document.removeEventListener('click', block, { capture: true }), 400)
++}
++
++export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart }) {
++  const [settled, setSettled] = useState(view) // cảnh đang đứng yên, null là đang quay
++  const p = useRef(view === 'garden' ? 1 : 0)
++  const target = useRef(view)
++  const sizes = useRef(null)
++  const frame = useRef(0)
++  const moving = useRef(false)
++  const latest = useRef({})
++  latest.current = { gardenLayout, onChange, onStart }
++
++  // Đo chỗ của mặt trời, mây, đồi ở hai cảnh rồi dựng dải đồi nối. scroll: khu vườn đang lướt tới đâu.
++  const measure = useCallback(() => {
++    const stage = stageRef.current
++    const garden = latest.current.gardenLayout
++    if (!stage) return
++    const box = stage.getBoundingClientRect()
++    const isPhone = box.width < 768
++    const spot = stage.querySelector('[data-sun-spot]').getBoundingClientRect()
++    const cloudSpot = stage.querySelector('[data-cloud-spot]').getBoundingClientRect()
++    const hill = [...stage.querySelectorAll('.month-hills')].find((svg) => svg.clientHeight > 0).getBoundingClientRect()
++    const scroller = stage.querySelector('[data-big-garden-pan]')
++    const scroll = scroller?.scrollLeft ?? 0
++    const bridge = getPan(box.width)
++    const s = {
++      width: box.width,
++      height: box.height,
++      scroller,
++      bridge, // từ "Tháng này" tới mép trái khu vườn
++      pan: bridge + scroll, // đang ở giữa khu vườn thì lúc về phải đi ngược qua cả đoạn đã lướt
++      layers: Object.fromEntries([...stage.querySelectorAll('[data-pan]')].map((el) => [el.dataset.pan, el])),
++      month: { top: hill.top - box.top, height: hill.height, isPhone },
++      sunFrom: { x: spot.left - box.left + spot.width / 2, y: spot.top - box.top + spot.height / 2, size: spot.width },
++      cloudFrom: isPhone
++        ? { x: box.width + 60, y: garden?.sky.cloud.y ?? 0 }
++        : { x: cloudSpot.left - box.left, y: cloudSpot.top - box.top },
++    }
++    s.sunTo = garden ? { ...garden.sky.sun, size: (garden.sky.sun.rCore / 106) * 410 } : s.sunFrom
++    s.cloudTo = garden?.sky.cloud ?? s.cloudFrom
++    if (garden) {
++      const hills = buildPanorama({ ...s, garden, scroll })
++      Object.assign(s, { hideGarden: hills.hideGarden, hideMonth: hills.hideMonth })
++      for (const path of stage.querySelectorAll('[data-hill]')) path.setAttribute('d', hills[path.dataset.hill])
++      for (const el of stage.querySelectorAll('[data-hill-prop]')) {
++        const { x, y, scale } = hills.props[el.dataset.hillProp]
++        el.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`)
++      }
++    }
++    sizes.current = s
++  }, [stageRef])
++
++  // Đặt mọi lớp vào đúng chỗ của góc nhìn p.
++  const apply = useCallback(() => {
++    const s = sizes.current
++    if (!s) return
++    const t = p.current
++    const { width, pan, layers, sunFrom, sunTo, cloudFrom, cloudTo } = s
++    const size = mix(sunFrom.size, sunTo.size, t)
++    layers.sun.style.transform = `translate3d(${mix(sunFrom.x, sunTo.x, t) - size / 2}px, ${mix(sunFrom.y, sunTo.y, t) - size / 2}px, 0) scale(${size / 410})`
++    layers.cloud.style.transform = `translate3d(${mix(cloudFrom.x, cloudTo.x, t)}px, ${mix(cloudFrom.y, cloudTo.y, t)}px, 0)`
++    if (layers.number) layers.number.style.opacity = clamp01(1 - t * 5)
++
++    const move = (name, x, opacity = 1, y = 0) => {
++      const el = layers[name]
++      if (!el) return
++      // Đúng chỗ rồi thì bỏ transform, để cảnh đang xem không nằm trên một lớp riêng.
++      el.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : ''
++      el.style.opacity = opacity >= 1 ? '' : clamp01(opacity)
++    }
++    move('text', -t * width * 0.3, 1 - t * 6.5) // chữ mờ đi tại chỗ, không trượt như một trang giấy
++    move('ui', (1 - t) * width * 0.2, t * 6.5 - 5.5)
++    move('days', -t * pan) // cây của từng ngày đứng trên mặt đất
++    const inside = pan * t - s.bridge // âm: khu vườn còn ở bên phải, dương: đã vào sâu trong khu vườn
++    move('art', Math.max(0, -inside))
++    if (moving.current && s.scroller && pan > s.bridge) s.scroller.scrollLeft = Math.max(0, inside)
++    if (!moving.current) return
++    move('ground', -t * pan)
++    // Đồi xa dời chậm hơn mặt đất: đồi của khu vườn nhô lên dần, đồi của "Tháng này" chìm xuống dần.
++    const rise = clamp01(t * 1.5)
++    const sink = clamp01(t * 1.5 - 0.5)
++    move('far-month', -t * width * 0.5, 1, sink * sink * (3 - 2 * sink) * (s.hideMonth ?? 0))
++    move('far-garden', (1 - t) * width * 0.5, 1, (1 - rise * rise * (3 - 2 * rise)) * (s.hideGarden ?? 0))
++  }, [])
++
++  const begin = useCallback(() => {
++    cancelAnimationFrame(frame.current)
++    if (moving.current) return
++    latest.current.onStart?.(p.current === 0)
++    measure()
++    moving.current = true
++    apply()
++    stageRef.current.dataset.view = 'moving' // index.css đổi sang dải đồi nối
++    setSettled(null) // chỉ để dừng con vật và khóa phím Tab, chậm một chút cũng không sao
++  }, [measure, apply, stageRef])
++
++  const finish = useCallback(() => {
++    p.current = target.current === 'garden' ? 1 : 0
++    moving.current = false
++    apply()
++    if (stageRef.current) stageRef.current.dataset.view = target.current
++    setSettled(target.current)
++  }, [apply, stageRef])
++
++  // Trôi tới góc to. speed: tốc độ của tay lúc thả, để chuyển động nối tiếp chứ không khựng.
++  // to là 0 hoặc 1 thì tới nơi sẽ đứng yên ở cảnh đó, còn lại thì dừng ngắm ở quãng giữa.
++  const glideTo = useCallback(
++    (to, speed = 0) => {
++      cancelAnimationFrame(frame.current)
++      stageRef.current.removeAttribute('data-resting')
++      const stop = () => {
++        if (to === 0 || to === 1) finish()
++        else stageRef.current?.setAttribute('data-resting', '') // nước suối chảy khi đứng ngắm
++      }
++      const from = p.current
++      const rest = Math.abs(to - from)
++      if (rest < 0.001) return stop()
++      const byHand = speed && Math.sign(speed) === Math.sign(to - from)
++      const time = byHand
++        ? Math.max(300, Math.min(GLIDE * 3, (3 * rest) / Math.abs(speed)))
++        : Math.max(320, Math.min(1500, 1400 * Math.sqrt(rest) + 60))
++      const limit = (3 * rest) / time
++      const v = Math.max(-limit, Math.min(limit, speed)) * time
++      let start = 0
++      const step = (now) => {
++        start ||= now
++        const t = Math.min(1, (now - start) / time)
++        // Đường cong đi từ tốc độ của tay, chậm dần rồi dừng êm.
++        p.current = from + (to - from) * (3 * t * t - 2 * t ** 3) + v * (t - 2 * t * t + t ** 3)
++        apply()
++        if (t < 1) frame.current = requestAnimationFrame(step)
++        else stop()
++      }
++      frame.current = requestAnimationFrame(step)
++    },
++    [apply, finish, stageRef],
++  )
++
++  // Đi hẳn sang một cảnh: bấm dấu chấm, phím mũi tên, nút quay lại của trình duyệt.
++  const goTo = useCallback(
++    (next) => {
++      const changed = next !== target.current
++      if (!changed && !moving.current) return
++      target.current = next
++      if (isMotionReduced()) finish()
++      else {
++        begin()
++        glideTo(next === 'garden' ? 1 : 0)
++      }
++      if (changed) latest.current.onChange(next)
++    },
++    [begin, glideTo, finish],
++  )
++
++  // Địa chỉ đổi từ bên ngoài (nút quay lại của trình duyệt).
++  useEffect(() => {
++    if (target.current !== view) goTo(view)
++  }, [view, goTo])
++
++  // Lúc đứng yên: đổi cỡ màn hình, cuộn dọc hoặc có dữ liệu mới thì đo lại.
++  useLayoutEffect(() => {
++    const refresh = () => {
++      if (moving.current) return
++      measure()
++      apply()
++      stageRef.current.dataset.view = target.current
++    }
++    refresh()
++    const stage = stageRef.current
++    // Xoay máy khi đang đứng ở quãng giữa thì cũng đo lại.
++    const observer = new ResizeObserver(() => {
++      if (stage.hasAttribute('data-resting')) {
++        measure()
++        apply()
++      } else refresh()
++    })
++    observer.observe(stage)
++    observer.observe(stage.querySelector('[data-pan="text"]'))
++    stage.addEventListener('scroll', refresh, { capture: true, passive: true })
++    return () => {
++      observer.disconnect()
++      stage.removeEventListener('scroll', refresh, { capture: true })
++    }
++  }, [measure, apply, stageRef, gardenLayout])
++
++  useEffect(() => {
++    const stage = stageRef.current
++    let press = null // lần nhấn đang diễn ra: { x, y, from, locked, onlyBack, points }
++    let paint = 0
++    let wheelTimer = 0
++
++    const paintSoon = () => {
++      paint ||= requestAnimationFrame(() => {
++        paint = 0
++        apply()
++      })
++    }
++    // Quá mép ngoài cùng thì chỉ nhích ít.
++    const setAngle = (raw) => {
++      p.current = raw < 0 ? Math.max(-0.05, raw * 0.2) : raw > 1 ? Math.min(1.05, 1 + (raw - 1) * 0.2) : raw
++      paintSoon()
++    }
++    // Thả tay: trôi theo đà rồi dừng. Cảnh gần hơn được coi là cảnh đang xem.
++    const settle = (speed = 0) => {
++      cancelAnimationFrame(paint)
++      paint = 0
++      const slide = Math.max(-MAX_GLIDE, Math.min(MAX_GLIDE, speed * GLIDE))
++      const stopAt = p.current + slide
++      const to = stopAt < NEAR_END ? 0 : stopAt > 1 - NEAR_END ? 1 : stopAt
++      const next = to < 0.5 ? 'month' : 'garden'
++      const changed = next !== target.current
++      target.current = next
++      glideTo(to, speed)
++      if (changed) latest.current.onChange(next)
++    }
++
++    // Dùng chung cho ngón tay và chuột.
++    const start = (node, x, y) => {
++      if (isBlocked(node)) return
++      // Đặt tay xuống lúc cảnh đang trôi thì cảnh dừng lại theo tay.
++      if (moving.current) {
++        cancelAnimationFrame(frame.current)
++        stage.removeAttribute('data-resting')
++      }
++      const scroller = node.closest?.('[data-big-garden-pan="true"]')
++      press = { x, y, from: p.current, locked: false, onlyBack: Boolean(scroller), atEdge: !scroller || scroller.scrollLeft <= 2, points: [] }
++    }
++    // Trả về true khi đang quay cảnh, để nơi gọi chặn việc cuộn trang.
++    const drag = (x, y, time, distance) => {
++      const dx = x - press.x
++      const dy = y - press.y
++      if (!press.locked) {
++        if (document.documentElement.hasAttribute('data-dragging')) return void (press = null)
++        if (Math.hypot(dx, dy) < distance) return
++        // Đang ở quãng giữa thì mọi hướng đều là lướt cảnh. Còn lại:
++        // Cuộn dọc, hoặc đang lướt trong khu vườn: để trình duyệt lo.
++        if (!moving.current && (Math.abs(dx) <= Math.abs(dy) * 1.2 || (press.onlyBack && !(dx > 0 && press.atEdge)))) {
++          press = null
++          return
++        }
++        if (isMotionReduced()) {
++          press = null
++          const next = dx < 0 ? 'garden' : 'month'
++          goTo(next)
++          return
++        }
++        begin()
++        press.locked = true
++        press.x = x // tính từ đây, để cảnh không nhảy một đoạn lúc bắt đầu
++        press.from = p.current
++      }
++      press.points = [...press.points.slice(-5), [x, time]]
++      setAngle(press.from - (x - press.x) / sizes.current.pan)
++      return true
++    }
++    const end = (time) => {
++      const last = press
++      press = null
++      if (!last) return
++      if (!last.locked) {
++        if (moving.current) settle()
++        return
++      }
++      // Tay đã dừng một lúc rồi mới nhấc thì không trôi. Máy chậm báo thưa nên lấy các điểm trong 150ms cuối.
++      const b = last.points.at(-1)
++      const a = last.points.find(([, t]) => b[1] - t < 150)
++      const speed = time - b[1] < 80 && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0
++      settle(-speed / sizes.current.pan)
++    }
++
++    // Ngón tay
++    const onTouchStart = (event) => {
++      if (event.touches.length !== 1) return end(event.timeStamp)
++      start(event.target, event.touches[0].clientX, event.touches[0].clientY)
++    }
++    const onTouchMove = (event) => {
++      if (!press) return
++      const { clientX, clientY } = event.touches[0]
++      if (drag(clientX, clientY, event.timeStamp, LOCK_DISTANCE) && event.cancelable) event.preventDefault()
++    }
++    const onTouchEnd = (event) => {
++      if (press?.locked) blockNextClick()
++      end(event.timeStamp)
++    }
++
++    // Chuột: giữ nền rồi kéo ngang. Đang nhấn vào mặt trời, mây, hoa, cảnh vật thì là kéo hình đó, không quay cảnh.
++    const onMouseDown = (event) => {
++      if (event.pointerType !== 'mouse' || event.button !== 0 || !stage.contains(event.target)) return
++      if (document.documentElement.hasAttribute('data-holding') || event.target.closest('[data-mv]')) return
++      start(event.target, event.clientX, event.clientY)
++    }
++    const onMouseMove = (event) => {
++      if (event.pointerType !== 'mouse' || !press) return
++      if (event.buttons === 0) return end(event.timeStamp)
++      drag(event.clientX, event.clientY, event.timeStamp, MOUSE_DISTANCE)
++    }
++    const onMouseUp = (event) => {
++      if (event.pointerType !== 'mouse') return
++      if (press?.locked) blockNextClick()
++      end(event.timeStamp)
++    }
++
++    // Bàn di chuột: vuốt hai ngón ngang (chuột thường: giữ Shift rồi lăn).
++    const onWheel = (event) => {
++      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
++      if (!moving.current && Math.abs(dx) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return
++      if (event.ctrlKey || document.querySelector('dialog[open]') || isMotionReduced()) return
++      const scroller = event.target.closest?.('[data-big-garden-pan="true"]')
++      if (!moving.current && scroller && (dx > 0 || scroller.scrollLeft > 2)) return // đang lướt trong khu vườn
++      event.preventDefault() // không để trình duyệt lùi trang
++      if (!moving.current && (dx > 0) === (target.current === 'garden')) return // không còn cảnh nào ở phía đó
++      begin()
++      cancelAnimationFrame(frame.current)
++      stage.removeAttribute('data-resting')
++      setAngle(Math.max(0, Math.min(1, p.current + dx / sizes.current.pan)))
++      clearTimeout(wheelTimer)
++      wheelTimer = setTimeout(settle, WHEEL_QUIET) // bàn di tự có đà, nên im hẳn mới dừng
++    }
++
++    // Phím mũi tên trái, phải.
++    const onKey = (event) => {
++      if (event.altKey || event.ctrlKey || event.metaKey || isBlocked(document.activeElement ?? document.body)) return
++      const next = { ArrowRight: 'garden', ArrowLeft: 'month' }[event.key]
++      if (next) goTo(next)
++    }
++
++    const listeners = [
++      [document, 'touchstart', onTouchStart, { passive: true }],
++      [document, 'touchmove', onTouchMove, { passive: false }],
++      [document, 'touchend', onTouchEnd, { passive: true }],
++      [document, 'touchcancel', onTouchEnd, { passive: true }],
++      [document, 'pointerdown', onMouseDown, { passive: true }],
++      [document, 'pointermove', onMouseMove, { passive: true }],
++      [document, 'pointerup', onMouseUp, { passive: true }],
++      [stage, 'wheel', onWheel, { passive: false }],
++      [document, 'keydown', onKey, {}],
++    ]
++    for (const [node, name, handler, options] of listeners) node.addEventListener(name, handler, options)
++    return () => {
++      clearTimeout(wheelTimer)
++      cancelAnimationFrame(paint)
++      cancelAnimationFrame(frame.current)
++      for (const [node, name, handler, options] of listeners) node.removeEventListener(name, handler, options)
++    }
++  }, [apply, begin, glideTo, goTo, stageRef])
++
++  return { settled, goTo }
++}
+diff --git a/src/lib/useSwipeView.js b/src/lib/useSwipeView.js
+deleted file mode 100644
+index 53a9427..0000000
+--- a/src/lib/useSwipeView.js
++++ /dev/null
+@@ -1,394 +0,0 @@
+-// Hook điều khiển chuyển cảnh mượt giữa "Tháng này" và "Khu vườn" ở trang chủ:
+-//   - Hai cảnh nằm cạnh nhau trong trackRef; kéo ngang thì cả hai trượt theo ngón tay bằng translate3d.
+-//   - Chỉ ghi transform trực tiếp trong requestAnimationFrame, không gọi setState mỗi lần ngón tay di chuyển.
+-//   - Thả tay: qua 1/4 chiều rộng hoặc hất nhanh thì trượt nốt sang cảnh kia, chưa đủ thì trượt về (~0,3 giây).
+-//   - Bấm nút, dấu chấm, nút quay lại của trình duyệt cũng trượt cùng kiểu; bật "Giảm chuyển động" thì đổi ngay.
+-//   - Trượt xong thì bỏ transform/transition để các phần tử position: fixed bên trong nằm đúng chỗ.
+-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+-import { isMotionReduced } from './scenePlay.js'
+-
+-const LOCK_DISTANCE = 10 // phải đi ít nhất 10px mới quyết định khóa hướng ngang hay để cuộn dọc
+-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+-const BASE_MS = 300
+-const RUBBER_MAX = 64
+-const RUBBER_FACTOR = 0.22
+-
+-function readTranslateX(el) {
+-  const value = getComputedStyle(el).transform
+-  if (!value || value === 'none') return 0
+-  return new window.DOMMatrix(value).m41
+-}
+-
+-function suppressNextClick() {
+-  const block = (event) => {
+-    event.preventDefault()
+-    event.stopPropagation()
+-  }
+-  document.addEventListener('click', block, { capture: true, once: true })
+-  setTimeout(() => document.removeEventListener('click', block, { capture: true }), 400)
+-}
+-
+-function computeVelocity(samples) {
+-  if (samples.length < 2) return 0
+-  const last = samples[samples.length - 1]
+-  let first = samples[0]
+-  for (let i = samples.length - 2; i >= 0; i--) {
+-    if (last.t - samples[i].t <= 100) first = samples[i]
+-    else break
+-  }
+-  const dt = last.t - first.t
+-  if (dt <= 0) return 0
+-  return (last.x - first.x) / dt
+-}
+-
+-export function useSwipeView({
+-  view,
+-  trackRef,
+-  monthRef,
+-  gardenRef,
+-  onCommit,
+-  onNeedGarden,
+-  onSwipeToGardenStart,
+-}) {
+-  const [settledView, setSettledView] = useState(view)
+-  const [displayView, setDisplayView] = useState(view)
+-  const [isTransitioning, setIsTransitioning] = useState(false)
+-
+-  const settledRef = useRef(view)
+-  settledRef.current = settledView
+-  const animTargetRef = useRef(view) // cảnh đích khi đang chạy transition
+-  const animatingRef = useRef(false)
+-  const endTimerRef = useRef(0)
+-  const endHandlerRef = useRef(null)
+-  const startRafRef = useRef(0)
+-  const onCommitRef = useRef(onCommit)
+-  onCommitRef.current = onCommit
+-  const onNeedGardenRef = useRef(onNeedGarden)
+-  onNeedGardenRef.current = onNeedGarden
+-  const onSwipeToGardenStartRef = useRef(onSwipeToGardenStart)
+-  onSwipeToGardenStartRef.current = onSwipeToGardenStart
+-
+-  const showBothPanels = () => {
+-    if (monthRef.current) monthRef.current.style.visibility = 'visible'
+-    if (gardenRef.current) gardenRef.current.style.visibility = 'visible'
+-  }
+-
+-  const clearTransitionWait = () => {
+-    clearTimeout(endTimerRef.current)
+-    endTimerRef.current = 0
+-    const track = trackRef.current
+-    if (track && endHandlerRef.current) {
+-      track.removeEventListener('transitionend', endHandlerRef.current)
+-    }
+-    endHandlerRef.current = null
+-    cancelAnimationFrame(startRafRef.current)
+-    startRafRef.current = 0
+-  }
+-
+-  const finishTransition = (targetView) => {
+-    clearTransitionWait()
+-    animatingRef.current = false
+-    animTargetRef.current = targetView
+-    settledRef.current = targetView
+-    setSettledView(targetView)
+-    setDisplayView(targetView)
+-    setIsTransitioning(false)
+-  }
+-
+-  const animateTo = (targetX, targetView, durationMs) => {
+-    const track = trackRef.current
+-    if (!track) {
+-      finishTransition(targetView)
+-      return
+-    }
+-    clearTransitionWait()
+-    showBothPanels()
+-    animatingRef.current = true
+-    animTargetRef.current = targetView
+-    setIsTransitioning(true)
+-
+-    const ms = Math.max(120, Math.round(durationMs))
+-    track.style.willChange = 'transform'
+-    track.style.transition = `transform ${ms}ms ${EASE}`
+-    track.style.transform = `translate3d(${targetX}px, 0, 0)`
+-
+-    const onEnd = (event) => {
+-      if (event.target !== track || event.propertyName !== 'transform') return
+-      finishTransition(targetView)
+-    }
+-    endHandlerRef.current = onEnd
+-    track.addEventListener('transitionend', onEnd)
+-    endTimerRef.current = setTimeout(() => finishTransition(targetView), ms + 80)
+-  }
+-
+-  // Trượt xong thì bỏ transform/transition/will-change và ẩn visibility của panel không xem.
+-  useLayoutEffect(() => {
+-    if (isTransitioning) return
+-    const track = trackRef.current
+-    if (track) {
+-      track.style.transition = ''
+-      track.style.transform = ''
+-      track.style.willChange = ''
+-    }
+-    if (monthRef.current) {
+-      monthRef.current.style.visibility = settledView === 'month' ? 'visible' : 'hidden'
+-    }
+-    if (gardenRef.current) {
+-      gardenRef.current.style.visibility = settledView === 'garden' ? 'visible' : 'hidden'
+-    }
+-  }, [settledView, isTransitioning, trackRef, monthRef, gardenRef])
+-
+-  // Dọn dẹp khi rời trang chủ.
+-  useEffect(() => () => clearTransitionWait(), [])
+-
+-  // Đổi cảnh từ nút "Tháng này" / "Khu vườn", dấu chấm hoặc nút quay lại của trình duyệt.
+-  useEffect(() => {
+-    const track = trackRef.current
+-    if (animatingRef.current && animTargetRef.current === view) return
+-    if (!animatingRef.current && settledRef.current === view) {
+-      setDisplayView(view)
+-      return
+-    }
+-
+-    setDisplayView(view)
+-    if (view === 'garden') onNeedGardenRef.current?.()
+-
+-    if (isMotionReduced() || !track) {
+-      finishTransition(view)
+-      return
+-    }
+-
+-    const width = track.clientWidth || window.innerWidth
+-    const base = settledRef.current
+-    const targetX = view === base ? 0 : view === 'garden' ? -width : width
+-    const currentX = readTranslateX(track)
+-
+-    clearTransitionWait()
+-    showBothPanels()
+-    animatingRef.current = true
+-    setIsTransitioning(true)
+-    track.style.transition = 'none'
+-    track.style.transform = `translate3d(${currentX}px, 0, 0)`
+-
+-    // Đợi 1 khung hình để panel mới dựng xong và vị trí khởi đầu được vẽ trước khi chạy transition.
+-    startRafRef.current = requestAnimationFrame(() => {
+-      startRafRef.current = 0
+-      const dist = Math.abs(targetX - currentX)
+-      const ms = dist > 0 ? Math.max(170, Math.min(BASE_MS, BASE_MS * (dist / width))) : BASE_MS
+-      animateTo(targetX, view, ms)
+-    })
+-  }, [view])
+-
+-  // Nghe vuốt ngang trên cảm ứng.
+-  useEffect(() => {
+-    let gesture = null // { x0, y0, baseOffset, locked, inPan, atLeftEdge, samples, offset, wasDragging }
+-    let rafId = 0
+-
+-    const applyOffset = () => {
+-      rafId = 0
+-      if (!gesture || !gesture.locked || !trackRef.current) return
+-      trackRef.current.style.transform = `translate3d(${gesture.offset}px, 0, 0)`
+-    }
+-
+-    const scheduleOffset = () => {
+-      if (!rafId) rafId = requestAnimationFrame(applyOffset)
+-    }
+-
+-    const cancelGestureAndSnapBack = () => {
+-      if (!gesture) return
+-      const wasLocked = gesture.locked
+-      gesture = null
+-      cancelAnimationFrame(rafId)
+-      rafId = 0
+-      if (wasLocked) animateTo(0, settledRef.current, BASE_MS)
+-    }
+-
+-    function onTouchStart(event) {
+-      if (event.touches.length !== 1) {
+-        if (gesture?.locked) cancelGestureAndSnapBack()
+-        else gesture = null
+-        return
+-      }
+-      if (document.querySelector('dialog[open]')) {
+-        gesture = null
+-        return
+-      }
+-      const target = event.target
+-      const otherControl = target.closest?.('a, button')
+-      const isDayButton = Boolean(otherControl?.classList.contains('day-button'))
+-      if (
+-        document.documentElement.hasAttribute('data-dragging') ||
+-        target.closest?.('[data-swing], input, textarea, dialog') ||
+-        (otherControl && !isDayButton)
+-      ) {
+-        gesture = null
+-        return
+-      }
+-
+-      const track = trackRef.current
+-      let baseOffset = 0
+-      if (animatingRef.current && track) {
+-        baseOffset = readTranslateX(track)
+-        clearTransitionWait()
+-        track.style.transition = 'none'
+-        track.style.transform = `translate3d(${baseOffset}px, 0, 0)`
+-      }
+-
+-      const panEl = target.closest?.('[data-big-garden-pan="true"]')
+-      const touch = event.touches[0]
+-      gesture = {
+-        x0: touch.clientX,
+-        y0: touch.clientY,
+-        baseOffset,
+-        locked: false,
+-        inPan: Boolean(panEl),
+-        atLeftEdge: panEl ? panEl.scrollLeft <= 2 : true,
+-        samples: [{ x: touch.clientX, t: performance.now() }],
+-        offset: baseOffset,
+-        wasDragging: false,
+-      }
+-    }
+-
+-    function onTouchMove(event) {
+-      if (!gesture) return
+-      if (event.touches.length !== 1) {
+-        cancelGestureAndSnapBack()
+-        return
+-      }
+-      if (document.documentElement.hasAttribute('data-dragging')) {
+-        gesture.wasDragging = true
+-        if (gesture.locked) cancelGestureAndSnapBack()
+-        else gesture = null
+-        return
+-      }
+-
+-      const touch = event.touches[0]
+-      const dx = touch.clientX - gesture.x0
+-      const dy = touch.clientY - gesture.y0
+-
+-      if (!gesture.locked) {
+-        if (Math.hypot(dx, dy) < LOCK_DISTANCE) return
+-        if (Math.abs(dx) <= Math.abs(dy) * 1.2) {
+-          // Rõ ràng là cuộn dọc hoặc chéo → bỏ qua để trang cuộn bình thường.
+-          gesture = null
+-          return
+-        }
+-        if (gesture.inPan && !(dx > 0 && gesture.atLeftEdge)) {
+-          // Trong khu vườn lướt ngang: chỉ kéo về "Tháng này" khi bắt đầu ở sát mép trái và vuốt sang phải.
+-          gesture = null
+-          return
+-        }
+-        if (isMotionReduced()) {
+-          gesture.locked = true
+-          return
+-        }
+-        gesture.locked = true
+-        const track = trackRef.current
+-        if (track) {
+-          track.style.willChange = 'transform'
+-          track.style.transition = 'none'
+-        }
+-        onNeedGardenRef.current?.()
+-        if (settledRef.current === 'month' && dx < 0) {
+-          onSwipeToGardenStartRef.current?.()
+-        }
+-        showBothPanels()
+-        setIsTransitioning(true)
+-      }
+-
+-      if (event.cancelable) event.preventDefault()
+-      if (isMotionReduced()) return
+-
+-      const now = performance.now()
+-      gesture.samples.push({ x: touch.clientX, t: now })
+-      if (gesture.samples.length > 8) gesture.samples.shift()
+-
+-      const width = trackRef.current?.clientWidth || window.innerWidth
+-      const base = settledRef.current
+-      let raw = gesture.baseOffset + dx
+-
+-      // Kéo quá mép ngoài cùng (không còn cảnh nào): chỉ nhích ít (rubber band).
+-      if (base === 'month') {
+-        if (raw > 0) raw = Math.min(RUBBER_MAX, raw * RUBBER_FACTOR)
+-        else raw = Math.max(-width, raw)
+-      } else {
+-        if (raw < 0) raw = Math.max(-RUBBER_MAX, raw * RUBBER_FACTOR)
+-        else raw = Math.min(width, raw)
+-      }
+-
+-      gesture.offset = raw
+-      scheduleOffset()
+-    }
+-
+-    function onTouchEnd() {
+-      if (!gesture) return
+-      const g = gesture
+-      gesture = null
+-      cancelAnimationFrame(rafId)
+-      rafId = 0
+-
+-      if (!g.locked || g.wasDragging) return
+-      suppressNextClick()
+-
+-      const base = settledRef.current
+-      const opposite = base === 'month' ? 'garden' : 'month'
+-      const width = trackRef.current?.clientWidth || window.innerWidth
+-      const vx = computeVelocity(g.samples)
+-      const moved = g.offset - g.baseOffset
+-      const towardNext = base === 'month' ? -g.offset : g.offset
+-      const flickToward = base === 'month' ? vx < -0.45 && moved < -24 : vx > 0.45 && moved > 24
+-      const shouldSwitch = towardNext >= width * 0.25 || flickToward
+-
+-      if (isMotionReduced()) {
+-        if (shouldSwitch) {
+-          setDisplayView(opposite)
+-          finishTransition(opposite)
+-          onCommitRef.current?.(opposite, true)
+-        } else {
+-          finishTransition(base)
+-        }
+-        return
+-      }
+-
+-      if (shouldSwitch) {
+-        const targetX = base === 'month' ? -width : width
+-        const remain = Math.abs(targetX - g.offset)
+-        const fast = Math.abs(vx) > 0.5
+-        const ms = fast
+-          ? Math.max(170, Math.min(260, BASE_MS * (remain / width) * 0.9 + 50))
+-          : Math.max(180, Math.min(BASE_MS, BASE_MS * (remain / width) + 40))
+-        setDisplayView(opposite)
+-        animateTo(targetX, opposite, ms)
+-        onCommitRef.current?.(opposite, true)
+-      } else {
+-        const remain = Math.abs(g.offset)
+-        const ms = Math.max(160, Math.min(BASE_MS, BASE_MS * (remain / width) + 50))
+-        animateTo(0, base, ms)
+-      }
+-    }
+-
+-    function onTouchCancel() {
+-      cancelGestureAndSnapBack()
+-    }
+-
+-    function onVisibilityChange() {
+-      if (document.hidden && gesture?.locked) cancelGestureAndSnapBack()
+-    }
+-
+-    document.addEventListener('touchstart', onTouchStart, { passive: true })
+-    document.addEventListener('touchmove', onTouchMove, { passive: false })
+-    document.addEventListener('touchend', onTouchEnd, { passive: true })
+-    document.addEventListener('touchcancel', onTouchCancel, { passive: true })
+-    document.addEventListener('visibilitychange', onVisibilityChange)
+-    return () => {
+-      cancelAnimationFrame(rafId)
+-      document.removeEventListener('touchstart', onTouchStart)
+-      document.removeEventListener('touchmove', onTouchMove)
+-      document.removeEventListener('touchend', onTouchEnd)
+-      document.removeEventListener('touchcancel', onTouchCancel)
+-      document.removeEventListener('visibilitychange', onVisibilityChange)
+-    }
+-  }, [trackRef, monthRef, gardenRef])
+-
+-  return { settledView, displayView, isTransitioning }
+-}
+diff --git a/src/pages/HomePage.jsx b/src/pages/HomePage.jsx
+index dcbae1c..43cab7a 100644
+--- a/src/pages/HomePage.jsx
++++ b/src/pages/HomePage.jsx
+@@ -13,6 +13,8 @@ import DayDialog from '../components/DayDialog.jsx'
+ import { LeafSprig } from '../components/GardenProps.jsx'
+ import GardenScene from '../components/GardenScene.jsx'
+ import HomeGarden from '../components/HomeGarden.jsx'
++import HomeSky from '../components/HomeSky.jsx'
++import PanoramaHills from '../components/PanoramaHills.jsx'
+ import HomeQuestion from '../components/HomeQuestion.jsx'
+ import Icon from '../components/Icon.jsx'
+ import MilestoneBar from '../components/MilestoneBar.jsx'
+@@ -27,70 +29,35 @@ import { useSeeds } from '../lib/SeedsContext.jsx'
+ import { useCharacters } from '../lib/useCharacters.js'
+ import { useDayTouch } from '../lib/useDayTouch.js'
+ import { useGarden } from '../lib/useGarden.js'
+-import { useSwipeView } from '../lib/useSwipeView.js'
++import { usePanorama } from '../lib/usePanorama.js'
+ 
+-function ViewSwitch({ view, onChange }) {
++// Hai dấu chấm cho biết đang xem cảnh nào, bấm được. Điện thoại: phía trên menu dưới. Từ 768px: cạnh chuông.
++function ViewDots({ view, onChange, className }) {
+   return (
+     <div
+       role="tablist"
+       aria-label="Chọn cảnh trang chủ"
+-      className="hidden shrink-0 items-center rounded-full bg-card p-1 shadow-[0_1px_2px_rgb(0_0_0/0.06)] md:inline-flex"
++      className={`items-center gap-1.5 rounded-full bg-card/90 px-2 shadow-xs ${className}`}
+     >
+-      <button
+-        type="button"
+-        role="tab"
+-        aria-selected={view === 'month'}
+-        onClick={() => onChange('month')}
+-        className={`press-soft min-h-9.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+-          view === 'month' ? 'bg-brand text-on-brand' : 'text-ink-soft'
+-        }`}
+-      >
+-        Tháng này
+-      </button>
+-      <button
+-        type="button"
+-        role="tab"
+-        aria-selected={view === 'garden'}
+-        onClick={() => onChange('garden')}
+-        className={`press-soft min-h-9.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+-          view === 'garden' ? 'bg-brand text-on-brand' : 'text-ink-soft'
+-        }`}
+-      >
+-        Khu vườn
+-      </button>
+-    </div>
+-  )
+-}
+-
+-function MobileDots({ view, onChange }) {
+-  return (
+-    <div
+-      className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden"
+-      role="tablist"
+-      aria-label="Chọn cảnh trang chủ"
+-    >
+-      <div className="inline-flex items-center gap-1.5 rounded-full border border-line/70 bg-card/90 px-2 shadow-xs">
+-        {[
+-          { id: 'month', label: 'Tháng này' },
+-          { id: 'garden', label: 'Khu vườn' },
+-        ].map((item) => (
+-          <button
+-            key={item.id}
+-            type="button"
+-            role="tab"
+-            aria-selected={view === item.id}
+-            aria-label={item.label}
+-            onClick={() => onChange(item.id)}
+-            className="flex min-h-11 min-w-8 items-center justify-center rounded-full"
+-          >
+-            <span
+-              className={`block h-2.5 rounded-full transition-all ${
+-                view === item.id ? 'w-6 bg-brand' : 'w-2.5 bg-ink/35'
+-              }`}
+-            />
+-          </button>
+-        ))}
+-      </div>
++      {[
++        { id: 'month', label: 'Tháng này' },
++        { id: 'garden', label: 'Khu vườn' },
++      ].map((item) => (
++        <button
++          key={item.id}
++          type="button"
++          role="tab"
++          title={item.label}
++          aria-selected={view === item.id}
++          aria-label={item.label}
++          onClick={() => onChange(item.id)}
++          className="flex min-h-11 min-w-8 cursor-pointer items-center justify-center rounded-full md:min-h-12"
++        >
++          <span
++            className={`block h-2.5 rounded-full transition-all ${view === item.id ? 'w-6 bg-brand' : 'w-2.5 bg-ink/35'}`}
++          />
++        </button>
++      ))}
+     </div>
+   )
+ }
+@@ -117,11 +84,11 @@ export default function HomePage({ now, greeting, scene }) {
+   const [searchParams, setSearchParams] = useSearchParams()
+   const view = searchParams.get('xem') === 'vuon' ? 'garden' : 'month'
+ 
+-  const trackRef = useRef(null)
++  const stageRef = useRef(null)
++  const [gardenLayout, setGardenLayout] = useState(null)
+   const monthRef = useRef(null)
+   const gardenRef = useRef(null)
+   const [gardenMounted, setGardenMounted] = useState(view === 'garden')
+-  const [resetScrollTick, setResetScrollTick] = useState(0)
+ 
+   const ensureGardenMounted = useCallback(() => {
+     setGardenMounted(true)
+@@ -170,16 +137,10 @@ export default function HomePage({ now, greeting, scene }) {
+   }, [view, newGuests.length])
+ 
+   const changeView = useCallback(
+-    (next, fromSwipe = false) => {
++    (next) => {
+       if (next === view) return
+       setNewGuests([])
+-      if (next === 'garden') {
+-        ensureGardenMounted()
+-        if (fromSwipe) {
+-          sessionStorage.removeItem('dayseye:big-garden-scroll') // vuốt từ "Tháng này" sang thì mở ở mép trái
+-          setResetScrollTick((t) => t + 1)
+-        }
+-      }
++      if (next === 'garden') ensureGardenMounted()
+       const nextParams = new URLSearchParams(searchParams)
+       if (next === 'garden') nextParams.set('xem', 'vuon')
+       else nextParams.delete('xem')
+@@ -188,23 +149,23 @@ export default function HomePage({ now, greeting, scene }) {
+     [view, searchParams, setSearchParams, ensureGardenMounted],
+   )
+ 
+-  const handleSwipeToGardenStart = useCallback(() => {
++  // Bắt đầu quay sang khu vườn bằng cách vuốt thì mở ở mép trái, đúng chỗ dải đồi nối tới.
++  const handlePanStart = useCallback((fromMonth) => {
++    if (!fromMonth) return
+     sessionStorage.removeItem('dayseye:big-garden-scroll')
+-    setResetScrollTick((t) => t + 1)
++    const scroller = stageRef.current?.querySelector('[data-big-garden-pan]')
++    if (scroller) scroller.scrollLeft = 0
+   }, [])
+ 
+-  const { settledView, displayView, isTransitioning } = useSwipeView({
++  const { settled, goTo } = usePanorama({
+     view,
+-    trackRef,
+-    monthRef,
+-    gardenRef,
+-    onCommit: changeView,
+-    onNeedGarden: ensureGardenMounted,
+-    onSwipeToGardenStart: handleSwipeToGardenStart,
++    stageRef,
++    gardenLayout,
++    onChange: changeView,
++    onStart: handlePanStart,
+   })
+-
+-  const monthActive = !isTransitioning && settledView === 'month'
+-  const gardenActive = !isTransitioning && settledView === 'garden'
++  const monthActive = settled === 'month'
++  const gardenActive = settled === 'garden'
+ 
+   // Thuộc tính inert chặn nhận chạm, phím Tab và trình đọc màn hình cho cảnh không xem.
+   // Dùng useLayoutEffect để đồng bộ ngay cùng lúc aria-hidden trước khi vẽ.
+@@ -279,7 +240,7 @@ export default function HomePage({ now, greeting, scene }) {
+ 
+   const headerRight = (
+     <>
+-      <ViewSwitch view={displayView} onChange={changeView} />
++      <ViewDots view={view} onChange={goTo} className="hidden md:inline-flex" />
+       {bellLink}
+       <AccountMenu
+         placement="bottom"
+@@ -292,6 +253,9 @@ export default function HomePage({ now, greeting, scene }) {
+     </>
+   )
+ 
++  // Chừa chỗ cho các nút trên ở góc phải, để chữ không chui xuống dưới.
++  const headerSpace = <div aria-hidden="true" className="h-11.5 w-25.5 shrink-0 md:w-36" />
++
+   const milestoneBar =
+     stats &&
+     !stats.isNew &&
+@@ -306,25 +270,21 @@ export default function HomePage({ now, greeting, scene }) {
+ 
+   return (
+     <>
+-      <div className="relative h-dvh w-full overflow-hidden">
+-        <div ref={trackRef} className="relative h-full w-full">
+-          {/* Cảnh trái: Tháng này. Cuộn dọc nằm riêng trên panel này nên chuyển cảnh quay lại vẫn đúng chỗ cũ. */}
+-          <div
+-            ref={monthRef}
+-            aria-hidden={!monthActive}
+-            data-scene-paused={!monthActive ? 'true' : undefined}
+-            style={{
+-              visibility: settledView === 'month' || isTransitioning ? 'visible' : 'hidden',
+-              contain: 'layout style paint',
+-            }}
+-            className={`absolute inset-y-0 w-full overflow-x-clip overflow-y-auto ${
+-              settledView === 'month' ? 'left-0' : '-left-full'
+-            } ${monthActive ? '' : 'pointer-events-none'}`}
+-          >
++      <div ref={stageRef} className="home-stage relative h-dvh w-full overflow-hidden select-none">
++        <HomeSky streak={stats?.streak} />
++        <PanoramaHills isNight={scene === 'toi'} />
++
++        {/* Tháng này. Cuộn dọc nằm riêng trên khung này nên quay đi quay lại vẫn đúng chỗ cũ. */}
++        <div
++          ref={monthRef}
++          aria-hidden={!monthActive}
++          data-scene-paused={!monthActive ? 'true' : undefined}
++          className={`absolute inset-0 overflow-x-clip overflow-y-auto ${monthActive ? '' : 'pointer-events-none'}`}
++        >
+             <main className="relative isolate flex min-h-full flex-col overflow-x-clip">
+-              <GardenScene streak={stats?.streak} />
++              <GardenScene />
+ 
+-              <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
++              <div data-pan="text" className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
+                 <header className="relative z-10 flex items-center gap-2.5 md:items-start">
+                   <div className="min-w-0 flex-1 pr-2">
+                     <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
+@@ -336,7 +296,7 @@ export default function HomePage({ now, greeting, scene }) {
+                     </h1>
+                     <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+                   </div>
+-                  {headerRight}
++                  {headerSpace}
+                 </header>
+ 
+                 {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
+@@ -359,18 +319,12 @@ export default function HomePage({ now, greeting, scene }) {
+             </main>
+           </div>
+ 
+-          {/* Cảnh phải: Khu vườn lớn, dựng sẵn khi máy rảnh. */}
++          {/* Khu vườn lớn, dựng sẵn khi máy rảnh. */}
+           <div
+             ref={gardenRef}
+             aria-hidden={!gardenActive}
+             data-scene-paused={!gardenActive ? 'true' : undefined}
+-            style={{
+-              visibility: settledView === 'garden' || isTransitioning ? 'visible' : 'hidden',
+-              contain: 'layout style paint',
+-            }}
+-            className={`absolute inset-y-0 w-full overflow-hidden ${
+-              settledView === 'garden' ? 'left-0' : 'left-full'
+-            } ${gardenActive ? '' : 'pointer-events-none'}`}
++            className={`absolute inset-0 overflow-hidden ${gardenActive ? '' : 'pointer-events-none'}`}
+           >
+             {gardenMounted && (
+               <BigGarden
+@@ -386,17 +340,23 @@ export default function HomePage({ now, greeting, scene }) {
+                   setCharactersTab('animals')
+                   setIsCharactersOpen(true)
+                 }}
+-                headerRight={headerRight}
++                headerSpace={headerSpace}
+                 seeds={seeds ?? null}
+                 active={gardenActive}
+-                resetScrollTick={resetScrollTick}
++                onLayout={setGardenLayout}
+               />
+             )}
+           </div>
+-        </div>
++
++          {/* Nút đứng yên khi quay, nên chỉ có một bộ cho cả hai cảnh. */}
++          <div className="absolute top-[calc(18px+env(safe-area-inset-top))] right-5 z-20 flex items-center gap-2.5 md:top-6 md:right-7">
++            {headerRight}
++          </div>
+       </div>
+ 
+-      <MobileDots view={displayView} onChange={changeView} />
++      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
++        <ViewDots view={view} onChange={goTo} className="pointer-events-auto inline-flex" />
++      </div>
+ 
+       {seedNotice && (
+         <div

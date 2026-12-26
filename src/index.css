@@ -1575,6 +1575,10 @@ body:has(.calendar-scene) {
 .mv-no {
   opacity: 0.62;
 }
+/* Bấm hoặc kéo bằng chuột thì không có khung đen của trình duyệt, dùng phím Tab vẫn có khung vàng. */
+.big-hot:focus:not(:focus-visible) {
+  outline: none;
+}
 .big-hot:focus-visible {
   transform: scale(1.045);
   outline: 3px solid var(--color-brand);
@@ -1826,4 +1830,33 @@ body:has(.calendar-scene) {
 [data-scene-paused="true"],
 [data-scene-paused="true"] * {
   animation-play-state: paused !important;
+}
+
+/* Quay giữa hai cảnh ở trang chủ: lúc quay thì dùng dải đồi nối liền, lúc đứng yên thì mỗi cảnh dùng đồi của mình.
+   data-view do usePanorama.js ghi: month, garden hoặc moving. */
+.home-stage {
+  overscroll-behavior-x: none;
+}
+.home-stage:not([data-view='moving']) .panorama-hills,
+.home-stage:not([data-view='month']) .month-hills,
+.home-stage[data-view='moving'] .own-hills,
+.home-stage:not([data-view='garden']) .garden-hint {
+  visibility: hidden;
+}
+/* Nước chỉ chảy khi đứng lại ngắm, để lúc lướt nhẹ máy. */
+.home-stage[data-resting] .stream-flow {
+  animation: bg-flow 1.4s linear infinite;
+}
+/* Độ mờ và chỗ của các lớp do usePanorama.js ghi từng khung hình, không để CSS làm chậm lại. */
+.home-stage [data-pan],
+.home-stage .own-hills {
+  transition: none;
+}
+/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi. */
+.home-stage [data-mv='rainbow'] {
+  opacity: 0;
+}
+.home-stage[data-view='garden'] [data-mv='rainbow'] {
+  opacity: 1;
+  transition: opacity 300ms;
 }

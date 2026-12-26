@@ -556,6 +556,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     else if (toy === 'mill') {
       state.mill.v = Math.min(720, state.mill.v + 300)
       ensureLoop()
+    } else if (toy === 'site') {
+      wobble(toyEl, 1.2, 420)
     } else if (toy === 'jar') {
       wobble(toyEl, 4, 480)
       const pt = getSceneryPoint('jar')

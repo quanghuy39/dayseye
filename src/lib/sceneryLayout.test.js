@@ -87,3 +87,12 @@ test('mọi vị trí mặc định của 8 cảnh vật đều hợp lệ ở c
     }
   }
 })
+
+test('không thả được cảnh vật lên chỗ nhà kính đang xây (chưa đủ 60 ngày)', () => {
+  const siteLayout = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, bottomInset: 0, totalDays: 12 })
+  assert.equal(siteLayout.progress.hasHouse, false)
+  assert.equal(okAt('jar', siteLayout.house.x, siteLayout.house.y, siteLayout), false)
+  assert.equal(okAt('bench', siteLayout.house.x + 80 * siteLayout.k, siteLayout.house.y - 20 * siteLayout.k, siteLayout), false)
+  // Khinh khí cầu bay trên trời nên không vướng công trường thấp.
+  assert.equal(okAt('balloon', siteLayout.house.x, siteLayout.horizon - 40, siteLayout), true)
+})

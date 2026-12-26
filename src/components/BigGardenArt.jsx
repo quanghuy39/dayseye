@@ -18,6 +18,7 @@ import {
   GreenhouseItemArt,
   MillArt,
   PondArt,
+  GreenhouseSiteArt,
   SpotPlaceholder,
   SwingArt,
   TreeArt,
@@ -30,16 +31,6 @@ import SceneryArt from './SceneryArt.jsx'
 const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
 const SCROLL_KEY = 'dayseye:big-garden-scroll'
 const HINT_KEY = 'dayseye:big-garden-pan-hint'
-
-// Các cục mây nhỏ và bụi sao dùng lại đúng lớp CSS của scenePlay.js / sceneDrag.js.
-const CLOUD_PUFFS = [
-  [-104, -2, 0.62, 0, false], [-62, -40, 0.4, 0.18, true], [-34, -76, 0.66, 0.06, false],
-  [20, -62, 0.42, 0.26, true], [58, -66, 0.56, 0.1, false], [84, -22, 0.4, 0.32, false],
-  [110, 14, 0.6, 0.04, true], [62, 48, 0.5, 0.22, false], [22, 72, 0.42, 0.14, false],
-  [-18, 54, 0.62, 0.08, true], [-78, 42, 0.5, 0.28, false],
-]
-const MOON_DUST = [[-120, -70], [-80, 95], [110, -100], [125, 55], [15, -130], [-30, 120]]
-const STARS = [[0.1, 0.1, 2], [0.3, 0.2, 2], [0.45, 0.08, 2.6], [0.6, 0.22, 2], [0.7, 0.1, 2.6], [0.2, 0.3, 2], [0.5, 0.28, 2]]
 
 function InteractiveGrassTuft({ id, x, y, scale, isNight }) {
   return (
@@ -70,7 +61,6 @@ export default function BigGardenArt({
   onOpenLetters,
   sceneryOverlay = null,
   active = true,
-  resetScrollTick = 0,
 }) {
   const { user } = useAuth() ?? {}
   const scrollRef = useRef(null)
@@ -172,14 +162,6 @@ export default function BigGardenArt({
       el.removeEventListener('scroll', onScroll)
     }
   }, [isPanning, layout.width, viewportWidth])
-
-  // Khi vuốt từ "Tháng này" sang, đưa khu vườn về mép trái (còn quay lại từ Ao sen / Nhà kính vẫn giữ SCROLL_KEY).
-  useLayoutEffect(() => {
-    if (resetScrollTick <= 0) return
-    sessionStorage.removeItem(SCROLL_KEY)
-    if (scrollRef.current) scrollRef.current.scrollLeft = 0
-    if (thumbRef.current) thumbRef.current.style.marginLeft = '0%'
-  }, [resetScrollTick])
 
   useEffect(() => {
     if (!isPanning || !active) return
@@ -382,7 +364,6 @@ export default function BigGardenArt({
     const nextDays = progress.next?.days
     if (nextDays === 14) return { x: bushes[1].x, y: bushes[1].y - 8, r: 62 * k, days: 14 }
     if (nextDays === 30) return { x: pond.x, y: pond.y, r: 120 * k, days: 30 }
-    if (nextDays === 60) return { x: house.x, y: house.y - 6, r: 120 * k, days: 60 }
     if (nextDays === 120) return { x: tree.x, y: tree.y - 6, r: 84 * k, days: 120 }
     if (nextDays === 365) return { x: mill.x, y: mill.y - 4, r: 68 * k, days: 365 }
     return null
@@ -397,6 +378,7 @@ export default function BigGardenArt({
     <>
       <div
         ref={scrollRef}
+        data-pan="art"
         data-big-garden-pan={isPanning ? 'true' : 'false'}
         className={`absolute inset-0 ${isPanning ? 'overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'overflow-hidden'}`}
       >
@@ -407,93 +389,6 @@ export default function BigGardenArt({
           className="block select-none"
           aria-label="Khu vườn của bạn"
         >
-          {/* Trời và mặt trời/trăng tương tác như trang chủ */}
-          <rect width={width} height={height} fill="var(--sky)" />
-          <g transform={`translate(${sun.x} ${sun.y})`}>
-            <g data-play="sun">
-              <circle r={sun.rOuter} fill="var(--halo-outer)" />
-              <circle r={sun.rInner} fill="var(--halo-inner)" />
-              <circle className="sun-ring extra" r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="7" />
-              <circle className="sun-ring extra" style={{ animationDelay: '0.3s' }} r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="4" />
-              <g className="sun-rays extra" fill="var(--sun)">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <path key={i} d={`M-6 ${-sun.rCore - 10}L0 ${-sun.rCore - 34}L6 ${-sun.rCore - 10}z`} transform={`rotate(${i * 30})`} />
-                ))}
-              </g>
-              <circle className="sun-ball" r={sun.rCore} fill="var(--sun)" />
-              <clipPath id="bg-moon-clip">
-                <circle r={sun.rCore} />
-              </clipPath>
-              <g clipPath="url(#bg-moon-clip)">
-                <circle className="moon-shade extra" r={sun.rCore * 1.06} fill="var(--moon-shade)" />
-              </g>
-              {MOON_DUST.map(([dx, dy], i) => (
-                <path
-                  key={i}
-                  className="moon-dust extra"
-                  style={{ '--fly-x': `${dx}px`, '--fly-y': `${dy}px`, animationDelay: `${i * 0.08}s` }}
-                  d="M0 -11Q1.3 -1.3 11 0Q1.3 1.3 0 11Q-1.3 1.3 -11 0Q-1.3 -1.3 0 -11z"
-                  fill="var(--star)"
-                />
-              ))}
-            </g>
-          </g>
-
-          {isNight ? (
-            <>
-              {STARS.map(([rx, ry, r], i) => (
-                <g key={i} transform={`translate(${P(rx)} ${height * ry})`}>
-                  <g data-play="star" className="cursor-pointer">
-                    <circle r="22" fill="transparent" />
-                    <circle className="star-dot" r={r} fill="var(--star)" />
-                    <path
-                      className="star-spark extra"
-                      d="M0 -13Q1.5 -1.5 13 0Q1.5 1.5 0 13Q-1.5 1.5 -13 0Q-1.5 -1.5 0 -13z"
-                      fill="var(--star)"
-                    />
-                  </g>
-                </g>
-              ))}
-              <g transform={`translate(${P(0.78)} ${height * 0.05})`}>
-                <g className="shooting-star extra">
-                  <path d="M4 52L112 5" stroke="var(--star)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
-                  <circle cx="5" cy="52" r="4" fill="var(--star)" />
-                </g>
-              </g>
-            </>
-          ) : (
-            <g transform={`translate(${isPanning ? P(0.33) : P(0.52)} ${height * (isPanning ? 0.265 : 0.12)})`}>
-              <g data-play="cloud">
-                {CLOUD_PUFFS.map(([px, py, sc, delay, isCandy], i) => (
-                  <g key={i} transform={`translate(50 20) scale(${sc})`}>
-                    <g
-                      className="puff extra"
-                      style={{ '--fly-x': `${px / sc}px`, '--fly-y': `${py / sc}px`, animationDelay: `${delay}s` }}
-                      fill={isCandy ? 'var(--candy)' : 'var(--puff, var(--cloud))'}
-                    >
-                      <g opacity="0.4">
-                        <circle cx="-9" cy="3" r="13" />
-                        <circle cx="9" cy="4" r="13" />
-                        <circle cy="-6" r="14" />
-                      </g>
-                      <circle cx="-9" cy="3" r="9" />
-                      <circle cx="9" cy="4" r="9" />
-                      <circle cy="-6" r="10" />
-                      <circle cy="6" r="9" />
-                    </g>
-                  </g>
-                ))}
-                <g className="cloud-body">
-                  <path
-                    d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z"
-                    fill="var(--cloud)"
-                    opacity="0.85"
-                  />
-                </g>
-              </g>
-            </g>
-          )}
-
           {/* Cầu vồng sau đồi (chỉ hiện ban ngày, kéo ngang được) */}
           {!isNight && positions.rainbow && (
             <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
@@ -519,6 +414,7 @@ export default function BigGardenArt({
           {/* Đồi xa */}
           <path
             d={`M0 ${b + 18}Q${width * 0.35} ${b - 34} ${width * 0.65} ${b + 6}T${width} ${b - 6}V${height}H0z`}
+            className="own-hills"
             fill="var(--hill-1)"
             aria-hidden="true"
           />
@@ -535,11 +431,13 @@ export default function BigGardenArt({
           {/* Đồi giữa và đồi gần */}
           <path
             d={`M0 ${b + 66}Q${width * 0.4} ${b + 14} ${width * 0.72} ${b + 56}T${width} ${b + 40}V${height}H0z`}
+            className="own-hills"
             fill="var(--hill-2)"
             aria-hidden="true"
           />
           <path
             d={`M0 ${groundHeight * 0.8}Q${width * 0.45} ${groundHeight * 0.72} ${width} ${groundHeight * 0.81}V${height}H0z`}
+            className="own-hills"
             fill="var(--hill-3)"
             aria-hidden="true"
           />
@@ -589,6 +487,15 @@ export default function BigGardenArt({
                 onKeyDown={(e) => handleKey(e, onEnterGreenhouse)}
               >
                 <GreenhouseItemArt isNight={isNight} lampOn={lampOn} />
+              </g>
+            </g>
+          )}
+
+          {/* Chưa đủ 60 ngày: nhà kính đang xây, mỗi 20 ngày viết thì xây thêm một phần */}
+          {!progress.hasHouse && (
+            <g transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
+              <g data-toy="site" role="img" aria-label="Nhà kính đang xây, xong khi viết đủ 60 ngày">
+                <GreenhouseSiteArt step={Math.min(3, Math.floor(progress.totalDays / 20) + 1)} days={60} isNight={isNight} />
               </g>
             </g>
           )}
@@ -699,7 +606,7 @@ export default function BigGardenArt({
       {isPanning && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
+          className="garden-hint pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
         >
           <span
             ref={thumbRef}
@@ -712,7 +619,7 @@ export default function BigGardenArt({
       {showHint && (
         <div
           role="status"
-          className="pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
+          className="garden-hint pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
         >
           Lướt ngang để xem hết khu vườn
         </div>

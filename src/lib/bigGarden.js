@@ -49,7 +49,7 @@ export function isInsidePondWater(x, y, pond, padding = 1.04) {
 
 // Luôn dùng bố cục laptop. Trên điện thoại và iPad dọc, `width` là chiều rộng cảnh lướt ngang (1,3 × chiều cao).
 // `bottomInset` là phần đáy bị menu dưới và 2 dấu chấm che (trên điện thoại). Cỏ và lối đi vẫn kéo dài xuống tận `height`.
-export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInset = 0, totalDays = 0 }) {
+export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInset = 0, totalDays = 0, viewportWidth = width }) {
   const progress = getBigGardenProgress(totalDays)
   const V = Math.max(300, width - sidebarWidth)
   const groundHeight = Math.max(320, height - bottomInset)
@@ -69,6 +69,13 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     rOuter: 95 * k + 40,
     rInner: 70 * k + 26,
     rCore: 46 * k + 18,
+  }
+
+  // Bầu trời đứng yên theo màn hình, không trôi theo khi lướt ngang (HomeSky.jsx).
+  const isPanning = bottomInset > 0 || viewportWidth < width
+  const sky = {
+    sun: isPanning ? { ...sun, x: sidebarWidth + (viewportWidth - sidebarWidth) * 0.27, y: b - groundHeight * 0.05 } : sun,
+    cloud: isPanning ? { x: sidebarWidth + (viewportWidth - sidebarWidth) * 0.72, y: groundHeight * 0.31 } : { x: P(0.52), y: height * 0.12 - 20 },
   }
 
   const house = { x: P(0.5), y: groundHeight * 0.69, scale: 1.12 * k }
@@ -176,6 +183,7 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   }
 
   return {
+    sky,
     width,
     height,
     groundHeight,

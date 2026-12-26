@@ -188,6 +188,78 @@ export function GreenhouseItemArt({ isNight, lampOn = true }) {
   )
 }
 
+// Nhà kính đang xây, để lối đi luôn dẫn tới một chỗ có ý nghĩa khi chưa đủ 60 ngày.
+// step 1: mới đóng cọc và chở vật liệu tới. step 2: dựng xong khung. step 3: đã lắp cửa và một phần kính.
+export function GreenhouseSiteArt({ step, days, isNight }) {
+  const glass = isNight ? '#5c7488' : 'var(--bg-glass-1)' // chưa có đèn nên buổi tối kính không sáng
+  return (
+    <>
+      <ellipse cy="4" rx="176" ry="24" fill="#a9774f" opacity="0.55" />
+      <ellipse cy="2" rx="150" ry="17" fill="#8a5a3e" opacity="0.55" />
+      {step === 1 && (
+        <>
+          {/* Cọc và dây căng đánh dấu nền nhà */}
+          <path d="M-140 -22L-70 -30H70L140 -22M-140 -22L-150 -4M140 -22L150 -4" stroke="#fff3d6" strokeWidth="2.5" fill="none" />
+          <path d="M-150 8V-22M-70 -14V-40M70 -14V-40M150 8V-22" stroke="#d6a15f" strokeWidth="8" strokeLinecap="round" />
+          <path d="M-54 6H54" stroke="var(--bg-stone-2)" strokeWidth="9" strokeLinecap="round" />
+        </>
+      )}
+      {step >= 2 && (
+        <>
+          <path d="M-164 0H164" stroke="var(--bg-stone-2)" strokeWidth="9" strokeLinecap="round" />
+          {step === 3 && (
+            <>
+              <path d="M-152 0V-88Q-150 -128 -66 -136V0z" fill={glass} opacity="0.75" />
+              <path d="M-70 0V-124H-36V0zM36 0V-124H70V0z" fill={glass} opacity="0.75" />
+              <path d="M-34 0V-74Q-34 -104 0 -106Q34 -104 34 -74V0z" fill={isNight ? '#4d8f84' : '#8fc7bd'} />
+              <path d="M-27 -8V-72Q-26 -96 -4 -98V-8zM27 -8V-72Q26 -96 4 -98V-8z" fill={isNight ? '#3f566b' : 'var(--bg-glass-2)'} />
+            </>
+          )}
+          <g fill="none" stroke="var(--bg-frame)" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
+            <path d="M-152 0V-88Q-150 -128 -66 -136M-124 0V-117M-96 0V-130M-152 -78H-70" strokeWidth="5" />
+            <path d="M-70 0V-128C-70 -190 -30 -214 0 -220C30 -214 70 -190 70 -128V0M-70 -124H70" />
+            {step === 3 ? (
+              <path d="M152 0V-88Q150 -128 66 -136M124 0V-117M96 0V-130M152 -78H70M-36 -124C-36 -170 -18 -204 0 -220M36 -124C36 -170 18 -204 0 -220" strokeWidth="5" />
+            ) : (
+              <path d="M152 0V-88M124 0V-60M96 0V-84M152 -78H70" strokeWidth="5" />
+            )}
+          </g>
+          {/* Thang dựa vào khung */}
+          <path d="M40 4L62 -146M62 4L82 -142" stroke="#b9813f" strokeWidth="5" strokeLinecap="round" />
+          <path d="M43 -14H64M47 -38H67M50 -62H70M54 -86H74M57 -110H77" stroke="#b9813f" strokeWidth="4" strokeLinecap="round" />
+        </>
+      )}
+      {/* Đống gỗ bên trái */}
+      <g transform={`translate(${step === 1 ? -78 : -112} 20)`}>
+        <path d="M-44 0H40M-38 -9H46M-30 -18H34" stroke="#d6a15f" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="40" r="4" fill="#b9813f" />
+        <circle cx="46" cy="-9" r="4" fill="#b9813f" />
+        <circle cx="34" cy="-18" r="4" fill="#b9813f" />
+      </g>
+      {/* Mấy tấm kính chờ lắp, hoặc chồng gạch lúc mới làm */}
+      {step === 1 ? (
+        <g transform="translate(104 20)" fill="#c9775a" stroke="#a65a42" strokeWidth="2">
+          <path d="M-32 -12H-8V0H-32zM-6 -12H18V0H-6zM20 -12H44V0H20zM-20 -24H4V-12H-20zM6 -24H30V-12H6zM-6 -36H18V-24H-6z" />
+        </g>
+      ) : (
+        <g transform="translate(122 20)" fill={glass} stroke="var(--bg-frame)" strokeWidth="4" strokeLinejoin="round">
+          <path d="M-22 0L-8 -56H34L20 0z" opacity="0.9" />
+          <path d="M-6 4L8 -50H48L36 4z" opacity="0.9" />
+        </g>
+      )}
+      {/* Biển gỗ ghi mốc */}
+      <g transform="translate(0 30)">
+        <path d="M0 0V-34" stroke="#74443a" strokeWidth="7" strokeLinecap="round" />
+        <rect x="-46" y="-62" width="92" height="34" rx="8" fill="#8a5130" />
+        <rect x="-42" y="-58" width="84" height="26" rx="6" fill="#b9784a" />
+        <text y="-39" textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff8e6">
+          {days} ngày
+        </text>
+      </g>
+    </>
+  )
+}
+
 export function TreeArt() {
   return (
     <>

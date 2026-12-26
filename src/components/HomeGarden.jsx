@@ -59,7 +59,7 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
   const hasGuests = guests.length > 0 && spots.length > 0
 
   return (
-    <section ref={outer} aria-label="Khu vườn tháng này" className="relative h-(--garden-height) shrink-0">
+    <section ref={outer} data-pan="days" aria-label="Khu vườn tháng này" className="relative h-(--garden-height) shrink-0">
       <div
         ref={inner}
         className="absolute inset-x-7 inset-y-0 md:right-10 md:left-[calc(300px+var(--safe-left))]"

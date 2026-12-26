@@ -60,7 +60,7 @@ export default function StreakSun({ streak, className }) {
         ))}
         {/* Số vẽ sau cùng nên luôn đọc được, và nằm ngoài sun-ball nên không phồng theo mặt trời. */}
         {hasStreak && (
-          <g textAnchor="middle" fill="var(--color-on-brand)">
+          <g data-pan="number" textAnchor="middle" fill="var(--color-on-brand)">
             <text x="205" y="222" fontSize={NUMBER_SIZES[String(streak).length] ?? 48} fontWeight="700">
               {streak}
             </text>

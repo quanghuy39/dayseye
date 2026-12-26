@@ -1,6 +1,6 @@
 // Cảnh thứ hai của trang chủ: "Khu vườn của bạn" (/?xem=vuon), lớn dần theo tổng số ngày đã viết.
 // Xem mục 2.15 của bản thiết kế.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth } from '../lib/bigGarden.js'
 import BigGardenArt from './BigGardenArt.jsx'
@@ -19,10 +19,10 @@ export default function BigGarden({
   sceneryRows = [],
   onSaveSpot,
   onOpenCharacters,
-  headerRight,
+  headerSpace,
   seeds,
   active = true,
-  resetScrollTick = 0,
+  onLayout,
 }) {
   const outer = useRef(null)
   const navigate = useNavigate()
@@ -59,11 +59,15 @@ export default function BigGarden({
             height: size.height,
             sidebarWidth: size.sidebarWidth,
             bottomInset: size.bottomInset,
+            viewportWidth: size.viewportWidth,
             totalDays,
           })
         : null,
     [size, totalDays],
   )
+  useEffect(() => {
+    onLayout?.(layout)
+  }, [layout, onLayout])
   const activeAnimals = shownAnimals ?? (shownCharacters ?? []).map((row) => ({ instanceId: `char:${row.id ?? row.kind}`, kind: row.kind, usesRare: Boolean(row.uses_rare && row.rare_unlocked_at) }))
   const animalsKey = activeAnimals.map((a) => `${a.instanceId}:${a.kind}:${a.usesRare ? 1 : 0}`).join(',')
 
@@ -83,11 +87,10 @@ export default function BigGarden({
           onEnterPond={() => navigate('/ao-sen')}
           onOpenLetters={() => navigate('/thu')}
           active={active}
-          resetScrollTick={resetScrollTick}
         />
       )}
 
-      <div className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
+      <div data-pan="ui" className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
         <header className="flex items-start gap-2.5">
           <div className="pointer-events-none min-w-0 flex-1">
             <h1 className="text-[22px] leading-[1.2] font-bold text-(--home-greeting) md:text-[34px]">
@@ -101,7 +104,7 @@ export default function BigGarden({
               <p className="mt-0.5 text-[12px] text-ink-soft md:text-[15px]">Đang tải khu vườn…</p>
             )}
           </div>
-          <div className="pointer-events-auto flex shrink-0 items-center gap-2">{headerRight}</div>
+          {headerSpace}
         </header>
 
         {!stats && error && (

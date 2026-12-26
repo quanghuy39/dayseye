@@ -40,7 +40,7 @@ export function okAt(key, x, y, layout, others = {}) {
     if (Math.abs(x - pond.x - 28 * k) < 88 * k && y > pond.y) return false
     if (x > pond.x - 165 * k && x < pond.x + 88 * k && y < pond.y && y > pond.y - 162 * k) return false
   }
-  if (progress?.hasHouse && house) {
+  if (house) {
     if (Math.abs(x - house.x) < 200 * k && y < house.y + 14 * k) return false
   }
   if (progress?.hasTree && tree) {
