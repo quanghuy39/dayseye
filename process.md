@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Cả 6 giai đoạn đã xong, đã dọn dẹp xong ngày 26/12/2026
-- Đang chờ người dùng: thử giai đoạn 6 (khách ghé vườn, bó hoa của tháng) trên iPad và điện thoại thật. Người dùng chưa báo kết quả
+- Đã xong giai đoạn 7 (chỉnh giao diện theo bản thiết kế phiên bản 14) ngày 26/12/2026
+- Đang chờ người dùng: thử thêm web vào màn hình chính (icon bông hoa) trên điện thoại/iPad thật; thử kết quả giai đoạn 6 (khách ghé vườn, bó hoa của tháng) trên máy thật nếu chưa thử
 
 ## Các giai đoạn
 
@@ -17,6 +17,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Xong, người dùng đã thử trên iPad và điện thoại | 26/12/2026 |
 | 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, người dùng chưa báo kết quả thử trên máy thật | 25/12/2026 |
+| 7 | Chỉnh giao diện (phiên bản 14): trang chủ, Câu hỏi, trang viết/đọc theo cảm xúc, Lịch viết, phụ kiện cây cỏ, Cài đặt, Cảm xúc, Nhật ký, icon màn hình chính. Không đổi database | Xong, đã push lên main; chờ thử icon màn hình chính trên máy thật | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -106,6 +107,10 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 25/12/2026 | Chữ và nút ở trang chủ nằm trên khách đang bay | Khách không che nút |
 | 26/12/2026 | Chạm ra nền khi đang gõ thì con trỏ rời ô, giữ nguyên như vậy | Người dùng đã thử trên máy thật và chọn |
 | 26/12/2026 | `test:db` chỉ chạy trên Docker, từ chối địa chỉ khác localhost và 127.0.0.1 | Không cần tài khoản thử trên dự án thật nữa |
+| 26/12/2026 | Biển gỗ Lịch viết đặt tâm chính biển và cột gỗ đúng tâm một thanh rào; hai mũi tên đặt `absolute` hai bên | Ẩn hoặc hiện mũi tên không bao giờ làm lệch cột gỗ khỏi thanh rào |
+| 26/12/2026 | Dưới 1024px, `header` của Lịch viết giữ `min-h-39` | Đảm bảo mặt trời và chữ "ngày liên tiếp" nằm hẳn phía trên ngọn rào ở 820x1180 và 390x844 |
+| 26/12/2026 | Phụ kiện cây cỏ lọc ra khỏi danh sách `spots` loại `ground` của `HomeGarden.jsx` (khi vẫn còn khe khác) | Không đặt chim đậu trùng vị trí cỏ, nấm, sỏi, hoa dại; không sửa `guests.js` |
+| 26/12/2026 | Hoa màu kem `#F6EBCF` dùng `--cream-flower-stroke` (`#cdb67e` sáng, `none` tối); màu pha nền trang viết/đọc sáng đổi `#F6EBCF` thành `#D9C48A` | Hoa và nền pha rõ màu trên nền sáng, đúng bản thiết kế phiên bản 14 |
 
 ## Kiểm tra phân quyền
 
@@ -135,6 +140,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Giai đoạn 7
+
+- Đã làm: chỉnh giao diện theo bản thiết kế phiên bản 14 (5 phần A–E, không đổi database, không thêm migration, không sửa `entrySaver.js`, không thêm thư viện).
+  - Phần A (`f7be168`): màu chữ trang chủ theo `data-scene`, bỏ "Câu hỏi hôm nay" hiển thị (giữ `sr-only`) và câu hỏi phụ, nền vàng cho số ngày hôm nay, giảm min-height `--garden-height` xuống `340px`, mở rộng khung câu hỏi, thêm `GardenProps.jsx` (cỏ, nấm, sỏi, hoa dại, cành lá, chậu cây sidebar).
+  - Phần B (`e8682f6`): bỏ "Chủ đề" ở trang Câu hỏi và hộp xem, bỏ nội dung trả lời ở danh sách "Đã trả lời", thêm placeholder cho ô trả lời.
+  - Phần C (`2d64eb4`): thêm `MoodScene.jsx` dùng chung cho trang viết và trang đọc (nền `color-mix` sáng/tối + chuyển 400ms tắt khi giảm chuyển động, đồi, hoa/cây lá, thời tiết), trang viết giữ nguyên editor khi đổi cảm xúc, trang đọc giấy dài theo nội dung + băng dính + hoa lớn trên đồi + nút Bài trước/Bài sau.
+  - Phần D (`eb6776f`, `9cc51ce`, `9a51454`): thêm `MonthSign.jsx` (biển gỗ cắm sau hàng rào thẳng tâm thanh rào, mũi tên chỉ hiện khi bấm được), ẩn mây trên điện thoại, nút bó hoa theo `isBouquetOpen`, tách rõ số ngày/tick/hoa ở ô lịch mobile.
+  - Phần E (`1bed05e`): viền `#CDB67E` cho hoa kem trên nền sáng, viền và cỡ nhỏ cho `LetterBadge`, Cài đặt đưa Đăng xuất xuống cuối & chia hai cột, Cảm xúc của tôi đổi thùng rác thành icon con mắt gạch chéo "Ẩn", Nhật ký bỏ nút Viết nhật ký từ 768px & bộ lọc cao bằng nhau, thêm `title` cho nút chỉ có icon, chép 3 icon PNG vào `public/`, thêm `manifest.webmanifest` & thẻ head trong `index.html`, cập nhật `CLAUDE.md`.
+- Đã kiểm tra: 108/108 unit test, `npm run build` sạch; chạy web với Supabase trong Docker và Chromium CDP trên 6 cỡ (`1520x686`, `1440x900`, `1180x820`, `820x1180`, `390x844`, `1920x1080`), bản sáng và tối. Trang chủ không cuộn và không bị mặt trời đè kể cả câu hỏi dài nhất 119 ký tự ở `1520x686`. Đổi cảm xúc và mất mạng ở trang viết giữ nguyên editor/chữ. Tương phản nền pha 8 màu cảm xúc thấp nhất 7,20:1; trang chủ sáng/trưa/hoàng hôn đạt 4,59:1–9,06:1 (riêng đo tối lúc script mới đổi class còn đang transition). Giảm chuyển động cho `transitionDuration: 0s`. 4 file manifest/icon trả về 200. Tài khoản thử đã tự xóa và đã tắt Docker.
+- Đã đánh dấu 10/11 dòng Giai đoạn 7 ở mục 9. Còn lại 1 dòng chưa kiểm tra được trên máy: thử thêm web vào màn hình chính trên điện thoại/iPad thật để xác nhận icon bông hoa.
 
 ### 26/12/2026: Giai đoạn 5, phần dọn dẹp
 

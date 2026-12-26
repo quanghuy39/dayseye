@@ -1,12 +1,13 @@
 # Thiết kế web nhật ký
 
-Phiên bản 13, ngày 25/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng.
+Phiên bản 14, ngày 26/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
 Bản thử nền tương tác: https://claude.ai/artifact/H2wfTcyrt3VYjrLg24iyJ8, trên máy là `docs/mau-giao-dien/nen-moi/nen-tuong-tac.html`
 Mẫu giai đoạn 5, phần 2 (lịch chọn ngày, cảm xúc đã ẩn, tải về máy, thông báo): https://claude.ai/artifact/BEdSCm5CugwEtAqEX1hoZZ, trên máy là `docs/mau-giao-dien/giai-doan-5-phan-2.html`
 Mẫu giai đoạn 6 (khách ghé vườn, bó hoa của tháng): https://claude.ai/artifact/83JgoS2ipXQXCibuGsPZ3S, trên máy là `docs/mau-giao-dien/khach-va-bo-hoa.html`
+Mẫu giai đoạn 7, thay mẫu cũ của trang chủ, trang viết, trang đọc và phần đầu Lịch viết: ảnh trên máy trong `docs/mau-giao-dien/giai-doan-7/`, mã hình vẽ ở `hinh-ve.html`, icon trong `icon/`
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -52,10 +53,11 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 ### 2.3 Câu hỏi mỗi ngày
 
 - Mọi người dùng chung một câu mỗi ngày, lấy từ 365 câu có sẵn. Không đổi sang câu khác được.
-- Mỗi câu gồm câu hỏi chính (`cau_hoi`) và phần gợi mở (`goi_mo`), luôn hiện cả hai. Có 3 mức: Nhẹ, Vừa, Sâu, đã xếp sẵn theo nhịp 7 ngày.
+- Mỗi câu gồm câu hỏi chính (`cau_hoi`) và phần gợi mở (`goi_mo`). Trang Câu hỏi hiện cả hai, trang chủ chỉ hiện câu hỏi chính. Chủ đề (`chu_de`) không hiện ở đâu trên web. Có 3 mức: Nhẹ, Vừa, Sâu, đã xếp sẵn theo nhịp 7 ngày.
 - Thứ tự câu của ngày D: `((D - ngày bắt đầu) mod 365) + 1`. Ngày bắt đầu lưu trong `app_settings`. Hết 365 câu thì quay lại từ đầu.
 - Trả lời bù trong 3 ngày: câu của ngày D nhận câu trả lời mới đến hết ngày D+3. Quá hạn thì chỉ xem được câu hỏi.
 - Câu đã trả lời thì sửa được bất cứ lúc nào. Lưu là ghi đè, không có bản cũ. Giao diện không có nút xóa câu trả lời.
+- Danh sách "Đã trả lời" chỉ hiện ngày và câu hỏi, không hiện nội dung trả lời. Bấm vào thì mở hộp xem câu trả lời, có nút sửa.
 - Mỗi người có một câu trả lời cho mỗi ngày. Đây là chữ thường, không định dạng.
 - Đang gõ mà qua 00:00 thì chữ vẫn thuộc câu hỏi của ngày cũ.
 - Nháp đã quá hạn 3 ngày thì không lưu thành câu trả lời được, nhưng chữ vẫn còn, có nút "Chép" và "Chuyển thành bài nhật ký" (tạo một bài nháp có ngày là ngày của câu hỏi).
@@ -96,7 +98,7 @@ Quy tắc:
 - Trang chủ hiện khu vườn của tháng hiện tại, chia 3 hàng (điện thoại 4 hàng), số ngày liên tiếp nằm trong mặt trời hoặc mặt trăng.
 - Trang Lịch viết hiện lưới tháng, chuỗi hiện tại, chuỗi dài nhất, số ngày đã viết và cảm xúc trong tháng.
 - Phần cảm xúc trong tháng đếm theo ngày, mỗi ngày một cảm xúc theo quy tắc chọn ở trên. Ngày cây lá không được đếm.
-- Trang Lịch viết xem lại được các tháng cũ, từ tháng có bài hoặc câu trả lời đầu tiên đến tháng này. Số ngày đã viết và cảm xúc tính theo tháng đang xem. Chuỗi hiện tại và chuỗi dài nhất tính trên mọi ngày, không theo tháng.
+- Trang Lịch viết xem lại được các tháng cũ, từ tháng có bài hoặc câu trả lời đầu tiên đến tháng này. Số ngày đã viết và cảm xúc tính theo tháng đang xem. Chuỗi hiện tại và chuỗi dài nhất tính trên mọi ngày, không theo tháng. Mũi tên chuyển tháng chỉ hiện khi bấm được, không hiện mũi tên bị khóa.
 - Ngày vừa có bài viết bù vừa trả lời câu hỏi đúng ngày: hiện theo bảng trên (nụ hoa), và vẫn được cộng vào chuỗi.
 - Ngày có bài đúng ngày nhưng không chọn cảm xúc, kèm bài viết bù có chọn cảm xúc: mọc nụ hoa, và vẫn được cộng vào chuỗi.
 
@@ -144,7 +146,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 - Mỗi tài khoản có danh sách cảm xúc riêng. Tài khoản mới có sẵn 5 cảm xúc ở mục 4, sửa và ẩn được.
 - Mỗi cảm xúc gồm tên, loài hoa (5 loài), màu (8 màu) và khuôn mặt (5 kiểu).
 - Sửa một cảm xúc thì hoa của các ngày cũ đổi theo.
-- "Xóa" chỉ ẩn khỏi danh sách chọn, các bài cũ giữ nguyên hoa. Phải còn ít nhất một cảm xúc.
+- Không có xóa, chỉ có "Ẩn" (icon con mắt gạch chéo): ẩn khỏi danh sách chọn, các bài cũ giữ nguyên hoa. Phải còn ít nhất một cảm xúc.
 - Cuối danh sách ở trang Cảm xúc của tôi có mục "Đã ẩn", mỗi dòng có nút "Dùng lại". Không có cảm xúc nào bị ẩn thì không hiện mục này.
 
 ### 2.9 Sao lưu
@@ -175,10 +177,20 @@ Khách sống trong khu vườn ở trang chủ, không có ở Lịch viết. K
 ### 2.11 Bó hoa của tháng
 
 - Mỗi ngày đã viết là một cành: hoa, nụ hoặc cây lá, đúng như ngày đó trong khu vườn. Tính trực tiếp từ dữ liệu, nên viết bù, xóa bài hay sửa cảm xúc thì bó hoa đổi theo. Không lưu gì thêm vào database, không lưu thành ảnh.
-- Mở ở trang Lịch viết, nút "Bó hoa tháng ..." theo tháng đang xem. Tháng không có ngày nào đã viết thì không có nút.
+- Mở ở trang Lịch viết, nút "Bó hoa tháng ..." theo tháng đang xem. Tháng không có ngày nào đã viết thì không có nút. Tháng chưa hết: nút viền, chữ "Bó hoa đang gom". Tháng đã hết: nút vàng, chữ "Bó hoa tháng ...".
 - Hết tháng (00:00 ngày 1 tháng sau, giờ Hà Nội) mới thấy hoa. Trong tháng, hộp có tên "Bó hoa đang được gom", chỉ có bóng hoa một màu, số cành và ngày mở, không chạm được vào cành.
 - Đã hết tháng: chạm một cành thì mở hộp của ngày đó, đóng hộp thì quay lại bó hoa. Dùng được bằng bàn phím.
 - Từ ngày 1 đến hết ngày 3, trang chủ có thẻ nhỏ mời xem bó hoa của tháng vừa rồi. Tháng đó không viết gì thì không có thẻ.
+
+### 2.12 Hướng đã chọn cho giai đoạn 8 đến 10
+
+Phần này chỉ ghi hướng đã đồng ý, **chưa đủ chi tiết để làm**. Không làm phần nào ở đây trong giai đoạn 7.
+
+- **Tưới cây (khôi phục chuỗi):** ngày bị lỡ được viết bài hoặc trả lời bù trong vòng 3 ngày thì nối lại chuỗi và được cộng vào chuỗi. Mỗi tháng tối đa 2 ngày, tính theo tháng của ngày bị lỡ. Tự động, không cần bấm nút. Cạnh ngày còn cứu được có hình bình tưới.
+- **Thanh mốc chuỗi:** ở trang chủ và Lịch viết. Mốc 3 bướm, 7 ong, 14 ốc sên, 30 chim nhỏ, 60 thỏ.
+- **Nhân vật:** bật, tắt được. Mở khóa thì được tặng 1 con. Con chưa mở khóa chỉ hiện hình dáng màu xám. Có thêm nhân vật mở khóa bằng điều kiện hiện rõ hoặc điều kiện ẩn. Một số cặp có cảnh tương tác với nhau.
+- **Hạt giống và Cửa hàng:** mỗi ngày bài nhật ký đầu tiên được 5 hạt, câu trả lời được 3 hạt, viết bù 2, trả lời bù 1, mở khóa nhân vật mới 10. Xóa bài không trừ hạt, viết lại không được cộng nữa. Cửa hàng nằm ở sidebar. Giá đang đề xuất: bướm 20, ong 30, ốc sên 40, chim 60, thỏ 90.
+- **Giữ chân:** nhìn lại bài của đúng ngày này tháng trước, năm trước; khu vườn thứ hai lớn dần theo tổng số ngày đã viết; màu hiếm của nhân vật sau mốc 60.
 
 ## 3. Các màn hình
 
@@ -186,12 +198,12 @@ Khách sống trong khu vườn ở trang chủ, không có ở Lịch viết. K
 |---|---|---|
 | Đăng nhập | `/dang-nhap` | Email, mật khẩu, link đăng ký |
 | Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
-| Trang chủ | `/` | Cảnh theo giờ, câu hỏi hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn, khách ghé vườn, thẻ bó hoa (ngày 1 đến 3) |
+| Trang chủ | `/` | Cảnh theo giờ, câu hỏi chính của hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn, khách ghé vườn, thẻ bó hoa (ngày 1 đến 3) |
 | Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
 | Đã xóa gần đây | `/da-xoa` | Mở từ menu tài khoản, danh sách nhật ký và danh sách thư. Hai phần Nhật ký và Thư. Tên, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn. Thư không hiện nội dung. Đường dẫn cũ `/nhat-ky/da-xoa` chuyển sang trang này |
 | Bản cũ | `/nhat-ky/:id/ban-cu` | Mở từ trang đọc và trang viết. Danh sách theo giờ, xem trước, khôi phục |
-| Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu |
-| Đọc bài | `/nhat-ky/:id` | Nội dung, nút bản cũ, sửa và xóa |
+| Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu. Nền theo cảm xúc đang chọn |
+| Đọc bài | `/nhat-ky/:id` | Nội dung trên tờ giấy, nền theo cảm xúc của bài, nút bản cũ, sửa và xóa, bài trước, bài sau |
 | Câu hỏi mỗi ngày | `/cau-hoi` | 4 ngày gần nhất, ô trả lời, các câu đã trả lời |
 | Danh sách thư | `/thu` | Đến ngày mở, đang niêm phong, đã mở |
 | Viết thư | `/thu/viet` | Tiêu đề, nội dung, ngày mở |
@@ -200,7 +212,7 @@ Khách sống trong khu vườn ở trang chủ, không có ở Lịch viết. K
 | Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước, bật lại cảm xúc đã ẩn |
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
-| Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, sao lưu, đăng xuất |
+| Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, sao lưu, đăng xuất. Đăng xuất luôn nằm cuối |
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
@@ -208,7 +220,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 
 ## 4. Giao diện
 
-- Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px, câu hỏi ở trang chủ 32px.
+- Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px. Trang chủ từ 768px: lời chào 34px, câu hỏi 40px; điện thoại: 24px và 27px. Câu dài trên 80 ký tự thì chữ nhỏ hơn.
 - Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
 - Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
 - Danh sách chọn (lọc tháng, lọc cảm xúc, chọn loại) là danh sách tự vẽ, cùng kiểu với menu tài khoản, không dùng `<select>` của trình duyệt.
@@ -220,7 +232,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Vai trò | Sáng | Tối |
 |---|---|---|
 | Nền trang | `#F1F0EB` | `#1D2A40` |
-| Thẻ, sidebar, nền trang viết | `#FFFDF6` | `#26364D` (nền trang viết: `#1D2A40`) |
+| Thẻ, sidebar, nền trang viết | `#FFFDF6` | `#26364D` (nền trang viết khi đang tải: `#1D2A40`) |
 | Ô nhập, thanh công cụ | `#F6F0DD` | `#26364D` |
 | Chữ chính / phụ | `#23211D` / `#6B675F` | `#F8F2E2` / `#B9C2CF` |
 | Mục đang chọn | `#F1EDDD` | `#3A4D68` |
@@ -251,6 +263,49 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Hoàng hôn | `#F6A868` | `#FFE3A3` | `#D98A5B` `#A9643F` `#6E4634` `#472F2A` |
 | Tối | `#1D2A40` | `#FBEFC9` | `#35506A` `#2A4256` `#1F3342` `#15242F` |
 
+**Màu chữ ở trang chủ** (chỉ lời chào và câu hỏi chính, ngày tháng giữ màu chữ chính)
+
+| Cảnh | Câu hỏi chính | Lời chào |
+|---|---|---|
+| Sáng | `#2F5219` | `#8A4A12` |
+| Trưa | `#2C4A12` | `#7A3412` |
+| Hoàng hôn | `#4A2413` | `#1F3D10` |
+| Tối | `#FDBB2E` | `#C9DB6A` |
+
+**Phụ kiện cây cỏ** (hình trong `giai-doan-7/hinh-ve.html`)
+
+| Phụ kiện | Chỗ đặt | Quy tắc |
+|---|---|---|
+| Bụi cỏ, nấm, sỏi, hoa dại | Khoảng trống giữa hai ngày ở khu vườn trang chủ | Vị trí cố định, nhỏ hơn cây, không có mặt cười. Từ 768px khoảng 12 món, điện thoại 4 món |
+| Chậu cây mặt cười | Khoảng trống cuối sidebar, trên tên người dùng | Màn hình thấp không đủ chỗ thì ẩn, không đẩy menu |
+| Cành lá | Ngay sau lời chào | Chỉ từ 768px |
+| Biển gỗ | Thay tiêu đề "Khu vườn tháng ..." ở Lịch viết | Chữ tên tháng là chữ thật, vẫn là tiêu đề của trang. Cột cắm xuống đất **phía sau hàng rào**: hàng rào che cột, chân cột không bao giờ lộ ra lơ lửng. Tấm biển nằm hẳn phía trên ngọn rào. Mũi tên chuyển tháng nằm hai bên biển, thẳng hàng với tấm biển, không chạm hàng rào và mặt trời |
+
+- Phụ kiện là hình trang trí: đứng yên, không nhận chạm, không nhận phím Tab, trình đọc màn hình bỏ qua, không che số ngày, cây, chữ và khách. Có màu cho bản tối.
+- Số của ngày hôm nay ở khu vườn trang chủ nằm trên miếng nền vàng `#FDBB2E`, chữ `#23211D`.
+- Hoa màu kem `#F6EBCF` trên nền sáng có viền `#CDB67E` để không chìm vào nền. Bản tối không cần viền.
+
+**Nền theo cảm xúc** (trang viết, sửa và đọc nhật ký)
+
+- Màu nền pha từ màu hoa của cảm xúc với `#FFFDF6` (tối: `#1D2A40`) bằng `color-mix`, nên cảm xúc tự tạo cũng có nền riêng. Hoa màu kem thì ban ngày dùng `#D9C48A` để pha.
+
+| Chỗ | Tỉ lệ màu hoa, sáng | Tối |
+|---|---|---|
+| Nền trang viết | 20% | 9% |
+| Thanh công cụ, nút tròn, khung dưới của trang viết | 34% | 20% |
+| Đồi ở trang viết | 30% | 14% |
+| Thời tiết ở trang viết | 46% | 26% |
+| Nền trang đọc | 38% | 16% |
+| Thời tiết ở trang đọc | 12% | 30% |
+
+- Thời tiết theo khuôn mặt: `cuoi` mặt trời, `nhe` mây, `thang` lá bay, `buon` mây và mưa nhỏ, `lo` gió.
+- Hoa mọc hai bên đúng loài hoa, màu và khuôn mặt của cảm xúc. Chưa chọn cảm xúc: nền kem, cây lá, không có thời tiết.
+- Phần chữ luôn nằm trên giấy màu "Thẻ" (`#FFFDF6`, tối `#26364D`), nên 6 màu chữ vẫn đọc rõ. Chữ trên nền pha 34% và 38% dùng màu "Chữ chính", không dùng "Chữ phụ".
+- Đổi cảm xúc: màu nền chuyển trong 400ms, không tạo lại ô soạn thảo, không mất chữ và vị trí con trỏ. Bật "Giảm chuyển động" thì đổi ngay.
+- Dưới 1024px: chỉ còn màu nền và hai bông hoa nhỏ. Bàn phím ảo mở thì ẩn hoa.
+- Trang đọc: tờ giấy rộng tối đa 780px, dài theo nội dung, có miếng băng dính màu hoa; bông hoa lớn đứng trên đồi bên phải; "Bài trước", "Bài sau" là nút ở chân đồi. Điện thoại: hoa nằm giữa tiêu đề và tờ giấy như cũ.
+- Hình ở hai trang này là trang trí đứng yên, không thuộc "Nền tương tác".
+
 **Nền riêng của từng trang**
 
 | Trang | Ý tưởng | Nền ngày | Nền tối | Mẫu |
@@ -264,7 +319,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 - Hoa ép không có khi bài không chọn cảm xúc. Ngày đã trả lời câu hỏi dùng cây lá, không dùng hoa.
 - Thư: mỗi dây tối đa 3 thư, hết thì thêm dây bên dưới. Trên điện thoại mỗi hàng một thư, không nghiêng.
 - Điện thoại giữ màu nền, bớt hình trang trí. Lịch viết trên điện thoại và iPad dọc: mặt trời nhỏ hơn, ở góc phải trên hàng rào; số liệu và cảm xúc nằm dưới lịch. Dưới lịch không có dòng chú thích hoa, nụ, cây lá, vì hộp của ngày đã giải thích.
-- Trang viết và đọc nhật ký, Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
+- Trang viết và đọc nhật ký có nền theo cảm xúc (bảng ở trên). Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
 
 **Nền tương tác**
 
@@ -325,6 +380,7 @@ Ba màu còn lại để chọn: `#C9DB6A` `#F3B8C6` `#7CC4B4`.
 - Từ 1024px (iPad ngang, laptop): sidebar trái và nội dung.
 - 768–1023px (iPad dọc): vẫn có sidebar, cột phụ xuống dưới nội dung chính.
 - Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Lịch. Tài khoản, Cảm xúc và Cài đặt mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
+- Thêm web vào màn hình chính: có icon bông hoa, tên "Nhật ký", mở toàn màn hình (`public/manifest.webmanifest` và `apple-touch-icon`).
 
 ## 5. Công nghệ
 
@@ -351,6 +407,7 @@ supabase/
   migrations/   tạo bảng, phân quyền, nạp 365 câu hỏi
 docs/           bản thiết kế, bộ câu hỏi, ảnh mẫu giao diện
 CLAUDE.md       quy tắc cho Claude Code
+GEMINI.md       cho Antigravity, đọc lại đúng quy tắc trong CLAUDE.md
 process.md      nhật ký tiến độ
 ```
 
@@ -414,6 +471,10 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư và lối vào từ menu tài khoản; số thư đến hạn | Quá 3 ngày thì không trả lời bù được. Thư chưa đến ngày không lấy được nội dung, kể cả gọi thẳng API |
 | 5 | Khu vườn ở trang chủ và lịch viết, chuỗi ngày, hộp của ngày; thông báo, tải về máy, bật lại cảm xúc, lịch chọn ngày; nền tương tác; kiểm tra trên các thiết bị; dọn tài khoản thử và `?gio=` | Đạt toàn bộ mục 9 |
 | 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11). Làm trước phần dọn tài khoản thử và `?gio=` của giai đoạn 5 | Đạt các dòng của giai đoạn 6 ở mục 9 |
+| 7 | Chỉnh giao diện: trang chủ, Câu hỏi, trang viết và đọc theo cảm xúc, Lịch viết, phụ kiện cây cỏ, Cài đặt, Cảm xúc, icon màn hình chính. Không đổi database | Đạt các dòng của giai đoạn 7 ở mục 9 |
+| 8 | Tưới cây, thanh mốc chuỗi, nhân vật theo mốc, bật tắt (mục 2.12, sẽ viết chi tiết trước khi làm) | Sẽ ghi sau |
+| 9 | Hạt giống, Cửa hàng, mở khóa đặc biệt (mục 2.12, sẽ viết chi tiết trước khi làm) | Sẽ ghi sau |
+| 10 | Tương tác giữa nhân vật và phần giữ chân (mục 2.12, sẽ viết chi tiết trước khi làm) | Sẽ ghi sau |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -461,3 +522,17 @@ Giai đoạn 6:
 - [x] Bó hoa của tháng chưa hết không lộ màu và cảm xúc. Sang 00:00 ngày 1 giờ Hà Nội thì mở.
 - [x] Bó hoa có đủ mọi ngày đã viết, mỗi ngày đúng một cành (thử 1, 10 và 31 ngày).
 - [x] Thẻ bó hoa ở trang chủ có vào ngày 1, 2, 3, không có vào ngày 4.
+
+Giai đoạn 7:
+
+- [x] Trang chủ chỉ có lời chào, ngày, câu hỏi chính và các nút. Lời chào và câu hỏi đúng màu ở 4 cảnh, tương phản từ 4,5:1.
+- [x] Ở 1520x686 và 1440x900, trang chủ thấy đủ hàng cuối của khu vườn mà không phải cuộn, kể cả với câu hỏi dài nhất.
+- [x] Phụ kiện không che số ngày, cây, chữ, khách ở 5 cỡ. Chạm vào phụ kiện không có gì xảy ra.
+- [x] Trang viết: đổi qua 5 cảm xúc khi đang gõ, chữ còn đủ và gõ tiếp đúng chỗ. Tự lưu vẫn chạy.
+- [x] Trang viết và trang đọc đúng với cảm xúc tự tạo (cả 8 màu), với bài không có cảm xúc, và ở bản tối.
+- [x] Trang đọc với bài một dòng và bài rất dài đều gọn, không có khoảng trắng lớn, không chữ nào nằm trên hình.
+- [x] Trang Câu hỏi không còn chữ "Chủ đề", danh sách "Đã trả lời" không lộ nội dung trả lời.
+- [x] Lịch viết: tài khoản mới có một tháng thì không có mũi tên. Có nhiều tháng thì chuyển được hai chiều.
+- [x] Lịch viết ở 5 cỡ: cột biển gỗ nằm sau hàng rào, tấm biển và hai mũi tên không chạm hàng rào, mặt trời.
+- [x] Nút bó hoa đúng kiểu ở tháng này và tháng cũ.
+- [ ] Icon bông hoa hiện khi thêm web vào màn hình chính.
