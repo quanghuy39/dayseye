@@ -1,0 +1,372 @@
+// 4 cảnh cặp ở Khu vườn lớn (mục 2.21):
+//   1. Bướm và ong bay vòng quanh nhau khoảng 5 giây.
+//   2. Hai con thỏ chia nhau một quả táo (KHÔNG tính vào số táo rụng).
+//   3. Bướm đậu trên vỏ ốc sên đang bò khoảng 7 giây.
+//   4. Chim nhỏ đậu trên lưng thỏ đang nhảy một đoạn.
+// Có hàm stop() / destroy() để khi bị dừng giữa chừng hai con trở về bình thường, không kẹt chỗ.
+import { isMotionReduced } from './scenePlay.js'
+
+const MIN_GAP_MS = 60_000
+const MAX_GAP_MS = 120_000
+
+function getNextGapMs() {
+  // Chỉ cho phép đổi khoảng cách khi chạy dev trên máy để thử nhanh; web thật luôn là 60–120 giây.
+  if (import.meta.env?.DEV && typeof window !== 'undefined' && typeof window.__pairGapMs === 'number') {
+    return Math.max(500, window.__pairGapMs)
+  }
+  return MIN_GAP_MS + Math.random() * (MAX_GAP_MS - MIN_GAP_MS)
+}
+
+function findAvailablePairs(actors) {
+  const list = Object.values(actors).filter((a) => !a.m && !a.scr)
+  const byKind = (k) => list.filter((a) => a.kind === k)
+  const butterflies = byKind('butterfly')
+  const bees = byKind('bee')
+  const rabbits = byKind('rabbit')
+  const snails = byKind('snail')
+  const birds = byKind('bird')
+
+  const available = []
+  if (butterflies.length >= 1 && bees.length >= 1) available.push({ id: 'bf-bee', a: butterflies[0], b: bees[0] })
+  if (rabbits.length >= 2) available.push({ id: 'two-rabbits', a: rabbits[0], b: rabbits[1] })
+  if (butterflies.length >= 1 && snails.length >= 1) available.push({ id: 'bf-snail', a: butterflies[0], b: snails[0] })
+  if (birds.length >= 1 && rabbits.length >= 1) available.push({ id: 'bird-rabbit', a: birds[0], b: rabbits[0] })
+  return available
+}
+
+export function createPairScenes({
+  state,
+  layout,
+  isNight,
+  actorsLayer,
+  place,
+  moveActor,
+  flit,
+  pickFreePoint,
+  addFx,
+  ensureLoop,
+}) {
+  let scheduleTimer = 0
+  let lastPairId = ''
+  let active = null // { id, actors: [a, b], timers: Set, tempEl }
+  let stopped = false
+
+  function love(x, y) {
+    addFx(
+      x,
+      y,
+      '<path d="M0 8C-16 -4 -8 -16 0 -7C8 -16 16 -4 0 8z" fill="#f3829b"/>',
+      [
+        { transform: 'scale(0.3)', opacity: 1 },
+        { transform: 'translateY(-26px) scale(1.1)', opacity: 1, offset: 0.6 },
+        { transform: 'translateY(-54px)', opacity: 0 },
+      ],
+      1500,
+    )
+  }
+
+  function later(fn, ms) {
+    const id = setTimeout(() => {
+      active?.timers.delete(id)
+      if (!stopped && active) fn()
+    }, ms)
+    active?.timers.add(id)
+    return id
+  }
+
+  function releaseActor(actor) {
+    if (!actor) return
+    actor.scr = null
+    actor.m = null
+    actor.on = { x: actor.x, y: actor.y }
+    actor.rest = 2.5 + Math.random() * 3
+    actor.el?.removeAttribute('data-flying')
+    place(actor)
+  }
+
+  function stopCurrent() {
+    if (!active) return
+    const current = active
+    active = null
+    current.timers.forEach(clearTimeout)
+    current.timers.clear()
+    current.tempEl?.remove()
+    current.actors.forEach(releaseActor)
+  }
+
+  function scheduleNext() {
+    clearTimeout(scheduleTimer)
+    scheduleTimer = 0
+    if (stopped || isNight || isMotionReduced()) return
+    scheduleTimer = setTimeout(() => {
+      scheduleTimer = 0
+      if (stopped || isNight || isMotionReduced() || document.hidden) {
+        scheduleNext()
+        return
+      }
+      runNext()
+    }, getNextGapMs())
+  }
+
+  function clearStage(zones, skip) {
+    const far = (x, y, dist) => zones.every(([zx, zy]) => Math.hypot(x - zx, (y - zy) * 1.3) > dist * layout.k)
+    for (const actor of Object.values(state.actors)) {
+      if (skip.includes(actor) || actor.kind === 'snail' || actor.m || actor.scr || actor.on === 'seat') continue
+      if (far(actor.x, actor.y, 110)) continue
+      const list = actor.kind === 'bird' ? layout.birdAt : actor.kind === 'rabbit' ? layout.rabbitAt : actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
+      const candidates = (list ?? []).filter((pt) => pt !== 'seat' && far(pt.x, pt.y, 120))
+      const to = pickFreePoint(candidates, actor.on, actor.id)
+      if (to && to !== 'seat') {
+        moveActor(actor, to, actor.kind === 'rabbit' ? 0.9 : 1.1, 32 * layout.k, actor.kind === 'rabbit' ? 2 : 0)
+      }
+    }
+  }
+
+  function goTo(actor, x, y, then) {
+    if (!actor || !active) return
+    actor.scr = null
+    const dist = Math.hypot(x - actor.x, y - actor.y)
+    if (actor.kind === 'rabbit' || actor.kind === 'snail') {
+      moveActor(actor, { x, y }, 0.5 + dist / 300, 26 * layout.k, Math.max(2, Math.round(dist / 70)), then)
+    } else {
+      moveActor(actor, { x, y }, 0.8 + dist / 420, 50 * layout.k, 0, then)
+    }
+  }
+
+  function script(actor, dur, fn, end) {
+    if (!actor) return
+    actor.scr = { t: 0, s: dur, fn, end }
+    ensureLoop()
+  }
+
+  function runPair(pair) {
+    const { id, a, b } = pair
+    lastPairId = id
+    active = { id, actors: [a, b], timers: new Set(), tempEl: null }
+    a.m = null
+    b.m = null
+    a.scr = { t: 0, s: 99, fn: () => {} }
+    b.scr = { t: 0, s: 99, fn: () => {} }
+    const k = layout.k
+    const { x: tx, y: ty, scale: ts } = layout.tree
+
+    const bothDone = (fn) => {
+      let c = 0
+      return () => {
+        if (!active) return
+        if (++c === 2) fn()
+      }
+    }
+
+    if (id === 'bf-bee') {
+      const cx = tx + 190 * ts
+      const cy = ty - 60 * ts
+      const R = 36 * k
+      clearStage([[cx, cy]], [a, b])
+      const start = bothDone(() => {
+        [[a, 0], [b, Math.PI]].forEach(([actor, phase]) => {
+          actor.el.setAttribute('data-flying', '')
+          script(
+            actor,
+            5,
+            (q, t) => {
+              const w = phase + t * 2.7
+              const r = R * (1 + 0.25 * Math.sin(t * 1.7))
+              const nx = cx + Math.cos(w) * r * 1.35
+              q.dir = nx > q.x ? 1 : -1
+              q.x = nx
+              q.y = cy - t * 9 * k + Math.sin(w) * r * 0.8
+            },
+            () => {
+              if (!active) return
+              if (actor === a) {
+                love(cx, cy - 70 * k)
+                active = null
+                scheduleNext()
+              }
+              releaseActor(actor)
+              flit(actor)
+            },
+          )
+        })
+      })
+      later(() => {
+        goTo(a, cx + R * 1.35, cy, start)
+        goTo(b, cx - R * 1.35, cy, start)
+      }, 450)
+      return
+    }
+
+    if (id === 'two-rabbits') {
+      const ax = tx + 110 * ts
+      const ay = ty + 40 * ts
+      clearStage([[ax, ay]], [a, b])
+      // Quả táo riêng của cảnh cặp: KHÔNG gọi recordAppleDrop().
+      const appleEl = addFx(
+        ax,
+        ty - 150 * ts,
+        `<g transform="scale(${ts * 1.15})"><circle r="8" fill="#d9745d"/><path d="M0 -7q1 -6 5 -7" stroke="#74443a" stroke-width="2" fill="none"/></g>`,
+        [{ transform: 'none', easing: 'ease-in' }, { transform: `translate(0, ${ay - ty + 150 * ts - 8 * k}px)` }],
+        700,
+        true,
+      )
+      active.tempEl = appleEl
+      const eatTogether = bothDone(() => {
+        a.dir = 1
+        b.dir = -1
+        place(a)
+        place(b)
+        for (const actor of [a, b]) {
+          actor.el.querySelector('.guest-in')?.animate(
+            [{ transform: 'none' }, { transform: 'rotate(7deg)' }, { transform: 'none' }],
+            { duration: 260, iterations: 6 },
+          )
+        }
+        later(() => {
+          active?.tempEl?.remove()
+          love(a.x, a.y - 60 * k)
+          love(b.x, b.y - 58 * k)
+          stopCurrent()
+          scheduleNext()
+        }, 1600)
+      })
+      later(() => {
+        goTo(a, ax - 32 * k, ay, eatTogether)
+        goTo(b, ax + 34 * k, ay, eatTogether)
+      }, 500)
+      return
+    }
+
+    if (id === 'bf-snail') {
+      b.hide = 0
+      clearStage([[b.x, b.y]], [a, b])
+      goTo(a, b.x, b.y - 26 * k, () => {
+        if (!active) return
+        actorsLayer?.append(b.el, a.el)
+        script(
+          b,
+          7,
+          (q, _t, dt) => {
+            q.x += q.dir * 9 * dt
+            if (q.x > layout.snailBounds.maxX) q.dir = -1
+            if (q.x < layout.snailBounds.minX) q.dir = 1
+          },
+          () => releaseActor(b),
+        )
+        script(
+          a,
+          7,
+          (q) => {
+            q.x = b.x - 1 * k * b.dir
+            q.y = b.y - 27 * k
+          },
+          () => {
+            if (!active) return
+            love(a.x, a.y - 26 * k)
+            active = null
+            releaseActor(a)
+            flit(a)
+            scheduleNext()
+          },
+        )
+      })
+      return
+    }
+
+    if (id === 'bird-rabbit') {
+      const y = layout.groundHeight * 0.86
+      const x0 = layout.P(0.24)
+      const x1 = layout.P(0.4)
+      clearStage([[x0, y], [(x0 + x1) / 2, y], [x1, y]], [a, b])
+      goTo(b, x0, y, () => {
+        if (!active) return
+        b.dir = 1
+        place(b)
+        b.scr = { t: 0, s: 99, fn: () => {} }
+        goTo(a, x0 - 9 * k, y - 27 * k, () => {
+          if (!active) return
+          a.dir = 1
+          actorsLayer?.append(b.el, a.el)
+          love(x0, y - 72 * k)
+          const dx = x1 - x0
+          script(
+            b,
+            4.6,
+            (q, t) => {
+              const h = Math.min(1, t / 4.4)
+              const hops = 5
+              q.x = x0 + dx * h
+              q.y = y - (h < 1 ? Math.abs(Math.sin(h * Math.PI * hops)) * 16 * k : 0)
+            },
+            () => {
+              b.y = y
+              releaseActor(b)
+            },
+          )
+          script(
+            a,
+            4.6,
+            (q) => {
+              q.x = b.x - 9 * k
+              q.y = b.y - 27 * k
+            },
+            () => {
+              if (!active) return
+              active = null
+              releaseActor(a)
+              scheduleNext()
+            },
+          )
+        })
+      })
+    }
+  }
+
+  function runNext() {
+    if (stopped || isNight || isMotionReduced() || active) return
+    const all = findAvailablePairs(state.actors)
+    if (all.length === 0) {
+      scheduleNext()
+      return
+    }
+    const nonRepeat = all.filter((p) => p.id !== lastPairId)
+    const pool = nonRepeat.length > 0 ? nonRepeat : all
+    const chosen = pool[Math.floor(Math.random() * pool.length)]
+    runPair(chosen)
+  }
+
+  function tick(dt) {
+    if (!active) return
+    for (const actor of active.actors) {
+      if (!actor.m && actor.scr) {
+        const s = actor.scr
+        s.t += dt
+        s.fn(actor, s.t, dt)
+        place(actor)
+        if (s.t >= s.s) {
+          actor.scr = null
+          s.end?.()
+        }
+      }
+    }
+  }
+
+  return {
+    start: scheduleNext,
+    stop() {
+      clearTimeout(scheduleTimer)
+      scheduleTimer = 0
+      stopCurrent()
+    },
+    destroy() {
+      stopped = true
+      clearTimeout(scheduleTimer)
+      scheduleTimer = 0
+      stopCurrent()
+    },
+    tick,
+    isActorInScene(actorId) {
+      return Boolean(active && active.actors.some((a) => a.id === actorId))
+    },
+  }
+}

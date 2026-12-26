@@ -1,6 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
+import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
 
@@ -288,7 +289,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function hasSmoothWork() {
     if (bladesEl) return true
     if (swingEl && (state.sw.held || Math.abs(state.sw.a) > 0.008 || Math.abs(state.sw.v) > 0.02)) return true
-    return Object.values(state.actors).some((actor) => Boolean(actor.m))
+    return Object.values(state.actors).some((actor) => Boolean(actor.m) || Boolean(actor.scr))
   }
 
   function stopLoop() {
@@ -310,8 +311,12 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     }
   }
 
+  let pairScenes = null
+
   function updateActors(dt, now) {
+    pairScenes?.tick(dt)
     for (const actor of Object.values(state.actors)) {
+      if (actor.scr) continue
       if (actor.m) {
         const m = actor.m
         m.t = Math.min(1, m.t + dt / m.dur)
@@ -431,6 +436,11 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       const id = guestEl.dataset.bigGuest
       const actor = state.actors[id]
       if (!actor) return
+      // Chạm vào con đang diễn cảnh cặp thì dừng cảnh cặp trước, rồi phản ứng bình thường.
+      if (pairScenes?.isActorInScene(id)) {
+        pairScenes.stop()
+        pairScenes.start()
+      }
       if (isNight) {
         wobble(actor.el.querySelector('.guest-in'), 8, 420)
         return
@@ -582,12 +592,22 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   const onVisibility = () => {
-    if (document.hidden) stopLoop()
-    else ensureLoop()
+    if (document.hidden) {
+      pairScenes?.stop()
+      stopLoop()
+    } else {
+      pairScenes?.start()
+      ensureLoop()
+    }
   }
   const onMotionChange = () => {
-    if (isMotionReduced()) stopLoop()
-    else ensureLoop()
+    if (isMotionReduced()) {
+      pairScenes?.stop()
+      stopLoop()
+    } else {
+      pairScenes?.start()
+      ensureLoop()
+    }
   }
 
   svg.addEventListener('touchstart', onTouchStart, { passive: false })
@@ -600,12 +620,26 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   document.addEventListener('visibilitychange', onVisibility)
   motionQuery.addEventListener('change', onMotionChange)
 
+  pairScenes = createPairScenes({
+    state,
+    layout,
+    isNight,
+    actorsLayer: svg.querySelector('[data-actors]'),
+    place,
+    moveActor,
+    flit,
+    pickFreePoint,
+    addFx,
+    ensureLoop,
+  })
+  pairScenes.start()
   ensureLoop()
 
   return {
     syncActors,
     destroy() {
       destroyed = true
+      pairScenes?.destroy()
       stopLoop()
       timers.forEach(clearTimeout)
       timers.clear()
