@@ -4,8 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **giai đoạn 11**, sửa 6 lỗi nhỏ, chuyển cảnh mượt, bản **"quay cảnh trên một ngọn đồi"** kèm **nhà kính đang xây** (v23), và bản chỉnh **"lướt nhanh và con suối"** (bản thiết kế **Phiên bản 24**) ngày 26/12/2026. Dòng "Quay giữa..." ở mục 9 giữ `[ ]` để chủ dự án tự thử trên máy thật.
-- Đang bật bản thử Docker (`http://localhost:5173`) với 2 tài khoản thử: `thu230@example.com` (231 bài thật sự đúng ngày, đủ 8 cảnh vật, bài năm trước & tháng trước) và `thu12@example.com` (12 ngày viết).
+- Đã hoàn thành **kiểm tra cuối sau giai đoạn 11** ngày 26/12/2026: thêm `npm run test:restore` (kiểm tra độc lập khôi phục sao lưu đạt 6/6 file thật trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng), sửa 4 lỗi cuối (iPad dọc quãng suối, thỏ đi vòng ao, cảnh bướm-ong, giỏ táo sát mép phải), kiểm tra 7 mục trên 2 cửa sổ trình duyệt nối Docker (`0` request `*.supabase.co`).
+- Chỉ còn **3 dòng `[ ]` ở mục 9 cần thiết bị thật** (icon màn hình chính, kéo phụ kiện Ao sen & kéo cảnh vật bằng ngón tay trên iPad/điện thoại thật).
+- Đã để sẵn bản thử LAN Wi-Fi nối Supabase Docker với tài khoản `qa-main@example.com` (đủ 8 cảnh vật, 3 phụ kiện ao sen, 2 thỏ).
 
 ## Tiến độ giai đoạn 11
 
@@ -191,6 +192,22 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Kiểm tra cuối sau giai đoạn 11 và sửa 4 lỗi
+
+- **Sao lưu & khôi phục (`be4611b`):**
+  - Thêm `scripts/backup/check-restore.mjs`, lệnh `npm run test:restore` trong `package.json`, cập nhật mục 5 `docs/huong-dan-sao-luu.md`. Chỉ chạy khi địa chỉ Supabase là `localhost`/`127.0.0.1`, không in email hay nội dung nhật ký.
+  - 6/6 file thật trong `backups/` (`dayseye-2026-12-25_130143`, `dayseye-before-8a-2026-12-26_114753`, `dayseye-2026-12-26_132650`, `dayseye-2026-12-26_163609`, `dayseye-2026-12-26_183635`, `dayseye-2026-12-26_213357`) đều **ĐẠT đủ 7 bước**, khớp từng dòng từng cột.
+  - File lớn từ dữ liệu giả (4 profiles, 1.349 `entries`, 1.060 `answers`, 267 `seed_log`, 22 `characters`, 3 `garden_items`, 21 `moods`, 3 `letters`/`letter_contents`/`drafts`, đủ ký tự đặc biệt/emoji/`avatar_photo`/màu hiếm/`spot` object & array/`pinned_notes`): **ĐẠT đủ 7 bước**.
+  - File cắt bớt dòng và file có dòng sai: đều báo lỗi (`exit=1`), DB không đổi.
+  - Thư mục `backups/tu-drive/` chưa tồn tại -> ghi nhận chưa kiểm tra được.
+- **Sửa 4 lỗi (`f88c335`):**
+  1. iPad dọc (`src/lib/panorama.js`, `src/lib/panorama.test.js`): thêm mức `768..1023px` `{ left: 0.36, right: 0.15 }`, test theo `--garden-height` ở 4 cỡ (`768x1024`, `810x1080`, `820x1180`, `834x1194`). Ảnh trước/sau ở `docs/mau-giao-dien/kiem-tra-cuoi/suoi-820x1180-{truoc,sau}-{day,night}.png`.
+  2. Thỏ đi vòng ao (`src/lib/bigGarden.js`, `src/lib/bigGardenMotion.js`, `src/lib/bigGarden.test.js`): thêm `segmentHitsPond` & `getRabbitPath`, dùng trong `moveActor` cho mọi lần thỏ di chuyển, test lưới ghế hợp lệ × `rabbitAt` ở 5 cỡ.
+  3. Cảnh bướm và ong (`src/lib/bigGardenMotion.js`, `src/lib/pairScenes.js`): giữ `data-flying` suốt lúc bay vòng qua `actor.scr?.flying` (không bật khi bướm đậu trên vỏ ốc sên); đợi đủ cả 2 con kết thúc mới hiện tim, đặt `active = null`, thả và cho cả hai bay đi.
+  4. Giỏ táo sát mép phải (`src/lib/bigGarden.js`, `src/lib/bigGardenMotion.js`, `src/lib/bigGarden.test.js`): thêm `getAppleRollTarget` lăn vào trong khi thiếu chỗ và không rơi xuống nước.
+- **Kiểm tra:** `npm run lint` sạch, `npm test` **155/155 ĐẠT**, `npm run build` sạch, `npm run test:db` **Tất cả đều ĐẠT**; 7 mục trên trình duyệt nối Docker (`0` request `*.supabase.co`) đạt hết, gồm kéo đủ 8/8 cảnh vật (7 món ban đêm + cầu vồng ban ngày 10:00), cảnh cặp ban ngày `maxFlying=2`.
+- **Chưa kiểm tra được (giữ `[ ]` ở mục 9):** `backups/tu-drive/`, 3 dòng cần thiết bị thật (icon màn hình chính, kéo phụ kiện Ao sen và kéo cảnh vật bằng ngón tay).
 
 ### 26/12/2026: Lướt nhanh và con suối (Thiết kế phiên bản 24)
 

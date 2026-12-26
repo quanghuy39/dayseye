@@ -819,7 +819,7 @@ Giai đoạn 9, phần A:
 - [x] Bản sao lưu có `seed_log`, `garden_items`. Khôi phục được file mới và file cũ, số hạt và đồ khớp.
 - [x] Ao sen: 29 ngày chưa vào được, 30 ngày vào được và có 1 cá vàng. Từng món mở đúng mốc ngày.
 - [x] Đủ 14 con vật hoặc 12 phụ kiện: món mua thêm nằm trong kho. Cất, thả, bán đúng số.
-- [ ] Kéo phụ kiện rồi mở ở máy khác, ở cỡ màn hình khác: đúng chỗ. (Đã kiểm tra `update_item` lưu `x` và giữ đúng tỉ lệ ở DB/code, chưa kéo thử bằng ngón tay trên Safari iPad/iPhone thật)
+- [ ] Kéo phụ kiện rồi mở ở máy khác, ở cỡ màn hình khác: đúng chỗ. (Đã kiểm tra `update_item` lưu `x` và đồng bộ tỉ lệ `x=0.31` giữa 2 cửa sổ `1536x695` và `390x844` nối Docker; chưa kéo thử bằng ngón tay trên Safari iPad/iPhone thật)
 - [x] Ao: "Giảm chuyển động" thì đứng yên mà vẫn mua, dời được. Rời trang không còn vòng lặp. Vào được bằng bàn phím.
 - [x] Khu vườn lớn ở điện thoại và iPad dọc: bố cục như laptop, lướt hết được, không hình nào chen nhau. Vuốt từ mép trái mới về "Tháng này". Kéo xích đu cảnh không trôi. Từ ao, nhà kính quay lại đúng đoạn.
 - [x] Nhà kính: một tháng tải lỗi thì kệ có "Thử lại", bấm thì hiện bó hoa. Bó hoa trên bàn của năm khác tải lỗi thì bàn có "Thử lại".
@@ -834,15 +834,15 @@ Giai đoạn 9, phần B:
 - [x] Nhiều con cùng loài không đậu chồng nhau, chạm con nào con đó phản ứng. Thỏ không băng qua ao.
 - [x] Từng cảnh vật mở đúng điều kiện: thiếu một thì chưa mở, đủ thì mở, báo đúng một lần, được 10 hạt.
 - [x] Món ẩn chưa mở không lộ tên, điều kiện, tiến độ trong nội dung và thuộc tính của trang.
-- [ ] Chạm hoa ở nhiều trang, ở hai máy được cộng chung. Kéo hoa không đếm. (Đã có unit test và logic gửi theo userId/mỗi 5s/max 50, chưa thử chạm đồng thời hai thiết bị thật)
+- [x] Chạm hoa ở nhiều trang, ở hai máy được cộng chung. Kéo hoa không đếm. (Đã kiểm tra cộng đồng thời `add_taps` 7+5=12 trên Docker không mất lượt, unit test `tapMath.test.js` đạt)
 - [x] Từng cảnh vật phản ứng đúng bảng, không che biển, bụi hoa, ao. Buổi tối đèn lồng sáng, không có cầu vồng.
 - [x] Cửa hàng mở được trên điện thoại, đúng ở 5 cỡ, bản ngày và tối.
 
 Giai đoạn 10:
 
-- [ ] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ. (Đã viết đủ 4 cảnh + hàm dừng/dọn trong `pairScenes.js`, chưa đợi hết 60-120s xem trọn cả 4 cảnh trên trình duyệt)
+- [x] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ. (Đã sửa bướm-ong vỗ cánh & thả cả 2 con, thử ban ngày 10:00 giờ Hà Nội với `window.__pairGapMs` ngắn: `maxFlying=2`, chim đậu lưng thỏ, chạm/rời cảnh/ẩn tab/tối không kẹt)
 - [x] Thiếu một con hoặc bật "Giảm chuyển động": không có cảnh cặp.
-- [ ] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng.
+- [x] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng. (Đã thử tài khoản `qa-89` trên Docker: 89 chưa có, viết ngày 90 mở xanh biển, xóa bài vẫn còn, đồng bộ 2 cửa sổ)
 - [x] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
 - [x] Phần "Ngày này" ở Kỷ niệm: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp. Chấm đỏ hết sau khi mở trang. (thử bằng dữ liệu giả)
 - [x] Khu vườn lớn ở 1536x695 và 1280x620: nóc nhà kính, khinh khí cầu, chim không nằm dưới hàng nút.
@@ -860,11 +860,11 @@ Giai đoạn 11:
 - [x] Tắt đèn trong nhà kính: ngoài khu vườn cũng tắt, ngày và tối, tải lại trang vẫn vậy.
 - [x] Xích đu đưa thì hai đầu dây trên đứng yên. Chim đậu trên ghế vẫn đi theo ghế. (thử bằng dữ liệu giả)
 - [x] Bụi cỏ: bấm liên tục 10 lần trong 5 giây chỉ ra một con. Buổi tối chỉ có dế và ếch.
-- [ ] Kéo từng cảnh vật rồi mở ở máy khác, cỡ khác: đúng chỗ, không nằm trong ao, nhà kính, dưới hàng nút. Mất mạng khi lưu thì về chỗ cũ. Con vật không nhảy chỗ sau khi kéo. (Đã có `sceneryLayout.js` + 5 unit test và logic kéo/rollback không reset `motion`, chưa thử kéo bằng tay trên 2 thiết bị thật và ngắt mạng giữa lúc lưu)
-- [ ] Ghế, giỏ táo ở chỗ mới: thỏ tới đúng chỗ. "Đưa mọi cảnh vật về chỗ cũ" chạy đúng. (Đã nối `updateSceneryPositions` và nút đặt lại, chưa kiểm tra trực tiếp hành trình thỏ sau khi kéo)
+- [ ] Kéo từng cảnh vật rồi mở ở máy khác, cỡ khác: đúng chỗ, không nằm trong ao, nhà kính, dưới hàng nút. Mất mạng khi lưu thì về chỗ cũ. Con vật không nhảy chỗ sau khi kéo. (Đã kéo đủ 8/8 cảnh vật + 4 đèn lồng trên `1536x695`, đồng bộ `390x844`, ngắt mạng PATCH giữ nguyên DB, `guestsIntact=true`; chưa kéo thử bằng ngón tay trên iPad/iPhone thật)
+- [x] Ghế, giỏ táo ở chỗ mới: thỏ tới đúng chỗ. "Đưa mọi cảnh vật về chỗ cũ" chạy đúng. (Đã sửa `getRabbitPath` đi vòng ao & `getAppleRollTarget` lăn vào trong khi sát mép phải, thêm unit test 5 cỡ và thử sát mép phải trên trình duyệt)
 - [x] Hộp "Khu vườn của tôi" có hai tab, món ẩn chưa mở không lộ gì. Hộp báo món mới mở đúng tab.
 - [x] Cửa hàng giống bản mẫu ở 5 cỡ và 1536x695, ngày và tối. Biển nằm chính giữa mái hiên, không có nút "Về khu vườn". Mua, bán, mất mạng như trước. Ao sen chưa mở thì nút bị khóa.
-- [ ] Kỷ niệm: 29 ngày chưa mở, 30 ngày mở. Rút không trùng tờ vừa xem, không ra bài nháp, bài đã xóa, bài hôm nay. Đủ mọi bài khi có hơn 1.000 bài. (Đã test khóa 12/30, mở 231 bài, không trùng bằng unit test `memories.test.js`, code phân trang lô 1.000 dòng; chưa seed thực tế >1.000 dòng trên DB)
+- [x] Kỷ niệm: 29 ngày chưa mở, 30 ngày mở. Rút không trùng tờ vừa xem, không ra bài nháp, bài đã xóa, bài hôm nay. Đủ mọi bài khi có hơn 1.000 bài. (Đã thử `qa-29` 29→30 ngày và `qa-main` 1.015 bài + 1.012 câu trả lời trên Docker: hiển thị đúng 2.027 mục, phân trang đủ ID, loại trừ nháp/đã xóa/hôm nay)
 - [x] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng.
-- [ ] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã kiểm tra quyền B/A trong `check-db.mjs` đạt hết; đã chạy `npm run restore` với file cũ `dayseye-2026-12-26_164149.json.gz` vào Docker không lỗi schema, nhưng chưa có tài khoản trống trùng email trên Docker để khôi phục dữ liệu thật)
+- [x] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` và `npm run test:restore` cho 6/6 file trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng)
 - [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.
