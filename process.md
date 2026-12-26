@@ -4,8 +4,21 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã xong giai đoạn 9, phần A (hạt giống, ao sen, khu vườn lớn lướt ngang, sửa nút Thử lại ở Nhà kính) ngày 26/12/2026. Chưa làm phần B.
+- Đã xong giai đoạn 9, phần A (hạt giống, ao sen, khu vườn lớn lướt ngang, sửa nút Thử lại ở Nhà kính) ngày 26/12/2026. Đang làm việc đêm: giai đoạn 9 phần B và giai đoạn 10.
 - Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 130 ngày viết và 200 hạt để người dùng tự thử; chờ người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script.
+
+## Tiến độ việc đêm
+
+- [x] Chuẩn bị: commit bản thiết kế 17, bản mẫu giai đoạn 10, `docs/viec-dem.md`
+- [x] Chặng 0: sửa lỗi che biển Nhà kính/hoa ở 390x844 và 360x640, test và commit riêng
+- [ ] Chặng 1: kiểm tra Supabase thật (8 loại cũ), tạo migration mới (`characters` + `unlock_rare`), cập nhật `check-db.mjs`, test Docker + khôi phục file mới/cũ, commit
+- [ ] Chặng 2: cửa hàng (`/cua-hang`), `SeedsContext`, hộp "Khu vườn của tôi", mua/bán/cất/thả, nhiều con cùng loài theo mã riêng, điểm đứng thỏ
+- [ ] Chặng 3: 8 cảnh vật ở khu vườn lớn, đếm chạm hoa/táo, hộp báo món mới, ẩn thông tin món bí mật
+- [ ] Chặng 4: kiểm tra đầy đủ 9B (test, build, Docker, trình duyệt 5 cỡ ngày/tối, FPS), sao lưu, đẩy migration và push 9B lên web thật
+- [ ] Chặng 5: màu hiếm cho 5 loài vật ở mọi nơi
+- [ ] Chặng 6: thẻ Nhìn lại ngày này ở trang chủ + test `dates.js`
+- [ ] Chặng 7: 4 cảnh cặp ở khu vườn lớn
+- [ ] Chặng 8: kiểm tra đầy đủ giai đoạn 10, sao lưu, push lên web thật, bật tài khoản thử 230 ngày trên Docker + `localhost:5173`, in `BÁO CÁO VIỆC ĐÊM` và hủy lịch gọi dậy
 
 ## Các giai đoạn
 

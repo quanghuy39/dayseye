@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, isInsidePondWater } from './bigGarden.js'
 
 test('chiều rộng cảnh khu vườn lớn lướt ngang trên màn hình hẹp hoặc dọc', () => {
-  assert.equal(getBigGardenWorldWidth(390, 844), Math.round(844 * 1.3))
-  assert.equal(getBigGardenWorldWidth(820, 1180), Math.round(1180 * 1.3))
-  assert.equal(getBigGardenWorldWidth(1180, 820), 1180)
-  assert.equal(getBigGardenWorldWidth(1440, 900), 1440)
-  assert.equal(getBigGardenWorldWidth(1920, 1080), 1920)
+  assert.equal(getBigGardenWorldWidth(390, 844, 148), Math.round((844 - 148) * 1.3))
+  assert.equal(getBigGardenWorldWidth(360, 640, 148), Math.round((640 - 148) * 1.3))
+  assert.equal(getBigGardenWorldWidth(820, 1180, 0), Math.round(1180 * 1.3))
+  assert.equal(getBigGardenWorldWidth(1180, 820, 0), 1180)
+  assert.equal(getBigGardenWorldWidth(1440, 900, 0), 1440)
+  assert.equal(getBigGardenWorldWidth(1920, 1080, 0), 1920)
 })
 
 test('các mốc mở khóa của khu vườn lớn (14, 30, 60, 120, 365)', () => {
@@ -47,15 +48,20 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
     { width: 1180, height: 820, sidebarWidth: 256 },
     { width: 820, height: 1180, sidebarWidth: 256 },
     { width: 390, height: 844, sidebarWidth: 0 },
+    { width: 360, height: 640, sidebarWidth: 0 },
   ]
   for (const size of sizes) {
-    const worldWidth = getBigGardenWorldWidth(size.width, size.height)
     const bottomInset = size.width < 768 ? 148 : 0
+    const worldWidth = getBigGardenWorldWidth(size.width, size.height, bottomInset)
     const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, bottomInset, totalDays: 365 })
-    if (size.width === 390) {
-      assert.ok(layout.snailBounds.y < 700, `snail too low: ${layout.snailBounds.y}`)
-      assert.ok(layout.rabbitAt.every((pt) => pt.y < 700), 'rabbit too low on phone')
-      assert.ok(layout.pond.y + 98 * layout.pond.scale < 700, `pond bridge too low: ${layout.pond.y + 98 * layout.pond.scale}`)
+    if (size.width <= 390) {
+      const limitY = size.height - bottomInset + 10
+      assert.ok(layout.snailBounds.y < limitY, `snail too low: ${layout.snailBounds.y}`)
+      assert.ok(layout.rabbitAt.every((pt) => pt.y < limitY), 'rabbit too low on phone')
+      assert.ok(layout.pond.y + 98 * layout.pond.scale < limitY + 12, `pond bridge too low: ${layout.pond.y + 98 * layout.pond.scale}`)
+      // Hoa trên nóc nhà kính (y - 160 * scale) phải thấp hơn vùng hàng nút phía trên.
+      const roofFlowerTop = layout.house.y - 160 * layout.house.scale
+      assert.ok(roofFlowerTop > 180, `house roof too high at ${size.width}x${size.height}: ${roofFlowerTop}`)
     }
     for (const pt of layout.birdAt) {
       if (pt === 'seat') continue

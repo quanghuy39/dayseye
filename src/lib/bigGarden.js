@@ -9,11 +9,12 @@ export const BIG_GARDEN_STEPS = [
   { days: 365, label: 'cối xay gió' },
 ]
 
-// Màn hình hẹp hơn 1000px và rộng chưa tới 1,15 lần chiều cao (điện thoại, iPad dọc)
-// thì cảnh rộng bằng 1,3 lần chiều cao để dùng đúng bố cục laptop và lướt ngang.
-export function getBigGardenWorldWidth(viewportWidth, viewportHeight) {
-  if (viewportWidth < 1000 && viewportWidth < viewportHeight * 1.15) {
-    return Math.round(viewportHeight * 1.3)
+// Màn hình hẹp hơn 1000px và rộng chưa tới 1,15 lần groundHeight (điện thoại, iPad dọc)
+// thì cảnh rộng bằng 1,3 lần groundHeight để mọi hình nhỏ lại cùng tỉ lệ khi trừ menu dưới.
+export function getBigGardenWorldWidth(viewportWidth, viewportHeight, bottomInset = 0) {
+  const groundHeight = Math.max(320, viewportHeight - bottomInset)
+  if (viewportWidth < 1000 && viewportWidth < groundHeight * 1.15) {
+    return Math.round(groundHeight * 1.3)
   }
   return viewportWidth
 }
@@ -53,7 +54,8 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   const V = Math.max(300, width - sidebarWidth)
   const groundHeight = Math.max(320, height - bottomInset)
   const b = groundHeight * 0.44
-  const k = Math.min(1.15, V / 1080)
+  // Trên điện thoại (có bottomInset), giảm thêm tỉ lệ theo groundHeight để biển "Nhà kính" không bị hàng nút che.
+  const k = Math.min(1.15, V / 1080, bottomInset > 0 ? groundHeight / 1120 : 1.15)
   const P = (ratio) => sidebarWidth + V * ratio
 
   const sun = {

@@ -30,7 +30,7 @@ export default function BigGarden({
       const hasSidebar = window.matchMedia('(min-width: 768px)').matches
       const sidebarWidth = hasSidebar ? 256 : 0
       const bottomInset = hasSidebar ? 0 : 148
-      const width = getBigGardenWorldWidth(viewportWidth, height)
+      const width = getBigGardenWorldWidth(viewportWidth, height, bottomInset)
       setSize((old) =>
         old && old.width === width && old.viewportWidth === viewportWidth && old.height === height && old.sidebarWidth === sidebarWidth && old.bottomInset === bottomInset
           ? old
@@ -73,18 +73,18 @@ export default function BigGarden({
         />
       )}
 
-      <div className="pointer-events-none relative z-10 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
+      <div className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
         <header className="flex items-start gap-2.5">
           <div className="pointer-events-auto min-w-0 flex-1">
-            <h1 className="text-[24px] leading-[1.2] font-bold text-(--home-greeting) md:text-[34px]">
+            <h1 className="text-[22px] leading-[1.2] font-bold text-(--home-greeting) md:text-[34px]">
               Khu vườn của bạn
             </h1>
             {stats ? (
-              <p className="mt-0.5 text-[13px] md:text-[15px]">
+              <p className="mt-0.5 text-[12px] md:text-[15px]">
                 {totalDays} ngày đã viết. Mọi thứ ở đây lớn lên cùng bạn.
               </p>
             ) : error ? null : (
-              <p className="mt-0.5 text-[13px] text-ink-soft md:text-[15px]">Đang tải khu vườn…</p>
+              <p className="mt-0.5 text-[12px] text-ink-soft md:text-[15px]">Đang tải khu vườn…</p>
             )}
           </div>
           <div className="pointer-events-auto flex shrink-0 items-center gap-2">{headerRight}</div>
@@ -98,7 +98,7 @@ export default function BigGarden({
         )}
 
         {stats && progress && (
-          <div className="pointer-events-auto mt-3 flex flex-wrap items-center gap-2.5">
+          <div className="pointer-events-auto mt-2 flex flex-wrap items-center gap-2 md:mt-3 md:gap-2.5">
             {progress.next && (
               <div className="flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-1.5 text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
                 <span className="flex flex-col gap-1">
