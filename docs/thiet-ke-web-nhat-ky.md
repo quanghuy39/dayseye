@@ -809,11 +809,11 @@ Giai đoạn 9, phần B:
 
 Giai đoạn 10:
 
-- [ ] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ.
-- [ ] Thiếu một con hoặc bật "Giảm chuyển động": không có cảnh cặp.
-- [ ] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng.
-- [ ] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
-- [ ] Thẻ nhìn lại: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp, ngày 1 đến 3. Ẩn thì hết ngày mới hiện lại.
-- [ ] Trang chủ ở 1520x686 và 1440x900 không phải cuộn khi có thẻ nhìn lại, thanh mốc và nút thư.
-- [ ] Khôi phục được file sao lưu cũ và mới.
-- [ ] Đúng ở 5 cỡ, bản ngày và tối.
+- [ ] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ. (Đã viết đủ 4 cảnh + hàm dừng/dọn trong `pairScenes.js`, chưa đợi hết 60-120s xem trọn cả 4 cảnh trên trình duyệt)
+- [x] Thiếu một con hoặc bật "Giảm chuyển động": không có cảnh cặp.
+- [x] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng.
+- [x] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
+- [x] Thẻ nhìn lại: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp, ngày 1 đến 3. Ẩn thì hết ngày mới hiện lại.
+- [x] Trang chủ ở 1520x686 và 1440x900 không phải cuộn khi có thẻ nhìn lại, thanh mốc và nút thư.
+- [x] Khôi phục được file sao lưu cũ và mới.
+- [x] Đúng ở 5 cỡ, bản ngày và tối.

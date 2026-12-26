@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã xong giai đoạn 9, phần A (hạt giống, ao sen, khu vườn lớn lướt ngang, sửa nút Thử lại ở Nhà kính) ngày 26/12/2026. Đang làm việc đêm: giai đoạn 9 phần B và giai đoạn 10.
-- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 130 ngày viết và 200 hạt để người dùng tự thử; chờ người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script.
+- Đã hoàn thành toàn bộ **giai đoạn 9, phần B** (cửa hàng `/cua-hang`, kho, bán lại, 8 cảnh vật, bộ đếm chạm hoa/táo) và **giai đoạn 10** (màu hiếm, thẻ Nhìn lại ngày này, 4 cảnh cặp) ngày 26/12/2026; đã đẩy migration và push lên `main`.
+- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 230 ngày viết liên tiếp, 500 hạt, đủ 8 cảnh vật, có bài ngày này năm trước và tháng trước. Chờ người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script (nếu chưa dán từ giai đoạn 9A).
 
 ## Tiến độ việc đêm
 
@@ -18,7 +18,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 5: màu hiếm cho 5 loài vật ở mọi nơi
 - [x] Chặng 6: thẻ Nhìn lại ngày này ở trang chủ + test `dates.js`
 - [x] Chặng 7: 4 cảnh cặp ở khu vườn lớn
-- [ ] Chặng 8: kiểm tra đầy đủ giai đoạn 10, sao lưu, push lên web thật, bật tài khoản thử 230 ngày trên Docker + `localhost:5173`, in `BÁO CÁO VIỆC ĐÊM` và hủy lịch gọi dậy
+- [x] Chặng 8: kiểm tra đầy đủ giai đoạn 10, sao lưu, push lên web thật, bật tài khoản thử 230 ngày trên Docker + `localhost:5173`, in `BÁO CÁO VIỆC ĐÊM` và hủy lịch gọi dậy
 
 ## Các giai đoạn
 
@@ -34,6 +34,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 8A | Tưới cây, thanh mốc chuỗi, 5 nhân vật (`characters`), bật/tắt đồng bộ, sao lưu/khôi phục `characters` | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
 | 8B | Khu vườn lớn (`/?xem=vuon`), Nhà kính (`/nha-kinh`), đặt bó hoa lên bàn (`table_bouquet`), sửa 3 chỗ phần A | Xong, đã push lên main; đang mở bản thử Docker cho người dùng tự thử | 26/12/2026 |
 | 9A | Database giai đoạn 9, hạt giống (mục 2.17), ao sen (`/ao-sen`, mục 2.18), khu vườn lớn lướt ngang (mục 2.15), sửa nút Thử lại Nhà kính | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
+| 9B | Sửa lỗi mobile Chặng 0, migration cảnh vật & màu hiếm, cửa hàng `/cua-hang`, hộp "Khu vườn của tôi", 8 cảnh vật, bộ đếm chạm hoa/táo | Xong, đã đẩy migration và push lên main | 26/12/2026 |
+| 10 | Màu hiếm 5 loài vật (mục 2.22), thẻ Nhìn lại ngày này (mục 2.23), 4 cảnh cặp (mục 2.21) | Xong, đã push lên main; chờ người dùng thử trên máy thật | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -156,6 +158,20 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Việc đêm — Giai đoạn 9, phần B và Giai đoạn 10
+
+- Đã hoàn thành từ Chặng 0 đến Chặng 8:
+  - Chặng 0 (`8ff487c`): tính chiều rộng và tỉ lệ hình Khu vườn lớn theo `groundHeight` (`bigGarden.js`, `BigGarden.jsx`). Biển "Nhà kính >" và hoa trên nóc hết bị hàng nút che ở `390x844` và `360x640`.
+  - Chặng 1 (`f1e6f49`): migration `20261226160000_scenery_and_rare_colors.sql` thay 8 loại cũ bằng 8 cảnh vật, thêm `rare_unlocked_at` / `uses_rare`, thêm RPC `unlock_rare`; bổ sung mục 15 trong `scripts/check-db.mjs`; kiểm tra khôi phục file mới và cũ trên Docker đều khớp từng dòng.
+  - Chặng 2 (`0239517`): trang `/cua-hang` (`ShopPage.jsx`), `SeedsContext.jsx`, tách `shopActions.js`, `gardenInventory.js`, hộp `"Khu vườn của tôi"` (`CharactersDialog.jsx`) với nút `−` / `+` và bán lại nửa giá; đổi `BigGardenArt`/`bigGardenMotion`/`GardenGuests` sang mã riêng từng con (`instanceId`); giới hạn điểm đứng thỏ không băng qua ao.
+  - Chặng 3 (`72a0844`): 8 cảnh vật (`scenery.js`, `sceneryApi.js`, `SceneryArt.jsx`, `ScenerySection.jsx`, `SceneryUnlockDialog.jsx`, `SceneryContext.jsx`), bộ đếm chạm hoa/táo (`tapCounter.js`, `tapMath.js`); ẩn sạch tên/điều kiện/tiến độ món bí mật.
+  - Chặng 4 (`0e31d27`): sửa nền xanh cỏ cho khung con vật (để thấy rõ Thỏ trắng), dời khinh khí cầu trên mobile, đổi class `.pinwheel-spin` -> `.pw-spin` (`LEAK_CHECK: found []`); sao lưu `backups/dayseye-2026-12-26_163609.json.gz`, đẩy migration lên Supabase thật (số dòng 7 bảng khớp 100%), push `main`.
+  - Chặng 5 (`496dbbd`): màu hiếm cho 5 loài vật (`rareColors.js`, `Guest.jsx`, `useCharacters.js`, `BloomDialogs.jsx`, `CalendarMilestones.jsx`, `GreenhousePage.jsx`/`GreenhouseArt.jsx`, `CharactersDialog.jsx`).
+  - Chặng 6 (`0166f48`): thẻ `"Nhìn lại ngày này"` (`LookbackCard.jsx`, `getLookbackDays` trong `dates.js` kèm test ngày 31/29-2/tháng 1, `getLookbackEntry` trong `entries.js`). Đã thu gọn thẻ để `1520x686` giữ nguyên `scrollHeight = 686`.
+  - Chặng 7 (`0c4261f`): 4 cảnh cặp (`pairScenes.js`) gắn vào `bigGardenMotion.js`.
+  - Chặng 8: `npm test` **135/135 ĐẠT**, `npm run build` sạch, `npm run test:db` **Tất cả đều ĐẠT**, sao lưu `backups/dayseye-2026-12-26_164149.json.gz`, remote DB up to date; chụp và mở xem ảnh thực tế tại `docs/mau-giao-dien/giai-doan-10/anh-that/`.
+- Còn lại: thử chạm hoa đồng thời hai thiết bị thật và chờ đủ 60–120s xem trọn 4 cảnh cặp trên máy thật. Docker + `http://localhost:5173` đang chạy với tài khoản thử 230 ngày.
 
 ### 26/12/2026: Giai đoạn 9, phần A (sửa 7 lỗi + 3 chỉnh nhỏ)
 
