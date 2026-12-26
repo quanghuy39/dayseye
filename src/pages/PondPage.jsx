@@ -129,7 +129,6 @@ export default function PondPage({ scene }) {
       motionRef.current = null
     }
     // Không đưa items vào dependency để tránh tạo lại toàn bộ SVG mặt nước khi kéo/mua/bán.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size, effectiveNight, status, writtenDays, handleMoveDecor])
 
   useEffect(() => {

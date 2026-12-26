@@ -9,8 +9,9 @@ export { CHARACTERS, CHARACTER_BY_KIND }
 const COLUMNS = 'id, kind, unlocked_at, is_shown, rare_unlocked_at, uses_rare'
 
 // Lưu promise mở khóa theo cacheKey để khi React StrictMode chạy effect hai lần ở npm run dev
-// thì lần thứ hai vẫn nhận lại đúng danh sách nhân vật vừa được thêm ở lần thứ nhất.
+// thì lần thứ hai vẫn nhận lại đúng danh sách nhân vật / màu hiếm vừa được thêm ở lần thứ nhất.
 const pendingUnlocks = new Map()
+const pendingRareUnlocks = new Map()
 
 // Các nhân vật đủ điều kiện mở khóa theo chuỗi dài nhất.
 export function getEligibleKinds(longestStreak) {
@@ -96,9 +97,20 @@ export async function setCharacterUsesRare(kind, usesRare) {
 }
 
 // Gọi RPC unlock_rare để mở khóa màu hiếm cho các loài đã đủ chuỗi.
-export async function unlockRareColors(kinds) {
-  if (!kinds || kinds.length === 0) return []
-  const { data, error } = await supabase.rpc('unlock_rare', { p_kinds: kinds })
-  if (error) throw error
-  return Array.isArray(data) ? data : []
+export function unlockRareColors(kinds, cacheKey = null) {
+  if (!kinds || kinds.length === 0) return Promise.resolve([])
+  const sortedKey = cacheKey ? `${cacheKey}:${[...kinds].sort().join(',')}` : null
+  if (sortedKey && pendingRareUnlocks.has(sortedKey)) return pendingRareUnlocks.get(sortedKey)
+
+  const request = (async () => {
+    const { data, error } = await supabase.rpc('unlock_rare', { p_kinds: kinds })
+    if (error) {
+      if (sortedKey) pendingRareUnlocks.delete(sortedKey)
+      throw error
+    }
+    return Array.isArray(data) ? data : []
+  })()
+
+  if (sortedKey) pendingRareUnlocks.set(sortedKey, request)
+  return request
 }

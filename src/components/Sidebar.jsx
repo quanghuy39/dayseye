@@ -5,7 +5,6 @@ import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
-import { SidebarPlant } from './GardenProps.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
 import SeedIcon from './SeedIcon.jsx'
@@ -66,11 +65,6 @@ export default function Sidebar() {
             )}
           </NavLink>
         ))}
-      </div>
-
-      {/* Chậu cây trang trí: màn hình thấp không đủ chỗ thì ẩn, không đẩy menu. */}
-      <div className="hidden shrink-0 justify-center pb-2 [@media(min-height:650px)]:flex">
-        <SidebarPlant />
       </div>
 
       <AccountMenu

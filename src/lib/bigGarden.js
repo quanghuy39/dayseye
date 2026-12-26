@@ -54,8 +54,13 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   const V = Math.max(300, width - sidebarWidth)
   const groundHeight = Math.max(320, height - bottomInset)
   const b = groundHeight * 0.44
-  // Trên điện thoại (có bottomInset), giảm thêm tỉ lệ theo groundHeight để biển "Nhà kính" không bị hàng nút che.
-  const k = Math.min(1.15, V / 1080, bottomInset > 0 ? groundHeight / 1120 : 1.15)
+  // Trên điện thoại (có bottomInset), giảm thêm tỉ lệ theo groundHeight.
+  // Trên laptop màn hình thấp (bottomInset === 0), k không vượt quá (groundHeight * 0.69 - 180) / 335 để nóc nhà kính và chim không nằm dưới hàng nút.
+  const k = Math.min(
+    1.15,
+    V / 1080,
+    bottomInset > 0 ? groundHeight / 1120 : Math.max(0.42, (groundHeight * 0.69 - 180) / 335),
+  )
   const P = (ratio) => sidebarWidth + V * ratio
 
   const sun = {
@@ -152,7 +157,11 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   // Vị trí 8 cảnh vật (mục 2.20), khớp tỉ lệ bản thử giai đoạn 10.
   const scenery = {
     rainbow: { x: P(0.67), y: b + 46, scale: 3.6 * k },
-    balloon: { x: P(bottomInset > 0 ? 0.32 : 0.3), y: groundHeight * (bottomInset > 0 ? 0.35 : 0.285), scale: 0.95 * k },
+    balloon: {
+      x: P(bottomInset > 0 ? 0.32 : 0.3),
+      y: bottomInset > 0 ? groundHeight * 0.35 : Math.max(groundHeight * 0.285, 172 + 66 * k),
+      scale: 0.95 * k,
+    },
     bench: { x: P(0.085), y: groundHeight * 0.775, scale: 1.05 * k },
     basket: { x: P(0.213), y: groundHeight * 0.775, scale: 0.9 * k },
     pinwheel: { x: P(0.912), y: groundHeight * 0.672, scale: 1.05 * k },

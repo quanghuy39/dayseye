@@ -1,7 +1,7 @@
 // Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi),
 // có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
-import { getEligibleKinds, unlockCharacters, unlockRareColors } from '../lib/characters.js'
+import { CHARACTER_BY_KIND, getEligibleKinds, unlockCharacters, unlockRareColors } from '../lib/characters.js'
 import { getEligibleRareKinds, RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
 import { getWrittenDays } from '../lib/entries.js'
@@ -201,7 +201,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
           const rareEligible = getEligibleRareKinds(longest, eligible)
           if (rareEligible.length > 0) {
             try {
-              newRares = await unlockRareColors(rareEligible)
+              newRares = await unlockRareColors(rareEligible, cacheKey)
             } catch {
               newRares = []
             }

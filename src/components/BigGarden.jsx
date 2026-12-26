@@ -104,7 +104,7 @@ export default function BigGarden({
         )}
 
         {stats && progress && (
-          <div className="pointer-events-auto mt-2 flex flex-wrap items-center gap-2 md:mt-3 md:gap-2.5">
+          <div className="pointer-events-auto mt-2.5 flex flex-wrap items-center gap-2 md:mt-4 md:gap-3">
             {progress.next && (
               <div className="flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-1.5 text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
                 <span className="flex flex-col gap-1">

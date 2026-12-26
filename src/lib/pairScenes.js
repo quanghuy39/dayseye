@@ -74,24 +74,59 @@ export function createPairScenes({
     return id
   }
 
-  function releaseActor(actor) {
+  // Trạng thái chờ: không có chuyển động (m=null) và có scr để updateActors không tự cho bay đi.
+  const waitState = () => ({ t: 0, s: 99, fn: () => {} })
+
+  function releaseActor(actor, { snapToPerch = false } = {}) {
     if (!actor) return
     actor.scr = null
     actor.m = null
     actor.on = { x: actor.x, y: actor.y }
     actor.rest = 2.5 + Math.random() * 3
     actor.el?.removeAttribute('data-flying')
+
+    // Đảm bảo khi dừng giữa chừng không còn con nào lơ lửng trên không.
+    if (actor.kind === 'rabbit') {
+      const groundLimit = layout.groundHeight * 0.72
+      if (actor.y < groundLimit || actor.y > layout.groundHeight) {
+        const pt = pickFreePoint(layout.rabbitAt, null, actor.id) ?? layout.rabbitAt?.[0]
+        if (pt) {
+          actor.x = pt.x
+          actor.y = pt.y
+          actor.on = pt
+        }
+      }
+    } else if (actor.kind === 'bird') {
+      const nearPerch = (layout.birdAt ?? []).some(
+        (pt) => pt !== 'seat' && Math.hypot(pt.x - actor.x, pt.y - actor.y) < 12 * layout.k,
+      )
+      if (!nearPerch) {
+        const perches = (layout.birdAt ?? []).filter((pt) => pt !== 'seat')
+        const target = pickFreePoint(perches, null, actor.id) ?? perches[0]
+        if (target) {
+          if (snapToPerch || stopped || isMotionReduced()) {
+            actor.x = target.x
+            actor.y = target.y
+            actor.on = target
+          } else {
+            place(actor)
+            moveActor(actor, target, 1.1, 60 * layout.k, 0)
+            return
+          }
+        }
+      }
+    }
     place(actor)
   }
 
-  function stopCurrent() {
+  function stopCurrent({ snapToPerch = false } = {}) {
     if (!active) return
     const current = active
     active = null
     current.timers.forEach(clearTimeout)
     current.timers.clear()
     current.tempEl?.remove()
-    current.actors.forEach(releaseActor)
+    current.actors.forEach((actor) => releaseActor(actor, { snapToPerch }))
   }
 
   function scheduleNext() {
@@ -152,8 +187,10 @@ export function createPairScenes({
 
     const bothDone = (fn) => {
       let c = 0
-      return () => {
+      return (actor) => {
         if (!active) return
+        // Con tới trước đứng/lơ lửng chờ con thứ hai, không tự bay đi.
+        if (actor && !actor.m) actor.scr = waitState()
         if (++c === 2) fn()
       }
     }
@@ -191,8 +228,8 @@ export function createPairScenes({
         })
       })
       later(() => {
-        goTo(a, cx + R * 1.35, cy, start)
-        goTo(b, cx - R * 1.35, cy, start)
+        goTo(a, cx + R * 1.35, cy, () => start(a))
+        goTo(b, cx - R * 1.35, cy, () => start(b))
       }, 450)
       return
     }
@@ -231,8 +268,8 @@ export function createPairScenes({
         }, 1600)
       })
       later(() => {
-        goTo(a, ax - 32 * k, ay, eatTogether)
-        goTo(b, ax + 34 * k, ay, eatTogether)
+        goTo(a, ax - 32 * k, ay, () => eatTogether(a))
+        goTo(b, ax + 34 * k, ay, () => eatTogether(b))
       }, 500)
       return
     }
@@ -282,7 +319,7 @@ export function createPairScenes({
         if (!active) return
         b.dir = 1
         place(b)
-        b.scr = { t: 0, s: 99, fn: () => {} }
+        b.scr = waitState()
         goTo(a, x0 - 9 * k, y - 27 * k, () => {
           if (!active) return
           a.dir = 1
@@ -362,7 +399,7 @@ export function createPairScenes({
       stopped = true
       clearTimeout(scheduleTimer)
       scheduleTimer = 0
-      stopCurrent()
+      stopCurrent({ snapToPerch: true })
     },
     tick,
     isActorInScene(actorId) {

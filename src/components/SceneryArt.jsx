@@ -102,11 +102,11 @@ export default function SceneryArt({ kind, lit = false }) {
   if (kind === 'lantern') {
     return (
       <>
-        <path d="M0 0V-50Q0 -58 10 -58" fill="none" stroke="#74443a" strokeWidth="4.5" strokeLinecap="round" />
+        <path d="M0 0V-50Q0 -58 10 -58" fill="none" stroke="var(--lantern-pole, #4a352e)" strokeWidth="4.5" strokeLinecap="round" />
         {lit && <circle cx="11" cy="-41" r="30" fill="#ffe08a" opacity=".36" />}
-        <path d="M11 -57V-51" stroke="#74443a" strokeWidth="2" />
+        <path d="M11 -57V-51" stroke="var(--lantern-pole, #4a352e)" strokeWidth="2" />
         <path d="M2 -50H20L23 -34H-1z" fill={lit ? '#ffdf85' : '#fff1cf'} />
-        <path d="M1 -51H21M-1 -33H23" stroke="#74443a" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M1 -51H21M-1 -33H23" stroke="var(--lantern-pole, #4a352e)" strokeWidth="3.5" strokeLinecap="round" />
       </>
     )
   }

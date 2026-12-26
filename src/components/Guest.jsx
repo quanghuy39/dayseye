@@ -75,20 +75,17 @@ function Bee({ rare = false }) {
 }
 
 function Snail({ rare = false }) {
+  const bodyColor = '#f3d48c'
   return (
     <>
       <g className="snail-limb">
         <path
           d="M-18 0Q-20 -5 -14 -5H12Q15 -5 16 -13Q22 -16 23 -10Q23 0 14 0z"
-          fill="#e8b85e"
-          stroke="#8f5c30"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
+          fill={bodyColor}
         />
-        <path d="M18 -14L16 -21M21 -14L23 -21" stroke="#8f5c30" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M18 -14L16 -21M21 -14L23 -21" stroke="#d9a44a" strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="16" cy="-21.5" r="1.4" fill="#8f5c30" />
-        <circle cx="23" cy="-21.5" r="1.4" fill="#8f5c30" />
+        <path d="M18 -14L16 -21M21 -14L23 -21" stroke={bodyColor} strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="16" cy="-21.5" r="1.4" fill={bodyColor} />
+        <circle cx="23" cy="-21.5" r="1.4" fill={bodyColor} />
         <g className="awake">
           <circle cx="20" cy="-10" r="1.3" fill={DARK} />
         </g>
@@ -96,7 +93,7 @@ function Snail({ rare = false }) {
           <Line d="M18.6 -10q1.4 1.1 2.8 0" width={1} />
         </g>
       </g>
-      <circle cx="-1" cy="-12" r="11.5" fill={rare ? '#58b8a6' : '#d9745d'} stroke={rare ? '#2f7d6f' : '#9d4b39'} strokeWidth="1.2" />
+      <circle cx="-1" cy="-12" r="11.5" fill={rare ? '#58b8a6' : '#d9745d'} />
       <path d="M-1 -12m-6 1a6 6 0 1 1 7 6a4 4 0 1 1 1 -6" fill="none" stroke="#fff1cf" strokeWidth="2" strokeLinecap="round" />
     </>
   )

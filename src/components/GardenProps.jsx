@@ -1,4 +1,4 @@
-// Phụ kiện cây cỏ trang trí: cành lá cạnh lời chào, chậu cây ở sidebar, cỏ/nấm/sỏi/hoa dại trong khu vườn.
+// Phụ kiện cây cỏ trang trí: cành lá cạnh lời chào, cỏ/nấm/sỏi/hoa dại trong khu vườn.
 // Hình vẽ lấy từ docs/mau-giao-dien/giai-doan-7/hinh-ve.html. Đều là hình tĩnh, không nhận chạm, không gắn data-play.
 
 // Cành lá cạnh lời chào ở trang chủ (chỉ hiện từ 768px).
@@ -24,44 +24,6 @@ export function LeafSprig({ className = '' }) {
       <path transform="translate(-4 6) rotate(20) scale(0.8)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-1)" />
       <path transform="translate(7 -1) rotate(10) scale(0.8)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-1)" />
       <path transform="translate(20 -14) rotate(-35) scale(0.8)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-1)" />
-    </svg>
-  )
-}
-
-// Chậu cây mặt cười ở khoảng trống cuối sidebar, phía trên tên người dùng.
-export function SidebarPlant({ className = '' }) {
-  return (
-    <svg
-      viewBox="-50 -135 100 137"
-      width="86"
-      height="118"
-      aria-hidden="true"
-      className={`pointer-events-none shrink-0 select-none ${className}`}
-    >
-      <path
-        d="M0 -44Q-3 -78 -2 -104M0 -44Q-18 -62 -30 -84M0 -44Q18 -62 32 -80"
-        stroke="var(--prop-stem)"
-        strokeWidth="3.5"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path transform="translate(-2 -104) rotate(-70) scale(1.3)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-2 -92) rotate(-150) scale(1.1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-1 -84) rotate(-25) scale(1.1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-1 -70) rotate(-155) scale(1.1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-30 -84) rotate(-125) scale(1.2)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-20 -68) rotate(-165) scale(1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(-24 -74) rotate(-60) scale(1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(32 -80) rotate(-55) scale(1.2)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(20 -64) rotate(-10) scale(1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path transform="translate(25 -71) rotate(-110) scale(1)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="var(--prop-leaf-2)" />
-      <path d="M-25 -46H25L19 -3Q18 0 15 0H-15Q-18 0 -19 -3z" fill="var(--prop-pot)" />
-      <rect x="-29" y="-50" width="58" height="13" rx="5" fill="var(--prop-pot-rim)" />
-      <g fill="#23211d">
-        <circle cx="-6" cy="-22" r="2" />
-        <circle cx="6" cy="-22" r="2" />
-      </g>
-      <path d="M-4 -16Q0 -12 4 -16" stroke="#23211d" strokeWidth="2" fill="none" strokeLinecap="round" />
     </svg>
   )
 }

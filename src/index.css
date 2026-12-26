@@ -109,6 +109,7 @@
   --prop-flower-petal: #fffdf6;
   --prop-pot: #d9745d;
   --prop-pot-rim: #f0957f;
+  --lantern-pole: #5d3e34;
 }
 :root[data-scene='trua'] {
   --sky: #ffd069;
@@ -126,6 +127,7 @@
   --sun-top: 25dvh;
   --home-question: #2c4a12;
   --home-greeting: #7a3412;
+  --lantern-pole: #4e3229;
 }
 :root[data-scene='hoang-hon'] {
   --sky: #f6a868;
@@ -145,6 +147,8 @@
   --sun-top: 42dvh;
   --home-question: #4a2413;
   --home-greeting: #1f3d10;
+  /* Đất hoàng hôn màu nâu đậm, nên cột đèn lồng sáng kem để nổi rõ ở cả lối đi và bãi cỏ. */
+  --lantern-pole: #e8cfa8;
 }
 :root[data-scene='toi'] {
   --sky: #1d2a40;
@@ -177,6 +181,7 @@
   --prop-flower-petal: #f8f2e2;
   --prop-pot: #c46854;
   --prop-pot-rim: #dc8672;
+  --lantern-pole: #b5a795;
 }
 
 /* Chiều cao khu vườn ở trang chủ, cũng là chiều cao của đồi. Màn hình thấp thì giữ mức tối thiểu và trang cuộn được. */

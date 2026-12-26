@@ -66,7 +66,6 @@ export default function BigGardenArt({
   // Đồng bộ con vật theo instanceId: mua/cất/bán 1 con không làm các con còn lại nhảy chỗ.
   useLayoutEffect(() => {
     motionRef.current?.syncActors(activeAnimals)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentKey, layout, isNight])
 
   // Khôi phục đoạn đang xem khi quay lại từ Ao sen hoặc Nhà kính.

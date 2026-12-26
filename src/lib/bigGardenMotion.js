@@ -155,9 +155,13 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     ensureLoop()
   }
 
+  function isBusyInScene(actor) {
+    return Boolean(actor?.m || actor?.scr || pairScenes?.isActorInScene(actor?.id))
+  }
+
   function flit(actorOrId) {
     const actor = typeof actorOrId === 'string' ? state.actors[actorOrId] : actorOrId
-    if (!actor || actor.m || isNight) return
+    if (!actor || isBusyInScene(actor) || isNight) return
     const list = actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
     const target = pickFreePoint(list, actor.on, actor.id)
     if (target) moveActor(actor, target, actor.kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
@@ -179,7 +183,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     const apple = state.apples[0]
     if (!apple || !apple.el?.isConnected || isNight) return
     const rabbit = Object.values(state.actors)
-      .filter((a) => a.kind === 'rabbit' && !a.m)
+      .filter((a) => a.kind === 'rabbit' && !isBusyInScene(a))
       .sort((a, b) => Math.abs(a.x - apple.x) - Math.abs(b.x - apple.x))[0]
     if (!rabbit) return
     const side = rabbit.x < apple.x ? -1 : 1
@@ -282,7 +286,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       )
     }
     for (const actor of Object.values(state.actors)) {
-      if (actor.kind === 'butterfly' && !actor.m && !isNight) flit(actor)
+      if (actor.kind === 'butterfly' && !isBusyInScene(actor) && !isNight) flit(actor)
     }
   }
 
@@ -509,7 +513,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       }
     } else if (toy === 'bench') {
       const pt = layout.scenery?.bench
-      const rabbit = Object.values(state.actors).find((a) => a.kind === 'rabbit' && !a.m)
+      const rabbit = Object.values(state.actors).find((a) => a.kind === 'rabbit' && !isBusyInScene(a))
       if (!rabbit || isNight || !pt) {
         wobble(toyEl, 3, 420)
         return

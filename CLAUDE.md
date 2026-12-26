@@ -55,7 +55,7 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 
 ## Kết thúc một giai đoạn
 
-1. Chạy `npm run build`, không còn lỗi.
+1. Chạy `npm run lint` rồi `npm run build`, không còn lỗi.
 2. Tự kiểm tra điều kiện "Xong khi" ở mục 8 và các mục liên quan trong mục 9. Nói rõ mục nào đã kiểm tra, mục nào chưa kiểm tra được.
 3. Cập nhật `process.md`.
 4. Commit. Push khi người dùng đồng ý, vì push sẽ cập nhật web thật.
@@ -68,6 +68,7 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 
 - `npm run dev`: chạy web trên máy, mở http://localhost:5173
 - `npm test`: kiểm tra các hàm ngày giờ trong `src/lib/dates.js`
+- `npm run lint`: kiểm tra lỗi biến/thẻ JSX chưa khai báo bằng ESLint (chạy trước mỗi lần build)
 - `npm run build`: tạo bản chính thức trong `dist/`, phải không có lỗi
 - `npm run test:db`: kiểm tra phân quyền trên Supabase trong Docker (phải bật trước, xem lệnh `supabase start` bên dưới). Tự tạo hai tài khoản thử rồi tự xóa, không đọc `.env.local`, không đụng dự án thật
 - `npx supabase db push --remote --dry-run`: xem migration nào sẽ được đẩy lên. Bỏ `--dry-run` để đẩy thật

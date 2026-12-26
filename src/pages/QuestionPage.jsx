@@ -29,8 +29,6 @@ import { saveAllDrafts } from '../lib/useDraftSaver.js'
 import { useNow } from '../lib/useNow.js'
 
 export default function QuestionPage() {
-  const { setSeeds } = useSeeds() ?? {}
-  const { checkSceneryUnlock } = useScenery() ?? {}
   const today = toDay(useNow())
   const [params] = useSearchParams()
   const day = params.get('ngay') ?? ''
@@ -41,6 +39,8 @@ export default function QuestionPage() {
 
 function QuestionOfDay({ day, today }) {
   const { user } = useAuth()
+  const { setSeeds } = useSeeds() ?? {}
+  const { checkSceneryUnlock } = useScenery() ?? {}
   const navigate = useNavigate()
   // questions và answers xếp theo ngày: { '2026-12-25': ... }. drafts là mọi nháp câu trả lời.
   const [data, setData] = useState({ questions: {}, answers: {}, drafts: [] })

@@ -4,8 +4,40 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành toàn bộ **giai đoạn 9, phần B** (cửa hàng `/cua-hang`, kho, bán lại, 8 cảnh vật, bộ đếm chạm hoa/táo) và **giai đoạn 10** (màu hiếm, thẻ Nhìn lại ngày này, 4 cảnh cặp) ngày 26/12/2026; đã đẩy migration và push lên `main`.
-- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 230 ngày viết liên tiếp, 500 hạt, đủ 8 cảnh vật, có bài ngày này năm trước và tháng trước. Chờ người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script (nếu chưa dán từ giai đoạn 9A).
+- Đang thực hiện **giai đoạn 11** (gồm cả sửa lỗi giai đoạn 9B và 10) từ chặng 1 đến chặng 6.
+- Trước đó đã hoàn thành giai đoạn 9B và 10 ngày 26/12/2026; đã đẩy migration và push lên `main`.
+
+## Tiến độ giai đoạn 11
+
+- [x] Bước 0: Đặt lịch gọi lại mỗi giờ, mở xem và chụp ảnh 2 bản mẫu ở 1536x695 và 390x844 (ngày/tối)
+- [x] Chặng 1: Import `CHARACTER_BY_KIND` trong `BloomDialogs.jsx` (và thêm `pendingRareUnlocks` cho StrictMode)
+- [x] Chặng 1: Sửa `setSeeds`, `checkSceneryUnlock` trong `QuestionPage.jsx`
+- [x] Chặng 1: Sửa cảnh cặp (`pairScenes.js`, `bigGardenMotion.js`) không đứng cứng, không lơ lửng
+- [x] Chặng 1: Đổi màu cột đèn lồng (`SceneryArt.jsx`) rõ ở 4 cảnh
+- [x] Chặng 1: Sửa `bigGarden.js` laptop màn hình thấp và khoảng cách hàng nút `BigGarden.jsx`
+- [x] Chặng 1: Sửa ốc sên (`Guest.jsx`) bỏ viền nâu, râu cùng màu thân
+- [x] Chặng 1: Gỡ `LookbackCard` khỏi trang chủ và xóa file
+- [x] Chặng 1: Bỏ chậu cây ở sidebar và dọn code thừa
+- [x] Chặng 1: Thêm ESLint (`no-undef`, `react/jsx-no-undef`), `npm run lint`, ghi vào `CLAUDE.md`
+- [x] Chặng 1: Tự kiểm tra (chuỗi 89->90, 4 cảnh cặp, 1536x695/1280x620), backup, commit riêng (không `Claude outputs/`) và push lên web thật
+- [ ] Chặng 2: Migration mới (`characters.spot`, `profiles.pinned_notes`), bổ sung `check-db.mjs`, test Docker & khôi phục file mới/cũ, commit
+- [ ] Chặng 3: Bầu trời khu vườn lớn tương tác như trang chủ, mây mobile dưới hàng nút, giữ 0,3s mới kéo trên mobile
+- [ ] Chặng 3: Bỏ biển chữ "Nhà kính" và "Ao sen", giữ `aria-label`, Enter/Space, rê sáng nhẹ
+- [ ] Chặng 3: Đồng bộ đèn nhà kính theo `userId` trên máy giữa `/nha-kinh` và khu vườn lớn
+- [ ] Chặng 3: Sửa xích đu 2 đầu dây đứng yên, ghế gần ngang, chim không nghiêng theo dây
+- [ ] Chặng 3: Bụi cỏ ra côn trùng ngẫu nhiên (tối: dế/ếch), nghỉ 5 giây mỗi bụi
+- [ ] Chặng 3: Kéo cảnh vật (`sceneryLayout.js` + test), lưu `characters.spot`, không reset vị trí con vật
+- [ ] Chặng 3: Hộp "Khu vườn của tôi" 2 tab + nút đưa cảnh vật về chỗ cũ + nối `onOpenMine` từ `SceneryContext`
+- [ ] Chặng 3: Kiểm tra `lint`, `test`, `build` và commit
+- [ ] Chặng 4: Cửa hàng dạng sạp gỗ theo bản mẫu (ngày/tối), bỏ nút "Về khu vườn", biển giữa mái hiên, khóa "Đồ cho ao sen" khi < 30 ngày, commit
+- [ ] Chặng 5: Logic `memories.js` + test, `getLookbackEntries`, phân trang >1.000 bài, ghim tối đa 12
+- [ ] Chặng 5: Trang `/ky-niem` (hũ khóa <30 ngày, hũ mở, rút theo cảm xúc, tờ giấy kẻ dòng, Ngày này, Đã ghim)
+- [ ] Chặng 5: Cập nhật `Sidebar`, `BottomNav` (Kỷ niệm thay Lịch), `AccountMenu` (Lịch viết, Cửa hàng trên mobile), chấm đỏ/đếm ngày
+- [ ] Chặng 5: Kiểm tra `lint`, `test`, `build` và commit
+- [ ] Chặng 6: Kiểm tra toàn bộ (`lint`, `test`, `build`, `test:db`), thử từng dòng mục 9 Giai đoạn 11, đo FPS sau 3s
+- [ ] Chặng 6: Chụp và đối chiếu ảnh ở 7 cỡ (ngày/tối) tại `docs/mau-giao-dien/giai-doan-11/anh-that/`
+- [ ] Chặng 6: Backup, đẩy migration lên Supabase thật, so số dòng, `db advisors`, push `main`, kiểm tra web thật
+- [ ] Chặng 6: Để Docker + `http://localhost:5173` chạy với 2 tài khoản thử (230 ngày + 12 ngày), cập nhật `process.md`, hủy lịch, in BÁO CÁO GIAI ĐOẠN 11
 
 ## Tiến độ việc đêm
 

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lint": "eslint src",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
@@ -28,6 +29,8 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.6"
   }
