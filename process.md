@@ -4,9 +4,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **kiểm tra cuối sau giai đoạn 11** ngày 26/12/2026: thêm `npm run test:restore` (kiểm tra độc lập khôi phục sao lưu đạt 6/6 file thật trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng), sửa 4 lỗi cuối (iPad dọc quãng suối, thỏ đi vòng ao, cảnh bướm-ong, giỏ táo sát mép phải), kiểm tra 7 mục trên 2 cửa sổ trình duyệt nối Docker (`0` request `*.supabase.co`).
-- Chỉ còn **3 dòng `[ ]` ở mục 9 cần thiết bị thật** (icon màn hình chính, kéo phụ kiện Ao sen & kéo cảnh vật bằng ngón tay trên iPad/điện thoại thật).
-- Đã để sẵn bản thử LAN Wi-Fi nối Supabase Docker với tài khoản `qa-main@example.com` (đủ 8 cảnh vật, 3 phụ kiện ao sen, 2 thỏ).
+- Đang làm **giai đoạn 12**: chỉ dẫn trong web (mục 2.25 của bản thiết kế Phiên bản 25) và sửa bông hoa bị lỗi ở Cửa hàng.
+
+## Tiến độ giai đoạn 12
+
+- [x] Bước 0: Kiểm tra điều kiện, lưu prompt vào `docs/viec-giai-doan-12.md`, tạo tiến độ, đặt lịch gọi lại mỗi giờ
+- [x] Việc 1: Chụp ảnh trước/sau 5 cỡ (ngày/tối), sửa bông hoa `FlowerHead` trong `src/pages/ShopPage.jsx`, commit riêng
+- [ ] Việc 2: Migration `profiles.seen_guides`, đẩy lên Docker, cập nhật `check-db.mjs`, chạy `test:db` và `test:restore` (file cũ nhất, mới nhất, file Docker có `seen_guides`), commit riêng
+- [ ] Việc 3: Mở xem `chi-dan.html` trên trình duyệt; viết `guideList.js` + test, `GuideContext.jsx`, `GuideLayer.jsx`, CSS, cập nhật `AuthContext.jsx`, gắn `data-guide`, thêm "Xem lại chỉ dẫn" ở Cài đặt, commit
+- [ ] Việc 4: Kiểm tra toàn bộ dòng Giai đoạn 12 mục 9 trên Docker (mọi tình huống, 5 cỡ ngày/tối, kiểm tra phần cũ), chụp và tự xem ảnh trong `docs/mau-giao-dien/giai-doan-12/anh-that/`
+- [ ] Việc 5: `lint`, `test`, `build`, `test:db`, `test:restore` đạt; `npm run backup`; đẩy migration thật trước rồi push `main`; kiểm tra Vercel; cập nhật `process.md` & mục 9; bật bản thử LAN Docker (1 tài khoản mới, 1 tài khoản cũ 30 ngày); hủy lịch; in báo cáo Giai đoạn 12
 
 ## Tiến độ giai đoạn 11
 

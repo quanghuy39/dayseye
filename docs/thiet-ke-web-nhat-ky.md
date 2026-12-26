@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 24, ngày 26/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11).
+Phiên bản 25, ngày 26/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -12,6 +12,7 @@ Mẫu giai đoạn 8: bản thử bấm được https://claude.ai/artifact/7NcY
 Mẫu giai đoạn 9: bản thử bấm được https://claude.ai/artifact/3S2zdTH2gqxbNHKL1xUB9f, trên máy là `docs/mau-giao-dien/giai-doan-9/hat-giong-cua-hang.html`. Thay phần ao sen và khu vườn lớn trên điện thoại của mẫu giai đoạn 8. Số hạt, số con và tiến độ trong đó là ví dụ
 Mẫu giai đoạn 9 phần B và giai đoạn 10: bản thử bấm được https://claude.ai/artifact/WmENWPLvG4Ud38HDfx72QY, trên máy là `docs/mau-giao-dien/giai-doan-10/khu-vuon-canh-vat.html`. Thay phần nhân vật đặc biệt của mẫu giai đoạn 9. Số liệu và bài viết trong đó là ví dụ
 Mẫu giai đoạn 11, thay mẫu cũ của khu vườn lớn và cửa hàng: khu vườn https://claude.ai/artifact/WmENWPLvG4Ud38HDfx72QY, cửa hàng và kỷ niệm https://claude.ai/artifact/ATvGrbZWztqYj38vwX86vz, trên máy là `docs/mau-giao-dien/giai-doan-11/khu-vuon.html` và `cua-hang-ky-niem.html`
+Mẫu giai đoạn 12: bản thử bấm được https://claude.ai/artifact/WT9qGbY5TQhMLMv5poHYJM, trên máy là `docs/mau-giao-dien/giai-doan-12/chi-dan.html`. Hình khu vườn, ao, thư trong đó vẽ đơn giản, chỉ lấy lớp làm tối, khung sáng, thẻ chỉ dẫn, câu chữ và thứ tự bước
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -191,7 +192,7 @@ Khách là các nhân vật đã mở khóa (mục 2.14), sống trong khu vư�
 - Đã hết tháng: chạm một cành thì mở hộp của ngày đó, đóng hộp thì quay lại bó hoa. Dùng được bằng bàn phím.
 - Từ ngày 1 đến hết ngày 3, trang chủ có thẻ nhỏ mời xem bó hoa của tháng vừa rồi. Tháng đó không viết gì thì không có thẻ.
 
-### 2.12 Hướng sau giai đoạn 11
+### 2.12 Hướng sau giai đoạn 12
 
 Chưa có phần nào được chốt.
 
@@ -416,6 +417,59 @@ Trang `/ky-niem`. Mở khi tổng số ngày đã viết từ 30, không cần l
 - Tải lỗi thì báo lỗi và có nút "Thử lại", không báo hũ trống. Nút, hũ và thẻ dùng được bằng bàn phím. Bật "Giảm chuyển động": tờ giấy mở ngay.
 - Nền ngày `#A5D6CB`, bàn `#B57B4B`. Nền tối `#173A40`, bàn `#4D3937`. Điện thoại mở từ menu dưới.
 
+### 2.25 Chỉ dẫn trong web (giai đoạn 12)
+
+Chỉ dẫn ngắn, chiếu sáng một chỗ và làm tối xung quanh. Người dùng làm đúng thao tác thì cả màn hình sáng lại, rồi mới tới bước sau.
+
+**Cách hiện**
+
+- Chỗ cần chạm có khung sáng vàng, bấm và kéo được thật. Xung quanh tối, không nhận chạm. Chạm vào chỗ tối thì khung sáng nhún nhẹ.
+- Thẻ chỉ dẫn có bông hoa, một tiêu đề, một câu, dấu chấm cho biết đang ở bước mấy, nút "Để sau" (hoặc "Đã hiểu", "Tiếp"). Phần có nhiều bước thêm "Bỏ qua hết". Chức năng vừa mở có nhãn "Mới mở".
+- Đang gõ chữ, hoặc con trỏ đang ở trong ô chữ, thì không bao giờ làm tối. Đang có hộp thoại thì đợi đóng hộp.
+- Phím Esc là bỏ qua. Bật "Giảm chuyển động" thì khung sáng đứng yên, các bước vẫn chạy.
+
+**Người mới** (đăng nhập lần đầu sau khi đăng ký): hộp "Chào ..., đây là khu vườn của bạn", nút "Để sau", "Bắt đầu".
+
+| Bước | Chỗ sáng | Câu |
+|---|---|---|
+| 1 | Mầm của hôm nay | Mỗi ngày là một cái cây. Chạm vào mầm của hôm nay để viết. |
+| 2 | Hàng cảm xúc ở trang viết | Hôm nay bạn thấy thế nào? Mỗi cảm xúc nở ra một loài hoa. Chạm chọn một bông. |
+| 3 | Tờ giấy, sau đó nút Hoàn thành (chỉ sáng viền, không làm tối) | Viết vài dòng thôi cũng được. Chữ được tự lưu, lỡ tắt trang cũng không mất. / Viết xong thì bấm Hoàn thành. |
+| 4 | Câu hỏi ở trang chủ | Hôm nào chưa biết viết gì. Mỗi ngày có một câu hỏi. Trả lời cũng tính là đã viết. |
+| 5 | Hai dấu chấm | Bên kia đồi còn một khu vườn. Lướt ngang, hoặc chạm vào dấu chấm này. |
+
+Sau bước 3 hộp "hoa vừa nở" hiện như thường, đóng hộp thì về trang chủ để thấy hoa. Cuối cùng có hộp "Vậy là đủ để bắt đầu rồi".
+
+**Tài khoản đang dùng** (có từ trước giai đoạn 12): không có phần chào. Lần mở web đầu tiên có hộp "Có vài chỗ có thể bạn chưa để ý", nút "Không cần", "Xem nhanh", chỉ hiện một lần. 3 chỗ: câu hỏi, mục Thư ở menu, hai dấu chấm. Đã từng trả lời hoặc đã từng gửi thư thì bỏ chỗ đó. Chức năng đã mở từ trước thì không chỉ lại là "Mới mở".
+
+**Trong từng trang, lần đầu mở**
+
+- Câu hỏi mỗi ngày, 2 bước: ngày còn "Trả lời bù" (không có thì bỏ bước này), ô trả lời. Đã từng trả lời thì không có.
+- Thư tương lai, 3 bước: nút "Viết thư", khung "Ngày mở thư", nút "Niêm phong" (chỉ sáng viền) với câu "Trước ngày mở, bạn không đọc và không sửa lại được." Đã từng gửi thư thì không có.
+
+**Chức năng mới mở**, mỗi thứ một lần, xếp theo thứ tự ưu tiên:
+
+| Chức năng | Hiện khi | Ở đâu |
+|---|---|---|
+| Tưới cây | Lần đầu có ngày bị lỡ còn tưới được | Trang chủ |
+| Thư đến ngày mở | Lá thư đầu tiên đến hạn | Trang chủ |
+| Bó hoa của tháng | Có thẻ bó hoa (ngày 1 đến 3) | Trang chủ |
+| Kỷ niệm | Đủ 30 ngày viết. Vào trang thì chỉ thêm cái hũ | Menu |
+| Thư tương lai | Người mới, từ ngày viết thứ hai, chưa gửi thư nào | Menu |
+| Ao sen | Đủ 30 ngày viết | Khu vườn lớn |
+| Nhà kính | Đủ 60 ngày viết | Khu vườn lớn |
+| Cây lớn có xích đu | Đủ 120 ngày viết | Khu vườn lớn |
+| Con vật đầu tiên | Có con vật đầu tiên đang hiện | Khu vườn lớn |
+| Kéo cảnh vật | Có cảnh vật đầu tiên đang hiện | Khu vườn lớn |
+| Màu hiếm | Có màu hiếm đầu tiên | Khu vườn lớn |
+| Cửa hàng | Đủ hạt mua con vật rẻ nhất đã mở, chưa mua lần nào | Menu, điện thoại thì ở khu vườn lớn |
+
+- Mỗi lần mở web chỉ hiện một chỉ dẫn chức năng mới. Lần nào đã có phần người mới hoặc phần bổ sung thì không hiện thêm.
+- Bấm "Để sau" cũng tính là đã xem.
+- Chức năng làm thêm sau này chỉ cần thêm một mục vào danh sách chỉ dẫn.
+- **Xem lại:** Cài đặt có dòng "Xem lại chỉ dẫn". Bấm thì về trang chủ, đi lại 3 chỗ của phần bổ sung, và chỉ dẫn của trang Câu hỏi, trang Thư hiện lại ở lần mở tới.
+- Đã xem thì nhớ trên Supabase, máy khác không hiện lại. Chưa tải được hồ sơ thì không hiện chỉ dẫn nào. Lỗi của phần chỉ dẫn không được chặn việc viết, lưu và mở trang.
+
 ## 3. Các màn hình
 
 | Màn hình | Đường dẫn | Nội dung chính |
@@ -440,7 +494,7 @@ Trang `/ky-niem`. Mở khi tổng số ngày đã viết từ 30, không cần l
 | Cảm xúc của tôi | `/cam-xuc` | Danh sách cảm xúc, tạo và sửa hoa, xem trước, bật lại cảm xúc đã ẩn |
 | Thông báo | `/thong-bao` | 3 loại ở mục 2.6 |
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
-| Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, nhân vật của tôi, sao lưu, đăng xuất. Đăng xuất luôn nằm cuối |
+| Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, nhân vật của tôi, xem lại chỉ dẫn, sao lưu, đăng xuất. Đăng xuất luôn nằm cuối |
 
 Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Dưới 768px có thêm Lịch viết và Cửa hàng ở đầu. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
@@ -644,7 +698,7 @@ process.md      nhật ký tiến độ
 | Bảng | Cột chính |
 |---|---|
 | `app_settings` | `id` (=1), `max_users`, `question_start_date` |
-| `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống), `show_characters` (mặc định `true`, trống coi như `true`), `table_bouquet` (tháng `YYYY-MM` của bó hoa trên bàn, có thể trống), `flower_taps`, `apple_drops` (số lần chạm hoa, số táo rụng, trống coi như 0), `pinned_notes` (các tờ đã ghim ở Kỷ niệm, có thể trống) |
+| `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống), `show_characters` (mặc định `true`, trống coi như `true`), `table_bouquet` (tháng `YYYY-MM` của bó hoa trên bàn, có thể trống), `flower_taps`, `apple_drops` (số lần chạm hoa, số táo rụng, trống coi như 0), `pinned_notes` (các tờ đã ghim ở Kỷ niệm, có thể trống), `seen_guides` (các chỉ dẫn đã xem, có thể trống) |
 | `characters` | `id`, `user_id`, `kind` (`butterfly`/`bee`/`snail`/`bird`/`rabbit` và 8 cảnh vật ở mục 2.20), `unlocked_at`, `is_shown`, `rare_unlocked_at` (lúc mở màu hiếm, có thể trống), `uses_rare` (đang dùng màu hiếm, trống coi như không), `spot` (chỗ đặt của cảnh vật, trống là chỗ mặc định); mỗi người một dòng cho mỗi `kind` |
 | `shop_items` | `kind`, `place` (`garden`/`pond`), `role` (`animal`/`decor`), `price`, `min_days`, `position`. Bảng giá chung, migration ghi sẵn |
 | `seed_log` | `id`, `user_id`, `reason` (`entry`/`answer`/`character`/`buy`/`sell`), `ref` (ngày, loại nhân vật hoặc mã món đồ), `amount` (cộng là số dương, trừ là số âm), `created_at`; không trùng (`user_id`, `reason`, `ref`) |
@@ -691,6 +745,8 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 26. `characters.spot`: `{"x": 0.3, "y": 0.8}`, riêng đèn lồng là mảng 4 vị trí. `x` là tỉ lệ theo chiều ngang của cảnh (không tính sidebar), `y` theo chiều cao phần đất. Người dùng chỉ đổi được ở dòng của mình, database giới hạn 400 ký tự.
 27. `profiles.pinned_notes`: danh sách dạng `entry:<id>` hoặc `answer:<id>`, mới nhất đứng đầu, database giới hạn 12. Không ghim bằng cách sửa `entries` hay `answers`, để không đụng tới việc tự lưu và bản cũ.
 
+28. `profiles.seen_guides`: danh sách mã chỉ dẫn đã xem. Trống (null) nghĩa là tài khoản có từ trước giai đoạn 12, danh sách rỗng `{}` nghĩa là tài khoản mới. Cột không bắt buộc có giá trị, để khôi phục được file sao lưu cũ. Người dùng chỉ đổi được ở dòng của mình, database giới hạn 60 mục. Cột này tự có trong bản sao lưu, không phải sửa `Code.gs`.
+
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
 ## 7. Giới hạn cần biết
@@ -720,6 +776,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 9 | Phần A: mọi thay đổi database của giai đoạn này, hạt giống (mục 2.17), ao sen (mục 2.18), khu vườn lớn lướt ngang (mục 2.15), nút "Thử lại" cho bó hoa trên bàn. Phần B: cửa hàng, kho, bán lại (mục 2.19), cảnh vật (mục 2.20) | Đạt các dòng của giai đoạn 9 ở mục 9 |
 | 10 | Cảnh cặp (mục 2.21), màu hiếm (mục 2.22), nhìn lại ngày này (mục 2.23) | Đạt các dòng của giai đoạn 10 ở mục 9 |
 | 11 | Sửa lỗi 9B và 10; khu vườn lớn: bầu trời, xích đu, đèn, bụi cỏ, kéo cảnh vật (mục 2.15, 2.16, 2.20); cửa hàng mới (mục 2.19); Kỷ niệm (mục 2.24) | Đạt các dòng của giai đoạn 11 ở mục 9 |
+| 12 | Chỉ dẫn trong web: người mới, tài khoản đang dùng, từng trang, chức năng mới mở, xem lại (mục 2.25) | Đạt các dòng của giai đoạn 12 ở mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -868,3 +925,17 @@ Giai đoạn 11:
 - [x] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng.
 - [x] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` và `npm run test:restore` cho 6/6 file trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng)
 - [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.
+- [ ] Bông hoa ở nút "Khu vườn của tôi" trong Cửa hàng: hoa liền với thân, không bị cắt cánh, ở 5 cỡ, ngày và tối.
+- [ ] Khôi phục được file sao lưu do Google Apps Script tạo (tải từ Drive về `backups/tu-drive/`), có đủ `seed_log` và `garden_items`.
+
+Giai đoạn 12:
+
+- [ ] Tài khoản mới: đủ 5 bước, làm tới đâu màn hình sáng lại tới đó, cuối cùng có một bài thật và một bông hoa. "Để sau", "Bỏ qua hết", Esc ở từng bước đều thoát được, web dùng bình thường.
+- [ ] Tài khoản có từ trước: chỉ thấy hộp bổ sung, đúng một lần, bỏ chỗ đã dùng. Không thấy "Mới mở" cho chức năng đã có từ trước.
+- [ ] Đang gõ, đang có hộp thoại, bàn phím ảo mở: không bao giờ bị làm tối. Không mất chữ, tự lưu vẫn chạy.
+- [ ] Chỗ sáng bấm và kéo được thật, chỗ tối không bấm được. Đúng ở điện thoại, iPad dọc, iPad ngang, laptop, ngày và tối, khi cuộn và xoay máy.
+- [ ] Từng chức năng mới hiện đúng lúc, đúng một lần, mỗi lần mở web một cái. Xem ở máy này thì máy khác không hiện lại.
+- [ ] Trang Câu hỏi và trang Thư có chỉ dẫn ở lần đầu. Đã từng trả lời, đã từng gửi thư thì không có.
+- [ ] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng.
+- [ ] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối.
+- [ ] Tài khoản B không đọc, sửa được `seen_guides` của A. Khôi phục được file sao lưu cũ và mới.

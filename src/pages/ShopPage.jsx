@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import CharactersDialog from '../components/CharactersDialog.jsx'
-import { FlowerIcon } from '../components/Flower.jsx'
+import { FlowerHead } from '../components/Flower.jsx'
 import Guest from '../components/Guest.jsx'
 import LoadError from '../components/LoadError.jsx'
 import SeedIcon from '../components/SeedIcon.jsx'
@@ -394,8 +394,8 @@ export default function ShopPage() {
                 </g>
                 <g transform="translate(24 2)">
                   <path d="M0 0V-40" stroke="#6e9a3a" strokeWidth="4" />
-                  <g transform="translate(0 -46)">
-                    <FlowerIcon flower="cuc" color="#fdbb2e" face="cuoi" size={38} />
+                  <g transform="translate(0 -46) scale(0.62)">
+                    <FlowerHead flower="cuc" color="#fdbb2e" face="cuoi" />
                   </g>
                 </g>
               </svg>
