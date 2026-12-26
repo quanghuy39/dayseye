@@ -37,10 +37,14 @@ export default function ScenerySection({
   progress,
   wateredCount = 0,
   onToggleScenery,
+  onResetSpots,
   onError,
 }) {
   const [busyKind, setBusyKind] = useState('')
+  const [resetting, setResetting] = useState(false)
   const byKind = new Map((characters ?? []).map((row) => [row.kind, row]))
+  const unlockedKinds = SCENERY_LIST.filter((item) => byKind.has(item.kind)).map((item) => item.kind)
+  const hasMovedAny = unlockedKinds.some((kind) => byKind.get(kind)?.spot !== null && byKind.get(kind)?.spot !== undefined)
 
   async function handleToggle(kind, next) {
     setBusyKind(kind)
@@ -49,14 +53,31 @@ export default function ScenerySection({
     if (err) onError?.(err)
   }
 
+  async function handleResetSpots() {
+    if (!onResetSpots || resetting || unlockedKinds.length === 0) return
+    setResetting(true)
+    const err = await onResetSpots(unlockedKinds)
+    setResetting(false)
+    if (err) onError?.(err)
+  }
+
   return (
-    <div className="mt-2">
-      <h3 className="mb-2 text-sm font-bold">
-        Cảnh vật{' '}
-        <small className="ml-1 font-normal text-ink-soft">
-          Mở bằng những việc bạn làm, không bán
-        </small>
-      </h3>
+    <div className="mt-1">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-ink-soft">
+          Mở bằng những việc bạn làm, không bán. Kéo cảnh vật ngoài khu vườn để đổi chỗ.
+        </p>
+        {onResetSpots && unlockedKinds.length > 0 && (
+          <button
+            type="button"
+            disabled={resetting || !hasMovedAny}
+            onClick={handleResetSpots}
+            className="press-plain min-h-10 rounded-full border border-line bg-card px-3.5 text-xs font-semibold disabled:opacity-45"
+          >
+            {resetting ? 'Đang đặt lại…' : 'Đưa mọi cảnh vật về chỗ cũ'}
+          </button>
+        )}
+      </div>
       <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {SCENERY_LIST.map((item) => {
           const row = byKind.get(item.kind)
@@ -121,6 +142,11 @@ export default function ScenerySection({
               </div>
               <strong className="mt-1 text-[14px] font-bold">{item.label}</strong>
               <span className="mt-0.5 text-[11.5px] leading-snug text-ink-soft">{item.condition}</span>
+              {item.hidden && (
+                <small className="mt-1 rounded-full bg-brand/25 px-2 py-0.5 text-[11px] font-semibold text-ink">
+                  Bí mật đã tìm ra
+                </small>
+              )}
               <div className="mt-1">
                 <ScenerySwitch
                   checked={isShown}

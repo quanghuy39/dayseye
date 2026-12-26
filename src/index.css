@@ -1565,7 +1565,15 @@ body:has(.calendar-scene) {
 @media (hover: hover) {
   .big-hot:hover {
     transform: scale(1.045);
+    filter: brightness(1.06);
   }
+}
+.mv-lift {
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 0.25));
+  cursor: grabbing;
+}
+.mv-no {
+  opacity: 0.62;
 }
 .big-hot:focus-visible {
   transform: scale(1.045);

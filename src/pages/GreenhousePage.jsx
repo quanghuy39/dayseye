@@ -14,12 +14,13 @@ import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { getMonthEntries, getWrittenDays } from '../lib/entries.js'
 import { getMonthDays } from '../lib/garden.js'
 import { getMonthAnswers } from '../lib/questions.js'
+import { getGreenhouseLamp, setGreenhouseLamp } from '../lib/greenhouseLamp.js'
 import { useCharacters } from '../lib/useCharacters.js'
 
 const UNLOCK_DAYS = 60
 
 export default function GreenhousePage({ now, scene }) {
-  const { profile, saveProfile } = useAuth()
+  const { user, profile, saveProfile } = useAuth()
   const navigate = useNavigate()
   const today = toDay(now)
   const thisMonth = today.slice(0, 7)
@@ -33,9 +34,21 @@ export default function GreenhousePage({ now, scene }) {
   const [selectedYear, setSelectedYear] = useState(null)
   const [monthStates, setMonthStates] = useState({}) // { '2026-12': { status, days, error } }
   const [openMonth, setOpenMonth] = useState(null)
-  const [lampOn, setLampOn] = useState(true)
+  const [lampOn, setLampOn] = useState(() => getGreenhouseLamp(user?.id))
   const [watering, setWatering] = useState(false)
   const [toast, setToast] = useState('')
+
+  useEffect(() => {
+    setLampOn(getGreenhouseLamp(user?.id))
+  }, [user?.id])
+
+  const handleToggleLamp = () => {
+    setLampOn((on) => {
+      const next = !on
+      setGreenhouseLamp(user?.id, next)
+      return next
+    })
+  }
 
   const { characters, status: charStatus } = useCharacters()
   const butterflyRow = (characters ?? []).find((row) => row.kind === 'butterfly')
@@ -210,7 +223,7 @@ export default function GreenhousePage({ now, scene }) {
           isNight={isNight}
           showButterfly={showButterfly}
           butterflyRare={butterflyRare}
-          onToggleLamp={() => setLampOn((on) => !on)}
+          onToggleLamp={handleToggleLamp}
           onWater={handleWater}
           onOpenMonth={(m) => setOpenMonth(m)}
           onRetryMonth={loadMonth}

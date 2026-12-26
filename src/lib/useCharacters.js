@@ -5,11 +5,13 @@ import {
   getCharacters,
   getEligibleKinds,
   getPurchasedGardenAnimals,
+  resetAllScenerySpots,
   setCharacterShown,
   setCharacterUsesRare,
   setPurchasedAnimalShown,
   unlockCharacters,
   unlockRareColors,
+  updateCharacterSpot,
 } from './characters.js'
 import { getEligibleRareKinds } from './rareColors.js'
 import { getDbErrorMessage } from './dbErrors.js'
@@ -203,6 +205,34 @@ export function useCharacters(longest) {
     return ''
   }, [])
 
+  // Lưu vị trí cảnh vật khi kéo thả (quy tắc 26). Trả về thông báo lỗi nếu lưu thất bại.
+  const saveSpot = useCallback(async (kind, spot) => {
+    let previous = null
+    setCharacters((old) => {
+      if (!old) return old
+      previous = old.find((row) => row.kind === kind)?.spot ?? null
+      return old.map((row) => (row.kind === kind ? { ...row, spot } : row))
+    })
+    const { data, errorMessage } = await updateCharacterSpot(kind, spot)
+    if (errorMessage) {
+      setCharacters((old) =>
+        old ? old.map((row) => (row.kind === kind ? { ...row, spot: previous } : row)) : old,
+      )
+      return errorMessage
+    }
+    setCharacters((old) => (old ? old.map((row) => (row.kind === kind ? data : row)) : old))
+    return ''
+  }, [])
+
+  // Đưa mọi cảnh vật về vị trí mặc định.
+  const resetSpots = useCallback(async (kinds) => {
+    const { data, errorMessage } = await resetAllScenerySpots(kinds)
+    if (errorMessage) return errorMessage
+    const byKind = new Map((data ?? []).map((row) => [row.kind, row]))
+    setCharacters((old) => (old ? old.map((row) => byKind.get(row.kind) ?? row) : old))
+    return ''
+  }, [])
+
   // Thêm các dòng cảnh vật vừa mở khóa vào danh sách cục bộ.
   const addCharacters = useCallback((rows) => {
     if (!rows || rows.length === 0) return
@@ -228,6 +258,8 @@ export function useCharacters(longest) {
     sellAnimal,
     addPurchasedAnimal,
     toggleRare,
+    saveSpot,
+    resetSpots,
     addCharacters,
   }
 }

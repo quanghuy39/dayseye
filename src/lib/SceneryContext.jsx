@@ -1,7 +1,7 @@
 // Giữ bộ kiểm tra mở khóa 8 cảnh vật, hàng đợi hộp báo món mới và bộ đếm chạm hoa/táo.
 // Không bao giờ mở hộp báo khi đang ở trang viết hoặc đang gõ trong ô nhập liệu.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import SceneryUnlockDialog from '../components/SceneryUnlockDialog.jsx'
 import { useAuth } from './AuthContext.jsx'
 import { getCharacters, unlockCharacters } from './characters.js'
@@ -35,6 +35,7 @@ export function SceneryProvider({ children }) {
   const { user } = useAuth()
   const { reloadSeeds } = useSeeds() ?? {}
   const location = useLocation()
+  const navigate = useNavigate()
   const userId = user?.id
 
   const [pendingKinds, setPendingKinds] = useState([])
@@ -112,6 +113,10 @@ export function SceneryProvider({ children }) {
         <SceneryUnlockDialog
           kinds={pendingKinds}
           onClose={() => setPendingKinds([])}
+          onOpenMine={() => {
+            setPendingKinds([])
+            navigate('/?xem=vuon', { state: { openMineTab: 'scenery' } })
+          }}
         />
       )}
     </SceneryContext>

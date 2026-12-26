@@ -1,8 +1,18 @@
 // Hình vẽ SVG toàn cảnh Khu vườn lớn ở trang chủ (/?xem=vuon).
 // Dùng khung cuộn ngang có sẵn của trình duyệt khi cảnh rộng hơn màn hình (điện thoại, iPad dọc).
 // Lưu đoạn đang xem vào sessionStorage khi rời sang /ao-sen hoặc /nha-kinh rồi quay lại.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { createBigGardenMotion } from '../lib/bigGardenMotion.js'
+import { getGreenhouseLamp } from '../lib/greenhouseLamp.js'
+import {
+  buildSpotValue,
+  clampTo,
+  isSkyScenery,
+  near,
+  okAt,
+  resolveSceneryPositions,
+} from '../lib/sceneryLayout.js'
 import {
   BushArt,
   GreenhouseItemArt,
@@ -13,13 +23,37 @@ import {
   TreeArt,
 } from './BigGardenItems.jsx'
 import { Fireflies } from './GardenGuests.jsx'
-import { GrassTuft, Mushroom, Pebbles, Wildflower } from './GardenProps.jsx'
+import { Mushroom, Pebbles, Wildflower } from './GardenProps.jsx'
 import Guest from './Guest.jsx'
 import SceneryArt from './SceneryArt.jsx'
 
 const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
 const SCROLL_KEY = 'dayseye:big-garden-scroll'
 const HINT_KEY = 'dayseye:big-garden-pan-hint'
+
+// Các cục mây nhỏ và bụi sao dùng lại đúng lớp CSS của scenePlay.js / sceneDrag.js.
+const CLOUD_PUFFS = [
+  [-104, -2, 0.62, 0, false], [-62, -40, 0.4, 0.18, true], [-34, -76, 0.66, 0.06, false],
+  [20, -62, 0.42, 0.26, true], [58, -66, 0.56, 0.1, false], [84, -22, 0.4, 0.32, false],
+  [110, 14, 0.6, 0.04, true], [62, 48, 0.5, 0.22, false], [22, 72, 0.42, 0.14, false],
+  [-18, 54, 0.62, 0.08, true], [-78, 42, 0.5, 0.28, false],
+]
+const MOON_DUST = [[-120, -70], [-80, 95], [110, -100], [125, 55], [15, -130], [-30, 120]]
+const STARS = [[0.1, 0.1, 2], [0.3, 0.2, 2], [0.45, 0.08, 2.6], [0.6, 0.22, 2], [0.7, 0.1, 2.6], [0.2, 0.3, 2], [0.5, 0.28, 2]]
+
+function InteractiveGrassTuft({ id, x, y, scale, isNight }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <g data-tuft={id} data-x={x} data-y={y} className="cursor-pointer" aria-hidden="true">
+        <rect x="-32" y="-34" width="64" height="44" fill="transparent" />
+        <path
+          d="M-3 0C-9 -8 -14 -14 -19 -17C-16 -9 -12 -3 -8 0zM-2 0C-5 -12 -6 -20 -5 -28C1 -19 3 -9 3 0zM4 0C6 -9 11 -16 18 -21C17 -11 13 -4 9 0z"
+          fill={isNight ? '#46705a' : '#4f7d2c'}
+        />
+      </g>
+    </g>
+  )
+}
 
 export default function BigGardenArt({
   layout,
@@ -29,23 +63,53 @@ export default function BigGardenArt({
   animalsKey,
   kindsKey,
   sceneryKinds = [],
+  sceneryRows = [],
+  onSaveSpot,
   onEnterGreenhouse,
   onEnterPond,
   onOpenLetters,
   sceneryOverlay = null,
 }) {
+  const { user } = useAuth() ?? {}
   const scrollRef = useRef(null)
   const svgRef = useRef(null)
   const motionRef = useRef(null)
   const thumbRef = useRef(null)
+  const dragSuppressRef = useRef(false)
   const isPanning = layout.width > viewportWidth
   const [showHint, setShowHint] = useState(false)
   const [lanternLit, setLanternLit] = useState(isNight)
-  const scenerySet = new Set(sceneryKinds)
+  const [lampOn, setLampOn] = useState(() => getGreenhouseLamp(user?.id))
+  const [saveError, setSaveError] = useState('')
+  const [localSpots, setLocalSpots] = useState(null)
 
   useEffect(() => {
     setLanternLit(isNight)
   }, [isNight])
+
+  useEffect(() => {
+    setLampOn(getGreenhouseLamp(user?.id))
+  }, [user?.id])
+
+  const spotsByKind = useMemo(() => {
+    const map = {}
+    for (const row of sceneryRows) {
+      if (row.spot) map[row.kind] = row.spot
+    }
+    return map
+  }, [sceneryRows])
+
+  const resolvedPositions = useMemo(
+    () => resolveSceneryPositions(layout, spotsByKind, sceneryKinds),
+    [layout, spotsByKind, sceneryKinds],
+  )
+  const positions = localSpots ?? resolvedPositions
+  const positionsRef = useRef(positions)
+  positionsRef.current = positions
+
+  useEffect(() => {
+    setLocalSpots(null)
+  }, [resolvedPositions])
 
   const activeAnimals =
     animals ??
@@ -57,13 +121,17 @@ export default function BigGardenArt({
   useLayoutEffect(() => {
     if (!svgRef.current) return undefined
     motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight })
+    motionRef.current.updateSceneryPositions(positionsRef.current)
     return () => {
       motionRef.current?.destroy()
       motionRef.current = null
     }
   }, [layout, isNight])
 
-  // Đồng bộ con vật theo instanceId: mua/cất/bán 1 con không làm các con còn lại nhảy chỗ.
+  useEffect(() => {
+    motionRef.current?.updateSceneryPositions(positions)
+  }, [positions])
+
   useLayoutEffect(() => {
     motionRef.current?.syncActors(activeAnimals)
   }, [currentKey, layout, isNight])
@@ -97,7 +165,6 @@ export default function BigGardenArt({
     }
   }, [isPanning, layout.width, viewportWidth])
 
-  // Hiện dòng gợi ý lướt ngang đúng một lần trong phiên.
   useEffect(() => {
     if (!isPanning) return
     if (sessionStorage.getItem(HINT_KEY)) return
@@ -107,7 +174,7 @@ export default function BigGardenArt({
     return () => clearTimeout(timer)
   }, [isPanning])
 
-  // Giữ chuột kéo nền cũng lướt ngang được; kéo quá 6px thì không tính là bấm.
+  // Giữ chuột kéo nền để lướt ngang; bỏ qua nếu bắt đầu từ xích đu, cảnh vật hoặc bầu trời.
   useEffect(() => {
     const el = scrollRef.current
     if (!el || !isPanning) return undefined
@@ -116,7 +183,8 @@ export default function BigGardenArt({
 
     const onDown = (event) => {
       panned = false
-      if (event.pointerType !== 'mouse' || event.target.closest?.('[data-swing]')) return
+      if (event.pointerType !== 'mouse') return
+      if (event.target.closest?.('[data-swing],[data-mv],[data-play="sun"],[data-play="cloud"]')) return
       pan = { x: event.clientX, s: el.scrollLeft }
     }
     const onMove = (event) => {
@@ -129,8 +197,9 @@ export default function BigGardenArt({
       pan = null
     }
     const onClickCapture = (event) => {
-      if (!panned) return
+      if (!panned && !dragSuppressRef.current) return
       panned = false
+      dragSuppressRef.current = false
       event.stopPropagation()
       event.preventDefault()
     }
@@ -147,7 +216,144 @@ export default function BigGardenArt({
     }
   }, [isPanning])
 
-  const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], scenery, progress, k } = layout
+  // Kéo thả 8 cảnh vật (bật "Giảm chuyển động" vẫn kéo được).
+  useEffect(() => {
+    const svg = svgRef.current
+    const view = scrollRef.current
+    if (!svg || !view) return undefined
+    let drag = null
+
+    const beginDrag = () => {
+      if (!drag || drag.active) return
+      drag.active = true
+      document.documentElement.setAttribute('data-dragging', '')
+      drag.el.classList.add('mv-lift')
+      navigator.vibrate?.(12)
+    }
+
+    const onDown = (event) => {
+      const el = event.target.closest?.('[data-mv]')
+      if (!el || event.button !== 0) return
+      const key = el.dataset.mv
+      const current = positionsRef.current[key]
+      if (!current) return
+      drag = {
+        el,
+        key,
+        pointerId: event.pointerId,
+        isMouse: event.pointerType === 'mouse',
+        startX: event.clientX,
+        startY: event.clientY,
+        scroll0: view.scrollLeft,
+        x0: current.x,
+        y0: current.y,
+        at: [current.x, current.y],
+        active: false,
+        timer: 0,
+      }
+      if (!drag.isMouse) drag.timer = setTimeout(beginDrag, 300)
+    }
+
+    const onMove = (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return
+      const dx = event.clientX - drag.startX
+      const dy = event.clientY - drag.startY
+      if (!drag.active) {
+        if (Math.hypot(dx, dy) <= 6) return
+        if (drag.isMouse) {
+          beginDrag()
+        } else {
+          clearTimeout(drag.timer)
+          drag = null
+          return
+        }
+      }
+      if (isPanning) {
+        if (event.clientX > viewportWidth - 46) view.scrollLeft += 9
+        else if (event.clientX < 46) view.scrollLeft -= 9
+      }
+      const [nx, ny] = clampTo(drag.key, drag.x0 + dx + (view.scrollLeft - drag.scroll0), drag.y0 + dy, layout)
+      drag.at = [nx, ny]
+      drag.el.setAttribute('transform', `translate(${nx} ${ny - 8})`)
+      const valid = okAt(drag.key, nx, ny, layout, positionsRef.current)
+      drag.el.classList.toggle('mv-no', !valid)
+    }
+
+    const onTouchMove = (event) => {
+      if (drag?.active && event.cancelable) event.preventDefault()
+    }
+
+    const finish = (event, cancelled = false) => {
+      if (!drag || event.pointerId !== drag.pointerId) return
+      clearTimeout(drag.timer)
+      const q = drag
+      drag = null
+      if (!q.active) return
+
+      document.documentElement.removeAttribute('data-dragging')
+      q.el.classList.remove('mv-lift', 'mv-no')
+      dragSuppressRef.current = true
+      setTimeout(() => {
+        dragSuppressRef.current = false
+      }, 80)
+
+      const [fx, fy] = !cancelled ? near(q.key, q.at[0], q.at[1], layout, positionsRef.current) : [q.x0, q.y0]
+      q.el.setAttribute('transform', `translate(${fx} ${fy})`)
+      if (cancelled) return
+
+      const prevPositions = { ...positionsRef.current }
+      const nextPositions = { ...prevPositions, [q.key]: { ...prevPositions[q.key], x: fx, y: fy } }
+      setLocalSpots(nextPositions)
+      motionRef.current?.updateSceneryPositions(nextPositions)
+
+      if (onSaveSpot) {
+        const kind = q.key.startsWith('lantern:') ? 'lantern' : q.key
+        const spotValue = buildSpotValue(q.key, fx, fy, layout, prevPositions)
+        onSaveSpot(kind, spotValue).then((err) => {
+          if (err) {
+            setLocalSpots(prevPositions)
+            motionRef.current?.updateSceneryPositions(prevPositions)
+            setSaveError(err)
+            setTimeout(() => setSaveError((cur) => (cur === err ? '' : cur)), 3200)
+          }
+        })
+      }
+    }
+
+    const onContext = (event) => {
+      if (event.target.closest?.('[data-mv]')) event.preventDefault()
+    }
+
+    const onClickCapture = (event) => {
+      if (!dragSuppressRef.current) return
+      dragSuppressRef.current = false
+      event.stopPropagation()
+      event.preventDefault()
+    }
+
+    const onPointerUp = (e) => finish(e, false)
+    const onPointerCancel = (e) => finish(e, true)
+
+    svg.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerCancel)
+    svg.addEventListener('touchmove', onTouchMove, { passive: false })
+    svg.addEventListener('contextmenu', onContext)
+    svg.addEventListener('click', onClickCapture, true)
+    return () => {
+      if (drag) clearTimeout(drag.timer)
+      svg.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerCancel)
+      svg.removeEventListener('touchmove', onTouchMove)
+      svg.removeEventListener('contextmenu', onContext)
+      svg.removeEventListener('click', onClickCapture, true)
+    }
+  }, [layout, isPanning, viewportWidth, onSaveSpot])
+
+  const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
   const isPhone = viewportWidth < 768
   const handleKey = (event, fn) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -156,7 +362,6 @@ export default function BigGardenArt({
     }
   }
 
-  // Vòng nét đứt chỉ hiện cho món sắp có (đủ cả 5 mốc 14, 30, 60, 120, 365).
   const nextSpot = (() => {
     const nextDays = progress.next?.days
     if (nextDays === 14) return { x: bushes[1].x, y: bushes[1].y - 8, r: 62 * k, days: 14 }
@@ -166,6 +371,11 @@ export default function BigGardenArt({
     if (nextDays === 365) return { x: mill.x, y: mill.y - 4, r: 68 * k, days: 365 }
     return null
   })()
+
+  // Món đứng thấp hơn (y lớn hơn) vẽ sau để đè lên món đứng cao hơn.
+  const groundScenery = Object.entries(positions)
+    .filter(([key]) => !isSkyScenery(key))
+    .sort((a, bItem) => a[1].y - bItem[1].y)
 
   return (
     <>
@@ -181,40 +391,111 @@ export default function BigGardenArt({
           className="block select-none"
           aria-label="Khu vườn của bạn"
         >
-          {/* Trời và mặt trời/trăng theo 4 cảnh */}
+          {/* Trời và mặt trời/trăng tương tác như trang chủ */}
           <rect width={width} height={height} fill="var(--sky)" />
-          <g aria-hidden="true">
-            <circle cx={sun.x} cy={sun.y} r={sun.rOuter} fill="var(--halo-outer)" />
-            <circle cx={sun.x} cy={sun.y} r={sun.rInner} fill="var(--halo-inner)" />
-            <circle cx={sun.x} cy={sun.y} r={sun.rCore} fill="var(--sun)" />
-            {isNight ? (
-              [[0.1, 0.1], [0.3, 0.2], [0.45, 0.08], [0.6, 0.22], [0.7, 0.1], [0.2, 0.3], [0.5, 0.28]].map(([rx, ry], i) => (
-                <circle key={i} className="bg-glint" cx={P(rx)} cy={height * ry} r="2" fill="#fbefc9" />
-              ))
-            ) : (
-              <path
-                transform={`translate(${P(0.52)} ${height * 0.12})`}
-                d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z"
-                fill="var(--cloud)"
-                opacity="0.85"
-              />
-            )}
+          <g transform={`translate(${sun.x} ${sun.y})`}>
+            <g data-play="sun">
+              <circle r={sun.rOuter} fill="var(--halo-outer)" />
+              <circle r={sun.rInner} fill="var(--halo-inner)" />
+              <circle className="sun-ring extra" r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="7" />
+              <circle className="sun-ring extra" style={{ animationDelay: '0.3s' }} r={sun.rOuter} fill="none" stroke="var(--sun)" strokeWidth="4" />
+              <g className="sun-rays extra" fill="var(--sun)">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <path key={i} d={`M-6 ${-sun.rCore - 10}L0 ${-sun.rCore - 34}L6 ${-sun.rCore - 10}z`} transform={`rotate(${i * 30})`} />
+                ))}
+              </g>
+              <circle className="sun-ball" r={sun.rCore} fill="var(--sun)" />
+              <clipPath id="bg-moon-clip">
+                <circle r={sun.rCore} />
+              </clipPath>
+              <g clipPath="url(#bg-moon-clip)">
+                <circle className="moon-shade extra" r={sun.rCore * 1.06} fill="var(--moon-shade)" />
+              </g>
+              {MOON_DUST.map(([dx, dy], i) => (
+                <path
+                  key={i}
+                  className="moon-dust extra"
+                  style={{ '--fly-x': `${dx}px`, '--fly-y': `${dy}px`, animationDelay: `${i * 0.08}s` }}
+                  d="M0 -11Q1.3 -1.3 11 0Q1.3 1.3 0 11Q-1.3 1.3 -11 0Q-1.3 -1.3 0 -11z"
+                  fill="var(--star)"
+                />
+              ))}
+            </g>
           </g>
 
-          {/* Cầu vồng sau đồi (chỉ hiện ban ngày) */}
-          {!isNight && scenery && scenerySet.has('rainbow') && (
-            <g transform={`translate(${scenery.rainbow.x} ${scenery.rainbow.y}) scale(${scenery.rainbow.scale})`}>
-              <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
-                <SceneryArt kind="rainbow" />
+          {isNight ? (
+            <>
+              {STARS.map(([rx, ry, r], i) => (
+                <g key={i} transform={`translate(${P(rx)} ${height * ry})`}>
+                  <g data-play="star" className="cursor-pointer">
+                    <circle r="22" fill="transparent" />
+                    <circle className="star-dot" r={r} fill="var(--star)" />
+                    <path
+                      className="star-spark extra"
+                      d="M0 -13Q1.5 -1.5 13 0Q1.5 1.5 0 13Q-1.5 1.5 -13 0Q-1.5 -1.5 0 -13z"
+                      fill="var(--star)"
+                    />
+                  </g>
+                </g>
+              ))}
+              <g transform={`translate(${P(0.78)} ${height * 0.05})`}>
+                <g className="shooting-star extra">
+                  <path d="M4 52L112 5" stroke="var(--star)" strokeWidth="3" strokeLinecap="round" opacity="0.55" />
+                  <circle cx="5" cy="52" r="4" fill="var(--star)" />
+                </g>
+              </g>
+            </>
+          ) : (
+            <g transform={`translate(${isPanning ? P(0.33) : P(0.52)} ${height * (isPanning ? 0.265 : 0.12)})`}>
+              <g data-play="cloud">
+                {CLOUD_PUFFS.map(([px, py, sc, delay, isCandy], i) => (
+                  <g key={i} transform={`translate(50 20) scale(${sc})`}>
+                    <g
+                      className="puff extra"
+                      style={{ '--fly-x': `${px / sc}px`, '--fly-y': `${py / sc}px`, animationDelay: `${delay}s` }}
+                      fill={isCandy ? 'var(--candy)' : 'var(--puff, var(--cloud))'}
+                    >
+                      <g opacity="0.4">
+                        <circle cx="-9" cy="3" r="13" />
+                        <circle cx="9" cy="4" r="13" />
+                        <circle cy="-6" r="14" />
+                      </g>
+                      <circle cx="-9" cy="3" r="9" />
+                      <circle cx="9" cy="4" r="9" />
+                      <circle cy="-6" r="10" />
+                      <circle cy="6" r="9" />
+                    </g>
+                  </g>
+                ))}
+                <g className="cloud-body">
+                  <path
+                    d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z"
+                    fill="var(--cloud)"
+                    opacity="0.85"
+                  />
+                </g>
               </g>
             </g>
           )}
 
-          {/* Khinh khí cầu trên trời */}
-          {scenery && scenerySet.has('balloon') && (
-            <g transform={`translate(${scenery.balloon.x} ${scenery.balloon.y}) scale(${scenery.balloon.scale})`}>
-              <g data-toy="balloon" className="cursor-pointer" aria-hidden="true">
-                <SceneryArt kind="balloon" />
+          {/* Cầu vồng sau đồi (chỉ hiện ban ngày, kéo ngang được) */}
+          {!isNight && positions.rainbow && (
+            <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
+              <g transform={`scale(${positions.rainbow.scale})`}>
+                <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
+                  <SceneryArt kind="rainbow" />
+                </g>
+              </g>
+            </g>
+          )}
+
+          {/* Khinh khí cầu trên trời (kéo được) */}
+          {positions.balloon && (
+            <g data-mv="balloon" transform={`translate(${positions.balloon.x} ${positions.balloon.y})`}>
+              <g transform={`scale(${positions.balloon.scale})`}>
+                <g data-toy="balloon" className="cursor-pointer" aria-hidden="true">
+                  <SceneryArt kind="balloon" />
+                </g>
               </g>
             </g>
           )}
@@ -254,10 +535,12 @@ export default function BigGardenArt({
             aria-hidden="true"
           />
 
-          {/* Phụ kiện cỏ, nấm, sỏi, hoa dại (có từ 0 ngày, đứng yên, không nhận chạm) */}
-          <g className="pointer-events-none" aria-hidden="true">
+          {/* Phụ kiện cỏ (chạm ra côn trùng), nấm, sỏi, hoa dại */}
+          <g aria-hidden="true">
             {props.map((item, i) => {
-              if (item.kind === 'grass') return <GrassTuft key={i} x={item.x} y={item.y} scale={item.scale} isNear={item.y > height * 0.76} />
+              if (item.kind === 'grass') {
+                return <InteractiveGrassTuft key={i} id={`t${i}`} x={item.x} y={item.y} scale={item.scale} isNight={isNight} />
+              }
               if (item.kind === 'mushroom') return <Mushroom key={i} x={item.x} y={item.y} scale={item.scale} />
               if (item.kind === 'pebbles') return <Pebbles key={i} x={item.x} y={item.y} scale={item.scale} />
               return <Wildflower key={i} x={item.x} y={item.y} scale={item.scale} />
@@ -278,7 +561,7 @@ export default function BigGardenArt({
             </g>
           )}
 
-          {/* Nhà kính (60 ngày) */}
+          {/* Nhà kính (60 ngày): không còn biển chữ, bấm thẳng vào hình để mở */}
           {progress.hasHouse && (
             <g transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
               <g
@@ -289,7 +572,7 @@ export default function BigGardenArt({
                 onClick={onEnterGreenhouse}
                 onKeyDown={(e) => handleKey(e, onEnterGreenhouse)}
               >
-                <GreenhouseItemArt isNight={isNight} />
+                <GreenhouseItemArt isNight={isNight} lampOn={lampOn} />
               </g>
             </g>
           )}
@@ -304,7 +587,7 @@ export default function BigGardenArt({
               </g>
             ))}
 
-          {/* Ao sen (30 ngày): bấm hoặc nhấn Enter/Space mở trang Ao sen */}
+          {/* Ao sen (30 ngày): không còn biển chữ, bấm thẳng vào hình để mở */}
           {progress.hasPond && (
             <g transform={`translate(${pond.x} ${pond.y}) scale(${pond.scale})`}>
               <g
@@ -323,67 +606,56 @@ export default function BigGardenArt({
           {/* Vòng nét đứt duy nhất cho món sắp mở khóa */}
           {nextSpot && <SpotPlaceholder {...nextSpot} />}
 
-          {/* Cảnh vật trên mặt đất (mục 2.20) */}
-          {scenery && scenerySet.has('bench') && (
-            <g transform={`translate(${scenery.bench.x} ${scenery.bench.y}) scale(${scenery.bench.scale})`}>
-              <g data-toy="bench" className="cursor-pointer" aria-hidden="true">
-                <SceneryArt kind="bench" />
-              </g>
-            </g>
-          )}
-          {scenery && scenerySet.has('basket') && (
-            <g transform={`translate(${scenery.basket.x} ${scenery.basket.y}) scale(${scenery.basket.scale})`}>
-              <g data-toy="basket" className="cursor-pointer" aria-hidden="true">
-                <SceneryArt kind="basket" />
-              </g>
-            </g>
-          )}
-          {scenery && scenerySet.has('pinwheel') && (
-            <g transform={`translate(${scenery.pinwheel.x} ${scenery.pinwheel.y}) scale(${scenery.pinwheel.scale})`}>
-              <g data-toy="pinwheel" className="cursor-pointer" aria-hidden="true">
-                <SceneryArt kind="pinwheel" />
-              </g>
-            </g>
-          )}
-          {scenery && scenerySet.has('jar') && (
-            <g transform={`translate(${scenery.jar.x} ${scenery.jar.y}) scale(${scenery.jar.scale})`}>
-              <g data-toy="jar" className="cursor-pointer" aria-hidden="true">
-                <SceneryArt kind="jar" />
-              </g>
-            </g>
-          )}
-          {scenery && scenerySet.has('lantern') &&
-            scenery.lanterns.map((pt, idx) => (
-              <g key={idx} transform={`translate(${pt.x} ${pt.y}) scale(${pt.scale})`}>
-                <g
-                  data-toy="lantern"
-                  className="cursor-pointer"
-                  aria-hidden="true"
-                  onClick={() => setLanternLit((prev) => !prev)}
-                >
-                  <SceneryArt kind="lantern" lit={lanternLit} />
+          {/* Cảnh vật trên mặt đất: sắp theo y để món thấp hơn vẽ đè lên món cao hơn */}
+          {groundScenery.map(([key, pt]) => {
+            if (key === 'mailbox') {
+              return (
+                <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+                  <g transform={`scale(${pt.scale})`}>
+                    <g
+                      className="big-hot cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Hòm thư, mở trang Thư tương lai"
+                      onClick={onOpenLetters}
+                      onKeyDown={(e) => handleKey(e, onOpenLetters)}
+                    >
+                      <SceneryArt kind="mailbox" />
+                    </g>
+                  </g>
+                </g>
+              )
+            }
+            if (key.startsWith('lantern:')) {
+              return (
+                <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+                  <g transform={`scale(${pt.scale})`}>
+                    <g
+                      data-toy="lantern"
+                      className="cursor-pointer"
+                      aria-hidden="true"
+                      onClick={() => setLanternLit((prev) => !prev)}
+                    >
+                      <SceneryArt kind="lantern" lit={lanternLit} />
+                    </g>
+                  </g>
+                </g>
+              )
+            }
+            return (
+              <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+                <g transform={`scale(${pt.scale})`}>
+                  <g data-toy={key} className="cursor-pointer" aria-hidden="true">
+                    <SceneryArt kind={key} />
+                  </g>
                 </g>
               </g>
-            ))}
-          {scenery && scenerySet.has('mailbox') && (
-            <g transform={`translate(${scenery.mailbox.x} ${scenery.mailbox.y}) scale(${scenery.mailbox.scale})`}>
-              <g
-                className="big-hot cursor-pointer"
-                role="button"
-                tabIndex={0}
-                aria-label="Hòm thư, mở trang Thư tương lai"
-                onClick={onOpenLetters}
-                onKeyDown={(e) => handleKey(e, onOpenLetters)}
-              >
-                <SceneryArt kind="mailbox" />
-              </g>
-            </g>
-          )}
+            )
+          })}
 
-          {/* Các cảnh vật mở bằng điều kiện (Chặng 3) */}
           {sceneryOverlay}
 
-          {/* Nhân vật đang bật (định danh theo instanceId để hỗ trợ nhiều con cùng loài) */}
+          {/* Nhân vật đang bật */}
           <g data-actors="" aria-hidden="true">
             {activeAnimals.map((animal) => (
               <g
@@ -402,7 +674,7 @@ export default function BigGardenArt({
             ))}
           </g>
 
-          {/* Lớp hiệu ứng tạm: cánh hoa, lá, táo, trái tim */}
+          {/* Lớp hiệu ứng tạm: cánh hoa, lá, táo, trái tim, côn trùng */}
           <g data-fx="" className="pointer-events-none" aria-hidden="true" />
         </svg>
       </div>
@@ -427,6 +699,15 @@ export default function BigGardenArt({
           className="pointer-events-none fixed bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
         >
           Lướt ngang để xem hết khu vườn
+        </div>
+      )}
+
+      {saveError && (
+        <div
+          role="alert"
+          className="pointer-events-none fixed top-20 left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2 text-center text-sm font-semibold text-on-brand shadow-md"
+        >
+          {saveError}
         </div>
       )}
 

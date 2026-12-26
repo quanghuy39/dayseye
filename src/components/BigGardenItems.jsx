@@ -127,17 +127,11 @@ export function PondArt() {
         <path d="M-34 -18H34M-38 -1H38M-42 16H42" stroke="var(--bg-wood-dark)" strokeWidth="3" />
         <path d="M-30 -48V-26M30 -48V-26" stroke="#74443a" strokeWidth="8" strokeLinecap="round" />
       </g>
-      {/* Nhãn Ao sen */}
-      <g transform="translate(0 -104)">
-        <rect x="-46" y="-17" width="92" height="34" rx="17" fill="#fffdf6" />
-        <text x="-8" y="5.5" textAnchor="middle" fontSize="15" fontWeight="700" fill="#23211d">Ao sen</text>
-        <path d="M22 -5l5 5l-5 5" fill="none" stroke="#23211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
     </>
   )
 }
 
-export function GreenhouseItemArt({ isNight }) {
+export function GreenhouseItemArt({ isNight, lampOn = true }) {
   const plant = (x, h, fill) => (
     <g key={x}>
       <path d={`M${x} 0V${-h}`} stroke="#3f6826" strokeWidth="3" />
@@ -146,22 +140,24 @@ export function GreenhouseItemArt({ isNight }) {
       <MiniBloom x={x} y={-h} scale={1.25} fill={fill} />
     </g>
   )
+  const glassMid = isNight ? (lampOn ? '#ffdf9a' : '#5c7488') : 'var(--bg-glass-1)'
+  const glassEnd = isNight ? (lampOn ? '#f5b95a' : '#3f566b') : 'var(--bg-glass-2)'
   return (
     <>
       <defs>
         <linearGradient id="big-house-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity={isNight ? 0.72 : 0.92} />
-          <stop offset="0.55" stopColor="var(--bg-glass-1)" stopOpacity={isNight ? 0.94 : 0.8} />
-          <stop offset="1" stopColor="var(--bg-glass-2)" stopOpacity="0.9" />
+          <stop offset="0" stopColor="#fff" stopOpacity={isNight ? (lampOn ? 0.72 : 0.22) : 0.92} />
+          <stop offset="0.55" stopColor={glassMid} stopOpacity={isNight ? 0.94 : 0.8} />
+          <stop offset="1" stopColor={glassEnd} stopOpacity="0.9" />
         </linearGradient>
-        {isNight && (
+        {isNight && lampOn && (
           <radialGradient id="big-house-glow">
             <stop offset="0" stopColor="#ffd98a" stopOpacity="0.48" />
             <stop offset="1" stopColor="#ffd98a" stopOpacity="0" />
           </radialGradient>
         )}
       </defs>
-      {isNight && <ellipse cy="-90" rx="260" ry="190" fill="url(#big-house-glow)" />}
+      {isNight && lampOn && <ellipse cy="-90" rx="260" ry="190" fill="url(#big-house-glow)" />}
       <ellipse cy="4" rx="172" ry="15" fill="#000" opacity="0.12" />
       <path d="M-152 0V-88Q-150 -128 -66 -136V0zM152 0V-88Q150 -128 66 -136V0z" fill="url(#big-house-glass)" />
       <path d="M-70 0V-128C-70 -190 -30 -214 0 -220C30 -214 70 -190 70 -128V0z" fill="url(#big-house-glass)" />
@@ -173,13 +169,14 @@ export function GreenhouseItemArt({ isNight }) {
       {plant(86, 46, '#fdbb2e')}
       <path d="M0 -218V-176" stroke="#74443a" strokeWidth="2.5" />
       <path d="M-15 -162Q0 -188 15 -162z" fill="#74443a" />
-      <circle cy="-159" r="6" fill="#ffe9a8" />
+      <circle cy="-159" r="6" fill={lampOn ? '#ffe9a8' : '#a59c88'} />
+      {lampOn && !isNight && <circle cy="-159" r="13" fill="#ffe9a8" opacity="0.45" />}
       <g fill="none" stroke="var(--bg-frame)" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
         <path d="M-152 0V-88Q-150 -128 -66 -136M152 0V-88Q150 -128 66 -136M-124 0V-117M-96 0V-130M124 0V-117M96 0V-130M-152 -78H-70M152 -78H70" strokeWidth="5" />
         <path d="M-70 0V-128C-70 -190 -30 -214 0 -220C30 -214 70 -190 70 -128V0M-70 -124H70M-36 -124C-36 -170 -18 -204 0 -220M36 -124C36 -170 18 -204 0 -220" />
       </g>
       <path d="M-34 0V-74Q-34 -104 0 -106Q34 -104 34 -74V0z" fill={isNight ? '#4d8f84' : '#8fc7bd'} />
-      <path d="M-27 -8V-72Q-26 -96 -4 -98V-8zM27 -8V-72Q26 -96 4 -98V-8z" fill="var(--bg-glass-1)" />
+      <path d="M-27 -8V-72Q-26 -96 -4 -98V-8zM27 -8V-72Q26 -96 4 -98V-8z" fill={glassMid} />
       <path d="M-9 -46V-38M9 -46V-38" stroke="#74443a" strokeWidth="4" strokeLinecap="round" />
       <path d="M-44 0H44L54 12H-54z" fill="var(--bg-stone-1)" />
       <path d="M-164 0H-44M44 0H164" stroke="var(--bg-stone-2)" strokeWidth="9" strokeLinecap="round" />
@@ -187,12 +184,6 @@ export function GreenhouseItemArt({ isNight }) {
       <MiniBloom x={0} y={-246} scale={1.5} fill="#fdbb2e" />
       <g transform="translate(-62 6) scale(0.6)"><BushArt /></g>
       <g transform="translate(64 6) scale(0.55)"><BushArt /></g>
-      {/* Nhãn Nhà kính */}
-      <g transform="translate(0 -282)">
-        <rect x="-56" y="-17" width="112" height="34" rx="17" fill="#fffdf6" />
-        <text x="-8" y="5.5" textAnchor="middle" fontSize="15" fontWeight="700" fill="#23211d">Nhà kính</text>
-        <path d="M32 -5l5 5l-5 5" fill="none" stroke="#23211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
     </>
   )
 }
@@ -224,9 +215,19 @@ export function TreeArt() {
 export function SwingArt() {
   return (
     <>
-      <rect x="-34" y="-6" width="68" height="112" fill="transparent" />
-      <path d="M-17 0V92M17 -4V92" stroke="#74443a" strokeWidth="3" />
-      <rect x="-26" y="90" width="52" height="9" rx="4.5" fill="var(--bg-wood)" />
+      <g transform="translate(-17 0)">
+        <path data-rope="" d="M0 0V92" stroke="#74443a" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <g transform="translate(17 0)">
+        <path data-rope="" d="M0 0V92" stroke="#74443a" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <path d="M17 -5V0" stroke="#74443a" strokeWidth="3" />
+      <circle cx="-17" r="3.4" fill="#5b352d" />
+      <circle cx="17" r="3.4" fill="#5b352d" />
+      <g data-seat="">
+        <rect x="-34" y="0" width="68" height="106" fill="transparent" />
+        <rect x="-26" y="90" width="52" height="9" rx="4.5" fill="var(--bg-wood)" />
+      </g>
     </>
   )
 }

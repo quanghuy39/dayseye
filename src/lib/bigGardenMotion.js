@@ -6,6 +6,16 @@ import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
+
+// 5 loài côn trùng nhảy/bay ra từ bụi cỏ (lấy từ khu-vuon.html). Buổi tối chỉ có dế và ếch nhỏ.
+const BUGS = {
+  de: ['hop', '<path d="M-15 -5Q-13 -13 0 -13T15 -7Q14 -2 0 -2T-15 -5z" fill="#6d4430"/><circle cx="13" cy="-8" r="5.5" fill="#583424"/><path d="M-4 -8L-12 -19L-17 -1M2 -4L5 1M8 -4L11 1" stroke="#583424" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 -12Q24 -21 30 -20M15 -13Q20 -24 25 -26" stroke="#583424" stroke-width="1.3" fill="none"/><circle cx="15" cy="-9" r="1.5" fill="#fff6dd"/>'],
+  chau: ['hop', '<path d="M-19 -7Q-9 -14 7 -13L16 -9Q15 -3 5 -3Q-9 -3 -19 -7z" fill="#8dbb45"/><path d="M-20 -8Q-5 -15 6 -12L-3 -6z" fill="#6f9c33"/><circle cx="14" cy="-10" r="5" fill="#9ccb52"/><path d="M-3 -7L-12 -22L-19 0M4 -4L7 1M10 -5L13 1" stroke="#5f8a2b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 -14Q21 -22 27 -22" stroke="#5f8a2b" stroke-width="1.3" fill="none"/><circle cx="16" cy="-11" r="1.6" fill="#23211d"/>'],
+  chuon: ['fly', '<g class="guest-wing" style="transform-box:fill-box;transform-origin:50% 100%"><ellipse cx="-5" cy="-22" rx="5" ry="15" transform="rotate(-24 -5 -10)" fill="#d9f1f4" opacity=".9"/><ellipse cx="6" cy="-22" rx="5" ry="15" transform="rotate(20 6 -10)" fill="#bfe3ea" opacity=".9"/></g><path d="M-26 -9L4 -10" stroke="#4aa3b8" stroke-width="4" stroke-linecap="round"/><path d="M-18 -11.5V-7M-10 -11.5V-7" stroke="#2f7f93" stroke-width="1.5"/><circle cx="8" cy="-10" r="5.5" fill="#e8705d"/><circle cx="10" cy="-11.5" r="1.5" fill="#23211d"/>'],
+  ech: ['hop', '<path d="M-15 -1Q-18 -15 -3 -16Q12 -16 14 -6Q14 0 6 0H-12z" fill="#7db653"/><path d="M-2 -1Q4 -9 13 -5Q13 0 6 0z" fill="#e3efb9"/><path d="M-14 0Q-22 -9 -11 -11L-3 0zM6 0H13" fill="#669c3f" stroke="#669c3f" stroke-width="3" stroke-linecap="round"/><circle cx="5" cy="-17" r="4.5" fill="#7db653"/><circle cx="6" cy="-18" r="2.2" fill="#23211d"/><path d="M7 -10Q11 -9 13 -11" stroke="#23211d" stroke-width="1.3" fill="none" stroke-linecap="round"/>'],
+  rua: ['fly', '<path d="M-11 -2A11 10 0 0 1 11 -2z" fill="#e5533c"/><circle cx="11" cy="-4" r="4" fill="#33241f"/><path d="M0 -12V-2" stroke="#33241f" stroke-width="1.5"/><circle cx="-5" cy="-6" r="1.9" fill="#33241f"/><circle cx="4" cy="-7" r="1.9" fill="#33241f"/><path d="M-6 -1V1M1 -1V1M7 -1V1" stroke="#33241f" stroke-width="1.6"/>'],
+}
+
 const pickOther = (list, current) => {
   if (list.length <= 1) return list[0]
   let chosen = list[Math.floor(Math.random() * list.length)]
@@ -26,12 +36,33 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     mill: { a: 20, v: 22 },
     apples: [],
     actors: {}, // key = instanceId
+    scenery: {}, // tọa độ mới nhất sau khi kéo thả cảnh vật
   }
+  const tuftRest = {} // nghỉ 5 giây riêng cho từng bụi cỏ
+  let lastBug = ''
   let rafId = 0
   let timerId = 0
   let last = 0
   let destroyed = false
   const timers = new Set()
+
+  const applySwingAngle = (angle) => {
+    if (!swingEl) return
+    const deg = angle * 57.3
+    swingEl.querySelectorAll('[data-rope]').forEach((rope) => rope.setAttribute('transform', `rotate(${deg})`))
+    const seatEl = swingEl.querySelector('[data-seat]')
+    if (seatEl) {
+      seatEl.setAttribute(
+        'transform',
+        `translate(${-Math.sin(angle) * 92} ${(Math.cos(angle) - 1) * 92}) rotate(${deg * 0.12} 0 92)`,
+      )
+    }
+  }
+
+  const getSceneryPoint = (key) => state.scenery[key] ?? layout.scenery?.[key] ?? null
+  const updateSceneryPositions = (positions = {}) => {
+    state.scenery = { ...positions }
+  }
 
   const later = (fn, ms) => {
     const id = setTimeout(() => {
@@ -344,7 +375,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         const seat = getSeat()
         actor.x = seat.x
         actor.y = seat.y
-        place(actor, 0, state.sw.a * 57.3)
+        // Chim đậu trên ghế chỉ nghiêng nhẹ theo ghế, không nghiêng theo dây xích đu.
+        place(actor, 0, state.sw.a * 57.3 * 0.12)
       } else if (!isNight) {
         if (actor.kind === 'snail') {
           if (actor.hide > 0) {
@@ -374,11 +406,11 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     last = now
 
     if (swingEl && !state.sw.held) {
-      state.sw.v += (-9.5 * Math.sin(state.sw.a) - 0.35 * state.sw.v) * dt
+      state.sw.v += (-9.5 * Math.sin(state.sw.a) - 0.32 * state.sw.v) * dt
       state.sw.a += state.sw.v * dt
-      swingEl.setAttribute('transform', `rotate(${state.sw.a * 57.3})`)
+      applySwingAngle(state.sw.a)
     } else if (swingEl) {
-      swingEl.setAttribute('transform', `rotate(${state.sw.a * 57.3})`)
+      applySwingAngle(state.sw.a)
     }
     if (bladesEl) {
       state.mill.v += (22 - state.mill.v) * dt * 0.35
@@ -422,7 +454,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     state.sw.v = state.sw.v * 0.6 + ((angle - state.sw.a) / dt) * 0.4
     state.sw.a = angle
     swingDrag.t = now
-    if (swingEl) swingEl.setAttribute('transform', `rotate(${angle * 57.3})`)
+    applySwingAngle(angle)
   }
   const onPointerUp = () => {
     if (!swingDrag) return
@@ -433,7 +465,58 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     ensureLoop()
   }
 
+  function tapTuft(el) {
+    wobble(el, 7, 420)
+    if (isMotionReduced()) return
+    const id = el.dataset.tuft
+    const nowMs = performance.now()
+    if ((tuftRest[id] ?? 0) > nowMs) return
+    tuftRest[id] = nowMs + 5000
+
+    const pool = (isNight ? ['de', 'ech'] : Object.keys(BUGS)).filter((k) => k !== lastBug)
+    const chosen = pool[Math.floor(Math.random() * pool.length)]
+    lastBug = chosen
+    const [kind, markup] = BUGS[chosen]
+    const x = Number(el.dataset.x)
+    const y = Number(el.dataset.y)
+    const dir = x > layout.sidebarWidth + layout.V * 0.5 ? -1 : 1
+    const sc = layout.k * 1.15
+    const d = (u, v) => `translate(${u * dir * layout.k}px, ${v * layout.k}px)`
+    const frames = [{ transform: 'translate(0, 6px) scale(0.3)', opacity: 0, offset: 0 }]
+    if (kind === 'hop') {
+      frames.push(
+        { transform: d(6, -14), opacity: 1, offset: 0.1 },
+        { transform: d(18, 0), opacity: 1, offset: 0.2 },
+        { transform: d(18, 0), opacity: 1, offset: 0.42 },
+        { transform: d(46, -34), opacity: 1, offset: 0.52 },
+        { transform: d(74, 0), opacity: 1, offset: 0.62 },
+        { transform: d(74, 0), opacity: 1, offset: 0.72 },
+        { transform: d(104, -30), opacity: 1, offset: 0.84 },
+        { transform: d(134, 0), opacity: 0, offset: 1 },
+      )
+    } else {
+      frames.push(
+        { transform: d(8, -18), opacity: 1, offset: 0.14 },
+        { transform: d(8, -18), opacity: 1, offset: 0.34 },
+        { transform: d(60, -70), opacity: 1, offset: 0.6 },
+        { transform: d(150, -150), opacity: 0, offset: 1 },
+      )
+    }
+    addFx(
+      x,
+      y,
+      `<g transform="scale(${dir * sc} ${sc})" class="${kind === 'fly' ? 'guest-flying' : ''}">${markup}</g>`,
+      frames,
+      2800,
+    )
+  }
+
   const onClick = (event) => {
+    const tuftEl = event.target.closest('[data-tuft]')
+    if (tuftEl) {
+      tapTuft(tuftEl)
+      return
+    }
     if (isMotionReduced()) return
     const guestEl = event.target.closest('[data-big-guest]')
     if (guestEl) {
@@ -473,7 +556,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       ensureLoop()
     } else if (toy === 'jar') {
       wobble(toyEl, 4, 480)
-      const pt = layout.scenery?.jar
+      const pt = getSceneryPoint('jar')
       if (pt) {
         for (let i = 0; i < 9; i++) {
           const dx = (i - 4) * 13 * layout.k
@@ -492,7 +575,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       }
     } else if (toy === 'rainbow') {
       toyEl.animate([{ opacity: 0.5 }, { opacity: 0.95 }, { opacity: 0.5 }], { duration: 1600 })
-      const pt = layout.scenery?.rainbow
+      const pt = getSceneryPoint('rainbow')
       if (pt) {
         const w = 120 * pt.scale
         const h = 60 * pt.scale
@@ -512,7 +595,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         }
       }
     } else if (toy === 'bench') {
-      const pt = layout.scenery?.bench
+      const pt = getSceneryPoint('bench')
       const rabbit = Object.values(state.actors).find((a) => a.kind === 'rabbit' && !isBusyInScene(a))
       if (!rabbit || isNight || !pt) {
         wobble(toyEl, 3, 420)
@@ -534,7 +617,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         spin.classList.add('pw-quick')
         later(() => spin.classList.remove('pw-quick'), 2600)
       }
-      const pt = layout.scenery?.pinwheel
+      const pt = getSceneryPoint('pinwheel')
       if (pt) {
         for (let i = 0; i < 9; i++) {
           addFx(
@@ -552,7 +635,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       }
     } else if (toy === 'basket') {
       wobble(toyEl, 6, 480)
-      const pt = layout.scenery?.basket
+      const pt = getSceneryPoint('basket')
       if (!pt || isNight || state.apples.length >= 2) return
       const dx = 52 * layout.k
       const apple = { x: pt.x + dx, y: pt.y + 10 }
@@ -641,6 +724,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   return {
     syncActors,
+    updateSceneryPositions,
     destroy() {
       destroyed = true
       pairScenes?.destroy()

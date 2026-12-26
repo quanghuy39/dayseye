@@ -11,6 +11,7 @@ import {
   MAX_SHOWN_GARDEN_ANIMALS,
   pickSellAnimalTarget,
 } from '../lib/gardenInventory.js'
+import { SCENERY_KINDS } from '../lib/scenery.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { RARE_COLORS } from '../lib/rareColors.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
@@ -72,12 +73,15 @@ export default function CharactersDialog({
   showOneMore,
   sellAnimal,
   toggleRare,
+  resetSpots,
+  initialTab = 'animals',
   scenerySection = null,
   renderRareDots = null,
   onClose,
 }) {
   const { seeds, setSeeds } = useSeeds() ?? {}
   const { progress: sceneryProgress, wateredCount = 0 } = useScenery() ?? {}
+  const [tab, setTab] = useState(initialTab)
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [savingAll, setSavingAll] = useState(false)
@@ -85,6 +89,7 @@ export default function CharactersDialog({
   const [sellKind, setSellKind] = useState(null)
 
   const charByKind = new Map((characters ?? []).map((row) => [row.kind, row]))
+  const unlockedSceneryCount = (characters ?? []).filter((row) => SCENERY_KINDS.has(row.kind)).length
 
   async function handleToggleAll(next) {
     setActionError('')
@@ -154,7 +159,32 @@ export default function CharactersDialog({
         <p className="py-6 text-center text-ink-soft">Đang tải…</p>
       ) : (
         <>
-          <h3 className="text-sm font-bold">Con vật</h3>
+          <div role="tablist" aria-label="Danh mục khu vườn" className="inline-flex gap-1.5 rounded-full bg-(--answer-field) p-1">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'animals'}
+              onClick={() => setTab('animals')}
+              className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
+                tab === 'animals' ? 'bg-card text-ink shadow-xs' : 'text-ink-soft'
+              }`}
+            >
+              Con vật {shownCount}/{MAX_SHOWN_GARDEN_ANIMALS}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'scenery'}
+              onClick={() => setTab('scenery')}
+              className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
+                tab === 'scenery' ? 'bg-card text-ink shadow-xs' : 'text-ink-soft'
+              }`}
+            >
+              Cảnh vật {unlockedSceneryCount}/8
+            </button>
+          </div>
+
+          {tab === 'animals' && (
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
             {ANIMAL_SHOP.map((item) => {
               const charRow = charByKind.get(item.kind)
@@ -268,16 +298,22 @@ export default function CharactersDialog({
               )
             })}
           </ul>
+          )}
 
-          {scenerySection ?? (
+          {tab === 'scenery' && (scenerySection ?? (
             <ScenerySection
               characters={characters}
               progress={sceneryProgress}
               wateredCount={wateredCount}
               onToggleScenery={onToggleOne}
+              onResetSpots={resetSpots ? async (kinds) => {
+                const err = await resetSpots(kinds)
+                if (!err) setNotice('Đã đưa mọi cảnh vật về chỗ cũ.')
+                return err
+              } : null}
               onError={setActionError}
             />
-          )}
+          ))}
         </>
       )}
 

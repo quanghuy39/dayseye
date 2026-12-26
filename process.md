@@ -21,14 +21,14 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 1: Thêm ESLint (`no-undef`, `react/jsx-no-undef`), `npm run lint`, ghi vào `CLAUDE.md`
 - [x] Chặng 1: Tự kiểm tra (chuỗi 89->90, 4 cảnh cặp, 1536x695/1280x620), backup, commit riêng (không `Claude outputs/`) và push lên web thật
 - [x] Chặng 2: Migration mới (`characters.spot`, `profiles.pinned_notes`), bổ sung `check-db.mjs`, test Docker & khôi phục file mới/cũ, commit
-- [ ] Chặng 3: Bầu trời khu vườn lớn tương tác như trang chủ, mây mobile dưới hàng nút, giữ 0,3s mới kéo trên mobile
-- [ ] Chặng 3: Bỏ biển chữ "Nhà kính" và "Ao sen", giữ `aria-label`, Enter/Space, rê sáng nhẹ
-- [ ] Chặng 3: Đồng bộ đèn nhà kính theo `userId` trên máy giữa `/nha-kinh` và khu vườn lớn
-- [ ] Chặng 3: Sửa xích đu 2 đầu dây đứng yên, ghế gần ngang, chim không nghiêng theo dây
-- [ ] Chặng 3: Bụi cỏ ra côn trùng ngẫu nhiên (tối: dế/ếch), nghỉ 5 giây mỗi bụi
-- [ ] Chặng 3: Kéo cảnh vật (`sceneryLayout.js` + test), lưu `characters.spot`, không reset vị trí con vật
-- [ ] Chặng 3: Hộp "Khu vườn của tôi" 2 tab + nút đưa cảnh vật về chỗ cũ + nối `onOpenMine` từ `SceneryContext`
-- [ ] Chặng 3: Kiểm tra `lint`, `test`, `build` và commit
+- [x] Chặng 3: Bầu trời khu vườn lớn tương tác như trang chủ, mây mobile dưới hàng nút, giữ 0,3s mới kéo trên mobile
+- [x] Chặng 3: Bỏ biển chữ "Nhà kính" và "Ao sen", giữ `aria-label`, Enter/Space, rê sáng nhẹ
+- [x] Chặng 3: Đồng bộ đèn nhà kính theo `userId` trên máy giữa `/nha-kinh` và khu vườn lớn
+- [x] Chặng 3: Sửa xích đu 2 đầu dây đứng yên, ghế gần ngang, chim không nghiêng theo dây
+- [x] Chặng 3: Bụi cỏ ra côn trùng ngẫu nhiên (tối: dế/ếch), nghỉ 5 giây mỗi bụi
+- [x] Chặng 3: Kéo cảnh vật (`sceneryLayout.js` + test), lưu `characters.spot`, không reset vị trí con vật
+- [x] Chặng 3: Hộp "Khu vườn của tôi" 2 tab + nút đưa cảnh vật về chỗ cũ + nối `onOpenMine` từ `SceneryContext`
+- [x] Chặng 3: Kiểm tra `lint`, `test`, `build` và commit
 - [ ] Chặng 4: Cửa hàng dạng sạp gỗ theo bản mẫu (ngày/tối), bỏ nút "Về khu vườn", biển giữa mái hiên, khóa "Đồ cho ao sen" khi < 30 ngày, commit
 - [ ] Chặng 5: Logic `memories.js` + test, `getLookbackEntries`, phân trang >1.000 bài, ghim tối đa 12
 - [ ] Chặng 5: Trang `/ky-niem` (hũ khóa <30 ngày, hũ mở, rút theo cảm xúc, tờ giấy kẻ dòng, Ngày này, Đã ghim)

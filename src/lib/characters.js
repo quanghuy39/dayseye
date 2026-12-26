@@ -6,7 +6,7 @@ import { supabase } from './supabase.js'
 
 export { CHARACTERS, CHARACTER_BY_KIND }
 
-const COLUMNS = 'id, kind, unlocked_at, is_shown, rare_unlocked_at, uses_rare'
+const COLUMNS = 'id, kind, unlocked_at, is_shown, rare_unlocked_at, uses_rare, spot'
 
 // Lưu promise mở khóa theo cacheKey để khi React StrictMode chạy effect hai lần ở npm run dev
 // thì lần thứ hai vẫn nhận lại đúng danh sách nhân vật / màu hiếm vừa được thêm ở lần thứ nhất.
@@ -94,6 +94,30 @@ export async function setCharacterUsesRare(kind, usesRare) {
     .single()
   if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
   return { data, errorMessage: '' }
+}
+
+// Lưu vị trí cảnh vật (characters.spot, quy tắc 26). Truyền null để đưa về chỗ mặc định.
+export async function updateCharacterSpot(kind, spot) {
+  const { data, error } = await supabase
+    .from('characters')
+    .update({ spot })
+    .eq('kind', kind)
+    .select(COLUMNS)
+    .single()
+  if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
+  return { data, errorMessage: '' }
+}
+
+// Đưa mọi cảnh vật của người dùng về vị trí mặc định (spot = null).
+export async function resetAllScenerySpots(kinds) {
+  if (!kinds || kinds.length === 0) return { data: [], errorMessage: '' }
+  const { data, error } = await supabase
+    .from('characters')
+    .update({ spot: null })
+    .in('kind', kinds)
+    .select(COLUMNS)
+  if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
+  return { data: data ?? [], errorMessage: '' }
 }
 
 // Gọi RPC unlock_rare để mở khóa màu hiếm cho các loài đã đủ chuỗi.

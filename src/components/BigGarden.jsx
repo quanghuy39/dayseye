@@ -16,6 +16,8 @@ export default function BigGarden({
   shownAnimals,
   shownCharacters,
   sceneryKinds = [],
+  sceneryRows = [],
+  onSaveSpot,
   onOpenCharacters,
   headerRight,
   seeds,
@@ -73,6 +75,8 @@ export default function BigGarden({
           animals={activeAnimals}
           animalsKey={animalsKey}
           sceneryKinds={sceneryKinds}
+          sceneryRows={sceneryRows}
+          onSaveSpot={onSaveSpot}
           onEnterGreenhouse={() => navigate('/nha-kinh')}
           onEnterPond={() => navigate('/ao-sen')}
           onOpenLetters={() => navigate('/thu')}
@@ -81,7 +85,7 @@ export default function BigGarden({
 
       <div className="pointer-events-none relative z-10 px-5 pt-[calc(14px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pl-[calc(276px+var(--safe-left))]">
         <header className="flex items-start gap-2.5">
-          <div className="pointer-events-auto min-w-0 flex-1">
+          <div className="pointer-events-none min-w-0 flex-1">
             <h1 className="text-[22px] leading-[1.2] font-bold text-(--home-greeting) md:text-[34px]">
               Khu vườn của bạn
             </h1>
@@ -104,9 +108,9 @@ export default function BigGarden({
         )}
 
         {stats && progress && (
-          <div className="pointer-events-auto mt-2.5 flex flex-wrap items-center gap-2 md:mt-4 md:gap-3">
+          <div className="pointer-events-none mt-2.5 flex flex-wrap items-center gap-2 md:mt-4 md:gap-3">
             {progress.next && (
-              <div className="flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-1.5 text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
+              <div className="pointer-events-auto flex min-h-11 items-center gap-2.5 rounded-full bg-card px-4 py-1.5 text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
                 <span className="flex flex-col gap-1">
                   <span>
                     Còn {progress.remaining} ngày viết nữa sẽ có {progress.next.label}
@@ -117,14 +121,14 @@ export default function BigGarden({
                 </span>
               </div>
             )}
-            <Button onClick={onOpenCharacters} className="min-h-11 bg-card px-4 text-[13px]">
+            <Button onClick={onOpenCharacters} className="pointer-events-auto min-h-11 bg-card px-4 text-[13px]">
               Khu vườn của tôi
             </Button>
             {/* Nút mở Cửa hàng kèm số hạt giống. Chưa tải được thì hiện "–". */}
             <Link
               to="/cua-hang"
               aria-label={seeds === null ? 'Cửa hàng, chưa tải được số hạt giống' : `Cửa hàng, ${seeds} hạt giống`}
-              className="press-soft inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
+              className="pointer-events-auto press-soft inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
             >
               <SeedIcon size={15} />
               <span>{seeds === null ? '–' : seeds}</span>

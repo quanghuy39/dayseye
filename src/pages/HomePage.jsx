@@ -106,6 +106,7 @@ export default function HomePage({ now, greeting, scene }) {
   const showCharacters = profile.show_characters !== false
   const [openDay, setOpenDay] = useState(null)
   const [isCharactersOpen, setIsCharactersOpen] = useState(false)
+  const [charactersTab, setCharactersTab] = useState('animals')
   const { seeds, reloadSeeds } = useSeeds() ?? {}
   const { checkSceneryUnlock, unlockTick } = useScenery() ?? {}
   const [seedNotice, setSeedNotice] = useState('')
@@ -124,6 +125,12 @@ export default function HomePage({ now, greeting, scene }) {
     return location.state?.newGuest ? [location.state.newGuest] : []
   })
   useEffect(() => {
+    if (location.state?.openMineTab) {
+      setCharactersTab(location.state.openMineTab)
+      setIsCharactersOpen(true)
+      navigate(location.pathname + location.search, { replace: true, state: null })
+      return
+    }
     if (location.state?.newGuests || location.state?.newGuest) {
       navigate(location.pathname + location.search, { replace: true, state: null })
     }
@@ -196,12 +203,14 @@ export default function HomePage({ now, greeting, scene }) {
     if (unlockTick > 0) charactersState.reload()
   }, [unlockTick])
 
-  const sceneryKinds = useMemo(() => {
+  const sceneryRows = useMemo(() => {
     if (charactersState.status !== 'ready') return []
-    return (charactersState.characters ?? [])
-      .filter((row) => SCENERY_KINDS.has(row.kind) && row.is_shown !== false)
-      .map((row) => row.kind)
+    return (charactersState.characters ?? []).filter(
+      (row) => SCENERY_KINDS.has(row.kind) && row.is_shown !== false,
+    )
   }, [charactersState.status, charactersState.characters])
+
+  const sceneryKinds = useMemo(() => sceneryRows.map((row) => row.kind), [sceneryRows])
 
   const shownAnimals = useMemo(() => {
     if (!showCharacters || charactersState.status !== 'ready') return []
@@ -259,7 +268,12 @@ export default function HomePage({ now, greeting, scene }) {
           isNight={scene === 'toi'}
           shownAnimals={shownAnimals}
           sceneryKinds={sceneryKinds}
-          onOpenCharacters={() => setIsCharactersOpen(true)}
+          sceneryRows={sceneryRows}
+          onSaveSpot={charactersState.saveSpot}
+          onOpenCharacters={() => {
+            setCharactersTab('animals')
+            setIsCharactersOpen(true)
+          }}
           headerRight={headerRight}
           seeds={seeds ?? null}
         />
@@ -315,6 +329,7 @@ export default function HomePage({ now, greeting, scene }) {
       {isCharactersOpen && (
         <CharactersDialog
           {...charactersState}
+          initialTab={charactersTab}
           showCharacters={showCharacters}
           onToggleAll={(next) => saveProfile({ show_characters: next })}
           onToggleOne={charactersState.toggleCharacter}
