@@ -1,0 +1,13 @@
+# Quy tắc cho Antigravity: web nhật ký
+
+Dự án này được làm bằng cả Claude Code và Antigravity. Quy tắc chung nằm trong `CLAUDE.md`, chỉ sửa quy tắc ở đó. Dòng dưới chép nguyên nội dung file đó vào đây:
+
+@[Quy tắc dự án](CLAUDE.md)
+
+## Riêng cho Antigravity
+
+- Chỗ nào `CLAUDE.md` viết "Claude Code" hoặc "Claude" thì áp dụng cho bạn.
+- `process.md` không được nạp tự động. Đầu mỗi phiên, tự mở và đọc phần "Đang ở đâu", "Các giai đoạn" và mục mới nhất của nhật ký.
+- Trước khi sửa gì, chạy `git status` và `git log --oneline -5`. Có thay đổi chưa commit thì đó là việc công cụ kia đang làm dở: đọc `git diff`, làm tiếp, không xóa, không `git checkout` hay `git reset`.
+- Dừng giữa chừng thì ghi vào `process.md` đã làm gì, còn gì, để Claude Code làm tiếp được.
+- Không đọc, không in nội dung `.env.local` và thư mục `backups/`.
