@@ -1332,6 +1332,30 @@ body:has(.calendar-scene) {
     transform: none;
   }
 }
+/* Ốc sên: chạm vào hoặc buổi tối thì rụt vào vỏ. */
+.snail-limb {
+  transition:
+    opacity 260ms,
+    transform 260ms;
+  transform-origin: 0 -4px;
+}
+.guest-snail[data-asleep] .snail-limb,
+.guest-snail[data-hiding] .snail-limb {
+  opacity: 0;
+  transform: scale(0.3);
+}
+/* Thỏ: buổi tối nằm thấp xuống ngủ. */
+.guest-rabbit[data-asleep] .guest-body {
+  transform: scaleY(0.84);
+  transform-origin: 0 0;
+}
+/* Hình dáng xám cho nhân vật chưa mở khóa. */
+.guest-silhouette {
+  fill: #b9b4aa;
+}
+:root[data-scene='toi'] .guest-silhouette {
+  fill: #5a6a82;
+}
 /* Ngủ thì thở nhẹ. Chạm vào thì mở mắt, cựa mình rồi ngủ tiếp. */
 [data-asleep] .guest-body {
   animation: guest-breathe 4s ease-in-out infinite;

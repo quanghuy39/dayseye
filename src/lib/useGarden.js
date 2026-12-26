@@ -2,7 +2,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getDbErrorMessage } from './dbErrors.js'
 import { getMonthEntries, getWrittenDays } from './entries.js'
-import { countWrittenDays, getLongestStreak, getMonthDays, getStreak } from './garden.js'
+import {
+  countWrittenDays,
+  getLongestStreak,
+  getMonthDays,
+  getStreak,
+  getStreakDays,
+  getWateredDays,
+  getWaterInfo,
+} from './garden.js'
 import { getMonthAnswers } from './questions.js'
 import { useTabReturn } from './useTabReturn.js'
 
@@ -38,20 +46,38 @@ export function useGarden(month, today) {
   }, [month, today, loadCount])
 
   // useMemo: chỉ tính lại khi dữ liệu, tháng hoặc ngày đổi, không tính lại mỗi phút.
-  const days = useMemo(
-    () => (data?.month === month ? getMonthDays(month, today, data.entries, data.answers) : null),
-    [data, month, today],
-  )
+  const streakData = useMemo(() => {
+    if (!data) return null
+    const wateredDays = getWateredDays(data.on_time, data.late ?? [])
+    const streakDays = getStreakDays(data.on_time, data.late ?? [])
+    return {
+      writtenDays: data.written,
+      onTimeDays: data.on_time,
+      wateredDays,
+      streakDays,
+    }
+  }, [data])
+
+  const days = useMemo(() => {
+    if (data?.month !== month || !streakData) return null
+    return getMonthDays(month, today, data.entries, data.answers).map((item) => ({
+      ...item,
+      canWater: item.state === 'empty' && getWaterInfo(item.day, today, streakData).canWater,
+    }))
+  }, [data, month, today, streakData])
+
   const stats = useMemo(
     () =>
-      data && {
-        streak: getStreak(data.on_time, today),
-        longest: getLongestStreak(data.on_time),
+      data &&
+      streakData && {
+        streak: getStreak(streakData.streakDays, today),
+        longest: getLongestStreak(streakData.streakDays),
         writtenCount: countWrittenDays(data.written, month),
         firstMonth: (data.written[0] ?? today).slice(0, 7), // chưa viết gì thì chỉ xem được tháng này
         isNew: data.written.length === 0,
+        ...streakData,
       },
-    [data, month, today],
+    [data, streakData, month, today],
   )
 
   return { days, stats, error: days ? '' : error, reload }

@@ -2,7 +2,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addDays } from './dates.js'
-import { countMoods, countWrittenDays, getDayLabel, getLongestStreak, getMonthDays, getStreak } from './garden.js'
+import {
+  countMoods,
+  countWrittenDays,
+  getDayLabel,
+  getLongestStreak,
+  getMonthDays,
+  getRemainingWaters,
+  getStreak,
+  getStreakDays,
+  getWateredDays,
+  getWaterInfo,
+} from './garden.js'
 
 const TODAY = '2026-12-25'
 const VUI = { id: 'vui', name: 'Vui', position: 1 }
@@ -117,4 +128,87 @@ test('đếm cảm xúc theo ngày, không theo bài', () => {
 test('câu cho trình đọc màn hình', () => {
   assert.equal(getDayLabel({ day: '2026-12-21', state: 'flower', mood: VUI }), '21 tháng 12, đã viết, Vui')
   assert.equal(getDayLabel({ day: '2026-12-07', state: 'empty' }), '7 tháng 12, chưa viết gì')
+  assert.equal(
+    getDayLabel({ day: '2026-12-24', state: 'empty', canWater: true }),
+    '24 tháng 12, chưa viết gì, còn tưới được để nối lại chuỗi',
+  )
+})
+
+const late = (day, doneDay, time = '10:00') => ({
+  day,
+  done_at: new Date(`${doneDay}T${time}:00+07:00`).toISOString(),
+})
+
+test('tưới cây: bù ở D+1 và D+3 được tưới, D+4 thì không', () => {
+  const onTime = ['2026-12-01', '2026-12-05', '2026-12-10']
+  const lateDays = [
+    late('2026-12-02', '2026-12-03'), // D+1
+    late('2026-12-06', '2026-12-09'), // D+3
+    late('2026-12-11', '2026-12-15'), // D+4: quá hạn
+  ]
+  assert.deepEqual(getWateredDays(onTime, lateDays), ['2026-12-02', '2026-12-06'])
+})
+
+test('tưới cây: ngày thứ 3 trong tháng không được tưới, done_at sớm hơn được chọn trước', () => {
+  const onTime = ['2026-12-01']
+  const lateDays = [
+    late('2026-12-05', '2026-12-06', '15:00'),
+    late('2026-12-08', '2026-12-09', '09:00'),
+    late('2026-12-12', '2026-12-13', '08:00'), // đến sau 08/12 nhưng done_at là 13/12
+    late('2026-12-03', '2026-12-04', '12:00'), // done_at sớm nhất thứ 2
+  ]
+  // Sắp theo done_at: 03/12 (04/12), 05/12 (06/12), 08/12 (09/12), 12/12 (13/12)
+  assert.deepEqual(getWateredDays(onTime, lateDays), ['2026-12-03', '2026-12-05'])
+  assert.equal(getRemainingWaters('2026-12', getWateredDays(onTime, lateDays)), 0)
+})
+
+test('tưới cây: lỡ ngày 31 rồi bù ngày 1 tháng sau vẫn tính vào lượt tháng của ngày 31', () => {
+  const onTime = ['2026-10-01', '2026-10-30', '2026-11-01']
+  const lateDays = [
+    late('2026-10-10', '2026-10-11'),
+    late('2026-10-20', '2026-10-21'),
+    late('2026-10-31', '2026-11-01'), // bù ở tháng 11 nhưng thuộc tháng 10 (đã hết 2 lượt)
+  ]
+  assert.deepEqual(getWateredDays(onTime, lateDays), ['2026-10-10', '2026-10-20'])
+  assert.equal(getRemainingWaters('2026-11', getWateredDays(onTime, lateDays)), 2)
+})
+
+test('tưới cây: ngày trước ngày đúng ngày đầu tiên không được tưới', () => {
+  const onTime = ['2026-12-10']
+  const lateDays = [late('2026-12-09', '2026-12-10'), late('2026-12-08', '2026-12-10')]
+  assert.deepEqual(getWateredDays(onTime, lateDays), [])
+  assert.deepEqual(getWateredDays([], lateDays), [])
+})
+
+test('tưới cây: hai ngày lỡ liền nhau, xóa bài bù trả lại lượt', () => {
+  const onTime = ['2026-12-20', '2026-12-21', '2026-12-24', '2026-12-25']
+  const lateBoth = [late('2026-12-22', '2026-12-23', '09:00'), late('2026-12-23', '2026-12-24', '09:00')]
+  const streakDays = getStreakDays(onTime, lateBoth)
+  assert.equal(getStreak(streakDays, '2026-12-25'), 6)
+  assert.equal(getRemainingWaters('2026-12', getWateredDays(onTime, lateBoth)), 0)
+
+  // Xóa bài bù ngày 22 -> trả lại 1 lượt, chuỗi chỉ còn 23, 24, 25 = 3 ngày
+  const afterDelete = [late('2026-12-23', '2026-12-24', '09:00')]
+  assert.equal(getRemainingWaters('2026-12', getWateredDays(onTime, afterDelete)), 1)
+  assert.equal(getStreak(getStreakDays(onTime, afterDelete), '2026-12-25'), 3)
+})
+
+test('getWaterInfo: biết khi nào nối được chuỗi và khi nào còn ngày khác bị lỡ', () => {
+  const onTime = ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-24', '2026-12-25']
+  const infoConnect = getWaterInfo('2026-12-23', '2026-12-25', {
+    writtenDays: onTime, onTimeDays: onTime, wateredDays: [], streakDays: onTime,
+  })
+  assert.equal(infoConnect.canWater, true)
+  assert.equal(infoConnect.connectsStreak, true)
+  assert.equal(infoConnect.nextStreak, 6)
+  assert.equal(infoConnect.deadline, '2026-12-26')
+  assert.equal(infoConnect.remaining, 2)
+
+  // Lỡ cả 22 và 23, hỏi ngày 22 thì chưa nối được vào chuỗi hiện tại (24, 25)
+  const onTimeGap = ['2026-12-20', '2026-12-21', '2026-12-24', '2026-12-25']
+  const infoGap = getWaterInfo('2026-12-22', '2026-12-25', {
+    writtenDays: onTimeGap, onTimeDays: onTimeGap, wateredDays: [], streakDays: onTimeGap,
+  })
+  assert.equal(infoGap.canWater, true)
+  assert.equal(infoGap.connectsStreak, false)
 })

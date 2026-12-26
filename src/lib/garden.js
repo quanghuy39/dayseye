@@ -1,6 +1,9 @@
-// Tính toán cho khu vườn và Lịch viết: mỗi ngày mọc gì, chuỗi ngày, đếm cảm xúc. Xem mục 2.5 của bản thiết kế.
+// Tính toán cho khu vườn và Lịch viết: mỗi ngày mọc gì, tưới cây, chuỗi ngày, đếm cảm xúc. Xem mục 2.5 và 2.13 của bản thiết kế.
 // Chỉ nhận dữ liệu rồi trả kết quả, không gọi Supabase, nên kiểm tra được bằng npm test.
-import { addDays, formatDayMonth, isOnTime, listDays } from './dates.js'
+import { addDays, countDays, formatDayMonth, isOnTime, listDays, toDay } from './dates.js'
+
+export const MAX_WATERS_PER_MONTH = 2
+export const WATER_WINDOW = 3
 
 // Bài hoàn thành sau cùng có chọn cảm xúc. Không có bài nào thì trả về undefined.
 function findLatestWithMood(entries) {
@@ -74,8 +77,74 @@ export function countMoods(monthDays) {
   return [...counts.values()].sort((a, b) => b.count - a.count || a.mood.position - b.mood.position)
 }
 
+// Các ngày bị lỡ được tưới (mục 2.13):
+//   - Nằm sau ngày đúng ngày đầu tiên (chưa có ngày đúng ngày nào thì không tưới được).
+//   - Không phải ngày đúng ngày, có bài/câu trả lời hoàn thành từ D+1 đến hết D+3 theo giờ Hà Nội.
+//   - Mỗi tháng (theo tháng của ngày bị lỡ) tối đa 2 ngày, ngày có done_at sớm hơn được chọn trước.
+export function getWateredDays(onTimeDays, lateDays = []) {
+  if (onTimeDays.length === 0 || lateDays.length === 0) return []
+  const firstOnTime = [...onTimeDays].sort()[0]
+  const onTimeSet = new Set(onTimeDays)
+
+  const candidates = lateDays
+    .filter((item) => {
+      if (item.day <= firstOnTime || onTimeSet.has(item.day) || !item.done_at) return false
+      const diff = countDays(item.day, toDay(new Date(item.done_at)))
+      return diff >= 1 && diff <= WATER_WINDOW
+    })
+    .sort((a, b) => new Date(a.done_at) - new Date(b.done_at) || a.day.localeCompare(b.day))
+
+  const usedPerMonth = new Map()
+  const watered = []
+  for (const item of candidates) {
+    const month = item.day.slice(0, 7)
+    const used = usedPerMonth.get(month) ?? 0
+    if (used >= MAX_WATERS_PER_MONTH) continue
+    usedPerMonth.set(month, used + 1)
+    watered.push(item.day)
+  }
+  return watered.sort()
+}
+
+// Tập hợp mọi ngày được tính vào chuỗi: ngày đúng ngày cộng các ngày được tưới, không trùng và xếp tăng dần.
+export function getStreakDays(onTimeDays, lateDays = []) {
+  const watered = getWateredDays(onTimeDays, lateDays)
+  return [...new Set([...onTimeDays, ...watered])].sort()
+}
+
+// Số lượt tưới còn lại trong một tháng (theo tháng của ngày bị lỡ).
+export function getRemainingWaters(month, wateredDays) {
+  const used = wateredDays.filter((day) => day.startsWith(month)).length
+  return Math.max(0, MAX_WATERS_PER_MONTH - used)
+}
+
+// Thông tin tưới cây cho một ngày chưa viết.
+export function getWaterInfo(day, today, { writtenDays = [], onTimeDays = [], wateredDays = [], streakDays = [] }) {
+  const diff = countDays(day, today)
+  const inWindow = diff >= 1 && diff <= WATER_WINDOW
+  const afterFirst = onTimeDays.length > 0 && day > [...onTimeDays].sort()[0]
+  const isEmpty = !writtenDays.includes(day)
+  const remaining = getRemainingWaters(day.slice(0, 7), wateredDays)
+  const canWater = isEmpty && inWindow && afterFirst && remaining > 0
+  const isOutOfWaters = isEmpty && inWindow && afterFirst && remaining === 0
+  const deadline = addDays(day, WATER_WINDOW)
+  const currentStreak = getStreak(streakDays, today)
+  const nextStreak = canWater ? getStreak([...new Set([...streakDays, day])].sort(), today) : currentStreak
+  const connectsStreak = canWater && nextStreak > currentStreak
+
+  return {
+    canWater,
+    isOutOfWaters,
+    remaining,
+    deadline,
+    nextStreak,
+    connectsStreak,
+  }
+}
+
 // Câu cho trình đọc màn hình, ví dụ "21 tháng 12, đã viết, Vui".
-export function getDayLabel({ day, state, mood }) {
+export function getDayLabel({ day, state, mood, canWater }) {
+  if (state === 'empty' && canWater) return `${formatDayMonth(day)}, chưa viết gì, còn tưới được để nối lại chuỗi`
   const texts = {
     flower: `đã viết, ${mood?.name}`,
     bud: `đã viết bù, ${mood?.name}`,

@@ -3,50 +3,54 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addDays } from './dates.js'
 import { getLongestStreak, getStreak } from './garden.js'
-import { findNewGuest, getFreeSpots, getGuests, getSpots } from './guests.js'
+import { getFreeSpots, getGuests, getSpots, pickVisibleGuests } from './guests.js'
 
 const TODAY = '2026-12-25'
 const range = (from, count) => Array.from({ length: count }, (_, index) => addDays(from, index))
-const lastDays = (count) => range(addDays(TODAY, 1 - count), count) // count ngày liền nhau, kết thúc hôm nay
 
-test('số khách theo chuỗi dài nhất', () => {
+test('số khách theo chuỗi dài nhất (đủ 5 mốc 3, 7, 14, 30, 60)', () => {
   assert.deepEqual(getGuests(0), [])
   assert.deepEqual(getGuests(2), [])
   assert.deepEqual(getGuests(3), ['butterfly'])
   assert.deepEqual(getGuests(6), ['butterfly'])
   assert.deepEqual(getGuests(7), ['butterfly', 'bee'])
-  assert.deepEqual(getGuests(29), ['butterfly', 'bee'])
-  assert.deepEqual(getGuests(30), ['butterfly', 'bee', 'bird'])
+  assert.deepEqual(getGuests(13), ['butterfly', 'bee'])
+  assert.deepEqual(getGuests(14), ['butterfly', 'bee', 'snail'])
+  assert.deepEqual(getGuests(29), ['butterfly', 'bee', 'snail'])
+  assert.deepEqual(getGuests(30), ['butterfly', 'bee', 'snail', 'bird'])
+  assert.deepEqual(getGuests(59), ['butterfly', 'bee', 'snail', 'bird'])
+  assert.deepEqual(getGuests(60), ['butterfly', 'bee', 'snail', 'bird', 'rabbit'])
 })
 
 test('đứt chuỗi: khách vẫn ở lại', () => {
-  const days = range('2026-12-01', 7)
+  const days = range('2026-12-01', 14)
   assert.equal(getStreak(days, TODAY), 0)
-  assert.deepEqual(getGuests(getLongestStreak(days)), ['butterfly', 'bee'])
+  assert.deepEqual(getGuests(getLongestStreak(days)), ['butterfly', 'bee', 'snail'])
 })
 
-test('khách vừa tới khi lần đầu chạm mốc', () => {
-  const find = (count) => findNewGuest({ onTimeDays: lastDays(count), today: TODAY, onTimeCount: 1 })
-  assert.deepEqual([1, 2, 3, 4, 6, 7, 8, 29, 30, 31].map(find), [
-    null, null, 'butterfly', null, null, 'bee', null, null, 'bird', null,
-  ])
-})
+test('pickVisibleGuests: desktop đủ con đang bật, điện thoại tối đa 3 con (mới nhất + 2 con theo ngày)', () => {
+  const rows = [
+    { kind: 'butterfly', unlocked_at: '2026-12-01T00:00:00Z', is_shown: true },
+    { kind: 'bee', unlocked_at: '2026-12-02T00:00:00Z', is_shown: true },
+    { kind: 'snail', unlocked_at: '2026-12-03T00:00:00Z', is_shown: true },
+    { kind: 'bird', unlocked_at: '2026-12-04T00:00:00Z', is_shown: true },
+    { kind: 'rabbit', unlocked_at: '2026-12-05T00:00:00Z', is_shown: true },
+  ]
+  assert.equal(pickVisibleGuests(rows, { isPhone: false, today: TODAY }).length, 5)
+  assert.deepEqual(pickVisibleGuests(rows.slice(0, 3), { isPhone: true, today: TODAY }), ['butterfly', 'bee', 'snail'])
 
-test('đạt lại mốc cũ: không báo lần nữa', () => {
-  const onTimeDays = [...range('2026-12-01', 4), ...lastDays(3)]
-  assert.equal(findNewGuest({ onTimeDays, today: TODAY, onTimeCount: 1 }), null)
-  // Trước đây dài nhất 4 ngày, hôm nay lên 7 thì ong mới tới.
-  const longer = [...range('2026-12-01', 4), ...lastDays(7)]
-  assert.equal(findNewGuest({ onTimeDays: longer, today: TODAY, onTimeCount: 1 }), 'bee')
-})
+  const phoneToday = pickVisibleGuests(rows, { isPhone: true, today: TODAY })
+  assert.equal(phoneToday.length, 3)
+  assert.equal(phoneToday[0], 'rabbit') // con mới mở nhất luôn đứng đầu
+  assert.deepEqual(pickVisibleGuests(rows, { isPhone: true, today: TODAY }), phoneToday) // ổn định trong ngày
 
-test('viết bài thứ hai trong ngày: không báo lần nữa', () => {
-  assert.equal(findNewGuest({ onTimeDays: lastDays(3), today: TODAY, onTimeCount: 2 }), null)
-})
+  const phoneNextDay = pickVisibleGuests(rows, { isPhone: true, today: '2026-12-26' })
+  assert.equal(phoneNextDay[0], 'rabbit')
+  assert.notDeepEqual(phoneNextDay, phoneToday) // sang ngày mới đổi con
 
-test('viết bù không làm khách tới', () => {
-  // Bài viết bù không làm hôm nay thành đúng ngày, và ngày đó không có trong onTimeDays.
-  assert.equal(findNewGuest({ onTimeDays: lastDays(3).slice(0, 2), today: TODAY, onTimeCount: 0 }), null)
+  const withHidden = rows.map((row) => (row.kind === 'rabbit' ? { ...row, is_shown: false } : row))
+  assert.equal(pickVisibleGuests(withHidden, { isPhone: false, today: TODAY }).includes('rabbit'), false)
+  assert.equal(pickVisibleGuests(withHidden, { isPhone: true, today: TODAY })[0], 'bird')
 })
 
 // Khu vườn giả: states là trạng thái từng ngày, mọi ngày nằm trên một hàng.
@@ -68,21 +72,15 @@ test('chỗ đậu: hoa, nụ, lá, mầm, rồi mới tới đất', () => {
   assert.deepEqual(order, ['flower', 'bud', 'leaf', 'sprout', 'ground'])
 })
 
-test('chỗ đậu khi chưa có bông hoa nào', () => {
-  const firstDay = makeSpots(['sprout', 'future', 'future', 'future'])
-  const butterfly = getFreeSpots('butterfly', firstDay, [])[0]
-  assert.equal(butterfly.type, 'sprout')
-  const bee = getFreeSpots('bee', firstDay, [butterfly.key])
-  assert.deepEqual(bee.map((spot) => spot.type), ['ground', 'ground', 'ground'])
-  assert.equal(getFreeSpots('bird', firstDay, [butterfly.key, bee[0].key]).length, 2) // không chung chỗ với ong
+test('chim, ốc sên, thỏ chỉ ở trên đất', () => {
+  const spots = makeSpots(['flower', 'empty', 'flower'])
+  for (const kind of ['bird', 'snail', 'rabbit']) {
+    const free = getFreeSpots(kind, spots, [])
+    assert.deepEqual(free.map(({ x, y }) => [x, y]), [[50, 50], [150, 50]])
+  }
 })
 
 test('không còn chỗ nào thì trả về danh sách trống, không lỗi', () => {
   assert.deepEqual(getFreeSpots('butterfly', [], []), [])
-  assert.deepEqual(getFreeSpots('bird', makeSpots(['flower', 'flower'], 3), []), []) // hàng gần không có chỗ trên đất
-})
-
-test('chim chỉ đậu trên đất, giữa hai ngày cùng hàng', () => {
-  const spots = getFreeSpots('bird', makeSpots(['flower', 'empty', 'flower']), [])
-  assert.deepEqual(spots.map(({ x, y }) => [x, y]), [[50, 50], [150, 50]])
+  assert.deepEqual(getFreeSpots('bird', makeSpots(['flower', 'flower'], 3), []), [])
 })

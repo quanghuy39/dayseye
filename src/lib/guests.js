@@ -1,28 +1,41 @@
-// Khách ghé vườn ở trang chủ: có những khách nào, ai vừa tới, đậu được ở đâu. Xem mục 2.10 của bản thiết kế.
-// Chỉ nhận dữ liệu rồi trả kết quả, nên kiểm tra được bằng npm test. Việc bay nằm ở guestFlight.js.
-import { getLongestStreak } from './garden.js'
+// Khách ghé vườn ở trang chủ: có những khách nào, chọn khách trên điện thoại, đậu được ở đâu.
+// Xem mục 2.10 và 2.14 của bản thiết kế. Việc bay/bò/nhảy nằm ở guestFlight.js.
+import { CHARACTER_BY_KIND, CHARACTERS } from './characterList.js'
 
-// days là chuỗi dài nhất cần có để khách tới.
-const GUESTS = [
-  { kind: 'butterfly', days: 3 },
-  { kind: 'bee', days: 7 },
-  { kind: 'bird', days: 30 },
-]
-
-// Tính theo chuỗi dài nhất, nên đứt chuỗi thì khách vẫn ở lại.
+// Tính theo chuỗi dài nhất (đã gồm ngày được tưới), nên đứt chuỗi thì khách vẫn ở lại.
 export function getGuests(longestStreak) {
-  return GUESTS.filter((guest) => longestStreak >= guest.days).map((guest) => guest.kind)
+  return CHARACTERS.filter((guest) => longestStreak >= guest.days).map((guest) => guest.kind)
 }
 
-// Khách vừa tới nhờ lần lưu này, không có thì trả về null.
-//   onTimeDays   mọi ngày đúng ngày, lấy sau khi đã lưu
-//   onTimeCount  hôm nay có mấy bài và câu trả lời đúng ngày. Bằng 1 nghĩa là chính lần lưu này
-//                làm hôm nay thành đúng ngày, từ 2 trở lên thì trước đó đã đúng ngày rồi.
-export function findNewGuest({ onTimeDays, today, onTimeCount }) {
-  if (onTimeCount !== 1) return null
-  const before = getLongestStreak(onTimeDays.filter((day) => day !== today))
-  const after = getLongestStreak(onTimeDays)
-  return GUESTS.find((guest) => before < guest.days && after >= guest.days)?.kind ?? null
+// Băm đơn giản chuỗi ngày để chọn ổn định trong một ngày, đổi sang ngày khác thì đổi.
+function hashDay(text) {
+  let hash = 0
+  for (let i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+  }
+  return hash
+}
+
+// Chọn các nhân vật hiển thị trong khu vườn tháng này:
+// - Từ 768px (isPhone = false): hiện đủ mọi con đang bật.
+// - Điện thoại (isPhone = true): tối đa 3 con = con mới mở nhất + 2 con đổi theo ngày.
+export function pickVisibleGuests(rows, { isPhone, today }) {
+  const shown = (rows ?? []).filter((row) => row.is_shown !== false)
+  if (!isPhone || shown.length <= 3) return shown.map((row) => row.kind)
+
+  const sortedByNewest = [...shown].sort((a, b) => {
+    const timeDiff = new Date(b.unlocked_at || 0) - new Date(a.unlocked_at || 0)
+    if (timeDiff !== 0) return timeDiff
+    return (CHARACTER_BY_KIND[b.kind]?.days ?? 0) - (CHARACTER_BY_KIND[a.kind]?.days ?? 0)
+  })
+  const newest = sortedByNewest[0]
+  const rest = sortedByNewest
+    .slice(1)
+    .sort((a, b) => (CHARACTER_BY_KIND[a.kind]?.days ?? 0) - (CHARACTER_BY_KIND[b.kind]?.days ?? 0))
+
+  const start = hashDay(today) % rest.length
+  const picked = [rest[start], rest[(start + 1) % rest.length]]
+  return [newest.kind, ...picked.map((row) => row.kind)]
 }
 
 // Khách đậu ở điểm nào của cây, tính từ gốc cây (0, 0) như trong DayPlant.jsx.
@@ -33,8 +46,9 @@ export const PERCHES = {
   leaf: { x: 14, y: -72 },
   sprout: { x: 16, y: -38 },
 }
-// Bướm và ong chọn chỗ theo thứ tự này, hết loại trước mới tới loại sau. Chim chỉ đậu trên đất.
+// Bướm và ong chọn chỗ theo thứ tự này, hết loại trước mới tới loại sau. Chim, ốc sên, thỏ chỉ ở trên đất.
 const INSECT_ORDER = ['flower', 'bud', 'leaf', 'sprout', 'ground']
+const GROUND_ONLY = new Set(['bird', 'snail', 'rabbit'])
 
 // Mọi chỗ đậu trong khu vườn: [{ key, type, x, y }, ...], x và y tính theo khung của khu vườn.
 // days do garden.js tạo ra, places do gardenLayout.js tạo ra, cùng thứ tự ngày.
@@ -54,11 +68,11 @@ export function getSpots(days, places) {
   return spots
 }
 
-// Các chỗ khách này bay tới được. takenKeys là chỗ của mọi khách, kể cả chỗ khách này đang đậu.
+// Các chỗ khách này tới được. takenKeys là chỗ của mọi khách, kể cả chỗ khách này đang đứng.
 // Không còn chỗ nào thì trả về danh sách trống.
 export function getFreeSpots(kind, spots, takenKeys) {
   const free = spots.filter((spot) => !takenKeys.includes(spot.key))
-  for (const type of kind === 'bird' ? ['ground'] : INSECT_ORDER) {
+  for (const type of GROUND_ONLY.has(kind) ? ['ground'] : INSECT_ORDER) {
     const sameType = free.filter((spot) => spot.type === type)
     if (sameType.length > 0) return sameType
   }

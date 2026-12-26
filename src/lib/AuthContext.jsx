@@ -4,7 +4,7 @@ import { getDbErrorMessage } from './dbErrors.js'
 import { supabase } from './supabase.js'
 
 const PROFILE_COLUMNS =
-  'id, display_name, avatar_kind, avatar_flower, avatar_color, avatar_background, avatar_photo'
+  'id, display_name, avatar_kind, avatar_flower, avatar_color, avatar_background, avatar_photo, show_characters, table_bouquet'
 
 const AuthContext = createContext(null)
 
