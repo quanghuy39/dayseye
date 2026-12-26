@@ -816,6 +816,21 @@ async function checkSceneryAndRareColors(A, B, guest) {
   report(bReadPin.length === 0 && bEditPin.length === 0, 'B không đọc hoặc sửa được pinned_notes của A')
   await must(a.from('profiles').update({ pinned_notes: null }).eq('id', A.id))
 
+  console.log('\n16. Chỉ dẫn trong web (profiles.seen_guides)')
+  const [freshA] = await must(a.from('profiles').select('seen_guides').eq('id', A.id))
+  report(Array.isArray(freshA.seen_guides) && freshA.seen_guides.length === 0, 'Tài khoản mới có seen_guides là danh sách rỗng {}')
+
+  const sixtyGuides = Array.from({ length: 60 }, (_, i) => `g_${i + 1}`)
+  const sixtyOneGuides = [...sixtyGuides, 'g_61']
+  const [saved60] = await must(a.from('profiles').update({ seen_guides: sixtyGuides }).eq('id', A.id).select('seen_guides'))
+  const blocked61 = await a.from('profiles').update({ seen_guides: sixtyOneGuides }).eq('id', A.id).select('seen_guides')
+  report(saved60.seen_guides?.length === 60 && blocked61.error?.code === '23514', 'A sửa được seen_guides tới 60 mục, chặn mục thứ 61')
+
+  const bReadGuide = await must(b.from('profiles').select('seen_guides').eq('id', A.id))
+  const bEditGuide = await must(b.from('profiles').update({ seen_guides: [] }).eq('id', A.id).select('seen_guides'))
+  report(bReadGuide.length === 0 && bEditGuide.length === 0, 'B không đọc hoặc sửa được seen_guides của A')
+  await must(a.from('profiles').update({ seen_guides: [] }).eq('id', A.id))
+
   // Dọn sạch A.
   runSql(`do $$ begin
     delete from public.seed_log where user_id = '${A.id}';

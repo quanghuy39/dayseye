@@ -10,7 +10,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - [x] Bước 0: Kiểm tra điều kiện, lưu prompt vào `docs/viec-giai-doan-12.md`, tạo tiến độ, đặt lịch gọi lại mỗi giờ
 - [x] Việc 1: Chụp ảnh trước/sau 5 cỡ (ngày/tối), sửa bông hoa `FlowerHead` trong `src/pages/ShopPage.jsx`, commit riêng
-- [ ] Việc 2: Migration `profiles.seen_guides`, đẩy lên Docker, cập nhật `check-db.mjs`, chạy `test:db` và `test:restore` (file cũ nhất, mới nhất, file Docker có `seen_guides`), commit riêng
+- [x] Việc 2: Migration `profiles.seen_guides`, đẩy lên Docker, cập nhật `check-db.mjs`, chạy `test:db` và `test:restore` (file cũ nhất, mới nhất, file Docker có `seen_guides`), commit riêng
 - [ ] Việc 3: Mở xem `chi-dan.html` trên trình duyệt; viết `guideList.js` + test, `GuideContext.jsx`, `GuideLayer.jsx`, CSS, cập nhật `AuthContext.jsx`, gắn `data-guide`, thêm "Xem lại chỉ dẫn" ở Cài đặt, commit
 - [ ] Việc 4: Kiểm tra toàn bộ dòng Giai đoạn 12 mục 9 trên Docker (mọi tình huống, 5 cỡ ngày/tối, kiểm tra phần cũ), chụp và tự xem ảnh trong `docs/mau-giao-dien/giai-doan-12/anh-that/`
 - [ ] Việc 5: `lint`, `test`, `build`, `test:db`, `test:restore` đạt; `npm run backup`; đẩy migration thật trước rồi push `main`; kiểm tra Vercel; cập nhật `process.md` & mục 9; bật bản thử LAN Docker (1 tài khoản mới, 1 tài khoản cũ 30 ngày); hủy lịch; in báo cáo Giai đoạn 12
