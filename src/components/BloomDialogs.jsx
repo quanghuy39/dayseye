@@ -7,6 +7,7 @@ import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button, { LinkButton } from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
@@ -149,6 +150,7 @@ function ArrivingGuest({ kind, plantState }) {
 // Tính tưới cây, chuỗi ngày, mở khóa nhân vật mới rồi mới gọi collectSeeds để hộp báo có cả 10 hạt của nhân vật.
 // cacheKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
 function useSavedDay(day, eventTime, onTime, seedReason) {
+  const { setSeeds } = useSeeds() ?? {}
   const [result, setResult] = useState({
     loading: true,
     isWatered: false,
@@ -188,6 +190,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
         let seedReward = null
         try {
           const seedResult = await collectSeeds(cacheKey)
+          if (typeof seedResult?.total === 'number') setSeeds?.(seedResult.total)
           seedReward = summarizeSeedReward(seedResult, { day, reason: seedReason, newGuests })
         } catch {
           seedReward = null

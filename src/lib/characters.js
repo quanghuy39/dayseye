@@ -6,7 +6,7 @@ import { supabase } from './supabase.js'
 
 export { CHARACTERS, CHARACTER_BY_KIND }
 
-const COLUMNS = 'id, kind, unlocked_at, is_shown'
+const COLUMNS = 'id, kind, unlocked_at, is_shown, rare_unlocked_at, uses_rare'
 
 // Lưu promise mở khóa theo cacheKey để khi React StrictMode chạy effect hai lần ở npm run dev
 // thì lần thứ hai vẫn nhận lại đúng danh sách nhân vật vừa được thêm ở lần thứ nhất.
@@ -48,7 +48,7 @@ export function unlockCharacters(kinds, cacheKey = null) {
   return request
 }
 
-// Bật hoặc tắt một nhân vật đã mở khóa. Trả về { data, errorMessage }.
+// Bật hoặc tắt một nhân vật/cảnh vật đã mở khóa. Trả về { data, errorMessage }.
 export async function setCharacterShown(kind, isShown) {
   const { data, error } = await supabase
     .from('characters')
@@ -58,4 +58,47 @@ export async function setCharacterShown(kind, isShown) {
     .single()
   if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
   return { data, errorMessage: '' }
+}
+
+// Đọc các con vật khu vườn đã mua thêm từ bảng garden_items.
+export async function getPurchasedGardenAnimals() {
+  const kinds = CHARACTERS.map((c) => c.kind)
+  const { data, error } = await supabase
+    .from('garden_items')
+    .select('id, kind, is_gift, is_shown, created_at')
+    .in('kind', kinds)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+// Cất hoặc thả một con vật đã mua thêm.
+export async function setPurchasedAnimalShown(id, isShown) {
+  const { data, error } = await supabase.rpc('update_item', {
+    p_id: id,
+    p_is_shown: isShown,
+    p_x: null,
+  })
+  if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
+  return { data, errorMessage: '' }
+}
+
+// Đổi màu thường / màu hiếm cho một loài đã mở màu hiếm.
+export async function setCharacterUsesRare(kind, usesRare) {
+  const { data, error } = await supabase
+    .from('characters')
+    .update({ uses_rare: usesRare })
+    .eq('kind', kind)
+    .select(COLUMNS)
+    .single()
+  if (error) return { data: null, errorMessage: getDbErrorMessage(error) }
+  return { data, errorMessage: '' }
+}
+
+// Gọi RPC unlock_rare để mở khóa màu hiếm cho các loài đã đủ chuỗi.
+export async function unlockRareColors(kinds) {
+  if (!kinds || kinds.length === 0) return []
+  const { data, error } = await supabase.rpc('unlock_rare', { p_kinds: kinds })
+  if (error) throw error
+  return Array.isArray(data) ? data : []
 }

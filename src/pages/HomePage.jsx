@@ -20,7 +20,8 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
-import { collectSeeds, formatBackfillNotice } from '../lib/seeds.js'
+import { formatBackfillNotice } from '../lib/seeds.js'
+import { useSeeds } from '../lib/SeedsContext.jsx'
 import { useCharacters } from '../lib/useCharacters.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
@@ -103,7 +104,7 @@ export default function HomePage({ now, greeting, scene }) {
   const showCharacters = profile.show_characters !== false
   const [openDay, setOpenDay] = useState(null)
   const [isCharactersOpen, setIsCharactersOpen] = useState(false)
-  const [seeds, setSeeds] = useState(null) // null: chưa tải được -> hiện "–"
+  const { seeds, reloadSeeds } = useSeeds() ?? {}
   const [seedNotice, setSeedNotice] = useState('')
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
@@ -168,29 +169,24 @@ export default function HomePage({ now, greeting, scene }) {
   const charsSettled = charactersState.status !== 'loading'
   const unlockedCount = charactersState.characters?.length ?? 0
   useEffect(() => {
-    if (!charsSettled) return
-    collectSeeds()
-      .then((res) => {
-        if (!mountedRef.current) return
-        setSeeds(res.total)
-        const backfill = res.added.reduce((sum, item) => sum + item.amount, 0)
-        if (backfill > 0) {
-          const msg = formatBackfillNotice(backfill)
-          setSeedNotice(msg)
-          setTimeout(() => {
-            if (mountedRef.current) setSeedNotice((cur) => (cur === msg ? '' : cur))
-          }, 5000)
-        }
-      })
-      .catch(() => {
-        if (mountedRef.current) setSeeds(null)
-      })
-  }, [charsSettled, unlockedCount])
+    if (!charsSettled || !reloadSeeds) return
+    reloadSeeds().then((res) => {
+      if (!mountedRef.current || !res) return
+      const backfill = res.added.reduce((sum, item) => sum + item.amount, 0)
+      if (backfill > 0) {
+        const msg = formatBackfillNotice(backfill)
+        setSeedNotice(msg)
+        setTimeout(() => {
+          if (mountedRef.current) setSeedNotice((cur) => (cur === msg ? '' : cur))
+        }, 5000)
+      }
+    })
+  }, [charsSettled, unlockedCount, reloadSeeds])
 
-  const shownCharacters = useMemo(() => {
+  const shownAnimals = useMemo(() => {
     if (!showCharacters || charactersState.status !== 'ready') return []
-    return (charactersState.characters ?? []).filter((row) => row.is_shown !== false)
-  }, [showCharacters, charactersState.status, charactersState.characters])
+    return charactersState.shownAnimals ?? []
+  }, [showCharacters, charactersState.status, charactersState.shownAnimals])
 
   const bellLink = (
     <Link
@@ -241,10 +237,10 @@ export default function HomePage({ now, greeting, scene }) {
           error={error}
           onRetry={reload}
           isNight={scene === 'toi'}
-          shownCharacters={shownCharacters}
+          shownAnimals={shownAnimals}
           onOpenCharacters={() => setIsCharactersOpen(true)}
           headerRight={headerRight}
-          seeds={seeds}
+          seeds={seeds ?? null}
         />
       ) : (
         <main className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
@@ -276,7 +272,7 @@ export default function HomePage({ now, greeting, scene }) {
             error={error}
             onRetry={reload}
             onDayClick={handleDayClick}
-            shownCharacters={shownCharacters}
+            shownAnimals={shownAnimals}
             isNight={scene === 'toi'}
             newGuests={newGuests}
           />

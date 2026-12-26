@@ -8,6 +8,7 @@ import Icon from './Icon.jsx'
 
 // Thêm mục mới thì thêm một dòng ở đây. Mục có "to" là đường dẫn, "signOut" là đăng xuất.
 const ITEMS = [
+  { label: 'Cửa hàng', icon: 'shop', to: '/cua-hang', mobileOnly: true },
   { label: 'Tài khoản', icon: 'user', to: '/tai-khoan' },
   { label: 'Cảm xúc của tôi', icon: 'mood', to: '/cam-xuc' },
   { label: 'Đã xóa gần đây', icon: 'trash', to: '/da-xoa' },
@@ -66,8 +67,8 @@ export default function AccountMenu({ placement, className = '', buttonClassName
                 : 'top-full right-0 mt-2 max-h-[calc(100dvh-184px)]'
             }`}
           >
-            {ITEMS.map(({ label, icon, to, signOut }) => (
-              <li key={label}>
+            {ITEMS.map(({ label, icon, to, signOut, mobileOnly }) => (
+              <li key={label} className={mobileOnly ? 'md:hidden' : ''}>
                 {signOut ? (
                   <button type="button" onClick={handleSignOut} className={itemClass}>
                     <Icon name={icon} />

@@ -2,8 +2,9 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getDayLabel } from '../lib/garden.js'
+import { pickPhoneHomeAnimals } from '../lib/gardenInventory.js'
 import { placeDays } from '../lib/gardenLayout.js'
-import { pickVisibleGuests, getSpots } from '../lib/guests.js'
+import { getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
 import DayPlant, { WateringCan } from './DayPlant.jsx'
 import GardenGuests, { Fireflies } from './GardenGuests.jsx'
@@ -11,8 +12,8 @@ import { GardenGroundProps, getGroundProps } from './GardenProps.jsx'
 import LoadError from './LoadError.jsx'
 
 // onDayClick(event, item) do useDayTouch.js tạo ra.
-// shownCharacters: các dòng nhân vật đã mở & đang bật (mảng rỗng nếu người dùng tắt hoặc tải lỗi).
-export default function HomeGarden({ days, today, error, onRetry, onDayClick, shownCharacters = [], isNight, newGuests = [] }) {
+// shownAnimals: danh sách con vật đang hiện ({ instanceId, kind, isShown, usesRare }).
+export default function HomeGarden({ days, today, error, onRetry, onDayClick, shownAnimals = [], shownCharacters = [], isNight, newGuests = [] }) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -50,10 +51,11 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
     const filtered = allSpots.filter((spot) => spot.type !== 'ground' || !propKeys.has(spot.key))
     return filtered.some((spot) => spot.type === 'ground') ? filtered : allSpots
   }, [days, places, props])
-  const guests = useMemo(
-    () => (box ? pickVisibleGuests(shownCharacters, { isPhone: box.isPhone, today }) : []),
-    [shownCharacters, box, today],
-  )
+  const guests = useMemo(() => {
+    if (!box) return []
+    const source = shownAnimals.length > 0 ? shownAnimals : shownCharacters.map((row) => ({ instanceId: `char:${row.id ?? row.kind}`, kind: row.kind, isShown: row.is_shown !== false, createdAt: row.unlocked_at ?? '', usesRare: Boolean(row.uses_rare && row.rare_unlocked_at) }))
+    return box.isPhone ? pickPhoneHomeAnimals(source, today) : source
+  }, [shownAnimals, shownCharacters, box, today])
   const hasGuests = guests.length > 0 && spots.length > 0
 
   return (
@@ -97,7 +99,7 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
         />
       ))}
       {hasGuests && (
-        <GardenGuests kinds={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuests={newGuests} />
+        <GardenGuests animals={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuests={newGuests} />
       )}
     </section>
   )

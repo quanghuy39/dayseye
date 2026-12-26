@@ -57,8 +57,8 @@ export default function SettingsPage() {
             className="press-soft flex w-full items-center gap-3.5 rounded-3xl bg-card px-5 py-4.5 text-left md:px-6.5"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-semibold">Nhân vật của tôi</span>
-              <span className="block text-sm text-ink-soft">Xem các mốc chuỗi và bật tắt khách ghé vườn</span>
+              <span className="block text-[17px] font-semibold">Khu vườn của tôi</span>
+              <span className="block text-sm text-ink-soft">Con vật, cảnh vật và bật tắt khách ghé vườn</span>
             </span>
             <Icon name="next" />
           </button>

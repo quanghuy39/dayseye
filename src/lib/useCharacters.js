@@ -1,13 +1,31 @@
-// Hook dùng chung để tải danh sách nhân vật, tự mở khóa nếu người dùng đã đạt mốc, và bật/tắt từng con.
-import { useCallback, useEffect, useState } from 'react'
-import { getCharacters, getEligibleKinds, setCharacterShown, unlockCharacters } from './characters.js'
+// Hook dùng chung để tải danh sách nhân vật (cả con tặng, con mua thêm và 8 cảnh vật),
+// tự mở khóa khi đạt mốc chuỗi, bật/tắt/cất/thả và bán lại con mua thêm.
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  getCharacters,
+  getEligibleKinds,
+  getPurchasedGardenAnimals,
+  setCharacterShown,
+  setCharacterUsesRare,
+  setPurchasedAnimalShown,
+  unlockCharacters,
+} from './characters.js'
 import { getDbErrorMessage } from './dbErrors.js'
+import {
+  buildGardenAnimals,
+  MAX_SHOWN_GARDEN_ANIMALS,
+  pickHideTarget,
+  pickShownGardenAnimals,
+  pickShowTarget,
+} from './gardenInventory.js'
+import { sellShopItem } from './shopActions.js'
 import { useTabReturn } from './useTabReturn.js'
 
 // longest: chuỗi dài nhất từ useGarden (undefined/null khi chưa tải xong).
-// Tải lỗi thì status === 'error', characters === null (khu vườn vẫn hiện bình thường, không báo sai chưa mở khóa).
+// Tải lỗi thì status === 'error', characters === null (khu vườn vẫn hiện bình thường).
 export function useCharacters(longest) {
   const [characters, setCharacters] = useState(null)
+  const [purchased, setPurchased] = useState([])
   const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'error'
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
@@ -18,10 +36,11 @@ export function useCharacters(longest) {
   useEffect(() => {
     let ignore = false
     setError('')
-    getCharacters().then(
-      (rows) => {
+    Promise.all([getCharacters(), getPurchasedGardenAnimals().catch(() => [])]).then(
+      ([rows, bought]) => {
         if (ignore) return
         setCharacters(rows)
+        setPurchased(bought)
         setStatus('ready')
       },
       (loadError) => {
@@ -35,7 +54,7 @@ export function useCharacters(longest) {
     }
   }, [loadCount])
 
-  // Người đã đạt mốc từ trước (hoặc vừa đạt mốc ở máy khác) khi mở trang chủ / Lịch viết sẽ có ngay nhân vật.
+  // Người đã đạt mốc từ trước khi mở trang sẽ có ngay nhân vật của mốc đó.
   useEffect(() => {
     if (status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
     const existing = new Set(characters.map((row) => row.kind))
@@ -52,15 +71,17 @@ export function useCharacters(longest) {
           return [...old, ...added.filter((row) => !seen.has(row.kind))]
         })
       })
-      .catch(() => {
-        // Lỗi mở khóa nền thì giữ nguyên danh sách đang có, không làm hỏng khu vườn.
-      })
+      .catch(() => {})
     return () => {
       ignore = true
     }
   }, [status, characters, longest])
 
-  // Bật/tắt một nhân vật. Lưu lỗi thì hoàn tác về giá trị cũ và trả về câu lỗi.
+  const animals = useMemo(() => buildGardenAnimals(characters ?? [], purchased), [characters, purchased])
+  const shownAnimals = useMemo(() => pickShownGardenAnimals(animals, MAX_SHOWN_GARDEN_ANIMALS), [animals])
+  const shownCount = useMemo(() => animals.filter((item) => item.isShown).length, [animals])
+
+  // Bật/tắt một dòng trong bảng characters (dùng cho 8 cảnh vật hoặc API cũ).
   const toggleCharacter = useCallback(async (kind, nextShown) => {
     let previous = null
     setCharacters((old) => {
@@ -80,5 +101,108 @@ export function useCharacters(longest) {
     return ''
   }, [])
 
-  return { characters, status, error, reload, toggleCharacter }
+  // Bấm − : cất con mua thêm trước, hết mới cất con được tặng.
+  const hideOne = useCallback(
+    async (kind) => {
+      const target = pickHideTarget(animals, kind)
+      if (!target) return ''
+      if (target.source === 'character') return toggleCharacter(kind, false)
+
+      setPurchased((old) => old.map((row) => (row.id === target.id ? { ...row, is_shown: false } : row)))
+      const { data, errorMessage } = await setPurchasedAnimalShown(target.id, false)
+      if (errorMessage) {
+        setPurchased((old) => old.map((row) => (row.id === target.id ? { ...row, is_shown: true } : row)))
+        return errorMessage
+      }
+      setPurchased((old) => old.map((row) => (row.id === target.id ? data : row)))
+      return ''
+    },
+    [animals, toggleCharacter],
+  )
+
+  // Bấm + : giới hạn 8 con cùng hiện (chỉ kiểm tra ở giao diện). Thả con tặng trước.
+  const showOneMore = useCallback(
+    async (kind) => {
+      if (shownCount >= MAX_SHOWN_GARDEN_ANIMALS) {
+        return `Khu vườn đã đủ ${MAX_SHOWN_GARDEN_ANIMALS} con đang hiện. Cất bớt một con trước nhé.`
+      }
+      const target = pickShowTarget(animals, kind)
+      if (!target) return ''
+      if (target.source === 'character') return toggleCharacter(kind, true)
+
+      setPurchased((old) => old.map((row) => (row.id === target.id ? { ...row, is_shown: true } : row)))
+      const { data, errorMessage } = await setPurchasedAnimalShown(target.id, true)
+      if (errorMessage) {
+        setPurchased((old) => old.map((row) => (row.id === target.id ? { ...row, is_shown: false } : row)))
+        return errorMessage
+      }
+      setPurchased((old) => old.map((row) => (row.id === target.id ? data : row)))
+      return ''
+    },
+    [animals, shownCount, toggleCharacter],
+  )
+
+  // Bán một con mua thêm. Trả về { total, sold, refund, errorMessage }.
+  const sellAnimal = useCallback(async (id) => {
+    try {
+      const res = await sellShopItem(id)
+      setPurchased((old) => old.filter((row) => row.id !== id))
+      return { ...res, errorMessage: '' }
+    } catch (err) {
+      return { total: null, sold: false, refund: 0, errorMessage: getDbErrorMessage(err) }
+    }
+  }, [])
+
+  // Ghi thêm một con vừa mua vào danh sách cục bộ (không cần đợi tải lại toàn bộ).
+  const addPurchasedAnimal = useCallback((item) => {
+    if (!item) return
+    setPurchased((old) => (old.some((row) => row.id === item.id) ? old : [...old, item]))
+  }, [])
+
+  // Đổi màu thường / màu hiếm cho một loài.
+  const toggleRare = useCallback(async (kind, usesRare) => {
+    let previous = false
+    setCharacters((old) => {
+      if (!old) return old
+      previous = Boolean(old.find((row) => row.kind === kind)?.uses_rare)
+      return old.map((row) => (row.kind === kind ? { ...row, uses_rare: usesRare } : row))
+    })
+    const { data, errorMessage } = await setCharacterUsesRare(kind, usesRare)
+    if (errorMessage) {
+      setCharacters((old) =>
+        old ? old.map((row) => (row.kind === kind ? { ...row, uses_rare: previous } : row)) : old,
+      )
+      return errorMessage
+    }
+    setCharacters((old) => (old ? old.map((row) => (row.kind === kind ? data : row)) : old))
+    return ''
+  }, [])
+
+  // Thêm các dòng cảnh vật vừa mở khóa vào danh sách cục bộ.
+  const addCharacters = useCallback((rows) => {
+    if (!rows || rows.length === 0) return
+    setCharacters((old) => {
+      if (!old) return rows
+      const seen = new Set(old.map((row) => row.kind))
+      return [...old, ...rows.filter((row) => !seen.has(row.kind))]
+    })
+  }, [])
+
+  return {
+    characters,
+    purchased,
+    animals,
+    shownAnimals,
+    shownCount,
+    status,
+    error,
+    reload,
+    toggleCharacter,
+    hideOne,
+    showOneMore,
+    sellAnimal,
+    addPurchasedAnimal,
+    toggleRare,
+    addCharacters,
+  }
 }

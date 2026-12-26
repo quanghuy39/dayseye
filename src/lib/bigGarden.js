@@ -110,14 +110,14 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     ...(progress.hasHouse ? [{ x: house.x + 92 * k, y: house.y - 68 * k }] : []),
   ]
 
+  // Thỏ chỉ đứng bên trái và phía trên ao, để đường nhảy giữa 2 điểm bất kỳ không băng qua mặt ao.
   const rawRabbitAt = [
     { x: P(0.14), y: groundHeight * 0.84 },
     { x: P(0.27), y: groundHeight * 0.86 },
     { x: P(0.4), y: groundHeight * 0.87 },
     { x: P(0.08), y: groundHeight * 0.8 },
-    { x: P(0.93), y: groundHeight * 0.965 },
+    { x: P(0.5), y: groundHeight * 0.78 },
     { x: P(0.605), y: groundHeight * 0.745 },
-    { x: P(0.87), y: groundHeight * 0.7 },
   ]
   const rabbitAt = rawRabbitAt.filter((pt) => !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
 

@@ -6,6 +6,7 @@ import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
+import { SeedsProvider } from './lib/SeedsContext.jsx'
 import { startScenePlay } from './lib/scenePlay.js'
 import { useNow } from './lib/useNow.js'
 import { useViewport } from './lib/useViewport.js'
@@ -25,6 +26,7 @@ import PondPage from './pages/PondPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+import ShopPage from './pages/ShopPage.jsx'
 import TrashPage from './pages/TrashPage.jsx'
 import VersionsPage from './pages/VersionsPage.jsx'
 import WriteLetterPage from './pages/WriteLetterPage.jsx'
@@ -48,7 +50,8 @@ export default function App() {
 
   return (
     <DueLettersProvider today={toDay(now)}>
-      <Routes>
+      <SeedsProvider>
+        <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/dang-nhap" element={<LoginPage />} />
           <Route path="/dang-ky" element={<RegisterPage />} />
@@ -62,6 +65,7 @@ export default function App() {
             <Route path="/da-xoa" element={<TrashPage />} />
             <Route path="/thu" element={<LettersPage />} />
             <Route path="/lich" element={<CalendarPage />} />
+            <Route path="/cua-hang" element={<ShopPage />} />
             <Route path="/thong-bao" element={<NotificationsPage />} />
             <Route path="/tai-khoan" element={<AccountPage />} />
             <Route path="/cai-dat" element={<SettingsPage />} />
@@ -85,7 +89,8 @@ export default function App() {
             <Route path="/nhat-ky/:id/sua" element={null} />
           </Route>
         </Route>
-      </Routes>
+        </Routes>
+      </SeedsProvider>
     </DueLettersProvider>
   )
 }

@@ -1,7 +1,7 @@
 // Cảnh thứ hai của trang chủ: "Khu vườn của bạn" (/?xem=vuon), lớn dần theo tổng số ngày đã viết.
 // Xem mục 2.15 của bản thiết kế.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth } from '../lib/bigGarden.js'
 import BigGardenArt from './BigGardenArt.jsx'
 import Button from './Button.jsx'
@@ -13,6 +13,7 @@ export default function BigGarden({
   error,
   onRetry,
   isNight,
+  shownAnimals,
   shownCharacters,
   onOpenCharacters,
   headerRight,
@@ -58,7 +59,8 @@ export default function BigGarden({
         : null,
     [size, totalDays],
   )
-  const kindsKey = (shownCharacters ?? []).map((row) => row.kind).join(',')
+  const activeAnimals = shownAnimals ?? (shownCharacters ?? []).map((row) => ({ instanceId: `char:${row.id ?? row.kind}`, kind: row.kind, usesRare: Boolean(row.uses_rare && row.rare_unlocked_at) }))
+  const animalsKey = activeAnimals.map((a) => `${a.instanceId}:${a.kind}:${a.usesRare ? 1 : 0}`).join(',')
 
   return (
     <main ref={outer} className="relative isolate flex h-dvh flex-col overflow-hidden">
@@ -67,7 +69,8 @@ export default function BigGarden({
           layout={layout}
           viewportWidth={size.viewportWidth}
           isNight={isNight}
-          kindsKey={kindsKey}
+          animals={activeAnimals}
+          animalsKey={animalsKey}
           onEnterGreenhouse={() => navigate('/nha-kinh')}
           onEnterPond={() => navigate('/ao-sen')}
         />
@@ -112,16 +115,18 @@ export default function BigGarden({
               </div>
             )}
             <Button onClick={onOpenCharacters} className="min-h-11 bg-card px-4 text-[13px]">
-              Nhân vật của tôi
+              Khu vườn của tôi
             </Button>
-            {/* Số hạt giống (chưa có nút Cửa hàng ở phần A). Chưa tải được thì hiện "–". */}
-            <span
-              aria-label={seeds === null ? 'Chưa tải được số hạt giống' : `${seeds} hạt giống`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
+            {/* Nút mở Cửa hàng kèm số hạt giống. Chưa tải được thì hiện "–". */}
+            <Link
+              to="/cua-hang"
+              aria-label={seeds === null ? 'Cửa hàng, chưa tải được số hạt giống' : `Cửa hàng, ${seeds} hạt giống`}
+              className="press-soft inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
             >
               <SeedIcon size={15} />
-              {seeds === null ? '–' : seeds}
-            </span>
+              <span>{seeds === null ? '–' : seeds}</span>
+              <span className="font-semibold">Cửa hàng</span>
+            </Link>
           </div>
         )}
       </div>

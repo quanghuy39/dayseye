@@ -9,22 +9,18 @@ import PondShop from '../components/PondShop.jsx'
 import SeedIcon from '../components/SeedIcon.jsx'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import {
-  buyPondItem,
   openPond,
   POND_OPEN_DAYS,
-  sellPondItem,
   updatePondItem,
 } from '../lib/pondItems.js'
 import { createPondMotion } from '../lib/pondMotion.js'
 import { collectSeeds } from '../lib/seeds.js'
-
-// Lỗi do database từ chối (có mã lỗi PostgreSQL/PostgREST) thì không phải lỗi mạng.
-function isDatabaseRejection(err) {
-  return Boolean(err && typeof err.code === 'string' && err.code.length > 0)
-}
+import { useSeeds } from '../lib/SeedsContext.jsx'
+import { buyShopItem, sellShopItem } from '../lib/shopActions.js'
 
 export default function PondPage({ scene }) {
   const navigate = useNavigate()
+  const { setSeeds: setSharedSeeds } = useSeeds() ?? {}
   const isNight = scene === 'toi'
   const outer = useRef(null)
   const svgRef = useRef(null)
@@ -59,6 +55,7 @@ export default function PondPage({ scene }) {
         if (ignore) return
         setWrittenDays(data.writtenDays)
         setSeeds(data.total)
+        setSharedSeeds?.(data.total)
         setItems(data.items)
         setStatus('ready')
         if (data.gifted) showToast('Tặng bạn 1 chú cá vàng đầu tiên!')
@@ -140,51 +137,46 @@ export default function PondPage({ scene }) {
   }, [items])
 
   async function handleBuy(good) {
-    const id = pendingBuyIds.current[good.kind] ?? crypto.randomUUID()
-    pendingBuyIds.current[good.kind] = id
     const startX = good.role === 'decor' ? Number((0.16 + Math.random() * 0.56).toFixed(4)) : null
 
-    try {
-      const res = await buyPondItem({ id, kind: good.kind, isShown: true, x: startX })
-      delete pendingBuyIds.current[good.kind]
-      setSeeds(res.total)
-      if (res.item) {
-        setItems((old) => (old.some((item) => item.id === res.item.id) ? old : [...old, res.item]))
-        if (!res.alreadyBought) {
-          showToast(
-            res.item.is_shown
-              ? `${good.name} đã xuống ao.`
-              : `Ao đã đủ chỗ, ${good.name.toLowerCase()} nằm trong kho.`,
-          )
-        }
-      }
-      return { ok: true, error: '' }
-    } catch (err) {
-      if (isDatabaseRejection(err)) {
-        delete pendingBuyIds.current[good.kind]
-        return { ok: false, error: getDbErrorMessage(err) }
-      }
-      // Lỗi mạng: giữ mã cho lần bấm sau, rồi gọi open_pond kiểm tra xem máy chủ đã ghi món này chưa.
-      try {
+    const res = await buyShopItem({
+      pendingIdsRef: pendingBuyIds,
+      key: good.kind,
+      kind: good.kind,
+      isShown: true,
+      x: startX,
+      onRecover: async (id) => {
         const refreshed = await openPond()
         setWrittenDays(refreshed.writtenDays)
         setSeeds(refreshed.total)
+        setSharedSeeds?.(refreshed.total)
         setItems(refreshed.items)
         const bought = refreshed.items.find((item) => item.id === id)
-        if (bought) {
-          delete pendingBuyIds.current[good.kind]
-          showToast(
-            bought.is_shown
-              ? `${good.name} đã xuống ao.`
-              : `Ao đã đủ chỗ, ${good.name.toLowerCase()} nằm trong kho.`,
-          )
-          return { ok: true, error: '' }
-        }
-      } catch {
-        // Vẫn mất mạng: giữ nguyên mã pendingBuyIds để lần bấm sau gửi lại đúng mã đó.
+        if (!bought) return null
+        showToast(
+          bought.is_shown
+            ? `${good.name} đã xuống ao.`
+            : `Ao đã đủ chỗ, ${good.name.toLowerCase()} nằm trong kho.`,
+        )
+        return { ok: true, item: bought, total: refreshed.total }
+      },
+    })
+
+    if (!res.ok) return { ok: false, error: res.error }
+
+    setSeeds(res.total)
+    setSharedSeeds?.(res.total)
+    if (res.item) {
+      setItems((old) => (old.some((item) => item.id === res.item.id) ? old : [...old, res.item]))
+      if (!res.alreadyBought) {
+        showToast(
+          res.item.is_shown
+            ? `${good.name} đã xuống ao.`
+            : `Ao đã đủ chỗ, ${good.name.toLowerCase()} nằm trong kho.`,
+        )
       }
-      return { ok: false, error: 'Chưa mua được, bấm lại để thử.' }
     }
+    return { ok: true, error: '' }
   }
 
   async function handleToggleShow(id, isShown) {
@@ -200,8 +192,9 @@ export default function PondPage({ scene }) {
 
   async function handleSell(id, good) {
     try {
-      const res = await sellPondItem(id)
+      const res = await sellShopItem(id)
       setSeeds(res.total)
+      setSharedSeeds?.(res.total)
       // Không có lỗi trả về thì luôn bỏ món khỏi danh sách (kể cả khi sold === false do gọi lại).
       setItems((old) => old.filter((item) => item.id !== id))
       if (res.sold) showToast(`Đã bán 1 ${good.name.toLowerCase()}, nhận ${res.refund} hạt.`)

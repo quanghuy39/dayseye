@@ -2,11 +2,13 @@
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useSeeds } from '../lib/SeedsContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
 import { SidebarPlant } from './GardenProps.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
+import SeedIcon from './SeedIcon.jsx'
 
 const ITEMS = [
   { to: '/', icon: 'home', label: 'Trang chủ' },
@@ -14,6 +16,7 @@ const ITEMS = [
   { to: '/cau-hoi', icon: 'question', label: 'Câu hỏi mỗi ngày' },
   { to: '/thu', icon: 'letter', label: 'Thư tương lai' },
   { to: '/lich', icon: 'calendar', label: 'Lịch viết' },
+  { to: '/cua-hang', icon: 'shop', label: 'Cửa hàng' },
 ]
 
 // NavLink tự cho biết mục nào đang mở (isActive), mục đó được tô nổi.
@@ -25,6 +28,7 @@ function itemClass({ isActive }) {
 export default function Sidebar() {
   const { profile } = useAuth()
   const { dueIds } = useDueLetters()
+  const { seeds } = useSeeds() ?? {}
 
   return (
     <nav
@@ -51,6 +55,15 @@ export default function Sidebar() {
             <Icon name={item.icon} />
             {item.label}
             {item.to === '/thu' && <LetterBadge count={dueIds.length} className="ml-auto" />}
+            {item.to === '/cua-hang' && (
+              <span
+                aria-label={seeds === null || seeds === undefined ? 'Chưa tải được số hạt giống' : `${seeds} hạt giống`}
+                className="ml-auto inline-flex items-center gap-1 text-[13px] font-bold text-ink"
+              >
+                <SeedIcon size={14} />
+                {seeds === null || seeds === undefined ? '–' : seeds}
+              </span>
+            )}
           </NavLink>
         ))}
       </div>

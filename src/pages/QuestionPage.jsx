@@ -22,11 +22,13 @@ import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
 import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useSeeds } from '../lib/SeedsContext.jsx'
 import { getAnswerDrafts } from '../lib/textDrafts.js'
 import { saveAllDrafts } from '../lib/useDraftSaver.js'
 import { useNow } from '../lib/useNow.js'
 
 export default function QuestionPage() {
+  const { setSeeds } = useSeeds() ?? {}
   const today = toDay(useNow())
   const [params] = useSearchParams()
   const day = params.get('ngay') ?? ''
@@ -101,6 +103,7 @@ function QuestionOfDay({ day, today }) {
     // Không có hộp nhưng vẫn cộng hạt cho câu trả lời mới.
     try {
       const result = await collectSeeds(`answer:${day}:${answeredAt ?? ''}`)
+      if (typeof result?.total === 'number') setSeeds?.(result.total)
       const summary = summarizeSeedReward(result, { day, reason: 'answer' })
       if (summary.amount > 0) setSavedSeedNote(`+${summary.amount} hạt giống`)
       else if (summary.backfillAmount > 0) setSavedSeedNote(formatBackfillNotice(summary.backfillAmount))

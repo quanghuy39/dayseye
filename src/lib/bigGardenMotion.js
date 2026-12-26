@@ -13,7 +13,7 @@ const pickOther = (list, current) => {
   return chosen
 }
 
-export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
+export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppleDrop } = {}) {
   const fxLayer = svg.querySelector('[data-fx]')
   const swingEl = svg.querySelector('[data-swing]')
   const bladesEl = svg.querySelector('[data-mill-blades]')
@@ -23,7 +23,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     sw: { a: 0, v: 0, held: false },
     mill: { a: 20, v: 22 },
     apples: [],
-    actors: {},
+    actors: {}, // key = instanceId
   }
   let rafId = 0
   let timerId = 0
@@ -52,10 +52,10 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
   }
 
   // Lọc bỏ các điểm quá gần vị trí hiện tại hoặc đích đến của bất kỳ con vật khác để không đậu chồng nhau.
-  function pickFreePoint(list, current, selfKind) {
+  function pickFreePoint(list, current, selfId) {
     if (list.length === 0) return null
     const minDist = 52 * layout.k
-    const others = Object.values(state.actors).filter((actor) => actor.kind !== selfKind)
+    const others = Object.values(state.actors).filter((actor) => actor.id !== selfId)
     const isFree = (candidate) => {
       if (candidate === 'seat') return !others.some((other) => other.on === 'seat' || other.m?.to === 'seat')
       return !others.some((other) => {
@@ -69,11 +69,11 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     return pickOther(list, current)
   }
 
-  // Khởi tạo vị trí nhân vật: hai con không chồng lên nhau.
-  const placeInit = (kind) => {
+  // Khởi tạo vị trí nhân vật theo mã riêng: hai con cùng loài hay khác loài đều không chồng nhau.
+  const placeInit = (kind, id) => {
     const pick = (list, fallback) => {
       if (!list || list.length === 0) return fallback
-      return pickFreePoint(list, null, kind) ?? list[0]
+      return pickFreePoint(list, null, id) ?? list[0]
     }
     if (kind === 'bird') return pick(layout.birdAt, { x: layout.P(0.25), y: layout.height * 0.88 })
     if (kind === 'butterfly') {
@@ -82,17 +82,44 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     }
     if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.height * 0.62 })
     if (kind === 'rabbit') return pick(layout.rabbitAt, { x: layout.P(0.2), y: layout.height * 0.84 })
-    return { x: (layout.snailBounds.minX + layout.snailBounds.maxX) / 2, y: layout.snailBounds.y }
+    const { minX, maxX, y } = layout.snailBounds
+    const existingSnails = Object.values(state.actors).filter((a) => a.kind === 'snail').length
+    const spread = existingSnails === 0 ? 0.5 : existingSnails === 1 ? 0.22 : 0.78
+    return { x: minX + (maxX - minX) * spread, y }
+  }
+
+  function addActor(id, kind) {
+    if (state.actors[id]) return
+    const el = svg.querySelector(`[data-big-guest="${id}"]`)
+    if (!el) return
+    const start = placeInit(kind, id)
+    const pt = start === 'seat' ? getSeat() : start
+    const actor = { id, kind, el, x: pt.x, y: pt.y, dir: 1, on: start, m: null, rest: 4 + Math.random() * 4, hide: 0 }
+    state.actors[id] = actor
+    place(actor)
+  }
+
+  function syncActors(animals = []) {
+    const alive = new Set(animals.map((a) => a.instanceId))
+    for (const id of Object.keys(state.actors)) {
+      if (!alive.has(id)) delete state.actors[id]
+    }
+    for (const animal of animals) {
+      const existing = state.actors[animal.instanceId]
+      const el = svg.querySelector(`[data-big-guest="${animal.instanceId}"]`)
+      if (!el) continue
+      if (existing) {
+        existing.el = el
+        place(existing)
+      } else {
+        addActor(animal.instanceId, animal.kind)
+      }
+    }
+    ensureLoop()
   }
 
   for (const kind of kinds) {
-    const el = svg.querySelector(`[data-big-guest="${kind}"]`)
-    if (!el) continue
-    const start = placeInit(kind)
-    const pt = start === 'seat' ? getSeat() : start
-    const actor = { kind, el, x: pt.x, y: pt.y, dir: 1, on: start, m: null, rest: 4 + Math.random() * 4, hide: 0 }
-    state.actors[kind] = actor
-    place(actor)
+    addActor(kind, kind)
   }
 
   function addFx(x, y, markup, frames, ms, keep = false) {
@@ -126,31 +153,33 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     ensureLoop()
   }
 
-  function flit(kind) {
-    const actor = state.actors[kind]
+  function flit(actorOrId) {
+    const actor = typeof actorOrId === 'string' ? state.actors[actorOrId] : actorOrId
     if (!actor || actor.m || isNight) return
-    const list = kind === 'bee' ? layout.beeAt : layout.butterflyAt
-    const target = pickFreePoint(list, actor.on, kind)
-    if (target) moveActor(actor, target, kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
+    const list = actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
+    const target = pickFreePoint(list, actor.on, actor.id)
+    if (target) moveActor(actor, target, actor.kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
   }
 
-  function tapBird() {
-    const actor = state.actors.bird
+  function tapBird(actor) {
     if (!actor || actor.m) return
     if (isNight) {
       wobble(actor.el.querySelector('.guest-in'), 8, 420)
       return
     }
     if (actor.on === 'seat') state.sw.v -= 0.6
-    const to = pickFreePoint(layout.birdAt, actor.on, 'bird')
+    const to = pickFreePoint(layout.birdAt, actor.on, actor.id)
     if (to) moveActor(actor, to, 1.4, 82 * layout.k)
     ensureLoop()
   }
 
   function eatApple() {
-    const rabbit = state.actors.rabbit
     const apple = state.apples[0]
-    if (!rabbit || rabbit.m || !apple || !apple.el?.isConnected || isNight) return
+    if (!apple || !apple.el?.isConnected || isNight) return
+    const rabbit = Object.values(state.actors)
+      .filter((a) => a.kind === 'rabbit' && !a.m)
+      .sort((a, b) => Math.abs(a.x - apple.x) - Math.abs(b.x - apple.x))[0]
+    if (!rabbit) return
     const side = rabbit.x < apple.x ? -1 : 1
     const dist = Math.abs(rabbit.x - apple.x)
     moveActor(
@@ -224,6 +253,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
       )
       if (apple.el) {
         state.apples.push(apple)
+        onAppleDrop?.()
         later(eatApple, 1300)
       }
     }
@@ -248,7 +278,9 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
         1400,
       )
     }
-    if (state.actors.butterfly && !state.actors.butterfly.m && !isNight) flit('butterfly')
+    for (const actor of Object.values(state.actors)) {
+      if (actor.kind === 'butterfly' && !actor.m && !isNight) flit(actor)
+    }
   }
 
   function hasSmoothWork() {
@@ -317,7 +349,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
           actor.rest -= dt
           if (actor.rest <= 0) {
             actor.rest = 5 + Math.random() * 4
-            flit(actor.kind)
+            flit(actor)
           }
         }
       }
@@ -394,24 +426,24 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     if (isMotionReduced()) return
     const guestEl = event.target.closest('[data-big-guest]')
     if (guestEl) {
-      const kind = guestEl.dataset.bigGuest
-      const actor = state.actors[kind]
+      const id = guestEl.dataset.bigGuest
+      const actor = state.actors[id]
       if (!actor) return
       if (isNight) {
         wobble(actor.el.querySelector('.guest-in'), 8, 420)
         return
       }
-      if (kind === 'bird') tapBird()
-      else if (kind === 'snail') {
+      if (actor.kind === 'bird') tapBird(actor)
+      else if (actor.kind === 'snail') {
         actor.hide = 2.2
         actor.el.setAttribute('data-hiding', '')
         wobble(actor.el.querySelector('.guest-in'), 7, 380)
         ensureLoop()
-      } else if (kind === 'rabbit' && !actor.m) {
-        const to = pickFreePoint(layout.rabbitAt, actor.on, 'rabbit')
+      } else if (actor.kind === 'rabbit' && !actor.m) {
+        const to = pickFreePoint(layout.rabbitAt, actor.on, actor.id)
         if (to) moveActor(actor, to, 1.25, 36 * layout.k, 3, eatApple)
-      } else if (kind === 'butterfly' || kind === 'bee') {
-        flit(kind)
+      } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
+        flit(actor)
       }
       return
     }
@@ -454,6 +486,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
   ensureLoop()
 
   return {
+    syncActors,
     destroy() {
       destroyed = true
       stopLoop()

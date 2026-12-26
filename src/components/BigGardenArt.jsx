@@ -24,9 +24,12 @@ export default function BigGardenArt({
   layout,
   viewportWidth,
   isNight,
+  animals,
+  animalsKey,
   kindsKey,
   onEnterGreenhouse,
   onEnterPond,
+  sceneryOverlay = null,
 }) {
   const scrollRef = useRef(null)
   const svgRef = useRef(null)
@@ -35,15 +38,27 @@ export default function BigGardenArt({
   const isPanning = layout.width > viewportWidth
   const [showHint, setShowHint] = useState(false)
 
+  const activeAnimals =
+    animals ??
+    (kindsKey
+      ? kindsKey.split(',').filter(Boolean).map((kind) => ({ instanceId: `char:${kind}`, kind, usesRare: false }))
+      : [])
+  const currentKey = animalsKey ?? activeAnimals.map((a) => a.instanceId).join(',')
+
   useLayoutEffect(() => {
     if (!svgRef.current) return undefined
-    const activeKinds = kindsKey ? kindsKey.split(',') : []
-    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight, kinds: activeKinds })
+    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight })
     return () => {
       motionRef.current?.destroy()
       motionRef.current = null
     }
-  }, [layout, isNight, kindsKey])
+  }, [layout, isNight])
+
+  // Đồng bộ con vật theo instanceId: mua/cất/bán 1 con không làm các con còn lại nhảy chỗ.
+  useLayoutEffect(() => {
+    motionRef.current?.syncActors(activeAnimals)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentKey, layout, isNight])
 
   // Khôi phục đoạn đang xem khi quay lại từ Ao sen hoặc Nhà kính.
   useLayoutEffect(() => {
@@ -125,7 +140,6 @@ export default function BigGardenArt({
   }, [isPanning])
 
   const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
-  const kinds = kindsKey ? kindsKey.split(',') : []
   const isPhone = viewportWidth < 768
   const handleKey = (event, fn) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -283,14 +297,22 @@ export default function BigGardenArt({
           {/* Vòng nét đứt duy nhất cho món sắp mở khóa */}
           {nextSpot && <SpotPlaceholder {...nextSpot} />}
 
-          {/* Nhân vật đang bật */}
+          {/* Các cảnh vật mở bằng điều kiện (Chặng 3) */}
+          {sceneryOverlay}
+
+          {/* Nhân vật đang bật (định danh theo instanceId để hỗ trợ nhiều con cùng loài) */}
           <g data-actors="" aria-hidden="true">
-            {kinds.map((kind) => (
-              <g key={kind} data-big-guest={kind} className={`guest-${kind} cursor-pointer`}>
+            {activeAnimals.map((animal) => (
+              <g
+                key={animal.instanceId}
+                data-big-guest={animal.instanceId}
+                data-kind={animal.kind}
+                className={`guest-${animal.kind} cursor-pointer`}
+              >
                 <circle r="28" cy="-16" fill="transparent" />
                 <g className="guest-in">
-                  <g transform={`scale(${GUEST_SIZES[kind] * k})`}>
-                    <Guest kind={kind} />
+                  <g transform={`scale(${GUEST_SIZES[animal.kind] * k})`}>
+                    <Guest kind={animal.kind} rare={Boolean(animal.usesRare)} />
                   </g>
                 </g>
               </g>
@@ -325,7 +347,7 @@ export default function BigGardenArt({
         </div>
       )}
 
-      {isNight && kinds.length > 0 && <Fireflies isPhone={isPhone} />}
+      {isNight && activeAnimals.length > 0 && <Fireflies isPhone={isPhone} />}
     </>
   )
 }

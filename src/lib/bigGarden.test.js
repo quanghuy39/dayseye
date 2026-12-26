@@ -70,6 +70,19 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
     for (const pt of layout.rabbitAt) {
       assert.equal(isInsidePondWater(pt.x, pt.y, layout.pond), false, `rabbit inside pond at ${size.width}x${size.height}`)
     }
+    // Đường nhảy giữa bất kỳ 2 điểm nào của thỏ cũng không băng qua mặt ao.
+    for (let i = 0; i < layout.rabbitAt.length; i++) {
+      for (let j = i + 1; j < layout.rabbitAt.length; j++) {
+        const a = layout.rabbitAt[i]
+        const b = layout.rabbitAt[j]
+        for (let step = 0; step <= 20; step++) {
+          const t = step / 20
+          const x = a.x + (b.x - a.x) * t
+          const y = a.y + (b.y - a.y) * t
+          assert.equal(isInsidePondWater(x, y, layout.pond, 1.0), false, `rabbit jump crosses pond at ${size.width}x${size.height}`)
+        }
+      }
+    }
     const { minX, maxX, y } = layout.snailBounds
     for (let x = minX; x <= maxX; x += 10) {
       assert.equal(isInsidePondWater(x, y, layout.pond), false, `snail inside pond at ${size.width}x${size.height} x=${x}`)

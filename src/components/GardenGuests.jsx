@@ -14,10 +14,12 @@ const VIEW_BOXES = {
   rabbit: '-30 -66 60 70',
 }
 
-// kinds: các khách đang hiện. spots: chỗ đậu. newGuests: mảng kind vừa mở khóa, sẽ vào từ bên phải.
-export default function GardenGuests({ kinds, spots, isNight, isPhone, newGuests }) {
+// animals: các con vật đang hiện ({ instanceId, kind, usesRare }). Nếu truyền kinds (kiểu cũ) vẫn hoạt động.
+export default function GardenGuests({ animals, kinds, spots, isNight, isPhone, newGuests }) {
   const area = useRef(null)
   const flock = useRef(null)
+  const items = animals ?? (kinds ?? []).map((kind) => ({ instanceId: `kind:${kind}`, kind, usesRare: false }))
+  const itemsKey = items.map((item) => item.instanceId).join(',')
 
   // React gọi destroy khi rời trang chủ, nên không còn vòng lặp nào chạy ngầm.
   useLayoutEffect(() => {
@@ -26,15 +28,15 @@ export default function GardenGuests({ kinds, spots, isNight, isPhone, newGuests
   }, [])
   useLayoutEffect(() => {
     flock.current.update(spots, isNight, newGuests)
-  }, [kinds, spots, isNight, newGuests])
+  }, [itemsKey, spots, isNight, newGuests])
 
   return (
     <div ref={area} aria-hidden="true">
-      {kinds.map((kind) => (
-        <div key={kind} data-guest={kind} className={`guest guest-${kind}`}>
-          <svg viewBox={VIEW_BOXES[kind]} style={{ width: 52 * SIZES[kind] * (isPhone ? PHONE_SCALE : 1) }}>
+      {items.map((item) => (
+        <div key={item.instanceId} data-guest-id={item.instanceId} data-guest={item.kind} className={`guest guest-${item.kind}`}>
+          <svg viewBox={VIEW_BOXES[item.kind]} style={{ width: 52 * SIZES[item.kind] * (isPhone ? PHONE_SCALE : 1) }}>
             <g data-play="guest">
-              <Guest kind={kind} />
+              <Guest kind={item.kind} rare={Boolean(item.usesRare)} />
             </g>
           </svg>
         </div>
