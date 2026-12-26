@@ -26,6 +26,14 @@ if (!backup.tables.drafts) {
   backup.tables.drafts = []
   backup.counts.drafts = 0
 }
+// Bảng characters có từ giai đoạn 8, phần A. File cũ hơn không có bảng này.
+if (!backup.tables.characters) {
+  if (backup.counts.characters > 0) {
+    console.log(`CHÚ Ý: file này thiếu ${backup.counts.characters} nhân vật đã mở khóa, vì được tạo bằng bản Code.gs cũ.`)
+  }
+  backup.tables.characters = []
+  backup.counts.characters = 0
+}
 for (const [table, count] of Object.entries(backup.counts)) {
   if (backup.tables[table]?.length !== count) throw new Error(`File bị thiếu dòng ở bảng ${table}`)
 }
@@ -94,6 +102,7 @@ try {
     'Câu trả lời': countOf('answers', old_id),
     'Thư': countOf('letters', old_id),
     'Nháp trả lời, thư': countOf('drafts', old_id),
+    'Nhân vật': countOf('characters', old_id),
   })))
   const skipped = people.filter((person) => person.result !== 'đã khôi phục')
   if (skipped.length > 0) {

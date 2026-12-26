@@ -6,7 +6,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 const MARK = '[test:db]'
-const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
+const TABLES = ['profiles', 'characters', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
 
 const EMAIL_A = 'test-db-a@example.com'
 const EMAIL_B = 'test-db-b@example.com'
@@ -253,13 +253,13 @@ async function run(A, B) {
 
   console.log('\n1. B không đụng được dữ liệu của A')
   const newValue = {
-    profiles: { display_name: 'x' }, categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
+    profiles: { display_name: 'x' }, characters: { is_shown: false }, categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
     answers: { content: 'x' }, letters: { title: 'x' }, letter_contents: { content: 'x' }, entry_versions: { title: 'x' },
     drafts: { content: 'x' },
   }
   // Bảng không cấp quyền sửa hoặc xóa cho ai thì báo thiếu quyền, bảng còn lại thì RLS trả về 0 dòng.
   const noUpdate = ['letters', 'letter_contents', 'entry_versions']
-  const noDelete = ['profiles', 'moods', 'letters', 'letter_contents', 'entries', 'entry_versions']
+  const noDelete = ['profiles', 'characters', 'moods', 'letters', 'letter_contents', 'entries', 'entry_versions']
   for (const table of TABLES) {
     const owner = table === 'profiles' ? 'id' : 'user_id'
     await checkAllowed(`${table}: B không đọc được`, b.from(table).select().eq(owner, A.id), noRow)
@@ -271,6 +271,7 @@ async function run(A, B) {
   const entryB = { ...newEntry, category_id: categoryB.id }
   const forA = {
     profiles: { id: A.id, display_name: 'x' },
+    characters: { user_id: A.id, kind: 'butterfly' },
     categories: { user_id: A.id, name: MARK, color: '#C9DDF5' },
     moods: { user_id: A.id, name: MARK, flower: 'cuc', color: '#FDBB2E', face: 'cuoi' },
     entries: { ...newEntry, user_id: A.id },
@@ -314,9 +315,11 @@ async function run(A, B) {
   await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
   await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'entries' }),
-    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 9)
+    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 10)
   await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
     guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
+
+  await checkCharactersAndWatering(A, B)
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -492,6 +495,73 @@ async function checkWrittenDays(A, B, newEntry) {
   for (const { id } of [late, today]) await must(a.rpc('trash_entry', { p_id: id }))
   await must(a.from('answers').delete().eq('question_date', answerDay))
   report(JSON.stringify(await getDays(A)) === JSON.stringify(startA), 'Dọn xong thì danh sách ngày trở lại như trước')
+}
+
+// Kiểm tra bảng characters, hai cột mới của profiles và trường late trong get_written_days.
+async function checkCharactersAndWatering(A, B) {
+  const a = A.client
+  const b = B.client
+  const past = '2026-01-01T00:00:00Z'
+
+  console.log('\n12. Nhân vật, hồ sơ mới và tưới cây')
+  await checkAllowed('A thêm nhân vật butterfly',
+    a.from('characters').insert({ kind: 'butterfly' }).select(),
+    ([row]) => row.kind === 'butterfly' && row.is_shown === true && row.user_id === A.id && Boolean(row.unlocked_at))
+  const [butterfly] = await must(a.from('characters').select().eq('kind', 'butterfly'))
+  await checkAllowed('Thêm lại butterfly bằng upsert ignoreDuplicates không tạo trùng và trả về rỗng',
+    a.from('characters').upsert([{ kind: 'butterfly' }], { onConflict: 'user_id,kind', ignoreDuplicates: true }).select(),
+    (rows) => rows.length === 0)
+  await checkBlocked('Không thêm được kind không hợp lệ',
+    a.from('characters').insert({ kind: 'cat' }).select(), '23514', [A])
+  await checkBlocked('Không tự ghi được user_id khi thêm nhân vật',
+    a.from('characters').insert({ kind: 'bee', user_id: A.id }).select(), '42501', [A])
+  await checkBlocked('Không tự ghi được unlocked_at khi thêm nhân vật',
+    a.from('characters').insert({ kind: 'bee', unlocked_at: past }).select(), '42501', [A])
+  await checkBlocked('Không tự ghi được is_shown khi thêm nhân vật',
+    a.from('characters').insert({ kind: 'bee', is_shown: false }).select(), '42501', [A])
+  await checkAllowed('A tắt hiện butterfly',
+    a.from('characters').update({ is_shown: false }).eq('id', butterfly.id).select(),
+    ([row]) => row.is_shown === false && row.kind === 'butterfly' && row.unlocked_at === butterfly.unlocked_at)
+  await checkBlocked('Không sửa được kind',
+    a.from('characters').update({ kind: 'bee' }).eq('id', butterfly.id).select(), '42501', [A])
+  await checkBlocked('Không sửa được unlocked_at',
+    a.from('characters').update({ unlocked_at: past }).eq('id', butterfly.id).select(), '42501', [A])
+  await checkBlocked('Không xóa được nhân vật',
+    a.from('characters').delete().eq('id', butterfly.id).select(), '42501', [A])
+  await checkAllowed('B không đọc được nhân vật của A',
+    b.from('characters').select().eq('user_id', A.id), (rows) => rows.length === 0)
+
+  await checkAllowed('A sửa được show_characters',
+    a.from('profiles').update({ show_characters: false }).eq('id', A.id).select(),
+    ([row]) => row.show_characters === false)
+  await checkAllowed('A sửa được table_bouquet đúng định dạng',
+    a.from('profiles').update({ table_bouquet: '2026-12' }).eq('id', A.id).select(),
+    ([row]) => row.table_bouquet === '2026-12')
+  await checkBlocked('Chặn table_bouquet sai tháng',
+    a.from('profiles').update({ table_bouquet: '2026-13' }).eq('id', A.id).select(), '23514', [A])
+  await checkBlocked('Chặn table_bouquet sai định dạng',
+    a.from('profiles').update({ table_bouquet: 'abc' }).eq('id', A.id).select(), '23514', [A])
+  await must(a.from('profiles').update({ show_characters: true, table_bouquet: null }).eq('id', A.id))
+
+  // Dọn nhân vật của A bằng quyền quản trị để snapshot cuối khớp ban đầu.
+  runSql(`delete from public.characters where user_id = '${A.id}'`)
+
+  // Kiểm tra trường late của get_written_days.
+  const [catA] = await must(a.from('categories').select().eq('is_default', true))
+  const lateDay = day(-2)
+  const lateEntry = await must(a.from('entries').insert({
+    category_id: catA.id, entry_date: lateDay, title: `${MARK} viết bù`, status: 'done',
+  }).select().single())
+  const days = await must(a.rpc('get_written_days'))
+  report(
+    Array.isArray(days.written) && Array.isArray(days.on_time) && Array.isArray(days.late)
+      && days.late.some((item) => item.day === lateDay && Boolean(item.done_at))
+      && !days.on_time.includes(lateDay),
+    'get_written_days trả về ngày viết bù trong late kèm done_at',
+    JSON.stringify(days),
+  )
+  await must(a.rpc('trash_entry', { p_id: lateEntry.id }))
+  await must(a.rpc('purge_entry', { p_id: lateEntry.id }))
 }
 
 const docker = readDocker()

@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { createClient } from '@supabase/supabase-js'
 
-const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts', 'app_settings']
+const TABLES = ['profiles', 'characters', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts', 'app_settings']
 const { VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, BACKUP_TOKEN } = process.env
 if (!BACKUP_TOKEN) throw new Error('Chưa có BACKUP_TOKEN trong .env.local')
 const supabase = createClient(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false } })

@@ -43,7 +43,8 @@ begin
     execute format('alter table public.%I disable trigger user', t);
   end loop;
 
-  -- 4. Tài khoản mới có sẵn loại và cảm xúc mặc định. Bỏ đi để lấy đúng bản trong file, không bị trùng.
+  -- 4. Tài khoản mới có sẵn loại, cảm xúc mặc định (và có thể đã tự sinh characters). Bỏ đi để lấy đúng bản trong file, không bị trùng.
+  delete from public.characters where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.categories where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.moods where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.profiles where id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
@@ -51,7 +52,7 @@ begin
 
   -- 5. Ghi từng bảng, bảng được tham chiếu đứng trước. Ghi xong so lại từng dòng với file.
   foreach t in array array[
-    'app_settings', 'profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts'
+    'app_settings', 'profiles', 'characters', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts'
   ] loop
     execute format(
       'insert into public.%1$I select r.* from restore_tmp.data d,
