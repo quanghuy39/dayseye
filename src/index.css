@@ -1821,3 +1821,9 @@ body:has(.calendar-scene) {
     transition: none !important;
   }
 }
+
+/* Tạm dừng mọi chuyển động CSS ở cảnh trang chủ đang ẩn để nhẹ máy khi trượt và khi đứng yên. */
+[data-scene-paused="true"],
+[data-scene-paused="true"] * {
+  animation-play-state: paused !important;
+}

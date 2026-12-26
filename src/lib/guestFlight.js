@@ -27,6 +27,9 @@ export function createFlock(area) {
   let isNight = false
   let frame = 0
   let timer = 0
+  let active = true
+  let pausedAt = 0
+  let listening = false
 
   const getTaken = () => guests.map((guest) => guest.spot?.key)
 
@@ -152,7 +155,7 @@ export function createFlock(area) {
   let lastTime = 0
   function run() {
     stop()
-    if (document.hidden || isMotionReduced()) return
+    if (!active || document.hidden || isMotionReduced()) return
     const now = performance.now()
     const dt = lastTime ? Math.min(0.2, (now - lastTime) / 1000) : 0.1
     lastTime = now
@@ -271,21 +274,60 @@ export function createFlock(area) {
     run()
   }
 
-  garden.addEventListener('guest-touch', handleTouch)
-  garden.addEventListener('flower-drag', handleFlowerDrag)
-  area.addEventListener('animationend', handleHopEnd)
-  document.addEventListener('visibilitychange', handleVisibility)
-  motionSetting.addEventListener('change', handleMotionSetting)
+  function attachListeners() {
+    if (listening) return
+    listening = true
+    garden.addEventListener('guest-touch', handleTouch)
+    garden.addEventListener('flower-drag', handleFlowerDrag)
+    area.addEventListener('animationend', handleHopEnd)
+    document.addEventListener('visibilitychange', handleVisibility)
+    motionSetting.addEventListener('change', handleMotionSetting)
+  }
+
+  function detachListeners() {
+    if (!listening) return
+    listening = false
+    garden.removeEventListener('guest-touch', handleTouch)
+    garden.removeEventListener('flower-drag', handleFlowerDrag)
+    area.removeEventListener('animationend', handleHopEnd)
+    document.removeEventListener('visibilitychange', handleVisibility)
+    motionSetting.removeEventListener('change', handleMotionSetting)
+  }
+
+  function setActive(next) {
+    const shouldRun = Boolean(next)
+    if (shouldRun === active) return
+    if (!shouldRun) {
+      active = false
+      pausedAt = performance.now()
+      stop()
+      detachListeners()
+      return
+    }
+    const elapsed = pausedAt > 0 ? performance.now() - pausedAt : 0
+    pausedAt = 0
+    if (elapsed > 0) {
+      for (const guest of guests) {
+        if (guest.path) guest.path.start += elapsed
+        if (guest.restUntil) guest.restUntil += elapsed
+        if (guest.hideUntil > 0) guest.hideUntil += elapsed
+      }
+    }
+    active = true
+    lastTime = 0
+    attachListeners()
+    run()
+  }
+
+  attachListeners()
 
   return {
     update,
+    setActive,
     destroy() {
+      active = false
       stop()
-      garden.removeEventListener('guest-touch', handleTouch)
-      garden.removeEventListener('flower-drag', handleFlowerDrag)
-      area.removeEventListener('animationend', handleHopEnd)
-      document.removeEventListener('visibilitychange', handleVisibility)
-      motionSetting.removeEventListener('change', handleMotionSetting)
+      detachListeners()
     },
   }
 }

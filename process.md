@@ -4,7 +4,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **giai đoạn 11** (chặng 1 → chặng 6, gồm cả sửa lỗi 9B và 10) ngày 26/12/2026. Đã sao lưu, đẩy migration `20261226181500_scenery_spot_and_pinned_notes.sql` lên Supabase thật (số dòng mọi bảng khớp 100%) và push toàn bộ lên `main`.
+- Đã hoàn thành **giai đoạn 11** (chặng 1 → chặng 6, gồm cả sửa lỗi 9B và 10), sửa 6 lỗi nhỏ sau giai đoạn 11, và **làm mượt hiệu ứng chuyển cảnh giữa "Tháng này" và "Khu vườn"** (bản thiết kế Phiên bản 21) ngày 26/12/2026. Dòng kiểm tra vuốt trên điện thoại thật ở mục 9 giữ `[ ]` để chủ dự án tự thử.
 - Đang bật bản thử Docker (`http://localhost:5173`) với 2 tài khoản thử: `thu230@example.com` (231 bài thật sự đúng ngày, đủ 8 cảnh vật, bài năm trước & tháng trước) và `thu12@example.com` (12 ngày viết).
 
 ## Tiến độ giai đoạn 11

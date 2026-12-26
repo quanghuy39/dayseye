@@ -7,7 +7,7 @@ import StreakSun from './StreakSun.jsx'
 export default function GardenScene({ streak }) {
   return (
     <div className="scene garden-scene absolute inset-0 -z-10" aria-hidden="true">
-      <div className="fixed inset-0 bg-(--sky)">
+      <div className="absolute inset-0 bg-(--sky)">
         <Stars />
       </div>
 

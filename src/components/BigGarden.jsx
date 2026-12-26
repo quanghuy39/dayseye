@@ -21,6 +21,8 @@ export default function BigGarden({
   onOpenCharacters,
   headerRight,
   seeds,
+  active = true,
+  resetScrollTick = 0,
 }) {
   const outer = useRef(null)
   const navigate = useNavigate()
@@ -80,6 +82,8 @@ export default function BigGarden({
           onEnterGreenhouse={() => navigate('/nha-kinh')}
           onEnterPond={() => navigate('/ao-sen')}
           onOpenLetters={() => navigate('/thu')}
+          active={active}
+          resetScrollTick={resetScrollTick}
         />
       )}
 

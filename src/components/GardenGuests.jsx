@@ -1,6 +1,6 @@
 // Khách ghé vườn và đom đóm trong khu vườn ở trang chủ.
 // File này chỉ vẽ hình. Chỗ đậu do guests.js tính, việc bay do guestFlight.js lo.
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createFlock } from '../lib/guestFlight.js'
 import Guest from './Guest.jsx'
 
@@ -15,7 +15,7 @@ const VIEW_BOXES = {
 }
 
 // animals: các con vật đang hiện ({ instanceId, kind, usesRare }). Nếu truyền kinds (kiểu cũ) vẫn hoạt động.
-export default function GardenGuests({ animals, kinds, spots, isNight, isPhone, newGuests }) {
+export default function GardenGuests({ animals, kinds, spots, isNight, isPhone, newGuests, active = true }) {
   const area = useRef(null)
   const flock = useRef(null)
   const items = animals ?? (kinds ?? []).map((kind) => ({ instanceId: `kind:${kind}`, kind, usesRare: false }))
@@ -24,8 +24,12 @@ export default function GardenGuests({ animals, kinds, spots, isNight, isPhone, 
   // React gọi destroy khi rời trang chủ, nên không còn vòng lặp nào chạy ngầm.
   useLayoutEffect(() => {
     flock.current = createFlock(area.current)
+    flock.current.setActive(active)
     return () => flock.current.destroy()
   }, [])
+  useEffect(() => {
+    flock.current?.setActive(active)
+  }, [active])
   useLayoutEffect(() => {
     flock.current.update(spots, isNight, newGuests)
   }, [itemsKey, spots, isNight, newGuests])

@@ -69,6 +69,8 @@ export default function BigGardenArt({
   onEnterPond,
   onOpenLetters,
   sceneryOverlay = null,
+  active = true,
+  resetScrollTick = 0,
 }) {
   const { user } = useAuth() ?? {}
   const scrollRef = useRef(null)
@@ -76,6 +78,8 @@ export default function BigGardenArt({
   const motionRef = useRef(null)
   const thumbRef = useRef(null)
   const dragSuppressRef = useRef(false)
+  const activeRef = useRef(active)
+  activeRef.current = active
   const isPanning = layout.width > viewportWidth
   const [showHint, setShowHint] = useState(false)
   const [lanternLit, setLanternLit] = useState(isNight)
@@ -120,13 +124,17 @@ export default function BigGardenArt({
 
   useLayoutEffect(() => {
     if (!svgRef.current) return undefined
-    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight })
+    motionRef.current = createBigGardenMotion(svgRef.current, layout, { isNight, active: activeRef.current })
     motionRef.current.updateSceneryPositions(positionsRef.current)
     return () => {
       motionRef.current?.destroy()
       motionRef.current = null
     }
   }, [layout, isNight])
+
+  useEffect(() => {
+    motionRef.current?.setActive(active)
+  }, [active])
 
   useEffect(() => {
     motionRef.current?.updateSceneryPositions(positions)
@@ -165,19 +173,27 @@ export default function BigGardenArt({
     }
   }, [isPanning, layout.width, viewportWidth])
 
+  // Khi vuốt từ "Tháng này" sang, đưa khu vườn về mép trái (còn quay lại từ Ao sen / Nhà kính vẫn giữ SCROLL_KEY).
+  useLayoutEffect(() => {
+    if (resetScrollTick <= 0) return
+    sessionStorage.removeItem(SCROLL_KEY)
+    if (scrollRef.current) scrollRef.current.scrollLeft = 0
+    if (thumbRef.current) thumbRef.current.style.marginLeft = '0%'
+  }, [resetScrollTick])
+
   useEffect(() => {
-    if (!isPanning) return
+    if (!isPanning || !active) return
     if (sessionStorage.getItem(HINT_KEY)) return
     sessionStorage.setItem(HINT_KEY, '1')
     setShowHint(true)
     const timer = setTimeout(() => setShowHint(false), 2200)
     return () => clearTimeout(timer)
-  }, [isPanning])
+  }, [isPanning, active])
 
   // Giữ chuột kéo nền để lướt ngang; bỏ qua nếu bắt đầu từ xích đu, cảnh vật hoặc bầu trời.
   useEffect(() => {
     const el = scrollRef.current
-    if (!el || !isPanning) return undefined
+    if (!el || !isPanning || !active) return undefined
     let pan = null
     let panned = false
 
@@ -214,13 +230,13 @@ export default function BigGardenArt({
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('click', onClickCapture, true)
     }
-  }, [isPanning])
+  }, [isPanning, active])
 
   // Kéo thả 8 cảnh vật (bật "Giảm chuyển động" vẫn kéo được).
   useEffect(() => {
     const svg = svgRef.current
     const view = scrollRef.current
-    if (!svg || !view) return undefined
+    if (!svg || !view || !active) return undefined
     let drag = null
 
     const beginDrag = () => {
@@ -351,7 +367,7 @@ export default function BigGardenArt({
       svg.removeEventListener('contextmenu', onContext)
       svg.removeEventListener('click', onClickCapture, true)
     }
-  }, [layout, isPanning, viewportWidth, onSaveSpot])
+  }, [layout, isPanning, viewportWidth, onSaveSpot, active])
 
   const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
   const isPhone = viewportWidth < 768
@@ -683,7 +699,7 @@ export default function BigGardenArt({
       {isPanning && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
+          className="pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
         >
           <span
             ref={thumbRef}
@@ -696,7 +712,7 @@ export default function BigGardenArt({
       {showHint && (
         <div
           role="status"
-          className="pointer-events-none fixed bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
+          className="pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
         >
           Lướt ngang để xem hết khu vườn
         </div>
@@ -705,7 +721,7 @@ export default function BigGardenArt({
       {saveError && (
         <div
           role="alert"
-          className="pointer-events-none fixed top-20 left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2 text-center text-sm font-semibold text-on-brand shadow-md"
+          className="pointer-events-none absolute top-20 left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2 text-center text-sm font-semibold text-on-brand shadow-md"
         >
           {saveError}
         </div>

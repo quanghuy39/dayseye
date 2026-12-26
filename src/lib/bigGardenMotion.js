@@ -25,7 +25,7 @@ const pickOther = (list, current) => {
   return chosen
 }
 
-export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppleDrop } = {}) {
+export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppleDrop, active = true } = {}) {
   const fxLayer = svg.querySelector('[data-fx]')
   const swingEl = svg.querySelector('[data-swing]')
   const bladesEl = svg.querySelector('[data-mill-blades]')
@@ -44,6 +44,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   let timerId = 0
   let last = 0
   let destroyed = false
+  let isActive = Boolean(active)
+  let listening = false
   const timers = new Set()
 
   const applySwingAngle = (angle) => {
@@ -336,7 +338,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   function ensureLoop() {
-    if (destroyed || document.hidden || isMotionReduced()) return
+    if (destroyed || !isActive || document.hidden || isMotionReduced()) return
     if (hasSmoothWork()) {
       clearTimeout(timerId)
       timerId = 0
@@ -401,7 +403,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function tick(now) {
     rafId = 0
-    if (destroyed || document.hidden || isMotionReduced()) return
+    if (destroyed || !isActive || document.hidden || isMotionReduced()) return
     const dt = Math.min(0.04, (now - (last || now)) / 1000)
     last = now
 
@@ -423,7 +425,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function tickSlow() {
     timerId = 0
-    if (destroyed || document.hidden || isMotionReduced() || isNight) return
+    if (destroyed || !isActive || document.hidden || isMotionReduced() || isNight) return
     updateActors(0.16, performance.now())
     ensureLoop()
   }
@@ -679,6 +681,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   const onVisibility = () => {
+    if (!isActive) return
     if (document.hidden) {
       pairScenes?.stop()
       stopLoop()
@@ -688,6 +691,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     }
   }
   const onMotionChange = () => {
+    if (!isActive) return
     if (isMotionReduced()) {
       pairScenes?.stop()
       stopLoop()
@@ -697,15 +701,33 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     }
   }
 
-  svg.addEventListener('touchstart', onTouchStart, { passive: false })
-  svg.addEventListener('pointerdown', onPointerDown)
-  svg.addEventListener('pointermove', onPointerMove)
-  svg.addEventListener('pointerup', onPointerUp)
-  svg.addEventListener('pointercancel', onPointerUp)
-  svg.addEventListener('click', onClick)
-  svg.addEventListener('pointerover', onPointerOver)
-  document.addEventListener('visibilitychange', onVisibility)
-  motionQuery.addEventListener('change', onMotionChange)
+  function attachListeners() {
+    if (listening) return
+    listening = true
+    svg.addEventListener('touchstart', onTouchStart, { passive: false })
+    svg.addEventListener('pointerdown', onPointerDown)
+    svg.addEventListener('pointermove', onPointerMove)
+    svg.addEventListener('pointerup', onPointerUp)
+    svg.addEventListener('pointercancel', onPointerUp)
+    svg.addEventListener('click', onClick)
+    svg.addEventListener('pointerover', onPointerOver)
+    document.addEventListener('visibilitychange', onVisibility)
+    motionQuery.addEventListener('change', onMotionChange)
+  }
+
+  function detachListeners() {
+    if (!listening) return
+    listening = false
+    svg.removeEventListener('touchstart', onTouchStart)
+    svg.removeEventListener('pointerdown', onPointerDown)
+    svg.removeEventListener('pointermove', onPointerMove)
+    svg.removeEventListener('pointerup', onPointerUp)
+    svg.removeEventListener('pointercancel', onPointerUp)
+    svg.removeEventListener('click', onClick)
+    svg.removeEventListener('pointerover', onPointerOver)
+    document.removeEventListener('visibilitychange', onVisibility)
+    motionQuery.removeEventListener('change', onMotionChange)
+  }
 
   pairScenes = createPairScenes({
     state,
@@ -719,28 +741,46 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     addFx,
     ensureLoop,
   })
-  pairScenes.start()
-  ensureLoop()
+
+  if (isActive) {
+    attachListeners()
+    pairScenes.start()
+    ensureLoop()
+  }
+
+  function setActive(next) {
+    const shouldRun = Boolean(next)
+    if (destroyed || shouldRun === isActive) return
+    isActive = shouldRun
+    if (!isActive) {
+      swingDrag = null
+      state.sw.held = false
+      pairScenes?.stop()
+      stopLoop()
+      timers.forEach(clearTimeout)
+      timers.clear()
+      detachListeners()
+      return
+    }
+    last = 0
+    attachListeners()
+    pairScenes?.start()
+    ensureLoop()
+  }
 
   return {
     syncActors,
     updateSceneryPositions,
+    setActive,
     destroy() {
       destroyed = true
+      isActive = false
       pairScenes?.destroy()
       stopLoop()
       timers.forEach(clearTimeout)
       timers.clear()
       fxLayer?.replaceChildren()
-      svg.removeEventListener('touchstart', onTouchStart)
-      svg.removeEventListener('pointerdown', onPointerDown)
-      svg.removeEventListener('pointermove', onPointerMove)
-      svg.removeEventListener('pointerup', onPointerUp)
-      svg.removeEventListener('pointercancel', onPointerUp)
-      svg.removeEventListener('click', onClick)
-      svg.removeEventListener('pointerover', onPointerOver)
-      document.removeEventListener('visibilitychange', onVisibility)
-      motionQuery.removeEventListener('change', onMotionChange)
+      detachListeners()
     },
   }
 }

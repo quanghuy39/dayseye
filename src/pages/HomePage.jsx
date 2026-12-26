@@ -1,8 +1,8 @@
-// Trang chủ: hai cảnh chuyển bằng /?xem=vuon:
-//   - "Tháng này" (mặc định): cảnh nền, lời chào, câu hỏi hôm nay và khu vườn tháng này.
-//   - "Khu vườn" (/?xem=vuon): khu vườn lớn dần theo tổng số ngày đã viết.
-// Chỉ dựng và chạy cảnh đang xem.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+// Trang chủ: hai cảnh nằm cạnh nhau, trượt mượt theo ngón tay hoặc khi bấm nút/dấu chấm (/?xem=vuon):
+//   - "Tháng này" (mặc định, bên trái): cảnh nền, lời chào, câu hỏi hôm nay và khu vườn tháng này.
+//   - "Khu vườn" (/?xem=vuon, bên phải): khu vườn lớn dần theo tổng số ngày đã viết.
+// Cảnh "Khu vườn" dựng sẵn khi máy rảnh; cảnh không xem sẽ dừng chuyển động, không nhận chạm/Tab.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
@@ -117,6 +117,28 @@ export default function HomePage({ now, greeting, scene }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const view = searchParams.get('xem') === 'vuon' ? 'garden' : 'month'
 
+  const trackRef = useRef(null)
+  const monthRef = useRef(null)
+  const gardenRef = useRef(null)
+  const [gardenMounted, setGardenMounted] = useState(view === 'garden')
+  const [resetScrollTick, setResetScrollTick] = useState(0)
+
+  const ensureGardenMounted = useCallback(() => {
+    setGardenMounted(true)
+  }, [])
+
+  // Dựng sẵn "Khu vườn" khi trang chủ đã tải xong và máy rảnh, dùng dữ liệu sẵn có.
+  const homeLoaded = days !== null || Boolean(error)
+  useEffect(() => {
+    if (gardenMounted || !homeLoaded) return undefined
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => setGardenMounted(true), { timeout: 1200 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = setTimeout(() => setGardenMounted(true), 250)
+    return () => clearTimeout(timer)
+  }, [gardenMounted, homeLoaded])
+
   const location = useLocation()
   const navigate = useNavigate()
   const [newGuests, setNewGuests] = useState(() => {
@@ -151,21 +173,45 @@ export default function HomePage({ now, greeting, scene }) {
     (next, fromSwipe = false) => {
       if (next === view) return
       setNewGuests([])
-      if (next === 'garden' && fromSwipe) {
-        sessionStorage.removeItem('dayseye:big-garden-scroll') // vuốt từ "Tháng này" sang thì mở ở mép trái
+      if (next === 'garden') {
+        ensureGardenMounted()
+        if (fromSwipe) {
+          sessionStorage.removeItem('dayseye:big-garden-scroll') // vuốt từ "Tháng này" sang thì mở ở mép trái
+          setResetScrollTick((t) => t + 1)
+        }
       }
       const nextParams = new URLSearchParams(searchParams)
       if (next === 'garden') nextParams.set('xem', 'vuon')
       else nextParams.delete('xem')
       setSearchParams(nextParams)
     },
-    [view, searchParams, setSearchParams],
+    [view, searchParams, setSearchParams, ensureGardenMounted],
   )
 
-  useSwipeView({
-    onNext: () => changeView('garden', true),
-    onPrev: () => changeView('month', true),
+  const handleSwipeToGardenStart = useCallback(() => {
+    sessionStorage.removeItem('dayseye:big-garden-scroll')
+    setResetScrollTick((t) => t + 1)
+  }, [])
+
+  const { settledView, displayView, isTransitioning } = useSwipeView({
+    view,
+    trackRef,
+    monthRef,
+    gardenRef,
+    onCommit: changeView,
+    onNeedGarden: ensureGardenMounted,
+    onSwipeToGardenStart: handleSwipeToGardenStart,
   })
+
+  const monthActive = !isTransitioning && settledView === 'month'
+  const gardenActive = !isTransitioning && settledView === 'garden'
+
+  // Thuộc tính inert chặn nhận chạm, phím Tab và trình đọc màn hình cho cảnh không xem.
+  // Dùng useLayoutEffect để đồng bộ ngay cùng lúc aria-hidden trước khi vẽ.
+  useLayoutEffect(() => {
+    if (monthRef.current) monthRef.current.inert = !monthActive
+    if (gardenRef.current) gardenRef.current.inert = !gardenActive
+  }, [monthActive, gardenActive])
 
   // Chờ danh sách nhân vật tải xong (kể cả tải lỗi) rồi mới gọi collect_seeds lần đầu.
   // Dùng mountedRef để không làm mất dòng báo hạt cho bài cũ khi unlockedCount đổi giữa chừng.
@@ -233,7 +279,7 @@ export default function HomePage({ now, greeting, scene }) {
 
   const headerRight = (
     <>
-      <ViewSwitch view={view} onChange={changeView} />
+      <ViewSwitch view={displayView} onChange={changeView} />
       {bellLink}
       <AccountMenu
         placement="bottom"
@@ -260,62 +306,97 @@ export default function HomePage({ now, greeting, scene }) {
 
   return (
     <>
-      {view === 'garden' ? (
-        <BigGarden
-          stats={stats}
-          error={error}
-          onRetry={reload}
-          isNight={scene === 'toi'}
-          shownAnimals={shownAnimals}
-          sceneryKinds={sceneryKinds}
-          sceneryRows={sceneryRows}
-          onSaveSpot={charactersState.saveSpot}
-          onOpenCharacters={() => {
-            setCharactersTab('animals')
-            setIsCharactersOpen(true)
-          }}
-          headerRight={headerRight}
-          seeds={seeds ?? null}
-        />
-      ) : (
-        <main className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
-          <GardenScene streak={stats?.streak} />
+      <div className="relative h-dvh w-full overflow-hidden">
+        <div ref={trackRef} className="relative h-full w-full">
+          {/* Cảnh trái: Tháng này. Cuộn dọc nằm riêng trên panel này nên chuyển cảnh quay lại vẫn đúng chỗ cũ. */}
+          <div
+            ref={monthRef}
+            aria-hidden={!monthActive}
+            data-scene-paused={!monthActive ? 'true' : undefined}
+            style={{
+              visibility: settledView === 'month' || isTransitioning ? 'visible' : 'hidden',
+              contain: 'layout style paint',
+            }}
+            className={`absolute inset-y-0 w-full overflow-x-clip overflow-y-auto ${
+              settledView === 'month' ? 'left-0' : '-left-full'
+            } ${monthActive ? '' : 'pointer-events-none'}`}
+          >
+            <main className="relative isolate flex min-h-full flex-col overflow-x-clip">
+              <GardenScene streak={stats?.streak} />
 
-          <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
-            <header className="relative z-10 flex items-center gap-2.5 md:items-start">
-              <div className="min-w-0 flex-1 pr-2">
-                <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
-                  <span>
-                    {greeting}
-                    {name && `, ${name}`}
-                  </span>
-                  <LeafSprig />
-                </h1>
-                <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+              <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
+                <header className="relative z-10 flex items-center gap-2.5 md:items-start">
+                  <div className="min-w-0 flex-1 pr-2">
+                    <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
+                      <span>
+                        {greeting}
+                        {name && `, ${name}`}
+                      </span>
+                      <LeafSprig />
+                    </h1>
+                    <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+                  </div>
+                  {headerRight}
+                </header>
+
+                {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
+                {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
+                <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
               </div>
-              {headerRight}
-            </header>
 
-            {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
-            {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
-            <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
+              <HomeGarden
+                days={days}
+                today={today}
+                error={error}
+                onRetry={reload}
+                onDayClick={handleDayClick}
+                shownAnimals={shownAnimals}
+                isNight={scene === 'toi'}
+                newGuests={newGuests}
+                active={monthActive}
+              />
+              {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+            </main>
           </div>
 
-          <HomeGarden
-            days={days}
-            today={today}
-            error={error}
-            onRetry={reload}
-            onDayClick={handleDayClick}
-            shownAnimals={shownAnimals}
-            isNight={scene === 'toi'}
-            newGuests={newGuests}
-          />
-          {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
-        </main>
-      )}
+          {/* Cảnh phải: Khu vườn lớn, dựng sẵn khi máy rảnh. */}
+          <div
+            ref={gardenRef}
+            aria-hidden={!gardenActive}
+            data-scene-paused={!gardenActive ? 'true' : undefined}
+            style={{
+              visibility: settledView === 'garden' || isTransitioning ? 'visible' : 'hidden',
+              contain: 'layout style paint',
+            }}
+            className={`absolute inset-y-0 w-full overflow-hidden ${
+              settledView === 'garden' ? 'left-0' : 'left-full'
+            } ${gardenActive ? '' : 'pointer-events-none'}`}
+          >
+            {gardenMounted && (
+              <BigGarden
+                stats={stats}
+                error={error}
+                onRetry={reload}
+                isNight={scene === 'toi'}
+                shownAnimals={shownAnimals}
+                sceneryKinds={sceneryKinds}
+                sceneryRows={sceneryRows}
+                onSaveSpot={charactersState.saveSpot}
+                onOpenCharacters={() => {
+                  setCharactersTab('animals')
+                  setIsCharactersOpen(true)
+                }}
+                headerRight={headerRight}
+                seeds={seeds ?? null}
+                active={gardenActive}
+                resetScrollTick={resetScrollTick}
+              />
+            )}
+          </div>
+        </div>
+      </div>
 
-      <MobileDots view={view} onChange={changeView} />
+      <MobileDots view={displayView} onChange={changeView} />
 
       {seedNotice && (
         <div
