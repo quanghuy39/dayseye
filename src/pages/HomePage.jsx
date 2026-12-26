@@ -15,6 +15,7 @@ import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
+import LookbackCard from '../components/LookbackCard.jsx'
 import MilestoneBar from '../components/MilestoneBar.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
@@ -284,7 +285,7 @@ export default function HomePage({ now, greeting, scene }) {
             </header>
 
             {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
-            {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
+            {invitedMonth ? <BouquetInvite month={invitedMonth} today={today} /> : <LookbackCard today={today} />}
             <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
           </div>
 

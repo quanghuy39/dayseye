@@ -239,3 +239,19 @@ export function listMonths(oldestDay, today) {
   for (let month = oldestDay.slice(0, 7); month <= last; month = nextMonth(month)) months.unshift(month)
   return months
 }
+
+// Ngày nhìn lại (mục 2.23): cùng ngày năm trước và cùng ngày tháng trước.
+// Không có ngày đó (như ngày 31 hoặc 29/2 ở năm không nhuận) thì trả về null.
+export function getLookbackDays(today) {
+  const [year, month, day] = today.split('-').map(Number)
+  const dayStr = String(day).padStart(2, '0')
+  const monthStr = String(month).padStart(2, '0')
+
+  const yearMonth = `${String(year - 1).padStart(4, '0')}-${monthStr}`
+  const yearAgo = day <= getDaysInMonth(yearMonth) ? `${yearMonth}-${dayStr}` : null
+
+  const prevMonth = previousMonth(`${String(year).padStart(4, '0')}-${monthStr}`)
+  const monthAgo = day <= getDaysInMonth(prevMonth) ? `${prevMonth}-${dayStr}` : null
+
+  return { yearAgo, monthAgo }
+}

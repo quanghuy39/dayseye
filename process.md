@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 3: 8 cảnh vật ở khu vườn lớn, đếm chạm hoa/táo, hộp báo món mới, ẩn thông tin món bí mật
 - [x] Chặng 4: kiểm tra đầy đủ 9B (test, build, Docker, trình duyệt 5 cỡ ngày/tối, FPS), sao lưu, đẩy migration và push 9B lên web thật
 - [x] Chặng 5: màu hiếm cho 5 loài vật ở mọi nơi
-- [ ] Chặng 6: thẻ Nhìn lại ngày này ở trang chủ + test `dates.js`
+- [x] Chặng 6: thẻ Nhìn lại ngày này ở trang chủ + test `dates.js`
 - [ ] Chặng 7: 4 cảnh cặp ở khu vườn lớn
 - [ ] Chặng 8: kiểm tra đầy đủ giai đoạn 10, sao lưu, push lên web thật, bật tài khoản thử 230 ngày trên Docker + `localhost:5173`, in `BÁO CÁO VIỆC ĐÊM` và hủy lịch gọi dậy
 

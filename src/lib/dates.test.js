@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   addDays, addMonths, clampDay, countDays, getEntryRange, getOpenDayRange, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
-  getDaysInMonth, getFirstWeekday, getHanoiParts, getScene, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
+  getDaysInMonth, getFirstWeekday, getHanoiParts, getLookbackDays, getScene, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
   nextMonth, previousMonth, toDay,
 } from './dates.js'
 
@@ -181,4 +181,16 @@ test('khoảng ngày chọn được ở lịch', () => {
   assert.equal(clampDay('2020-01-01', range), '2026-12-26')
   assert.equal(clampDay('2300-01-01', range), '2126-12-25')
   assert.equal(clampDay('2027-06-25', range), '2027-06-25')
+})
+
+test('getLookbackDays: ngày 31, ngày 29/2, tháng 1, năm nhuận', () => {
+  assert.deepEqual(getLookbackDays('2026-12-26'), { yearAgo: '2025-12-26', monthAgo: '2026-11-26' })
+  assert.deepEqual(getLookbackDays('2026-03-31'), { yearAgo: '2025-03-31', monthAgo: null })
+  assert.deepEqual(getLookbackDays('2026-05-31'), { yearAgo: '2025-05-31', monthAgo: null })
+  assert.deepEqual(getLookbackDays('2026-01-15'), { yearAgo: '2025-01-15', monthAgo: '2025-12-15' })
+  assert.deepEqual(getLookbackDays('2026-01-31'), { yearAgo: '2025-01-31', monthAgo: '2025-12-31' })
+  assert.deepEqual(getLookbackDays('2024-02-29'), { yearAgo: null, monthAgo: '2024-01-29' })
+  assert.deepEqual(getLookbackDays('2025-02-28'), { yearAgo: '2024-02-28', monthAgo: '2025-01-28' })
+  assert.deepEqual(getLookbackDays('2026-03-29'), { yearAgo: '2025-03-29', monthAgo: null })
+  assert.deepEqual(getLookbackDays('2024-03-29'), { yearAgo: '2023-03-29', monthAgo: '2024-02-29' })
 })

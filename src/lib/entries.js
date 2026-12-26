@@ -3,7 +3,7 @@
 // Bài đã xóa vẫn nằm trong bảng entries thêm 30 ngày và có deleted_at. Vì vậy mọi câu lệnh hiện bài,
 // đếm bài đều phải có .is('deleted_at', null).
 import { normalize, toRow } from './entryFields.js'
-import { nextMonth } from './dates.js'
+import { getLookbackDays, nextMonth } from './dates.js'
 import { run, supabase } from './supabase.js'
 
 export const PAGE_SIZE = 30
@@ -179,6 +179,30 @@ export async function getMonthEntries(month) {
 export async function getWrittenDays() {
   const { data } = await run(supabase.rpc('get_written_days'))
   return data
+}
+
+// Bài nhìn lại (mục 2.23): ưu tiên đúng ngày này năm trước, sau đó tháng trước.
+// Cùng ngày có nhiều bài thì lấy bài hoàn thành sau cùng. Bỏ qua nháp và bài đã xóa.
+export async function getLookbackEntry(today) {
+  const { yearAgo, monthAgo } = getLookbackDays(today)
+  const targetDays = [yearAgo, monthAgo].filter(Boolean)
+  if (targetDays.length === 0) return null
+
+  const { data } = await run(
+    supabase
+      .from('entries')
+      .select('id, title, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
+      .eq('status', 'done')
+      .is('deleted_at', null)
+      .in('entry_date', targetDays)
+      .order('published_at', { ascending: false }),
+  )
+  const rows = data ?? []
+  const fromYear = yearAgo ? rows.find((item) => item.entry_date === yearAgo) : null
+  if (fromYear) return { kind: 'year', entry: fromYear }
+  const fromMonth = monthAgo ? rows.find((item) => item.entry_date === monthAgo) : null
+  if (fromMonth) return { kind: 'month', entry: fromMonth }
+  return null
 }
 
 // Trả về cả bài đã xóa, trang đọc xem deleted_at để báo.
