@@ -21,7 +21,8 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 
 ## Cách làm việc
 
-- Chỉ làm đúng giai đoạn được giao trong mục 8 của bản thiết kế (có 6 giai đoạn). Không làm trước giai đoạn sau.
+- Chỉ làm đúng giai đoạn được giao trong mục 8 của bản thiết kế. Không làm trước giai đoạn sau.
+- File `GEMINI.md` dùng lại file này làm quy tắc chung cho Antigravity.
 - Tự làm mọi việc có thể: kiểm tra công cụ đã cài, cài thư viện, tạo file, chạy web, đọc lỗi và sửa lỗi, tạo repo, commit, đưa web lên mạng bằng lệnh. Không bảo người dùng gõ lệnh mà mình tự chạy được.
 - Chỉ dừng lại nhờ người dùng ở các việc sau:
   - Tạo tài khoản và đăng nhập GitHub, Supabase, Vercel trên trình duyệt.

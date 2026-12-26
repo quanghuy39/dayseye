@@ -29,14 +29,6 @@ export default function SettingsPage() {
             </span>
             <Icon name="next" />
           </Link>
-          <Button onClick={startSignOut} disabled={signingOut}>
-            {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
-          </Button>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {error && <LoadError message={error} onRetry={reload} />}
-          {lists && <CategorySettings categories={lists.categories} onReload={reload} />}
           <section className="flex items-center gap-3 rounded-3xl bg-card px-5 py-5 md:px-6.5">
             <div className="min-w-0 flex-1">
               <h2 className="text-[17px] font-semibold">Cảm xúc của tôi</h2>
@@ -56,6 +48,17 @@ export default function SettingsPage() {
           </section>
           <BackupCard />
         </div>
+
+        <div className="flex flex-col gap-4">
+          {error && <LoadError message={error} onRetry={reload} />}
+          {lists && <CategorySettings categories={lists.categories} onReload={reload} />}
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <Button onClick={startSignOut} disabled={signingOut} className="w-full md:w-auto">
+          {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+        </Button>
       </div>
       {signOutDialog}
     </SimplePage>

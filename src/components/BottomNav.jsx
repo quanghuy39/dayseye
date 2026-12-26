@@ -40,13 +40,14 @@ export default function BottomNav() {
       <NavItem to="/nhat-ky" icon="journal" label="Nhật ký" />
       <Link
         to="/nhat-ky/viet"
+        title="Viết nhật ký"
         aria-label="Viết nhật ký"
         className="flex size-14 shrink-0 items-center justify-center press-main rounded-full bg-brand text-on-brand"
       >
         <Icon name="plus" size={24} strokeWidth={2.2} />
       </Link>
       <NavItem to="/thu" icon="letter" label="Thư">
-        <LetterBadge count={dueIds.length} className="absolute -top-2 left-3.5" />
+        <LetterBadge count={dueIds.length} compact className="absolute -top-1.5 -right-2.5" />
       </NavItem>
       <NavItem to="/lich" icon="calendar" label="Lịch" />
     </nav>

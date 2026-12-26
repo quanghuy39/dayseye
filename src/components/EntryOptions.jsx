@@ -81,6 +81,7 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
 
       <button
         type="button"
+        title="Thêm cảm xúc"
         aria-label="Thêm cảm xúc"
         onClick={onAddMood}
         className="press-plain press-strong flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft md:size-12"

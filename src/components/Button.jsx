@@ -25,6 +25,7 @@ export function IconButton({ label, className = '', ...props }) {
   return (
     <button
       type="button"
+      title={label}
       aria-label={label}
       className={`press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full disabled:opacity-60 ${className}`}
       {...props}

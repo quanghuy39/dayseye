@@ -110,7 +110,6 @@ export default function JournalPage() {
     <SimplePage
       title="Nhật ký của tôi"
       message={entries ? (isFiltering ? `Tìm thấy ${count} bài` : `${count} bài viết`) : '\u00a0'}
-      aside={writeLink('hidden md:inline-flex')}
       scene={<JournalScene />}
       sceneText="text-cream"
     >

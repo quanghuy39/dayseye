@@ -84,10 +84,17 @@ function Stem({ color, path = 'M0 2C-3 -22 3 -37 0 -54' }) {
   )
 }
 
+const isCream = (color) => typeof color === 'string' && color.toLowerCase() === '#f6ebcf'
+
 // Bông hoa không có thân, tâm ở điểm (0, 0). Cũng dùng cho các cành trong bó hoa của tháng.
 export function FlowerHead({ flower, color, face, playful = false }) {
   return (
     <>
+      {isCream(color) && (
+        <g fill="none" stroke="var(--cream-flower-stroke)" strokeWidth="3" strokeLinejoin="round">
+          <Petals flower={flower} />
+        </g>
+      )}
       <g fill={color}>
         <Petals flower={flower} />
       </g>
@@ -133,6 +140,15 @@ export function Bud({ color, stem }) {
     <>
       <Stem color={stem} path="M0 2C-3 -18 3 -31 0 -44" />
       <g className="bud">
+        {isCream(color) && (
+          <path
+            d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z"
+            fill="none"
+            stroke="var(--cream-flower-stroke)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+        )}
         <path d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z" fill={color} />
         <path d="M-12 -50C-8 -38 8 -38 12 -50C8 -46 -8 -46 -12 -50z" fill={stem} />
       </g>
@@ -169,7 +185,6 @@ export function Sprout({ color }) {
 }
 
 // Bông hoa không có thân. Không truyền face thì ở giữa là khoảng trống, dùng khi chọn loài hoa.
-// Bóng mờ quanh hoa để hoa màu kem vẫn thấy rõ trên nền sáng.
 // isAsking: bông hoa hỏi chuyện ở trang câu hỏi trên điện thoại, chạm vào thì gật đầu.
 export function FlowerIcon({ flower, color, face, size = 40, isAsking = false }) {
   return (
@@ -178,10 +193,15 @@ export function FlowerIcon({ flower, color, face, size = 40, isAsking = false })
       height={size}
       viewBox="-30 -30 60 60"
       aria-hidden="true"
-      className={`shrink-0 drop-shadow-[0_0_0.6px_rgb(0_0_0/0.45)] ${isAsking ? 'overflow-visible' : ''}`}
+      className={`shrink-0 ${isAsking ? 'overflow-visible' : ''}`}
     >
       <g data-play={isAsking ? 'asker' : undefined}>
         <g className={isAsking ? 'flower-head' : undefined}>
+          {isCream(color) && (
+            <g fill="none" stroke="var(--cream-flower-stroke)" strokeWidth="3" strokeLinejoin="round">
+              <Petals flower={flower} />
+            </g>
+          )}
           <g fill={color}>
             <Petals flower={flower} />
           </g>

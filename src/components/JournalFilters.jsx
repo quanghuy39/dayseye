@@ -81,7 +81,7 @@ export default function JournalFilters({ filters, months, lists, onChange, onAdd
       icon: <FlowerIcon {...item} size={26} />,
     })),
   ]
-  const pillClass = (active) => (active ? 'bg-brand text-on-brand' : 'press-soft bg-card')
+  const pillClass = (active) => `h-12 ${active ? 'bg-brand text-on-brand' : 'press-soft bg-card'}`
 
   return (
     <div className="mt-4 flex flex-col gap-4">

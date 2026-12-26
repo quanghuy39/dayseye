@@ -112,19 +112,15 @@ export default function MoodsPage() {
                 <IconButton label={`Sửa ${mood.name}`} onClick={() => openForm(mood)}>
                   <Icon name="edit" />
                 </IconButton>
-                <IconButton
-                  label={`Xóa ${mood.name}`}
-                  onClick={() => askToHide(mood)}
-                  className="text-error"
-                >
-                  <Icon name="trash" />
+                <IconButton label={`Ẩn ${mood.name}`} onClick={() => askToHide(mood)}>
+                  <Icon name="eyeOff" />
                 </IconButton>
               </li>
             ))}
           </ul>
           <ErrorText>{message}</ErrorText>
           <p className="mt-3 text-sm text-ink-soft">
-            Xóa một cảm xúc chỉ ẩn nó khỏi danh sách chọn. Bài cũ vẫn giữ nguyên hoa.
+            Ẩn một cảm xúc sẽ bỏ nó khỏi danh sách chọn. Bài cũ vẫn giữ nguyên hoa.
           </p>
           <Button kind="main" onClick={() => openForm(null)} className="mt-4 w-full md:hidden">
             <Icon name="plus" size={18} strokeWidth={2.2} />

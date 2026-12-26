@@ -22,6 +22,8 @@
   --notice-today: #f3d3cc; /* vòng tròn của dòng "Hôm nay bạn chưa viết" */
   --note: #e9e2d6; /* khung ghi chú ở trang viết thư, vòng tròn ổ khóa */
   --selected-strong: #e2d9ba; /* nền khi di chuột, cho nút có nền cũ gần giống --selected */
+  --cream-flower-stroke: #cdb67e; /* viền hoa màu kem trên nền sáng để không chìm vào nền */
+  --badge-border: transparent; /* viền số báo thư */
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
   --text-mac-dinh: #23211d;
   --text-do: #9a3b26;
@@ -58,6 +60,8 @@
   --written-dot: #c9db6a;
   --note: #3a4d68;
   --selected-strong: #4b5e7a;
+  --cream-flower-stroke: none;
+  --badge-border: #b9c2cf;
   --text-mac-dinh: #f8f2e2;
   --text-do: #f0957f;
   --text-cam: #fdbb2e;
