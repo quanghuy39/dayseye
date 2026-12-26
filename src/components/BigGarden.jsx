@@ -15,6 +15,7 @@ export default function BigGarden({
   isNight,
   shownAnimals,
   shownCharacters,
+  sceneryKinds = [],
   onOpenCharacters,
   headerRight,
   seeds,
@@ -71,8 +72,10 @@ export default function BigGarden({
           isNight={isNight}
           animals={activeAnimals}
           animalsKey={animalsKey}
+          sceneryKinds={sceneryKinds}
           onEnterGreenhouse={() => navigate('/nha-kinh')}
           onEnterPond={() => navigate('/ao-sen')}
+          onOpenLetters={() => navigate('/thu')}
         />
       )}
 

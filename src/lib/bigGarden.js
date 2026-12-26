@@ -149,6 +149,23 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     return !onPath
   })
 
+  // Vị trí 8 cảnh vật (mục 2.20), khớp tỉ lệ bản thử giai đoạn 10.
+  const scenery = {
+    rainbow: { x: P(0.67), y: b + 46, scale: 3.6 * k },
+    balloon: { x: P(0.3), y: groundHeight * 0.285, scale: 0.95 * k },
+    bench: { x: P(0.085), y: groundHeight * 0.775, scale: 1.05 * k },
+    basket: { x: P(0.213), y: groundHeight * 0.775, scale: 0.9 * k },
+    pinwheel: { x: P(0.912), y: groundHeight * 0.672, scale: 1.05 * k },
+    jar: { x: P(0.125), y: groundHeight * 0.945, scale: 0.95 * k },
+    mailbox: { x: P(0.29), y: groundHeight * 0.9, scale: 0.95 * k },
+    lanterns: [
+      { x: P(0.427), y: groundHeight * 0.79, scale: 0.95 * k },
+      { x: P(0.53), y: groundHeight * 0.775, scale: 0.95 * k },
+      { x: P(0.352), y: groundHeight * 0.885, scale: 0.95 * k },
+      { x: P(0.468), y: groundHeight * 0.915, scale: 0.95 * k },
+    ],
+  }
+
   return {
     width,
     height,
@@ -167,6 +184,7 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     swingPivot,
     mill,
     bushes,
+    scenery,
     birdAt,
     butterflyAt,
     beeAt,

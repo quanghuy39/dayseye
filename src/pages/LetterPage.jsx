@@ -16,6 +16,7 @@ import { countDays, formatFullDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { listDraftCopies, removeDraftCopy } from '../lib/draftCopies.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useScenery } from '../lib/SceneryContext.jsx'
 import { goBack } from '../lib/goBack.js'
 import { getLetter, getLetterContent, openLetter } from '../lib/letters.js'
 import { useNow } from '../lib/useNow.js'
@@ -29,6 +30,7 @@ function Letter({ id }) {
   const navigate = useNavigate()
   const today = toDay(useNow())
   const { reloadDueLetters } = useDueLetters()
+  const { checkSceneryUnlock } = useScenery() ?? {}
   // kind: 'loading', 'error', 'missing', 'deleted', 'sealed' (chưa mở) hoặc 'opened' (có thêm content)
   const [page, setPage] = useState({ kind: 'loading' })
   const [loadCount, setLoadCount] = useState(0)
@@ -62,6 +64,7 @@ function Letter({ id }) {
       const content = await getLetterContent(id)
       await openLetter(id)
       reloadDueLetters()
+      checkSceneryUnlock?.()
       return { content }
     } catch (error) {
       return { error: getDbErrorMessage(error) }

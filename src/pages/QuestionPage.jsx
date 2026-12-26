@@ -22,6 +22,7 @@ import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
 import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import { getAnswerDrafts } from '../lib/textDrafts.js'
 import { saveAllDrafts } from '../lib/useDraftSaver.js'
@@ -29,6 +30,7 @@ import { useNow } from '../lib/useNow.js'
 
 export default function QuestionPage() {
   const { setSeeds } = useSeeds() ?? {}
+  const { checkSceneryUnlock } = useScenery() ?? {}
   const today = toDay(useNow())
   const [params] = useSearchParams()
   const day = params.get('ngay') ?? ''
@@ -110,6 +112,7 @@ function QuestionOfDay({ day, today }) {
     } catch {
       // Lỗi hạt giống không cản việc lưu câu trả lời.
     }
+    checkSceneryUnlock?.()
   }
 
   const renderExpired = (draft) => (

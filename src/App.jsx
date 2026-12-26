@@ -6,6 +6,7 @@ import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
+import { SceneryProvider } from './lib/SceneryContext.jsx'
 import { SeedsProvider } from './lib/SeedsContext.jsx'
 import { startScenePlay } from './lib/scenePlay.js'
 import { useNow } from './lib/useNow.js'
@@ -51,7 +52,8 @@ export default function App() {
   return (
     <DueLettersProvider today={toDay(now)}>
       <SeedsProvider>
-        <Routes>
+        <SceneryProvider>
+          <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/dang-nhap" element={<LoginPage />} />
           <Route path="/dang-ky" element={<RegisterPage />} />
@@ -89,7 +91,8 @@ export default function App() {
             <Route path="/nhat-ky/:id/sua" element={null} />
           </Route>
         </Route>
-        </Routes>
+          </Routes>
+        </SceneryProvider>
       </SeedsProvider>
     </DueLettersProvider>
   )

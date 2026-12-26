@@ -2,6 +2,7 @@
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
 import { isMotionReduced } from './scenePlay.js'
+import { recordAppleDrop } from './tapCounter.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const pickOther = (list, current) => {
@@ -254,6 +255,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       if (apple.el) {
         state.apples.push(apple)
         onAppleDrop?.()
+        recordAppleDrop()
         later(eatApple, 1300)
       }
     }
@@ -455,6 +457,121 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     else if (toy === 'mill') {
       state.mill.v = Math.min(720, state.mill.v + 300)
       ensureLoop()
+    } else if (toy === 'jar') {
+      wobble(toyEl, 4, 480)
+      const pt = layout.scenery?.jar
+      if (pt) {
+        for (let i = 0; i < 9; i++) {
+          const dx = (i - 4) * 13 * layout.k
+          addFx(
+            pt.x,
+            pt.y - 42 * pt.scale,
+            '<circle r="3.5" fill="#8fdde8"/>',
+            [
+              { transform: 'none', opacity: 1 },
+              { transform: `translate(${dx * 0.6}px, ${-34 - Math.random() * 18}px)`, opacity: 1, offset: 0.4 },
+              { transform: `translate(${dx}px, 22px)`, opacity: 0 },
+            ],
+            800,
+          )
+        }
+      }
+    } else if (toy === 'rainbow') {
+      toyEl.animate([{ opacity: 0.5 }, { opacity: 0.95 }, { opacity: 0.5 }], { duration: 1600 })
+      const pt = layout.scenery?.rainbow
+      if (pt) {
+        const w = 120 * pt.scale
+        const h = 60 * pt.scale
+        for (let i = 0; i < 10; i++) {
+          const a = (Math.PI * (i + 0.5)) / 10
+          addFx(
+            pt.x - Math.cos(a) * w * 0.44,
+            pt.y - Math.sin(a) * h * 0.88,
+            '<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2z" fill="#fffdf6"/>',
+            [
+              { transform: 'scale(0)', opacity: 1 },
+              { transform: 'scale(1.3)', opacity: 1, offset: 0.4 },
+              { transform: 'scale(0) rotate(90deg)', opacity: 0 },
+            ],
+            900 + i * 90,
+          )
+        }
+      }
+    } else if (toy === 'bench') {
+      const pt = layout.scenery?.bench
+      const rabbit = Object.values(state.actors).find((a) => a.kind === 'rabbit' && !a.m)
+      if (!rabbit || isNight || !pt) {
+        wobble(toyEl, 3, 420)
+        return
+      }
+      const dist = Math.hypot(pt.x - rabbit.x, pt.y - rabbit.y)
+      moveActor(rabbit, { x: pt.x, y: pt.y - 18 * pt.scale }, 0.5 + dist / 280, 26 * layout.k, Math.max(2, Math.round(dist / 70)), () => {
+        addFx(
+          rabbit.x,
+          rabbit.y - 54 * layout.k,
+          '<path d="M0 8C-16 -4 -8 -16 0 -7C8 -16 16 -4 0 8z" fill="#f3829b"/>',
+          [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'translateY(-24px) scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'translateY(-48px)', opacity: 0 }],
+          1400,
+        )
+      })
+    } else if (toy === 'pinwheel') {
+      const spin = toyEl.querySelector('.pinwheel-spin')
+      if (spin) {
+        spin.classList.add('pinwheel-quick')
+        later(() => spin.classList.remove('pinwheel-quick'), 2600)
+      }
+      const pt = layout.scenery?.pinwheel
+      if (pt) {
+        for (let i = 0; i < 9; i++) {
+          addFx(
+            pt.x,
+            pt.y - 48 * pt.scale,
+            `<ellipse rx="5" ry="3" fill="${['#f3b8c6', '#fdbb2e', '#c6b5f5'][i % 3]}"/>`,
+            [
+              { transform: 'none', opacity: 1 },
+              { transform: `translate(${-40 - i * 16}px, ${-30 + Math.random() * 50}px) rotate(200deg)`, opacity: 1, offset: 0.6 },
+              { transform: `translate(${-90 - i * 20}px, ${10 + Math.random() * 50}px) rotate(420deg)`, opacity: 0 },
+            ],
+            1500 + i * 110,
+          )
+        }
+      }
+    } else if (toy === 'basket') {
+      wobble(toyEl, 6, 480)
+      const pt = layout.scenery?.basket
+      if (!pt || isNight || state.apples.length >= 2) return
+      const dx = 52 * layout.k
+      const apple = { x: pt.x + dx, y: pt.y + 10 }
+      apple.el = addFx(
+        pt.x + 16 * layout.k,
+        pt.y - 22 * layout.k,
+        '<circle r="8" fill="#d9745d"/><path d="M0 -7q1 -6 5 -7" stroke="#74443a" stroke-width="2" fill="none"/>',
+        [
+          { transform: 'none' },
+          { transform: `translate(${dx * 0.5}px, ${26 * layout.k}px) rotate(160deg)`, offset: 0.55 },
+          { transform: `translate(${dx - 16 * layout.k}px, ${22 * layout.k + 4}px) rotate(330deg)` },
+        ],
+        900,
+        true,
+      )
+      if (apple.el) {
+        state.apples.push(apple)
+        later(eatApple, 1000)
+      }
+    } else if (toy === 'balloon') {
+      if (toyEl.dataset.up) return
+      toyEl.dataset.up = '1'
+      toyEl.animate(
+        [
+          { transform: 'none' },
+          { transform: 'translate(26px, -46px)', offset: 0.45 },
+          { transform: 'translate(26px, -46px)', offset: 0.6 },
+          { transform: 'none' },
+        ],
+        { duration: 5200, easing: 'ease-in-out' },
+      ).onfinish = () => {
+        delete toyEl.dataset.up
+      }
     }
   }
 

@@ -62,6 +62,7 @@ function DayCell({ item, onClick }) {
   return (
     <button
       type="button"
+      data-flower-tap={state === 'flower' ? '1' : undefined}
       aria-label={getDayLabel(item)}
       onClick={(event) => onClick(event, item)}
       className={`w-full ${className}`}

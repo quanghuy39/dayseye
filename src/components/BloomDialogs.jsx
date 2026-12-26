@@ -7,6 +7,7 @@ import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button, { LinkButton } from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
@@ -151,6 +152,7 @@ function ArrivingGuest({ kind, plantState }) {
 // cacheKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
 function useSavedDay(day, eventTime, onTime, seedReason) {
   const { setSeeds } = useSeeds() ?? {}
+  const { checkSceneryUnlock } = useScenery() ?? {}
   const [result, setResult] = useState({
     loading: true,
     isWatered: false,
@@ -195,6 +197,9 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
         } catch {
           seedReward = null
         }
+
+        // Kiểm tra mở khóa cảnh vật (lỗi không chặn hộp báo hay lưu bài).
+        checkSceneryUnlock?.()
 
         if (!ignore) {
           setResult({ loading: false, isWatered, streak, newGuests, seedReward, failed: false })

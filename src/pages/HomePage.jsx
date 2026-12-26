@@ -20,6 +20,8 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { SCENERY_KINDS } from '../lib/scenery.js'
+import { useScenery } from '../lib/SceneryContext.jsx'
 import { formatBackfillNotice } from '../lib/seeds.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import { useCharacters } from '../lib/useCharacters.js'
@@ -105,6 +107,7 @@ export default function HomePage({ now, greeting, scene }) {
   const [openDay, setOpenDay] = useState(null)
   const [isCharactersOpen, setIsCharactersOpen] = useState(false)
   const { seeds, reloadSeeds } = useSeeds() ?? {}
+  const { checkSceneryUnlock, unlockTick } = useScenery() ?? {}
   const [seedNotice, setSeedNotice] = useState('')
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
@@ -183,6 +186,24 @@ export default function HomePage({ now, greeting, scene }) {
     })
   }, [charsSettled, unlockedCount, reloadSeeds])
 
+  // Kiểm tra mở khóa 8 cảnh vật khi mở trang chủ.
+  useEffect(() => {
+    if (charsSettled) checkSceneryUnlock?.()
+  }, [charsSettled, checkSceneryUnlock])
+
+  // Có cảnh vật mới mở ở nền (từ chạm hoa / viết bài / mở thư) thì tải lại danh sách để khu vườn hiện ngay.
+  useEffect(() => {
+    if (unlockTick > 0) charactersState.reload()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlockTick])
+
+  const sceneryKinds = useMemo(() => {
+    if (charactersState.status !== 'ready') return []
+    return (charactersState.characters ?? [])
+      .filter((row) => SCENERY_KINDS.has(row.kind) && row.is_shown !== false)
+      .map((row) => row.kind)
+  }, [charactersState.status, charactersState.characters])
+
   const shownAnimals = useMemo(() => {
     if (!showCharacters || charactersState.status !== 'ready') return []
     return charactersState.shownAnimals ?? []
@@ -238,6 +259,7 @@ export default function HomePage({ now, greeting, scene }) {
           onRetry={reload}
           isNight={scene === 'toi'}
           shownAnimals={shownAnimals}
+          sceneryKinds={sceneryKinds}
           onOpenCharacters={() => setIsCharactersOpen(true)}
           headerRight={headerRight}
           seeds={seeds ?? null}

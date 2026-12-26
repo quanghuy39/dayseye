@@ -71,6 +71,7 @@ function Bouquet({ month, stems, isOpen, onStemClick }) {
         // Lớp day-button: chạm thì hoa lắc như trong khu vườn, xem scenePlay.js và index.css.
         const props = isOpen && {
           className: 'day-button bouquet-stem',
+          'data-bouquet-flower': item.state === 'flower' ? '1' : undefined,
           role: 'button',
           tabIndex: 0,
           'aria-label': getDayLabel(item),

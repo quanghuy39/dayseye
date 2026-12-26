@@ -1685,3 +1685,23 @@ body:has(.calendar-scene) {
     animation: none !important;
   }
 }
+
+/* 17. Chong chóng (cảnh vật mục 2.20) */
+@keyframes pinwheel-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pinwheel-spin {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: pinwheel-rotate 6s linear infinite;
+}
+.pinwheel-spin.pinwheel-quick {
+  animation-duration: 0.45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinwheel-spin {
+    animation: none !important;
+  }
+}

@@ -11,6 +11,7 @@ import {
   MAX_SHOWN_GARDEN_ANIMALS,
   pickSellAnimalTarget,
 } from '../lib/gardenInventory.js'
+import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button from './Button.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -18,6 +19,7 @@ import Dialog, { DialogButtons } from './Dialog.jsx'
 import ErrorText from './ErrorText.jsx'
 import Guest from './Guest.jsx'
 import LoadError from './LoadError.jsx'
+import ScenerySection from './ScenerySection.jsx'
 import SeedIcon from './SeedIcon.jsx'
 
 const VIEW_BOXES = {
@@ -73,6 +75,7 @@ export default function CharactersDialog({
   onClose,
 }) {
   const { seeds, setSeeds } = useSeeds() ?? {}
+  const { progress: sceneryProgress, wateredCount = 0 } = useScenery() ?? {}
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [savingAll, setSavingAll] = useState(false)
@@ -226,7 +229,15 @@ export default function CharactersDialog({
             })}
           </ul>
 
-          {scenerySection}
+          {scenerySection ?? (
+            <ScenerySection
+              characters={characters}
+              progress={sceneryProgress}
+              wateredCount={wateredCount}
+              onToggleScenery={onToggleOne}
+              onError={setActionError}
+            />
+          )}
         </>
       )}
 

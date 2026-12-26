@@ -15,6 +15,7 @@ import {
 import { Fireflies } from './GardenGuests.jsx'
 import { GrassTuft, Mushroom, Pebbles, Wildflower } from './GardenProps.jsx'
 import Guest from './Guest.jsx'
+import SceneryArt from './SceneryArt.jsx'
 
 const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
 const SCROLL_KEY = 'dayseye:big-garden-scroll'
@@ -27,8 +28,10 @@ export default function BigGardenArt({
   animals,
   animalsKey,
   kindsKey,
+  sceneryKinds = [],
   onEnterGreenhouse,
   onEnterPond,
+  onOpenLetters,
   sceneryOverlay = null,
 }) {
   const scrollRef = useRef(null)
@@ -37,6 +40,12 @@ export default function BigGardenArt({
   const thumbRef = useRef(null)
   const isPanning = layout.width > viewportWidth
   const [showHint, setShowHint] = useState(false)
+  const [lanternLit, setLanternLit] = useState(isNight)
+  const scenerySet = new Set(sceneryKinds)
+
+  useEffect(() => {
+    setLanternLit(isNight)
+  }, [isNight])
 
   const activeAnimals =
     animals ??
@@ -139,7 +148,7 @@ export default function BigGardenArt({
     }
   }, [isPanning])
 
-  const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
+  const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], scenery, progress, k } = layout
   const isPhone = viewportWidth < 768
   const handleKey = (event, fn) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -192,6 +201,24 @@ export default function BigGardenArt({
               />
             )}
           </g>
+
+          {/* Cầu vồng sau đồi (chỉ hiện ban ngày) */}
+          {!isNight && scenery && scenerySet.has('rainbow') && (
+            <g transform={`translate(${scenery.rainbow.x} ${scenery.rainbow.y}) scale(${scenery.rainbow.scale})`}>
+              <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
+                <SceneryArt kind="rainbow" />
+              </g>
+            </g>
+          )}
+
+          {/* Khinh khí cầu trên trời */}
+          {scenery && scenerySet.has('balloon') && (
+            <g transform={`translate(${scenery.balloon.x} ${scenery.balloon.y}) scale(${scenery.balloon.scale})`}>
+              <g data-toy="balloon" className="cursor-pointer" aria-hidden="true">
+                <SceneryArt kind="balloon" />
+              </g>
+            </g>
+          )}
 
           {/* Đồi xa */}
           <path
@@ -296,6 +323,63 @@ export default function BigGardenArt({
 
           {/* Vòng nét đứt duy nhất cho món sắp mở khóa */}
           {nextSpot && <SpotPlaceholder {...nextSpot} />}
+
+          {/* Cảnh vật trên mặt đất (mục 2.20) */}
+          {scenery && scenerySet.has('bench') && (
+            <g transform={`translate(${scenery.bench.x} ${scenery.bench.y}) scale(${scenery.bench.scale})`}>
+              <g data-toy="bench" className="cursor-pointer" aria-hidden="true">
+                <SceneryArt kind="bench" />
+              </g>
+            </g>
+          )}
+          {scenery && scenerySet.has('basket') && (
+            <g transform={`translate(${scenery.basket.x} ${scenery.basket.y}) scale(${scenery.basket.scale})`}>
+              <g data-toy="basket" className="cursor-pointer" aria-hidden="true">
+                <SceneryArt kind="basket" />
+              </g>
+            </g>
+          )}
+          {scenery && scenerySet.has('pinwheel') && (
+            <g transform={`translate(${scenery.pinwheel.x} ${scenery.pinwheel.y}) scale(${scenery.pinwheel.scale})`}>
+              <g data-toy="pinwheel" className="cursor-pointer" aria-hidden="true">
+                <SceneryArt kind="pinwheel" />
+              </g>
+            </g>
+          )}
+          {scenery && scenerySet.has('jar') && (
+            <g transform={`translate(${scenery.jar.x} ${scenery.jar.y}) scale(${scenery.jar.scale})`}>
+              <g data-toy="jar" className="cursor-pointer" aria-hidden="true">
+                <SceneryArt kind="jar" />
+              </g>
+            </g>
+          )}
+          {scenery && scenerySet.has('lantern') &&
+            scenery.lanterns.map((pt, idx) => (
+              <g key={idx} transform={`translate(${pt.x} ${pt.y}) scale(${pt.scale})`}>
+                <g
+                  data-toy="lantern"
+                  className="cursor-pointer"
+                  aria-hidden="true"
+                  onClick={() => setLanternLit((prev) => !prev)}
+                >
+                  <SceneryArt kind="lantern" lit={lanternLit} />
+                </g>
+              </g>
+            ))}
+          {scenery && scenerySet.has('mailbox') && (
+            <g transform={`translate(${scenery.mailbox.x} ${scenery.mailbox.y}) scale(${scenery.mailbox.scale})`}>
+              <g
+                className="big-hot cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label="Hòm thư, mở trang Thư tương lai"
+                onClick={onOpenLetters}
+                onKeyDown={(e) => handleKey(e, onOpenLetters)}
+              >
+                <SceneryArt kind="mailbox" />
+              </g>
+            </g>
+          )}
 
           {/* Các cảnh vật mở bằng điều kiện (Chặng 3) */}
           {sceneryOverlay}
