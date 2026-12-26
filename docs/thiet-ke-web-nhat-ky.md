@@ -844,7 +844,7 @@ Giai đoạn 10:
 - [x] Thiếu một con hoặc bật "Giảm chuyển động": không có cảnh cặp.
 - [ ] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng.
 - [x] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
-- [ ] Phần "Ngày này" ở Kỷ niệm: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp. Chấm đỏ hết sau khi mở trang.
+- [x] Phần "Ngày này" ở Kỷ niệm: có bài năm trước, tháng trước, cả hai, không có, ngày 31, bài đã xóa, bài nháp. Chấm đỏ hết sau khi mở trang. (thử bằng dữ liệu giả)
 - [x] Khu vườn lớn ở 1536x695 và 1280x620: nóc nhà kính, khinh khí cầu, chim không nằm dưới hàng nút.
 - [x] Trang chủ ở 1520x686 và 1440x900 không phải cuộn khi có thanh mốc và nút thư.
 - [x] Khôi phục được file sao lưu cũ và mới.
@@ -854,11 +854,11 @@ Giai đoạn 11:
 
 - [x] Viết bài và trả lời câu hỏi đúng lúc chuỗi chạm 90: hộp báo hiện bình thường, có dòng màu hiếm.
 - [x] Khu vườn lớn không còn chữ "Nhà kính", "Ao sen". Bấm chuột, chạm và phím Enter vào hình vẫn mở đúng trang.
-- [ ] Tổng ngày 0, 19, 20, 39, 40, 59, 60: nhà kính đúng giai đoạn xây, lối đi luôn dẫn tới đó.
-- [ ] Quay giữa "Tháng này" và "Khu vườn" trên điện thoại, iPad, laptop: còn giữ tay thì cảnh đi theo tay, lướt nhanh rồi thả mới sang hẳn, lướt chậm thì dừng được ở suối, không giật, không chớp hình của cảnh kia. Chạm suối có gợn nước và cá nhảy, nước không chảy lại từ đầu.
+- [x] Tổng ngày 0, 19, 20, 39, 40, 59, 60: nhà kính đúng giai đoạn xây, lối đi luôn dẫn tới đó. (có test tự động cho cả 7 mốc)
+- [x] Quay giữa "Tháng này" và "Khu vườn" trên điện thoại, iPad, laptop: còn giữ tay thì cảnh đi theo tay, lướt nhanh rồi thả mới sang hẳn, lướt chậm thì dừng được ở suối, không giật, không chớp hình của cảnh kia. Chạm suối có gợn nước và cá nhảy, nước không chảy lại từ đầu. (chủ dự án đã thử trên máy thật ngày 26/12/2026)
 - [x] Bầu trời ở khu vườn lớn phản ứng như trang chủ. Vuốt trên điện thoại vẫn lướt cảnh.
 - [x] Tắt đèn trong nhà kính: ngoài khu vườn cũng tắt, ngày và tối, tải lại trang vẫn vậy.
-- [ ] Xích đu đưa thì hai đầu dây trên đứng yên. Chim đậu trên ghế vẫn đi theo ghế. (Đã đổi sang `swingArt`/`swingTo` theo mẫu, chưa chụp khung hình động lúc kéo xích đu có chim đậu)
+- [x] Xích đu đưa thì hai đầu dây trên đứng yên. Chim đậu trên ghế vẫn đi theo ghế. (thử bằng dữ liệu giả)
 - [x] Bụi cỏ: bấm liên tục 10 lần trong 5 giây chỉ ra một con. Buổi tối chỉ có dế và ếch.
 - [ ] Kéo từng cảnh vật rồi mở ở máy khác, cỡ khác: đúng chỗ, không nằm trong ao, nhà kính, dưới hàng nút. Mất mạng khi lưu thì về chỗ cũ. Con vật không nhảy chỗ sau khi kéo. (Đã có `sceneryLayout.js` + 5 unit test và logic kéo/rollback không reset `motion`, chưa thử kéo bằng tay trên 2 thiết bị thật và ngắt mạng giữa lúc lưu)
 - [ ] Ghế, giỏ táo ở chỗ mới: thỏ tới đúng chỗ. "Đưa mọi cảnh vật về chỗ cũ" chạy đúng. (Đã nối `updateSceneryPositions` và nút đặt lại, chưa kiểm tra trực tiếp hành trình thỏ sau khi kéo)
