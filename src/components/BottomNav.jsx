@@ -1,6 +1,8 @@
 // Menu dưới, chỉ hiện trên màn hình hẹp hơn 768px.
 import { Link, NavLink } from 'react-router'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { MEMORIES_OPEN_DAYS } from '../lib/memories.js'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
 
@@ -29,6 +31,8 @@ function NavItem({ to, icon, label, children }) {
 
 export default function BottomNav() {
   const { dueIds } = useDueLetters()
+  const { writtenCount, hasUnseenLookback } = useMemoriesBadge()
+  const lockedMemories = writtenCount !== null && writtenCount < MEMORIES_OPEN_DAYS
 
   return (
     // env(safe-area-inset-bottom) là chỗ thanh vuốt ở đáy màn hình iPhone.
@@ -49,7 +53,14 @@ export default function BottomNav() {
       <NavItem to="/thu" icon="letter" label="Thư">
         <LetterBadge count={dueIds.length} compact className="absolute -top-1.5 -right-2.5" />
       </NavItem>
-      <NavItem to="/lich" icon="calendar" label="Lịch" />
+      <NavItem to="/ky-niem" icon="memory" label={lockedMemories ? `${writtenCount}/${MEMORIES_OPEN_DAYS}` : 'Kỷ niệm'}>
+        {!lockedMemories && hasUnseenLookback && (
+          <span
+            aria-label="có bài của ngày này"
+            className="absolute -top-0.75 -right-1.5 size-2.25 rounded-full bg-seal"
+          />
+        )}
+      </NavItem>
     </nav>
   )
 }

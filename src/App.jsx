@@ -6,6 +6,7 @@ import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
+import { MemoriesBadgeProvider } from './lib/MemoriesBadgeContext.jsx'
 import { SceneryProvider } from './lib/SceneryContext.jsx'
 import { SeedsProvider } from './lib/SeedsContext.jsx'
 import { startScenePlay } from './lib/scenePlay.js'
@@ -20,6 +21,7 @@ import JournalPage from './pages/JournalPage.jsx'
 import LetterPage from './pages/LetterPage.jsx'
 import LettersPage from './pages/LettersPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MemoriesPage from './pages/MemoriesPage.jsx'
 import MoodsPage from './pages/MoodsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
@@ -51,9 +53,10 @@ export default function App() {
 
   return (
     <DueLettersProvider today={toDay(now)}>
-      <SeedsProvider>
-        <SceneryProvider>
-          <Routes>
+      <MemoriesBadgeProvider today={toDay(now)}>
+        <SeedsProvider>
+          <SceneryProvider>
+            <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/dang-nhap" element={<LoginPage />} />
           <Route path="/dang-ky" element={<RegisterPage />} />
@@ -67,6 +70,7 @@ export default function App() {
             <Route path="/da-xoa" element={<TrashPage />} />
             <Route path="/thu" element={<LettersPage />} />
             <Route path="/lich" element={<CalendarPage />} />
+            <Route path="/ky-niem" element={<MemoriesPage />} />
             <Route path="/cua-hang" element={<ShopPage />} />
             <Route path="/thong-bao" element={<NotificationsPage />} />
             <Route path="/tai-khoan" element={<AccountPage />} />
@@ -91,9 +95,10 @@ export default function App() {
             <Route path="/nhat-ky/:id/sua" element={null} />
           </Route>
         </Route>
-          </Routes>
-        </SceneryProvider>
-      </SeedsProvider>
+            </Routes>
+          </SceneryProvider>
+        </SeedsProvider>
+      </MemoriesBadgeProvider>
     </DueLettersProvider>
   )
 }

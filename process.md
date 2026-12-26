@@ -30,10 +30,10 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 3: Hộp "Khu vườn của tôi" 2 tab + nút đưa cảnh vật về chỗ cũ + nối `onOpenMine` từ `SceneryContext`
 - [x] Chặng 3: Kiểm tra `lint`, `test`, `build` và commit
 - [x] Chặng 4: Cửa hàng dạng sạp gỗ theo bản mẫu (ngày/tối), bỏ nút "Về khu vườn", biển giữa mái hiên, khóa "Đồ cho ao sen" khi < 30 ngày, commit
-- [ ] Chặng 5: Logic `memories.js` + test, `getLookbackEntries`, phân trang >1.000 bài, ghim tối đa 12
-- [ ] Chặng 5: Trang `/ky-niem` (hũ khóa <30 ngày, hũ mở, rút theo cảm xúc, tờ giấy kẻ dòng, Ngày này, Đã ghim)
-- [ ] Chặng 5: Cập nhật `Sidebar`, `BottomNav` (Kỷ niệm thay Lịch), `AccountMenu` (Lịch viết, Cửa hàng trên mobile), chấm đỏ/đếm ngày
-- [ ] Chặng 5: Kiểm tra `lint`, `test`, `build` và commit
+- [x] Chặng 5: Logic `memories.js` + test, `getLookbackEntries`, phân trang >1.000 bài, ghim tối đa 12
+- [x] Chặng 5: Trang `/ky-niem` (hũ khóa <30 ngày, hũ mở, rút theo cảm xúc, tờ giấy kẻ dòng, Ngày này, Đã ghim)
+- [x] Chặng 5: Cập nhật `Sidebar`, `BottomNav` (Kỷ niệm thay Lịch), `AccountMenu` (Lịch viết, Cửa hàng trên mobile), chấm đỏ/đếm ngày
+- [x] Chặng 5: Kiểm tra `lint`, `test`, `build` và commit
 - [ ] Chặng 6: Kiểm tra toàn bộ (`lint`, `test`, `build`, `test:db`), thử từng dòng mục 9 Giai đoạn 11, đo FPS sau 3s
 - [ ] Chặng 6: Chụp và đối chiếu ảnh ở 7 cỡ (ngày/tối) tại `docs/mau-giao-dien/giai-doan-11/anh-that/`
 - [ ] Chặng 6: Backup, đẩy migration lên Supabase thật, so số dòng, `db advisors`, push `main`, kiểm tra web thật

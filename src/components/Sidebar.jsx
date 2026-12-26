@@ -2,6 +2,8 @@
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { MEMORIES_OPEN_DAYS } from '../lib/memories.js'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
@@ -15,6 +17,7 @@ const ITEMS = [
   { to: '/cau-hoi', icon: 'question', label: 'Câu hỏi mỗi ngày' },
   { to: '/thu', icon: 'letter', label: 'Thư tương lai' },
   { to: '/lich', icon: 'calendar', label: 'Lịch viết' },
+  { to: '/ky-niem', icon: 'memory', label: 'Kỷ niệm' },
   { to: '/cua-hang', icon: 'shop', label: 'Cửa hàng' },
 ]
 
@@ -27,6 +30,7 @@ function itemClass({ isActive }) {
 export default function Sidebar() {
   const { profile } = useAuth()
   const { dueIds } = useDueLetters()
+  const { writtenCount, hasUnseenLookback } = useMemoriesBadge()
   const { seeds } = useSeeds() ?? {}
 
   return (
@@ -54,6 +58,15 @@ export default function Sidebar() {
             <Icon name={item.icon} />
             {item.label}
             {item.to === '/thu' && <LetterBadge count={dueIds.length} className="ml-auto" />}
+            {item.to === '/ky-niem' && (
+              writtenCount !== null && writtenCount < MEMORIES_OPEN_DAYS ? (
+                <span className="ml-auto text-[13px] font-bold text-ink-soft">
+                  {writtenCount}/{MEMORIES_OPEN_DAYS}
+                </span>
+              ) : hasUnseenLookback ? (
+                <span className="ml-auto size-2.25 rounded-full bg-seal" aria-label="có bài của ngày này" />
+              ) : null
+            )}
             {item.to === '/cua-hang' && (
               <span
                 aria-label={seeds === null || seeds === undefined ? 'Chưa tải được số hạt giống' : `${seeds} hạt giống`}

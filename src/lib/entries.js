@@ -181,12 +181,12 @@ export async function getWrittenDays() {
   return data
 }
 
-// Bài nhìn lại (mục 2.23): ưu tiên đúng ngày này năm trước, sau đó tháng trước.
+// Bài nhìn lại (mục 2.23): trả về tối đa 2 bài (năm trước và tháng trước nếu có).
 // Cùng ngày có nhiều bài thì lấy bài hoàn thành sau cùng. Bỏ qua nháp và bài đã xóa.
-export async function getLookbackEntry(today) {
+export async function getLookbackEntries(today) {
   const { yearAgo, monthAgo } = getLookbackDays(today)
   const targetDays = [yearAgo, monthAgo].filter(Boolean)
-  if (targetDays.length === 0) return null
+  if (targetDays.length === 0) return []
 
   const { data } = await run(
     supabase
@@ -198,11 +198,17 @@ export async function getLookbackEntry(today) {
       .order('published_at', { ascending: false }),
   )
   const rows = data ?? []
+  const result = []
   const fromYear = yearAgo ? rows.find((item) => item.entry_date === yearAgo) : null
-  if (fromYear) return { kind: 'year', entry: fromYear }
+  if (fromYear) result.push({ kind: 'year', entry: fromYear })
   const fromMonth = monthAgo ? rows.find((item) => item.entry_date === monthAgo) : null
-  if (fromMonth) return { kind: 'month', entry: fromMonth }
-  return null
+  if (fromMonth) result.push({ kind: 'month', entry: fromMonth })
+  return result
+}
+
+export async function getLookbackEntry(today) {
+  const list = await getLookbackEntries(today)
+  return list[0] ?? null
 }
 
 // Trả về cả bài đã xóa, trang đọc xem deleted_at để báo.
