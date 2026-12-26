@@ -16,6 +16,7 @@ import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { getEntryToRead, getNeighbors } from '../lib/entries.js'
 import { fromRow } from '../lib/entryFields.js'
 import { findCopy } from '../lib/localCopies.js'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { moveToTrash } from '../lib/trash.js'
 
 const circleClass = 'press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
@@ -23,6 +24,7 @@ const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
 
 export default function EntryPage() {
   const { user } = useAuth()
+  const { refresh: refreshMemories } = useMemoriesBadge()
   const { id } = useParams()
   const navigate = useNavigate()
   const listSearch = useLocation().state?.listSearch ?? '' // bộ lọc của danh sách đã mở bài này
@@ -58,6 +60,7 @@ export default function EntryPage() {
   async function handleDelete() {
     const message = await moveToTrash(user.id, { id, draftKey: fromRow(entry).draftKey })
     if (message) return message
+    refreshMemories?.()
     navigate(`/nhat-ky?${listSearch}`, { replace: true })
   }
 

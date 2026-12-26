@@ -214,7 +214,8 @@ export default function ShopPage() {
             <i
               key={idx}
               aria-hidden="true"
-              className={`flex-1 rounded-b-[50%/26px] shadow-[0_5px_0_rgb(0_0_0/0.11)] ${
+              style={{ borderBottomLeftRadius: '50% 26px', borderBottomRightRadius: '50% 26px' }}
+              className={`flex-1 shadow-[0_5px_0_rgb(0_0_0/0.11)] ${
                 idx % 2 === 0 ? 'bg-(--shop-stripe)' : 'bg-(--shop-stripe2)'
               } ${idx === 0 ? 'rounded-tl-[26px]' : ''} ${
                 idx === 8 ? 'rounded-tr-[26px] md:rounded-tr-none' : ''

@@ -8,6 +8,7 @@ import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button, { LinkButton } from './Button.jsx'
@@ -163,6 +164,7 @@ function ArrivingGuest({ kind, plantState }) {
 function useSavedDay(day, eventTime, onTime, seedReason) {
   const { setSeeds } = useSeeds() ?? {}
   const { checkSceneryUnlock } = useScenery() ?? {}
+  const { refresh: refreshMemories } = useMemoriesBadge()
   const [result, setResult] = useState({
     loading: true,
     isWatered: false,
@@ -220,6 +222,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
 
         // Kiểm tra mở khóa cảnh vật (lỗi không chặn hộp báo hay lưu bài).
         checkSceneryUnlock?.()
+        refreshMemories?.()
 
         if (!ignore) {
           setResult({ loading: false, isWatered, streak, newGuests, newRares, seedReward, failed: false })

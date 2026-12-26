@@ -1,8 +1,8 @@
 // Kiểm tra sceneryLayout.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getBigGardenLayout } from './bigGarden.js'
-import { buildSpotValue, clampTo, fromRatio, near, okAt, resolveSceneryPositions, toRatio } from './sceneryLayout.js'
+import { getBigGardenLayout, getBigGardenWorldWidth } from './bigGarden.js'
+import { buildSpotValue, clampTo, fromRatio, getDefaultPositions, near, okAt, resolveSceneryPositions, toRatio } from './sceneryLayout.js'
 
 const layout = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, bottomInset: 0, totalDays: 365 })
 
@@ -52,4 +52,38 @@ test('resolveSceneryPositions tự dịch món bị rơi vào ao khi đổi cỡ
   const resolved = resolveSceneryPositions(layout, spots, ['jar'])
   assert.equal(okAt('jar', resolved.jar.x, resolved.jar.y, layout), true)
   assert.deepEqual(spots.jar, { x: 0.77, y: 0.84 })
+})
+
+test('okAt chặn cả viền đá và bụi lau sát ao sen', () => {
+  const { pond, k } = layout
+  // Viền đá trái/phải và bụi lau (±186 * 1.08 ≈ 201 * k)
+  assert.equal(okAt('mailbox', pond.x - 210 * k, pond.y, layout), false)
+  assert.equal(okAt('mailbox', pond.x + 210 * k, pond.y, layout), false)
+  assert.equal(okAt('jar', pond.x - 190 * k, pond.y + 18 * k, layout), false)
+  assert.equal(okAt('jar', pond.x + 190 * k, pond.y + 18 * k, layout), false)
+  // Phía trên/dưới viền đá
+  assert.equal(okAt('bench', pond.x, pond.y - 95 * k, layout), false)
+  assert.equal(okAt('bench', pond.x, pond.y + 98 * k, layout), false)
+})
+
+test('mọi vị trí mặc định của 8 cảnh vật đều hợp lệ ở cả 7 cỡ màn hình', () => {
+  const sizes = [
+    [1440, 900],
+    [1180, 820],
+    [820, 1180],
+    [390, 844],
+    [1920, 1080],
+    [1536, 695],
+    [1280, 620],
+  ]
+  for (const [vw, vh] of sizes) {
+    const sidebarWidth = vw >= 768 ? 256 : 0
+    const bottomInset = vw >= 768 ? 0 : 148
+    const width = getBigGardenWorldWidth(vw, vh, bottomInset)
+    const curLayout = getBigGardenLayout({ width, height: vh, sidebarWidth, bottomInset, totalDays: 365 })
+    const defaults = getDefaultPositions(curLayout)
+    for (const [key, pt] of Object.entries(defaults)) {
+      assert.equal(okAt(key, pt.x, pt.y, curLayout), true, `default ${key} invalid at ${vw}x${vh}`)
+    }
+  }
 })

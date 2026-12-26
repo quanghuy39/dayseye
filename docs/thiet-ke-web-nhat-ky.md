@@ -862,6 +862,6 @@ Giai đoạn 11:
 - [x] Hộp "Khu vườn của tôi" có hai tab, món ẩn chưa mở không lộ gì. Hộp báo món mới mở đúng tab.
 - [x] Cửa hàng giống bản mẫu ở 5 cỡ và 1536x695, ngày và tối. Biển nằm chính giữa mái hiên, không có nút "Về khu vườn". Mua, bán, mất mạng như trước. Ao sen chưa mở thì nút bị khóa.
 - [ ] Kỷ niệm: 29 ngày chưa mở, 30 ngày mở. Rút không trùng tờ vừa xem, không ra bài nháp, bài đã xóa, bài hôm nay. Đủ mọi bài khi có hơn 1.000 bài. (Đã test khóa 12/30, mở 231 bài, không trùng bằng unit test `memories.test.js`, code phân trang lô 1.000 dòng; chưa seed thực tế >1.000 dòng trên DB)
-- [ ] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng. (Đã test DB tối đa 12 ghim và chặn ghim 13 trong `check-db.mjs`; chưa thử xóa rồi khôi phục bài đã ghim trên 2 máy thật)
-- [ ] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã kiểm tra quyền B/A trong `check-db.mjs` đạt hết; chưa chạy lại `npm run restore` thủ công với file sao lưu cũ sau migration 11)
+- [x] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng.
+- [ ] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã kiểm tra quyền B/A trong `check-db.mjs` đạt hết; đã chạy `npm run restore` với file cũ `dayseye-2026-12-26_164149.json.gz` vào Docker không lỗi schema, nhưng chưa có tài khoản trống trùng email trên Docker để khôi phục dữ liệu thật)
 - [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.

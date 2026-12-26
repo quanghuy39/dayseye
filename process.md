@@ -192,6 +192,19 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
 
+### 26/12/2026: Sửa 6 lỗi nhỏ + tách component sau Giai đoạn 11
+
+- Đã sửa đủ 7 việc (không đổi database, không thêm migration, không thêm thư viện, không sửa `entrySaver.js`/`draftSaver.js`):
+  1. `ShopPage.jsx`: đổi `rounded-b-[50%/26px]` sang `style={{ borderBottomLeftRadius: '50% 26px', borderBottomRightRadius: '50% 26px' }}`, giữ bo góc trên ở hai đầu. Kiểm tra CSS `bl: '50% 26px', br: '50% 26px'` và chụp lại 3 cỡ (`1536x695`, `820x1180`, `390x844`).
+  2. `MemoriesBadgeContext.jsx`: gọi `refresh()` ở `BloomDialogs.jsx`, `QuestionPage.jsx`, `EntryPage.jsx`, `TrashPage.jsx` (`onChanged`), `MemoriesPage.jsx`. Kiểm tra tài khoản 29→30 ngày: menu đổi ngay từ `Kỷ niệm 29/30` sang `Kỷ niệm` không cần tải lại trang.
+  3. `MemoriesPage.jsx`: đổi `<main>` sang `overflow-clip`, mặt bàn gỗ `h-[1600px]` bị cắt gọn. Ở `1536x695`, chưa ghim gì `scrollH = 695 === innerH = 695`.
+  4. `MemoriesPage.jsx` + `MemoryPaperDialog.jsx` + `AuthContext.jsx`: **phát hiện và sửa thêm lỗi `AuthContext.jsx` thiếu `pinned_notes` trong `PROFILE_COLUMNS`** (nên khi tải lại trang ghim cũ bị mất khi ghim mới). Đưa cảnh báo đủ 12 ghim vào bên trong `<dialog>`; khi đủ 12 nhưng có bài đã xóa thì tự bỏ 1 tờ cũ nhất không còn hiện để nhường chỗ (chỉ bỏ khi `pinsStatus === 'ready'`). Kiểm tra thật: 11+1 đã xóa -> tự thay còn đúng 12; 12 đều hiện -> hiện cảnh báo `"Đã ghim đủ 12 tờ. Bỏ ghim bớt rồi ghim thêm nhé."` ngay bên trong hộp.
+  5. `SceneryArt.jsx`: thêm `<rect fill="transparent">` phủ hết hình cho `bench`, `lantern` (`x="-10" width="40"`, đo thật ở `1536x695` = `34x56px >= 32px`), `pinwheel`, `mailbox`. Bấm thử vùng chạm đèn lồng đổi màu `#ffdf85` → `#fff1cf`.
+  6. `sceneryLayout.js` + `sceneryLayout.test.js`: nới vùng cấm ao `okAt` ra `(258*k, 112*k)` (tránh viền đá và bụi lau); thêm 2 test (điểm sát viền đá/bụi lau bị chặn; cả 8 vị trí mặc định hợp lệ ở 7 cỡ màn hình).
+  7. Tách `MemoriesJar.jsx` và `MemoryPaperDialog.jsx` ra `src/components/`. `MemoriesPage.jsx` còn khoảng 340 dòng.
+- Kiểm tra khôi phục file cũ trên Docker: đã chạy `npm run restore -- backups/dayseye-2026-12-26_164149.json.gz` (tạo trước giai đoạn 11, chỉ vào Docker). Lệnh chạy qua `restore.sql` không lỗi schema; cả 2 email trong file chưa có tài khoản trống trên Docker nên không ghi đè dữ liệu (`chưa đăng ký lại`).
+- `npm run lint` sạch, `npm test` **146/146 ĐẠT**, `npm run build` sạch.
+
 ### 26/12/2026: Giai đoạn 11 (Chặng 1 → Chặng 6, gồm sửa lỗi 9B/10)
 
 - Chặng 1 (`caadfff`): sửa `BloomDialogs.jsx` (import `CHARACTER_BY_KIND` + thêm `pendingRareUnlocks` cho StrictMode trong `characters.js`), `QuestionPage.jsx` (chuyển `useSeeds`/`useScenery` vào `QuestionOfDay`), cảnh cặp (`pairScenes.js`, `bigGardenMotion.js`), màu cột đèn lồng (`SceneryArt.jsx`, `index.css`), laptop màn hình thấp (`bigGarden.js`, `BigGarden.jsx`), ốc sên bỏ viền nâu (`Guest.jsx`), gỡ `LookbackCard.jsx`, bỏ `SidebarPlant`, thêm ESLint (`no-undef`, `react/jsx-no-undef`). Backup `backups/dayseye-2026-12-26_181039.json.gz`, đã push `main`.

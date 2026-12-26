@@ -22,6 +22,7 @@ import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
 import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import { getAnswerDrafts } from '../lib/textDrafts.js'
@@ -41,6 +42,7 @@ function QuestionOfDay({ day, today }) {
   const { user } = useAuth()
   const { setSeeds } = useSeeds() ?? {}
   const { checkSceneryUnlock } = useScenery() ?? {}
+  const { refresh: refreshMemories } = useMemoriesBadge()
   const navigate = useNavigate()
   // questions và answers xếp theo ngày: { '2026-12-25': ... }. drafts là mọi nháp câu trả lời.
   const [data, setData] = useState({ questions: {}, answers: {}, drafts: [] })
@@ -113,6 +115,7 @@ function QuestionOfDay({ day, today }) {
       // Lỗi hạt giống không cản việc lưu câu trả lời.
     }
     checkSceneryUnlock?.()
+    refreshMemories?.()
   }
 
   const renderExpired = (draft) => (

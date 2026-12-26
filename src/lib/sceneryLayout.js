@@ -33,11 +33,12 @@ export function okAt(key, x, y, layout, others = {}) {
   }
 
   if (progress?.hasPond && pond) {
-    const dx = (x - pond.x) / (225 * k)
-    const dy = (y - pond.y - 6 * k) / (92 * k)
+    // Nới vùng cấm ra ngoài cả viền đá và hai bụi lau quanh ao (x ≈ ±186 * 1.08 * k).
+    const dx = (x - pond.x) / (258 * k)
+    const dy = (y - pond.y - 6 * k) / (112 * k)
     if (dx * dx + dy * dy < 1) return false
-    if (Math.abs(x - pond.x - 28 * k) < 80 * k && y > pond.y) return false
-    if (x > pond.x - 150 * k && x < pond.x + 80 * k && y < pond.y && y > pond.y - 150 * k) return false
+    if (Math.abs(x - pond.x - 28 * k) < 88 * k && y > pond.y) return false
+    if (x > pond.x - 165 * k && x < pond.x + 88 * k && y < pond.y && y > pond.y - 162 * k) return false
   }
   if (progress?.hasHouse && house) {
     if (Math.abs(x - house.x) < 200 * k && y < house.y + 14 * k) return false

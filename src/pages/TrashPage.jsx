@@ -4,6 +4,7 @@ import SimplePage from '../components/SimplePage.jsx'
 import TrashList from '../components/TrashList.jsx'
 import { formatFullDay, formatLongDate, fromDay, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { getTrash, purgeEntry, restoreEntry } from '../lib/entries.js'
 import { getTrashedLetters, purgeLetter, restoreLetter } from '../lib/letters.js'
 import { useNow } from '../lib/useNow.js'
@@ -17,6 +18,7 @@ export default function TrashPage() {
   const now = useNow()
   const today = toDay(now)
   const { reloadDueLetters } = useDueLetters()
+  const { refresh: refreshMemories } = useMemoriesBadge()
   const [params, setParams] = useSearchParams()
   const part = params.get('phan') === 'thu' ? 'thu' : 'nhat-ky'
 
@@ -49,6 +51,7 @@ export default function TrashPage() {
           load={getTrash}
           restore={restoreEntry}
           purge={purgeEntry}
+          onChanged={refreshMemories}
           emptyText="Không có bài nào."
           purgeText="Bài và các bản cũ của bài sẽ mất hẳn, không khôi phục được."
           getRestoredText={(entry) => (entry.status === 'draft' ? ' Bài nằm trong danh sách bản nháp.' : '')}

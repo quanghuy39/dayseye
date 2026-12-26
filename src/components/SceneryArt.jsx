@@ -30,6 +30,7 @@ export default function SceneryArt({ kind, lit = false }) {
   if (kind === 'mailbox') {
     return (
       <>
+        <rect x="-26" y="-68" width="56" height="72" fill="transparent" />
         <path d="M0 0V-34" stroke="#8a5a3e" strokeWidth="7" strokeLinecap="round" />
         <path d="M-24 -32V-46C-24 -60 -4 -60 -4 -46V-32z" fill="#c9503f" />
         <path d="M-14 -57H16C26 -57 28 -52 28 -45V-32H-4V-46C-4 -53 -8 -57 -14 -57z" fill="#e8705d" />
@@ -55,6 +56,7 @@ export default function SceneryArt({ kind, lit = false }) {
   if (kind === 'bench') {
     return (
       <>
+        <rect x="-42" y="-46" width="84" height="50" fill="transparent" />
         <ellipse cy="0" rx="42" ry="5" fill="#000" opacity=".12" />
         <path d="M-32 0V-34M32 0V-34" stroke="#74443a" strokeWidth="6" strokeLinecap="round" />
         <path d="M-38 -19H38" stroke="#d6a15f" strokeWidth="8" strokeLinecap="round" />
@@ -67,6 +69,7 @@ export default function SceneryArt({ kind, lit = false }) {
   if (kind === 'pinwheel') {
     return (
       <>
+        <rect x="-26" y="-74" width="52" height="78" fill="transparent" />
         <path d="M0 0V-46" stroke="#8a5a3e" strokeWidth="4" strokeLinecap="round" />
         <g transform="translate(0 -48)">
           <g className="pw-spin">
@@ -102,6 +105,8 @@ export default function SceneryArt({ kind, lit = false }) {
   if (kind === 'lantern') {
     return (
       <>
+        {/* Vùng chạm rộng tối thiểu 32px ở mọi cỡ và cao hết cột để dễ bấm/kéo. */}
+        <rect x="-10" y="-62" width="40" height="66" fill="transparent" />
         <path d="M0 0V-50Q0 -58 10 -58" fill="none" stroke="var(--lantern-pole, #4a352e)" strokeWidth="4.5" strokeLinecap="round" />
         {lit && <circle cx="11" cy="-41" r="30" fill="#ffe08a" opacity=".36" />}
         <path d="M11 -57V-51" stroke="var(--lantern-pole, #4a352e)" strokeWidth="2" />
