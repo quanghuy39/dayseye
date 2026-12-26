@@ -1,8 +1,12 @@
-// Trang chủ: cảnh nền, lời chào, ngày, câu hỏi hôm nay và khu vườn tháng này.
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+// Trang chủ: hai cảnh chuyển bằng /?xem=vuon:
+//   - "Tháng này" (mặc định): cảnh nền, lời chào, câu hỏi hôm nay và khu vườn tháng này.
+//   - "Khu vườn" (/?xem=vuon): khu vườn lớn dần theo tổng số ngày đã viết.
+// Chỉ dựng và chạy cảnh đang xem.
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
+import BigGarden from '../components/BigGarden.jsx'
 import BouquetInvite from '../components/BouquetInvite.jsx'
 import CharactersDialog from '../components/CharactersDialog.jsx'
 import DayDialog from '../components/DayDialog.jsx'
@@ -19,6 +23,71 @@ import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useCharacters } from '../lib/useCharacters.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
+import { useSwipeView } from '../lib/useSwipeView.js'
+
+function ViewSwitch({ view, onChange }) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Chọn cảnh trang chủ"
+      className="hidden shrink-0 items-center rounded-full bg-card p-1 shadow-[0_1px_2px_rgb(0_0_0/0.06)] md:inline-flex"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'month'}
+        onClick={() => onChange('month')}
+        className={`press-soft min-h-9.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+          view === 'month' ? 'bg-brand text-on-brand' : 'text-ink-soft'
+        }`}
+      >
+        Tháng này
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={view === 'garden'}
+        onClick={() => onChange('garden')}
+        className={`press-soft min-h-9.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors ${
+          view === 'garden' ? 'bg-brand text-on-brand' : 'text-ink-soft'
+        }`}
+      >
+        Khu vườn
+      </button>
+    </div>
+  )
+}
+
+function MobileDots({ view, onChange }) {
+  return (
+    <div
+      className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center gap-2 md:hidden"
+      role="tablist"
+      aria-label="Chọn cảnh trang chủ"
+    >
+      {[
+        { id: 'month', label: 'Tháng này' },
+        { id: 'garden', label: 'Khu vườn' },
+      ].map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          role="tab"
+          aria-selected={view === item.id}
+          aria-label={item.label}
+          onClick={() => onChange(item.id)}
+          className="flex min-h-11 min-w-8 items-center justify-center rounded-full"
+        >
+          <span
+            className={`block h-2.5 rounded-full shadow-xs transition-all ${
+              view === item.id ? 'w-6 bg-cream' : 'w-2.5 bg-cream/60 ring-1 ring-ink/20'
+            }`}
+          />
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function HomePage({ now, greeting, scene }) {
   const { profile, saveProfile } = useAuth()
@@ -35,7 +104,9 @@ export default function HomePage({ now, greeting, scene }) {
   const openItem = days?.find((item) => item.day === openDay)
   const invitedMonth = getInvitedMonth(today)
 
-  // Khách vừa tới, do nút "Xem khu vườn" ở hộp báo hoa nở/tưới cây gửi sang.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const view = searchParams.get('xem') === 'vuon' ? 'garden' : 'month'
+
   const location = useLocation()
   const navigate = useNavigate()
   const [newGuests] = useState(() => {
@@ -49,10 +120,55 @@ export default function HomePage({ now, greeting, scene }) {
     }
   }, [location, navigate])
 
+  const changeView = useCallback(
+    (next) => {
+      if (next === view) return
+      const nextParams = new URLSearchParams(searchParams)
+      if (next === 'garden') nextParams.set('xem', 'vuon')
+      else nextParams.delete('xem')
+      setSearchParams(nextParams)
+    },
+    [view, searchParams, setSearchParams],
+  )
+
+  useSwipeView({
+    onNext: () => changeView('garden'),
+    onPrev: () => changeView('month'),
+  })
+
   const shownCharacters =
     showCharacters && charactersState.status === 'ready'
       ? (charactersState.characters ?? []).filter((row) => row.is_shown !== false)
       : []
+
+  const bellLink = (
+    <Link
+      to="/thong-bao"
+      title="Thông báo"
+      aria-label={dueIds.length > 0 ? `Thông báo, có ${dueIds.length} thư đã đến ngày mở` : 'Thông báo'}
+      className="press-soft relative flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
+    >
+      <Icon name="bell" size={22} />
+      {dueIds.length > 0 && (
+        <span className="absolute top-1.75 right-2 size-3.75 rounded-full border-2 border-cream bg-seal" />
+      )}
+    </Link>
+  )
+
+  const headerRight = (
+    <>
+      <ViewSwitch view={view} onChange={changeView} />
+      {bellLink}
+      <AccountMenu
+        placement="bottom"
+        className="shrink-0 md:hidden"
+        buttonClassName="block rounded-full"
+        buttonLabel="Menu tài khoản"
+      >
+        <Avatar profile={profile} className="size-11.5" />
+      </AccountMenu>
+    </>
+  )
 
   const milestoneBar =
     stats &&
@@ -67,64 +183,57 @@ export default function HomePage({ now, greeting, scene }) {
     ) : null
 
   return (
-    // Câu hỏi dài hoặc màn hình thấp thì trang dài ra và cuộn được, khu vườn luôn nằm dưới câu hỏi.
-    <main className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
-      <GardenScene streak={stats?.streak} />
+    <>
+      {view === 'garden' ? (
+        <BigGarden
+          stats={stats}
+          error={error}
+          onRetry={reload}
+          isNight={scene === 'toi'}
+          shownCharacters={shownCharacters}
+          onOpenCharacters={() => setIsCharactersOpen(true)}
+          headerRight={headerRight}
+        />
+      ) : (
+        <main className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
+          <GardenScene streak={stats?.streak} />
 
-      {/* Khoảng trống bên dưới ở 768 đến 1023px là chỗ của mặt trời.
-          z-10: chữ và nút luôn nằm trên khách đang bay. */}
-      <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
-        <header className="relative z-10 flex items-center gap-2.5 md:items-start">
-          <div className="min-w-0 flex-1">
-            <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
-              <span>
-                {greeting}
-                {name && `, ${name}`}
-              </span>
-              <LeafSprig />
-            </h1>
-            <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+          <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
+            <header className="relative z-10 flex items-center gap-2.5 md:items-start">
+              <div className="min-w-0 flex-1 pr-2">
+                <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
+                  <span>
+                    {greeting}
+                    {name && `, ${name}`}
+                  </span>
+                  <LeafSprig />
+                </h1>
+                <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+              </div>
+              {headerRight}
+            </header>
+
+            {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
+            {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
+            <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
           </div>
-          <Link
-            to="/thong-bao"
-            title="Thông báo"
-            aria-label={dueIds.length > 0 ? `Thông báo, có ${dueIds.length} thư đã đến ngày mở` : 'Thông báo'}
-            className="press-soft relative flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
-          >
-            <Icon name="bell" size={22} />
-            {/* Viền kem để chấm nâu vẫn rõ trên nền tối. */}
-            {dueIds.length > 0 && (
-              <span className="absolute top-1.75 right-2 size-3.75 rounded-full border-2 border-cream bg-seal" />
-            )}
-          </Link>
-          {/* Từ 768px, menu tài khoản đã có trong sidebar. */}
-          <AccountMenu
-            placement="bottom"
-            className="shrink-0 md:hidden"
-            buttonClassName="block rounded-full"
-            buttonLabel="Menu tài khoản"
-          >
-            <Avatar profile={profile} className="size-11.5" />
-          </AccountMenu>
-        </header>
 
-        {/* Số trong mặt trời chỉ là hình, câu này dành cho trình đọc màn hình. */}
-        {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
-        {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
-        <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
-      </div>
+          <HomeGarden
+            days={days}
+            today={today}
+            error={error}
+            onRetry={reload}
+            onDayClick={handleDayClick}
+            shownCharacters={shownCharacters}
+            isNight={scene === 'toi'}
+            newGuests={newGuests}
+          />
+          {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+        </main>
+      )}
 
-      <HomeGarden
-        days={days}
-        today={today}
-        error={error}
-        onRetry={reload}
-        onDayClick={handleDayClick}
-        shownCharacters={shownCharacters}
-        isNight={scene === 'toi'}
-        newGuests={newGuests}
-      />
-      {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+      <MobileDots view={view} onChange={changeView} />
+
       {isCharactersOpen && (
         <CharactersDialog
           {...charactersState}
@@ -134,6 +243,6 @@ export default function HomePage({ now, greeting, scene }) {
           onClose={() => setIsCharactersOpen(false)}
         />
       )}
-    </main>
+    </>
   )
 }

@@ -1447,3 +1447,176 @@ body:has(.calendar-scene) {
     transition: none !important;
   }
 }
+
+/* 15. Khu vườn lớn và Nhà kính (BigGardenArt.jsx, GreenhouseArt.jsx) */
+:root,
+:root[data-scene='sang'] {
+  --bg-path: #ead7b2;
+  --bg-bush-dark: #4f7d2c;
+  --bg-bush-light: #6b9a3a;
+  --bg-pond-1: #a8e3e6;
+  --bg-pond-2: #55b4cc;
+  --bg-pond-3: #2f86ab;
+  --bg-stone-1: #d8cfba;
+  --bg-stone-2: #c4b99f;
+  --bg-stone-3: #e6dfcc;
+  --bg-wood: #d6a15f;
+  --bg-wood-dark: #b9813f;
+  --bg-glass-1: #e3f5f2;
+  --bg-glass-2: #bfe3e0;
+  --bg-frame: #fffdf6;
+  --bg-mill: #fff1cf;
+  --bg-tree-dark: #5f8a35;
+  --bg-tree-light: #7fae45;
+  --bg-water-fall: #c9eef2;
+  --gh-sky: #d5eef0;
+  --gh-hill-1: #bcd48a;
+  --gh-hill-2: #9fbe5a;
+}
+:root[data-scene='trua'] {
+  --bg-path: #e9d29c;
+  --bg-bush-dark: #577024;
+  --bg-bush-light: #789337;
+  --bg-pond-1: #a5e3dc;
+  --bg-pond-2: #4aaec4;
+  --bg-pond-3: #2a7ca2;
+  --bg-stone-1: #dad0b4;
+  --bg-stone-2: #c6b896;
+  --bg-stone-3: #e8e0c7;
+  --bg-wood: #d99f54;
+  --bg-wood-dark: #b67c35;
+  --bg-glass-1: #eef7e6;
+  --bg-glass-2: #c9e1d2;
+  --bg-frame: #fffdf6;
+  --bg-mill: #fff0c2;
+  --bg-tree-dark: #6e8430;
+  --bg-tree-light: #8da23f;
+  --bg-water-fall: #cbeeea;
+  --gh-sky: #ffe6a8;
+  --gh-hill-1: #c5cb74;
+  --gh-hill-2: #a9b84a;
+}
+:root[data-scene='hoang-hon'] {
+  --bg-path: #d9a77e;
+  --bg-bush-dark: #57412d;
+  --bg-bush-light: #76593a;
+  --bg-pond-1: #e8c3a5;
+  --bg-pond-2: #8a8f9f;
+  --bg-pond-3: #4f5469;
+  --bg-stone-1: #c8a790;
+  --bg-stone-2: #a98672;
+  --bg-stone-3: #dbbda7;
+  --bg-wood: #b87b4a;
+  --bg-wood-dark: #8e5832;
+  --bg-glass-1: #f9d9b8;
+  --bg-glass-2: #cf9c8c;
+  --bg-frame: #fff4df;
+  --bg-mill: #f2cfab;
+  --bg-tree-dark: #6e4634;
+  --bg-tree-light: #966242;
+  --bg-water-fall: #f5dcc7;
+  --gh-sky: #f6b680;
+  --gh-hill-1: #c97f57;
+  --gh-hill-2: #9d5c3c;
+}
+:root[data-scene='toi'] {
+  --bg-path: #4b5a70;
+  --bg-bush-dark: #2f5246;
+  --bg-bush-light: #3d6654;
+  --bg-pond-1: #3c7f93;
+  --bg-pond-2: #255d78;
+  --bg-pond-3: #173f5b;
+  --bg-stone-1: #5d6c80;
+  --bg-stone-2: #4b5a70;
+  --bg-stone-3: #6d7d92;
+  --bg-wood: #7a5f45;
+  --bg-wood-dark: #5d4733;
+  --bg-glass-1: #ffdf9a;
+  --bg-glass-2: #f5b95a;
+  --bg-frame: #f3e6c4;
+  --bg-mill: #8d95a8;
+  --bg-tree-dark: #2f5246;
+  --bg-tree-light: #3d6654;
+  --bg-water-fall: #6aa6b8;
+  --gh-sky: #22344f;
+  --gh-hill-1: #2a4256;
+  --gh-hill-2: #1f3342;
+}
+
+.big-hot {
+  cursor: pointer;
+  transition: transform 250ms;
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+}
+@media (hover: hover) {
+  .big-hot:hover {
+    transform: scale(1.045);
+  }
+}
+.big-hot:focus-visible {
+  transform: scale(1.045);
+  outline: 3px solid var(--color-brand);
+  outline-offset: 4px;
+}
+.bg-flow {
+  animation: bg-flow 1.1s linear infinite;
+}
+@keyframes bg-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.bg-glint {
+  animation: bg-glint 3s ease-in-out infinite;
+}
+@keyframes bg-glint {
+  50% {
+    opacity: 0.18;
+  }
+}
+.bg-ripple {
+  animation: bg-ripple 1s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes bg-ripple {
+  from {
+    transform: scale(0.25);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.gh-shake {
+  animation: gh-shake 0.4s ease-in-out 2;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes gh-shake {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+.gh-butterfly {
+  animation: gh-flutter 9s ease-in-out infinite alternate;
+}
+@keyframes gh-flutter {
+  0% {
+    transform: translate(0, 0) scaleX(1);
+  }
+  30% {
+    transform: translate(34px, -28px) scaleX(1);
+  }
+  65% {
+    transform: translate(82px, -8px) scaleX(1);
+  }
+  100% {
+    transform: translate(54px, -46px) scaleX(-1);
+  }
+}

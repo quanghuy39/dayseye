@@ -1,0 +1,453 @@
+// Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
+// ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
+// Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
+import { isMotionReduced } from './scenePlay.js'
+
+const SVG_NS = 'http://www.w3.org/2000/svg'
+const pickOther = (list, current) => {
+  if (list.length <= 1) return list[0]
+  let chosen = list[Math.floor(Math.random() * list.length)]
+  for (let i = 0; i < 6 && chosen === current; i++) {
+    chosen = list[Math.floor(Math.random() * list.length)]
+  }
+  return chosen
+}
+
+export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
+  const fxLayer = svg.querySelector('[data-fx]')
+  const swingEl = svg.querySelector('[data-swing]')
+  const bladesEl = svg.querySelector('[data-mill-blades]')
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  const state = {
+    sw: { a: 0, v: 0, held: false },
+    mill: { a: 20, v: 22 },
+    apples: [],
+    actors: {},
+  }
+  let rafId = 0
+  let timerId = 0
+  let last = 0
+  let destroyed = false
+  const timers = new Set()
+
+  const later = (fn, ms) => {
+    const id = setTimeout(() => {
+      timers.delete(id)
+      if (!destroyed) fn()
+    }, ms)
+    timers.add(id)
+    return id
+  }
+
+  const getSeat = () => {
+    const { x, y, length } = layout.swingPivot
+    return { x: x - Math.sin(state.sw.a) * length, y: y + Math.cos(state.sw.a) * length - 2 }
+  }
+
+  function place(actor, up = 0, rot = 0) {
+    actor.el.setAttribute('transform', `translate(${actor.x} ${actor.y - up}) rotate(${rot}) scale(${actor.dir} 1)`)
+    actor.el.toggleAttribute('data-flying', Boolean(actor.m && !actor.m.hops))
+    actor.el.toggleAttribute('data-asleep', isNight && !actor.m)
+  }
+
+  // Khởi tạo vị trí nhân vật.
+  const placeInit = (kind) => {
+    if (kind === 'bird') return layout.birdAt[0] ?? { x: layout.P(0.25), y: layout.height * 0.88 }
+    if (kind === 'butterfly') return layout.butterflyAt[0] ?? { x: layout.P(0.35), y: layout.height * 0.62 }
+    if (kind === 'bee') return layout.beeAt[0] ?? { x: layout.P(0.42), y: layout.height * 0.62 }
+    if (kind === 'rabbit') return layout.rabbitAt[0] ?? { x: layout.P(0.2), y: layout.height * 0.84 }
+    return { x: (layout.snailBounds.minX + layout.snailBounds.maxX) / 2, y: layout.snailBounds.y }
+  }
+
+  for (const kind of kinds) {
+    const el = svg.querySelector(`[data-big-guest="${kind}"]`)
+    if (!el) continue
+    const start = placeInit(kind)
+    const pt = start === 'seat' ? getSeat() : start
+    const actor = { kind, el, x: pt.x, y: pt.y, dir: 1, on: start, m: null, rest: 4 + Math.random() * 4, hide: 0 }
+    state.actors[kind] = actor
+    place(actor)
+  }
+
+  function addFx(x, y, markup, frames, ms, keep = false) {
+    if (isMotionReduced() || !fxLayer) return null
+    const g = document.createElementNS(SVG_NS, 'g')
+    g.setAttribute('transform', `translate(${x} ${y})`)
+    g.innerHTML = `<g>${markup}</g>`
+    fxLayer.append(g)
+    const anim = g.firstChild.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' })
+    if (!keep) anim.onfinish = () => g.remove()
+    return g
+  }
+
+  function wobble(el, deg = 5, ms = 500) {
+    if (isMotionReduced() || !el) return
+    el.style.transformBox = 'fill-box'
+    el.style.transformOrigin = '50% 100%'
+    el.animate(
+      [{ transform: 'none' }, { transform: `rotate(${-deg}deg)` }, { transform: `rotate(${deg * 0.7}deg)` }, { transform: 'none' }],
+      { duration: ms, easing: 'ease-in-out' },
+    )
+  }
+
+  function moveActor(actor, to, dur, arc, hops = 0, done) {
+    if (!actor || isMotionReduced()) return
+    const end = to === 'seat' ? getSeat() : to
+    actor.m = { sx: actor.x, sy: actor.y, to, t: 0, dur, arc, hops, done }
+    actor.on = null
+    if (Math.abs(end.x - actor.x) > 3) actor.dir = end.x > actor.x ? 1 : -1
+    place(actor)
+    ensureLoop()
+  }
+
+  function flit(kind) {
+    const actor = state.actors[kind]
+    if (!actor || actor.m || isNight) return
+    const list = kind === 'bee' ? layout.beeAt : layout.butterflyAt
+    if (list.length > 0) moveActor(actor, pickOther(list, actor.on), kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
+  }
+
+  function tapBird() {
+    const actor = state.actors.bird
+    if (!actor || actor.m) return
+    if (isNight) {
+      wobble(actor.el.querySelector('.guest-in'), 8, 420)
+      return
+    }
+    if (actor.on === 'seat') state.sw.v -= 0.6
+    const to = pickOther(layout.birdAt, actor.on)
+    if (to) moveActor(actor, to, 1.4, 82 * layout.k)
+    ensureLoop()
+  }
+
+  function eatApple() {
+    const rabbit = state.actors.rabbit
+    const apple = state.apples[0]
+    if (!rabbit || rabbit.m || !apple || !apple.el?.isConnected || isNight) return
+    const side = rabbit.x < apple.x ? -1 : 1
+    const dist = Math.abs(rabbit.x - apple.x)
+    moveActor(
+      rabbit,
+      { x: apple.x + side * 26 * layout.k, y: apple.y + 4 },
+      0.5 + dist / 210,
+      26 * layout.k,
+      Math.max(2, Math.round(dist / 70)),
+      () => {
+        rabbit.dir = -side
+        place(rabbit)
+        const inner = rabbit.el.querySelector('.guest-in')
+        const chew = inner?.animate([{ transform: 'none' }, { transform: 'rotate(9deg)' }, { transform: 'none' }], {
+          duration: 240,
+          iterations: 3,
+        })
+        const finish = () => {
+          apple.el.remove()
+          state.apples = state.apples.filter((item) => item !== apple)
+          addFx(
+            rabbit.x,
+            rabbit.y - 52 * layout.k,
+            '<path d="M0 8C-16 -4 -8 -16 0 -7C8 -16 16 -4 0 8z" fill="#f3829b"/>',
+            [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'translateY(-24px) scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'translateY(-48px)', opacity: 0 }],
+            1400,
+          )
+          later(eatApple, 500)
+        }
+        if (chew) chew.onfinish = finish
+        else finish()
+      },
+    )
+  }
+
+  function shakeTree(el) {
+    wobble(el, 2.2, 680)
+    state.sw.v += 0.7
+    ensureLoop()
+    const { x: tx, y: ty, scale: ts } = layout.tree
+    for (let i = 0; i < 8; i++) {
+      const lx = tx + (Math.random() - 0.5) * 160 * ts
+      const ly = ty - (140 + Math.random() * 80) * ts
+      const h = ty - ly + 8
+      const z = i % 2 ? 1 : -1
+      addFx(
+        lx,
+        ly,
+        `<ellipse rx="8" ry="4" fill="${i % 2 ? 'var(--bg-tree-light)' : 'var(--bg-tree-dark)'}"/>`,
+        [{ transform: 'none', opacity: 1 }, { transform: `translate(${20 * z}px, ${h * 0.5}px) rotate(${40 * z}deg)`, opacity: 1 }, { transform: `translate(${14 * z}px, ${h}px) rotate(${20 * z}deg)`, opacity: 0 }],
+        2000 + i * 110,
+      )
+    }
+    if (state.apples.length < 3 && !isNight) {
+      const ax = tx + (Math.random() > 0.5 ? -1 : 0.35) * (40 + Math.random() * 30) * ts
+      const ay = ty - 165 * ts
+      const g = ty + 14 * ts - ay
+      const z = ax < tx ? -1 : 1
+      const apple = { x: ax + z * 34 * ts, y: ty + 14 * ts }
+      apple.el = addFx(
+        ax,
+        ay,
+        `<g transform="scale(${ts})"><circle r="8" fill="#d9745d"/><path d="M0 -7q1 -6 5 -7" stroke="#74443a" stroke-width="2" fill="none"/></g>`,
+        [
+          { transform: 'none', easing: 'ease-in' },
+          { transform: `translate(0, ${g}px)`, offset: 0.45, easing: 'ease-out' },
+          { transform: `translate(${z * 14 * ts}px, ${g - 22 * ts}px)`, offset: 0.65 },
+          { transform: `translate(${z * 34 * ts}px, ${g}px)` },
+        ],
+        1200,
+        true,
+      )
+      if (apple.el) {
+        state.apples.push(apple)
+        later(eatApple, 1300)
+      }
+    }
+  }
+
+  function rustleBush(el, strong) {
+    wobble(el, strong ? 6 : 2.5, 480)
+    if (!strong) return
+    const rect = el.getBoundingClientRect()
+    const svgRect = svg.getBoundingClientRect()
+    const cx = rect.left - svgRect.left + rect.width / 2
+    const cy = rect.top - svgRect.top + rect.height / 3
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI
+      const d = 40 + Math.random() * 55
+      const fill = ['#f3b8c6', '#fdbb2e', '#c6b5f5', '#f0957f', '#fffdf6'][i % 5]
+      addFx(
+        cx,
+        cy,
+        `<ellipse rx="5" ry="3" fill="${fill}"/>`,
+        [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${-d * 0.7}px) rotate(140deg)`, opacity: 1, offset: 0.4 }, { transform: `translate(${Math.cos(a) * d * 1.2}px, 34px) rotate(320deg)`, opacity: 0 }],
+        1400,
+      )
+    }
+    if (state.actors.butterfly && !state.actors.butterfly.m && !isNight) flit('butterfly')
+  }
+
+  function ripplePond(clientX, clientY) {
+    if (isMotionReduced()) return
+    const rect = svg.getBoundingClientRect()
+    const x = clientX ? clientX - rect.left : layout.pond.x
+    const y = clientY ? clientY - rect.top : layout.pond.y
+    addFx(
+      x,
+      y,
+      '<ellipse class="bg-ripple" rx="28" ry="10" fill="none" stroke="#fff" stroke-width="3"/>',
+      [{ opacity: 0.9 }, { opacity: 0 }],
+      1000,
+    )
+  }
+
+  function hasSmoothWork() {
+    if (bladesEl) return true
+    if (swingEl && (state.sw.held || Math.abs(state.sw.a) > 0.008 || Math.abs(state.sw.v) > 0.02)) return true
+    return Object.values(state.actors).some((actor) => Boolean(actor.m))
+  }
+
+  function stopLoop() {
+    cancelAnimationFrame(rafId)
+    clearTimeout(timerId)
+    rafId = 0
+    timerId = 0
+    last = 0
+  }
+
+  function ensureLoop() {
+    if (destroyed || document.hidden || isMotionReduced()) return
+    if (hasSmoothWork()) {
+      clearTimeout(timerId)
+      timerId = 0
+      if (!rafId) rafId = requestAnimationFrame(tick)
+    } else if (!rafId && !timerId && !isNight && Object.keys(state.actors).length > 0) {
+      timerId = setTimeout(tickSlow, 160)
+    }
+  }
+
+  function updateActors(dt, now) {
+    for (const actor of Object.values(state.actors)) {
+      if (actor.m) {
+        const m = actor.m
+        m.t = Math.min(1, m.t + dt / m.dur)
+        const end = m.to === 'seat' ? getSeat() : m.to
+        const q = m.hops ? m.t : m.t * m.t * (3 - 2 * m.t)
+        actor.x = m.sx + (end.x - m.sx) * q
+        actor.y = m.sy + (end.y - m.sy) * q
+        const up = m.hops
+          ? Math.abs(Math.sin(q * Math.PI * m.hops)) * m.arc
+          : Math.sin(q * Math.PI) * m.arc + Math.sin(now / 90) * (actor.kind === 'butterfly' ? 7 : 2)
+        const rot = m.hops ? Math.cos(q * Math.PI * m.hops * 2) * -6 * actor.dir : 0
+        place(actor, up, rot)
+        if (m.t === 1) {
+          actor.m = null
+          actor.on = m.to
+          if (m.to === 'seat') state.sw.v += 0.9 * actor.dir
+          place(actor)
+          m.done?.()
+        }
+      } else if (actor.on === 'seat') {
+        const seat = getSeat()
+        actor.x = seat.x
+        actor.y = seat.y
+        place(actor, 0, state.sw.a * 57.3)
+      } else if (!isNight) {
+        if (actor.kind === 'snail') {
+          if (actor.hide > 0) {
+            actor.hide -= dt
+            if (actor.hide <= 0) actor.el.removeAttribute('data-hiding')
+          } else {
+            actor.x += actor.dir * 6 * dt
+            if (actor.x > layout.snailBounds.maxX) actor.dir = -1
+            if (actor.x < layout.snailBounds.minX) actor.dir = 1
+            place(actor)
+          }
+        } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
+          actor.rest -= dt
+          if (actor.rest <= 0) {
+            actor.rest = 5 + Math.random() * 4
+            flit(actor.kind)
+          }
+        }
+      }
+    }
+  }
+
+  function tick(now) {
+    rafId = 0
+    if (destroyed || document.hidden || isMotionReduced()) return
+    const dt = Math.min(0.04, (now - (last || now)) / 1000)
+    last = now
+
+    if (swingEl && !state.sw.held) {
+      state.sw.v += (-9.5 * Math.sin(state.sw.a) - 0.35 * state.sw.v) * dt
+      state.sw.a += state.sw.v * dt
+      swingEl.setAttribute('transform', `rotate(${state.sw.a * 57.3})`)
+    } else if (swingEl) {
+      swingEl.setAttribute('transform', `rotate(${state.sw.a * 57.3})`)
+    }
+    if (bladesEl) {
+      state.mill.v += (22 - state.mill.v) * dt * 0.35
+      state.mill.a += state.mill.v * dt
+      bladesEl.setAttribute('transform', `rotate(${state.mill.a})`)
+    }
+    updateActors(dt, now)
+    ensureLoop()
+  }
+
+  function tickSlow() {
+    timerId = 0
+    if (destroyed || document.hidden || isMotionReduced() || isNight) return
+    updateActors(0.16, performance.now())
+    ensureLoop()
+  }
+
+  // Kéo xích đu bằng chuột hoặc ngón tay.
+  let swingDrag = null
+  const onPointerDown = (event) => {
+    if (!event.target.closest('[data-swing]') || isMotionReduced()) return
+    event.stopPropagation()
+    swingDrag = { t: performance.now(), pointerId: event.pointerId }
+    state.sw.held = true
+    svg.setPointerCapture?.(event.pointerId)
+    ensureLoop()
+  }
+  const onPointerMove = (event) => {
+    if (!swingDrag) return
+    const rect = svg.getBoundingClientRect()
+    const px = layout.swingPivot.x
+    const py = layout.swingPivot.y
+    const angle = Math.max(-1.05, Math.min(1.05, -Math.atan2(event.clientX - rect.left - px, Math.max(20, event.clientY - rect.top - py))))
+    const now = performance.now()
+    const dt = Math.max(0.008, (now - swingDrag.t) / 1000)
+    state.sw.v = state.sw.v * 0.6 + ((angle - state.sw.a) / dt) * 0.4
+    state.sw.a = angle
+    swingDrag.t = now
+    if (swingEl) swingEl.setAttribute('transform', `rotate(${angle * 57.3})`)
+  }
+  const onPointerUp = () => {
+    if (!swingDrag) return
+    state.sw.held = false
+    if (Math.abs(state.sw.v) < 0.2 && Math.abs(state.sw.a) < 0.06) state.sw.v = 2.0
+    state.sw.v = Math.max(-4, Math.min(4, state.sw.v))
+    swingDrag = null
+    ensureLoop()
+  }
+
+  const onClick = (event) => {
+    if (isMotionReduced()) return
+    const guestEl = event.target.closest('[data-big-guest]')
+    if (guestEl) {
+      const kind = guestEl.dataset.bigGuest
+      const actor = state.actors[kind]
+      if (!actor) return
+      if (isNight) {
+        wobble(actor.el.querySelector('.guest-in'), 8, 420)
+        return
+      }
+      if (kind === 'bird') tapBird()
+      else if (kind === 'snail') {
+        actor.hide = 2.2
+        actor.el.setAttribute('data-hiding', '')
+        wobble(actor.el.querySelector('.guest-in'), 7, 380)
+        ensureLoop()
+      } else if (kind === 'rabbit' && !actor.m) {
+        moveActor(actor, pickOther(layout.rabbitAt, actor.on), 1.25, 36 * layout.k, 3, eatApple)
+      } else if (kind === 'butterfly' || kind === 'bee') {
+        flit(kind)
+      }
+      return
+    }
+    const toyEl = event.target.closest('[data-toy]')
+    if (!toyEl) return
+    const toy = toyEl.dataset.toy
+    if (toy === 'tree') shakeTree(toyEl)
+    else if (toy === 'bush') rustleBush(toyEl, true)
+    else if (toy === 'mill') {
+      state.mill.v = Math.min(720, state.mill.v + 300)
+      ensureLoop()
+    } else if (toy === 'pond') ripplePond(event.clientX, event.clientY)
+  }
+
+  const onPointerOver = (event) => {
+    if (event.pointerType !== 'mouse' || isMotionReduced()) return
+    const bush = event.target.closest?.('[data-toy="bush"]')
+    if (bush && !bush.contains(event.relatedTarget)) rustleBush(bush, false)
+  }
+
+  const onVisibility = () => {
+    if (document.hidden) stopLoop()
+    else ensureLoop()
+  }
+  const onMotionChange = () => {
+    if (isMotionReduced()) stopLoop()
+    else ensureLoop()
+  }
+
+  svg.addEventListener('pointerdown', onPointerDown)
+  svg.addEventListener('pointermove', onPointerMove)
+  svg.addEventListener('pointerup', onPointerUp)
+  svg.addEventListener('pointercancel', onPointerUp)
+  svg.addEventListener('click', onClick)
+  svg.addEventListener('pointerover', onPointerOver)
+  document.addEventListener('visibilitychange', onVisibility)
+  motionQuery.addEventListener('change', onMotionChange)
+
+  ensureLoop()
+
+  return {
+    destroy() {
+      destroyed = true
+      stopLoop()
+      timers.forEach(clearTimeout)
+      timers.clear()
+      svg.removeEventListener('pointerdown', onPointerDown)
+      svg.removeEventListener('pointermove', onPointerMove)
+      svg.removeEventListener('pointerup', onPointerUp)
+      svg.removeEventListener('pointercancel', onPointerUp)
+      svg.removeEventListener('click', onClick)
+      svg.removeEventListener('pointerover', onPointerOver)
+      document.removeEventListener('visibilitychange', onVisibility)
+      motionQuery.removeEventListener('change', onMotionChange)
+    },
+  }
+}
