@@ -791,6 +791,31 @@ async function checkSceneryAndRareColors(A, B, guest) {
   const buyFourth = await a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'butterfly' })
   report(Boolean(buyFourth.error), 'Không mua được con thứ 4 cùng loài (tối đa 3 con)')
 
+  // Giai đoạn 11: kiểm tra characters.spot và profiles.pinned_notes.
+  const [jarA] = await must(a.from('characters').select('id').eq('kind', 'jar'))
+  const [spotObj] = await must(a.from('characters').update({ spot: { x: 0.3, y: 0.8 } }).eq('id', jarA.id).select())
+  const [spotArr] = await must(a.from('characters').update({ spot: [{ x: 0.1, y: 0.7 }, { x: 0.2, y: 0.7 }, { x: 0.3, y: 0.8 }, { x: 0.4, y: 0.8 }] }).eq('id', jarA.id).select())
+  report(spotObj.spot?.x === 0.3 && Array.isArray(spotArr.spot) && spotArr.spot.length === 4, 'A lưu được spot dạng object và mảng')
+
+  const badSpotStr = await a.from('characters').update({ spot: 'not-an-object' }).eq('id', jarA.id).select()
+  const badSpotLong = await a.from('characters').update({ spot: { pad: 'x'.repeat(410) } }).eq('id', jarA.id).select()
+  report(badSpotStr.error?.code === '23514' && badSpotLong.error?.code === '23514', 'Chặn spot sai kiểu hoặc dài quá 400 ký tự')
+
+  const bReadSpot = await must(b.from('characters').select('spot').eq('id', jarA.id))
+  const bEditSpot = await must(b.from('characters').update({ spot: { x: 0.9, y: 0.9 } }).eq('id', jarA.id).select())
+  report(bReadSpot.length === 0 && bEditSpot.length === 0, 'B không đọc hoặc sửa được spot của A')
+
+  const twelvePins = Array.from({ length: 12 }, (_, i) => `entry:00000000-0000-0000-0000-${String(i + 1).padStart(12, '0')}`)
+  const thirteenPins = [...twelvePins, 'entry:00000000-0000-0000-0000-000000000099']
+  const [pin12] = await must(a.from('profiles').update({ pinned_notes: twelvePins }).eq('id', A.id).select())
+  const pin13 = await a.from('profiles').update({ pinned_notes: thirteenPins }).eq('id', A.id).select()
+  report(pin12.pinned_notes?.length === 12 && pin13.error?.code === '23514', 'Cho phép tối đa 12 ghim, chặn ghim thứ 13')
+
+  const bReadPin = await must(b.from('profiles').select('pinned_notes').eq('id', A.id))
+  const bEditPin = await must(b.from('profiles').update({ pinned_notes: [] }).eq('id', A.id).select())
+  report(bReadPin.length === 0 && bEditPin.length === 0, 'B không đọc hoặc sửa được pinned_notes của A')
+  await must(a.from('profiles').update({ pinned_notes: null }).eq('id', A.id))
+
   // Dọn sạch A.
   runSql(`do $$ begin
     delete from public.seed_log where user_id = '${A.id}';

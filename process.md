@@ -20,7 +20,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Chặng 1: Bỏ chậu cây ở sidebar và dọn code thừa
 - [x] Chặng 1: Thêm ESLint (`no-undef`, `react/jsx-no-undef`), `npm run lint`, ghi vào `CLAUDE.md`
 - [x] Chặng 1: Tự kiểm tra (chuỗi 89->90, 4 cảnh cặp, 1536x695/1280x620), backup, commit riêng (không `Claude outputs/`) và push lên web thật
-- [ ] Chặng 2: Migration mới (`characters.spot`, `profiles.pinned_notes`), bổ sung `check-db.mjs`, test Docker & khôi phục file mới/cũ, commit
+- [x] Chặng 2: Migration mới (`characters.spot`, `profiles.pinned_notes`), bổ sung `check-db.mjs`, test Docker & khôi phục file mới/cũ, commit
 - [ ] Chặng 3: Bầu trời khu vườn lớn tương tác như trang chủ, mây mobile dưới hàng nút, giữ 0,3s mới kéo trên mobile
 - [ ] Chặng 3: Bỏ biển chữ "Nhà kính" và "Ao sen", giữ `aria-label`, Enter/Space, rê sáng nhẹ
 - [ ] Chặng 3: Đồng bộ đèn nhà kính theo `userId` trên máy giữa `/nha-kinh` và khu vườn lớn
