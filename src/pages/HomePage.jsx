@@ -4,39 +4,67 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
 import BouquetInvite from '../components/BouquetInvite.jsx'
+import CharactersDialog from '../components/CharactersDialog.jsx'
 import DayDialog from '../components/DayDialog.jsx'
 import { LeafSprig } from '../components/GardenProps.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
+import MilestoneBar from '../components/MilestoneBar.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useCharacters } from '../lib/useCharacters.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
 
 export default function HomePage({ now, greeting, scene }) {
-  const { profile } = useAuth()
+  const { profile, saveProfile } = useAuth()
   const { dueIds } = useDueLetters()
   const name = profile.display_name
   const today = toDay(now)
   const month = today.slice(0, 7)
   const { days, stats, error, reload } = useGarden(month, today)
+  const charactersState = useCharacters(stats?.longest)
+  const showCharacters = profile.show_characters !== false
   const [openDay, setOpenDay] = useState(null)
+  const [isCharactersOpen, setIsCharactersOpen] = useState(false)
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
   const invitedMonth = getInvitedMonth(today)
 
-  // Khách vừa tới, do nút "Xem khu vườn" ở hộp báo hoa nở gửi sang. Đọc xong thì xóa khỏi lịch sử trang,
-  // để tải lại trang không thấy khách bay vào lần nữa.
+  // Khách vừa tới, do nút "Xem khu vườn" ở hộp báo hoa nở/tưới cây gửi sang.
   const location = useLocation()
   const navigate = useNavigate()
-  const [newGuest] = useState(location.state?.newGuest)
+  const [newGuests] = useState(() => {
+    const incoming = location.state?.newGuests
+    if (Array.isArray(incoming)) return incoming
+    return location.state?.newGuest ? [location.state.newGuest] : []
+  })
   useEffect(() => {
-    if (location.state?.newGuest) navigate(location.pathname + location.search, { replace: true, state: null })
+    if (location.state?.newGuests || location.state?.newGuest) {
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }
   }, [location, navigate])
+
+  const shownCharacters =
+    showCharacters && charactersState.status === 'ready'
+      ? (charactersState.characters ?? []).filter((row) => row.is_shown !== false)
+      : []
+
+  const milestoneBar =
+    stats &&
+    !stats.isNew &&
+    showCharacters &&
+    charactersState.status === 'ready' ? (
+      <MilestoneBar
+        streak={stats.streak}
+        unlockedKinds={(charactersState.characters ?? []).map((row) => row.kind)}
+        onOpen={() => setIsCharactersOpen(true)}
+      />
+    ) : null
 
   return (
     // Câu hỏi dài hoặc màn hình thấp thì trang dài ra và cuộn được, khu vườn luôn nằm dưới câu hỏi.
@@ -83,7 +111,7 @@ export default function HomePage({ now, greeting, scene }) {
         {/* Số trong mặt trời chỉ là hình, câu này dành cho trình đọc màn hình. */}
         {stats && <p className="sr-only">{stats.streak} ngày liên tiếp.</p>}
         {invitedMonth && <BouquetInvite month={invitedMonth} today={today} />}
-        <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} />
+        <HomeQuestion today={today} isNight={scene === 'toi'} isNew={Boolean(stats?.isNew)} milestoneBar={milestoneBar} />
       </div>
 
       <HomeGarden
@@ -92,11 +120,20 @@ export default function HomePage({ now, greeting, scene }) {
         error={error}
         onRetry={reload}
         onDayClick={handleDayClick}
-        longest={stats?.longest}
+        shownCharacters={shownCharacters}
         isNight={scene === 'toi'}
-        newGuest={newGuest}
+        newGuests={newGuests}
       />
-      {openItem && <DayDialog item={openItem} today={today} onClose={() => setOpenDay(null)} />}
+      {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+      {isCharactersOpen && (
+        <CharactersDialog
+          {...charactersState}
+          showCharacters={showCharacters}
+          onToggleAll={(next) => saveProfile({ show_characters: next })}
+          onToggleOne={charactersState.toggleCharacter}
+          onClose={() => setIsCharactersOpen(false)}
+        />
+      )}
     </main>
   )
 }

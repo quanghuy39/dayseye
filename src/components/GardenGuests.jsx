@@ -4,11 +4,18 @@ import { useLayoutEffect, useRef } from 'react'
 import { createFlock } from '../lib/guestFlight.js'
 import Guest from './Guest.jsx'
 
-const SIZES = { butterfly: 1.08, bee: 0.76, bird: 1.04 }
+const SIZES = { butterfly: 1.08, bee: 0.76, snail: 0.88, bird: 1.04, rabbit: 0.84 }
 const PHONE_SCALE = 0.68
+const VIEW_BOXES = {
+  butterfly: '-28 -45 56 50',
+  bee: '-28 -45 56 50',
+  snail: '-22 -32 48 36',
+  bird: '-34 -48 66 52',
+  rabbit: '-30 -66 60 70',
+}
 
-// kinds: các khách đang có. spots: chỗ đậu. newGuest: khách vừa tới, sẽ bay vào từ bên phải.
-export default function GardenGuests({ kinds, spots, isNight, isPhone, newGuest }) {
+// kinds: các khách đang hiện. spots: chỗ đậu. newGuests: mảng kind vừa mở khóa, sẽ vào từ bên phải.
+export default function GardenGuests({ kinds, spots, isNight, isPhone, newGuests }) {
   const area = useRef(null)
   const flock = useRef(null)
 
@@ -18,15 +25,14 @@ export default function GardenGuests({ kinds, spots, isNight, isPhone, newGuest 
     return () => flock.current.destroy()
   }, [])
   useLayoutEffect(() => {
-    flock.current.update(spots, isNight, newGuest)
-  }, [kinds, spots, isNight, newGuest])
+    flock.current.update(spots, isNight, newGuests)
+  }, [kinds, spots, isNight, newGuests])
 
   return (
     <div ref={area} aria-hidden="true">
       {kinds.map((kind) => (
         <div key={kind} data-guest={kind} className={`guest guest-${kind}`}>
-          {/* Khung vẽ có điểm đậu (0, 0) ở giữa cạnh dưới. */}
-          <svg viewBox="-25 -50 50 50" style={{ width: 50 * SIZES[kind] * (isPhone ? PHONE_SCALE : 1) }}>
+          <svg viewBox={VIEW_BOXES[kind]} style={{ width: 52 * SIZES[kind] * (isPhone ? PHONE_SCALE : 1) }}>
             <g data-play="guest">
               <Guest kind={kind} />
             </g>

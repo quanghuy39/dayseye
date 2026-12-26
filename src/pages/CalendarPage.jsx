@@ -5,30 +5,38 @@ import { Navigate, useSearchParams } from 'react-router'
 import BouquetDialog from '../components/BouquetDialog.jsx'
 import Button from '../components/Button.jsx'
 import CalendarGrid from '../components/CalendarGrid.jsx'
+import CalendarMilestones from '../components/CalendarMilestones.jsx'
 import CalendarScene from '../components/CalendarScene.jsx'
+import CharactersDialog from '../components/CharactersDialog.jsx'
 import DayDialog from '../components/DayDialog.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MonthMoods from '../components/MonthMoods.jsx'
 import MonthSign from '../components/MonthSign.jsx'
 import StreakSun from '../components/StreakSun.jsx'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { getStems, isBouquetOpen } from '../lib/bouquet.js'
 import { formatMonth, isMonth, nextMonth, previousMonth, toDay } from '../lib/dates.js'
 import { countMoods } from '../lib/garden.js'
+import { useCharacters } from '../lib/useCharacters.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
 import { useNow } from '../lib/useNow.js'
 
 export default function CalendarPage() {
+  const { profile, saveProfile } = useAuth()
   const today = toDay(useNow())
   const thisMonth = today.slice(0, 7)
   const [params, setParams] = useSearchParams()
   const [openDay, setOpenDay] = useState(null)
   const [isBouquetShown, setIsBouquetShown] = useState(false)
+  const [isCharactersOpen, setIsCharactersOpen] = useState(false)
 
   const wanted = params.get('thang') ?? thisMonth
   const isValid = isMonth(wanted) && wanted <= thisMonth
   const month = isValid ? wanted : thisMonth
   const { days, stats, error, reload } = useGarden(month, today)
+  const charactersState = useCharacters(stats?.longest)
+  const showCharacters = profile.show_characters !== false
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
 
   // Tháng sai, chưa tới, hoặc trước bài đầu tiên thì về tháng này.
@@ -98,6 +106,14 @@ export default function CalendarPage() {
                   {isBouquetOpen(month, today) ? `Bó hoa ${monthName.toLowerCase()}` : 'Bó hoa đang gom'}
                 </Button>
               )}
+              <CalendarMilestones
+                characters={charactersState.characters}
+                status={charactersState.status}
+                error={charactersState.error}
+                onRetry={charactersState.reload}
+                streak={stats.streak}
+                onOpen={() => setIsCharactersOpen(true)}
+              />
             </>
           ) : (
             <p className="text-ink-soft">{error ? 'Chưa tải được số ngày.' : 'Đang tải…'}</p>
@@ -106,9 +122,18 @@ export default function CalendarPage() {
         <MonthMoods moods={days && countMoods(days)} className="md:flex-1" />
       </div>
 
-      {openItem && <DayDialog item={openItem} today={today} onClose={() => setOpenDay(null)} />}
+      {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
       {isBouquetShown && days && (
         <BouquetDialog month={month} days={days} today={today} onClose={() => setIsBouquetShown(false)} />
+      )}
+      {isCharactersOpen && (
+        <CharactersDialog
+          {...charactersState}
+          showCharacters={showCharacters}
+          onToggleAll={(next) => saveProfile({ show_characters: next })}
+          onToggleOne={charactersState.toggleCharacter}
+          onClose={() => setIsCharactersOpen(false)}
+        />
       )}
     </main>
   )

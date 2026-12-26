@@ -615,18 +615,18 @@ Giai đoạn 7:
 
 Giai đoạn 8, phần A:
 
-- [ ] Lỡ một ngày rồi viết bù hoặc trả lời bù trong 3 ngày: chuỗi nối lại và cộng cả ngày đó. Bù vào ngày thứ 4 thì không.
-- [ ] Ngày bù thứ 3 trong cùng tháng không được tưới. Ngày cuối tháng viết bù ở tháng sau vẫn tính vào lượt của tháng có ngày bị lỡ.
-- [ ] Ngày trước ngày đúng ngày đầu tiên không được tưới.
-- [ ] Xóa bài viết bù: chuỗi tính lại, lượt được trả lại.
-- [ ] Bình tưới chỉ hiện ở ngày còn tưới được. Hộp của ngày ghi đúng hạn, số ngày chuỗi và số lượt còn lại.
-- [ ] Chuỗi dài nhất 2, 3, 7, 14, 30, 60: có 0, 1, 2, 3, 4, 5 nhân vật. Đứt chuỗi hoặc xóa bài thì nhân vật đã mở vẫn còn.
-- [ ] Người đã có chuỗi dài nhất từ 14: có ốc sên ngay lần đầu mở web.
+- [x] Lỡ một ngày rồi viết bù hoặc trả lời bù trong 3 ngày: chuỗi nối lại và cộng cả ngày đó. Bù vào ngày thứ 4 thì không.
+- [x] Ngày bù thứ 3 trong cùng tháng không được tưới. Ngày cuối tháng viết bù ở tháng sau vẫn tính vào lượt của tháng có ngày bị lỡ.
+- [x] Ngày trước ngày đúng ngày đầu tiên không được tưới.
+- [x] Xóa bài viết bù: chuỗi tính lại, lượt được trả lại.
+- [x] Bình tưới chỉ hiện ở ngày còn tưới được. Hộp của ngày ghi đúng hạn, số ngày chuỗi và số lượt còn lại.
+- [x] Chuỗi dài nhất 2, 3, 7, 14, 30, 60: có 0, 1, 2, 3, 4, 5 nhân vật. Đứt chuỗi hoặc xóa bài thì nhân vật đã mở vẫn còn.
+- [x] Người đã có chuỗi dài nhất từ 14: có ốc sên ngay lần đầu mở web.
 - [ ] Mỗi nhân vật mới chỉ báo một lần, kể cả khi mở hai tab.
-- [ ] Nhân vật chưa mở chỉ thấy hình xám. Tắt từng con, tắt tất cả: đúng ở máy khác.
-- [ ] Tài khoản B không đọc, thêm, sửa được dòng của A trong `characters`. Không ai xóa được, không đổi được `kind`.
-- [ ] Bản sao lưu có `characters`. Khôi phục được cả file mới và file cũ chưa có bảng này.
-- [ ] Trang chủ ở 1520x686 và 1440x900 vẫn không phải cuộn khi có thanh mốc và nút thư.
+- [x] Nhân vật chưa mở chỉ thấy hình xám. Tắt từng con, tắt tất cả: đúng ở máy khác.
+- [x] Tài khoản B không đọc, thêm, sửa được dòng của A trong `characters`. Không ai xóa được, không đổi được `kind`.
+- [x] Bản sao lưu có `characters`. Khôi phục được cả file mới và file cũ chưa có bảng này.
+- [x] Trang chủ ở 1520x686 và 1440x900 vẫn không phải cuộn khi có thanh mốc và nút thư.
 
 Giai đoạn 8, phần B:
 

@@ -1,20 +1,25 @@
 // Trang cài đặt: lối vào trang Tài khoản và Cảm xúc của tôi, đăng xuất, loại nhật ký, tải dữ liệu về máy.
+import { useState } from 'react'
 import { Link } from 'react-router'
 import Avatar from '../components/Avatar.jsx'
 import BackupCard from '../components/BackupCard.jsx'
 import Button from '../components/Button.jsx'
 import CategorySettings from '../components/CategorySettings.jsx'
+import CharactersDialog from '../components/CharactersDialog.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { useCharacters } from '../lib/useCharacters.js'
 import { useLists } from '../lib/useLists.js'
 import { useSignOut } from '../lib/useSignOut.jsx'
 
 export default function SettingsPage() {
-  const { profile } = useAuth()
+  const { profile, saveProfile } = useAuth()
   const { lists, error, reload } = useLists()
+  const charactersState = useCharacters()
+  const [isCharactersOpen, setIsCharactersOpen] = useState(false)
   const { startSignOut, signingOut, signOutDialog } = useSignOut()
 
   return (
@@ -46,6 +51,17 @@ export default function SettingsPage() {
               Sửa
             </Link>
           </section>
+          <button
+            type="button"
+            onClick={() => setIsCharactersOpen(true)}
+            className="press-soft flex w-full items-center gap-3.5 rounded-3xl bg-card px-5 py-4.5 text-left md:px-6.5"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-semibold">Nhân vật của tôi</span>
+              <span className="block text-sm text-ink-soft">Xem các mốc chuỗi và bật tắt khách ghé vườn</span>
+            </span>
+            <Icon name="next" />
+          </button>
           <BackupCard />
         </div>
 
@@ -60,6 +76,15 @@ export default function SettingsPage() {
           {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
         </Button>
       </div>
+      {isCharactersOpen && (
+        <CharactersDialog
+          {...charactersState}
+          showCharacters={profile.show_characters !== false}
+          onToggleAll={(next) => saveProfile({ show_characters: next })}
+          onToggleOne={charactersState.toggleCharacter}
+          onClose={() => setIsCharactersOpen(false)}
+        />
+      )}
       {signOutDialog}
     </SimplePage>
   )

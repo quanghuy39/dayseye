@@ -3,15 +3,16 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getDayLabel } from '../lib/garden.js'
 import { placeDays } from '../lib/gardenLayout.js'
-import { getGuests, getSpots } from '../lib/guests.js'
+import { pickVisibleGuests, getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
-import DayPlant from './DayPlant.jsx'
+import DayPlant, { WateringCan } from './DayPlant.jsx'
 import GardenGuests, { Fireflies } from './GardenGuests.jsx'
 import { GardenGroundProps, getGroundProps } from './GardenProps.jsx'
 import LoadError from './LoadError.jsx'
 
-// onDayClick(event, item) do useDayTouch.js tạo ra. longest là chuỗi dài nhất, quyết định có những khách nào.
-export default function HomeGarden({ days, today, error, onRetry, onDayClick, longest = 0, isNight, newGuest }) {
+// onDayClick(event, item) do useDayTouch.js tạo ra.
+// shownCharacters: các dòng nhân vật đã mở & đang bật (mảng rỗng nếu người dùng tắt hoặc tải lỗi).
+export default function HomeGarden({ days, today, error, onRetry, onDayClick, shownCharacters = [], isNight, newGuests = [] }) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -49,7 +50,10 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, lo
     const filtered = allSpots.filter((spot) => spot.type !== 'ground' || !propKeys.has(spot.key))
     return filtered.some((spot) => spot.type === 'ground') ? filtered : allSpots
   }, [days, places, props])
-  const guests = useMemo(() => getGuests(longest), [longest])
+  const guests = useMemo(
+    () => (box ? pickVisibleGuests(shownCharacters, { isPhone: box.isPhone, today }) : []),
+    [shownCharacters, box, today],
+  )
   const hasGuests = guests.length > 0 && spots.length > 0
 
   return (
@@ -93,7 +97,7 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, lo
         />
       ))}
       {hasGuests && (
-        <GardenGuests kinds={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuest={newGuest} />
+        <GardenGuests kinds={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuests={newGuests} />
       )}
     </section>
   )
@@ -114,6 +118,9 @@ function GardenDay({ item, isToday, place, onClick }) {
       {/* overflow-visible: cánh hoa rơi và lúc cây lắc không bị cắt ở mép khung. */}
       <svg viewBox="-33 -97 66 103" style={{ height: 103 * scale }} className="overflow-visible" aria-hidden="true">
         {state === 'empty' && <ellipse rx="18" ry="5" fill="var(--garden-soil)" />}
+        {state === 'empty' && item.canWater && (
+          <WateringCan transform="translate(-4 -4) scale(0.68)" />
+        )}
         {state === 'future' && (
           <ellipse rx="18" ry="5" fill="none" stroke="var(--garden-text)" strokeWidth="1.6" strokeDasharray="4 3.4" />
         )}

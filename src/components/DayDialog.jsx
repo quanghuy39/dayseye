@@ -2,8 +2,9 @@
 // item là một ngày do getMonthDays trong garden.js tạo ra.
 import { Link } from 'react-router'
 import { formatDayMonth, formatShortDay, formatTime, formatWeekdayName, isOnTime, toDay } from '../lib/dates.js'
+import { getWaterInfo } from '../lib/garden.js'
 import Button, { LinkButton } from './Button.jsx'
-import DayPlant from './DayPlant.jsx'
+import DayPlant, { WateringCan } from './DayPlant.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Icon from './Icon.jsx'
 
@@ -35,14 +36,36 @@ function ItemLink({ to, title, detail }) {
   )
 }
 
-export default function DayDialog({ item, today, onClose }) {
+export default function DayDialog({ item, today, stats, onClose }) {
   const { day, state, entries, answer } = item
   const year = day.slice(0, 4) === today.slice(0, 4) ? '' : `, ${day.slice(0, 4)}`
   const isEmpty = state === 'empty'
+  const waterInfo = isEmpty && stats ? getWaterInfo(day, today, stats) : null
+  const monthNumber = Number(day.slice(5, 7))
 
   return (
     <Dialog title={`${formatWeekdayName(day)}, ${formatDayMonth(day)}${year}`} onClose={onClose}>
-      {isEmpty ? (
+      {isEmpty && waterInfo?.canWater ? (
+        <>
+          <div className="flex items-center gap-3.5 rounded-2xl bg-(--answer-field) px-4 py-3.5">
+            <svg viewBox="-32 -40 82 48" className="h-14 w-20 shrink-0 overflow-visible" aria-hidden="true">
+              <WateringCan transform="translate(-2 -2) scale(0.95)" />
+            </svg>
+            <div className="min-w-0 text-sm leading-relaxed">
+              <p className="font-bold">Tưới cây để nối lại chuỗi</p>
+              <p className="mt-0.5">
+                Viết bài hoặc trả lời câu hỏi của ngày này trước hết ngày {formatShortDay(waterInfo.deadline)}.
+                {waterInfo.connectsStreak ? ` Chuỗi của bạn sẽ thành ${waterInfo.nextStreak} ngày.` : ''}
+              </p>
+            </div>
+          </div>
+          <p className="text-sm text-ink-soft">
+            Tháng {monthNumber} còn {waterInfo.remaining} lượt tưới.
+          </p>
+        </>
+      ) : isEmpty && waterInfo?.isOutOfWaters ? (
+        <p>Tháng {monthNumber} đã dùng hết 2 lượt tưới, viết bù ngày này không nối lại chuỗi.</p>
+      ) : isEmpty ? (
         <p>Ngày này chưa viết gì. Viết bù thì mọc nụ hoa, nhưng không nối lại chuỗi ngày.</p>
       ) : (
         <>
@@ -76,10 +99,22 @@ export default function DayDialog({ item, today, onClose }) {
         </>
       )}
       <DialogButtons>
-        <LinkButton to={`/nhat-ky/viet?ngay=${day}`}>{isEmpty ? 'Viết bù' : 'Viết thêm'}</LinkButton>
-        <Button kind="main" autoFocus onClick={onClose}>
-          Đóng
-        </Button>
+        {isEmpty && waterInfo?.canWater ? (
+          <>
+            <LinkButton to={`/cau-hoi?ngay=${day}`}>Trả lời câu hỏi</LinkButton>
+            <Button onClick={onClose}>Đóng</Button>
+            <LinkButton to={`/nhat-ky/viet?ngay=${day}`} kind="main">
+              Viết bù
+            </LinkButton>
+          </>
+        ) : (
+          <>
+            <LinkButton to={`/nhat-ky/viet?ngay=${day}`}>{isEmpty ? 'Viết bù' : 'Viết thêm'}</LinkButton>
+            <Button kind="main" autoFocus onClick={onClose}>
+              Đóng
+            </Button>
+          </>
+        )}
       </DialogButtons>
     </Dialog>
   )

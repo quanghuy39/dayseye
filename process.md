@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã xong giai đoạn 7 (chỉnh giao diện theo bản thiết kế phiên bản 14) ngày 26/12/2026
-- Đang chờ người dùng: thử thêm web vào màn hình chính (icon bông hoa) trên điện thoại/iPad thật; thử kết quả giai đoạn 6 (khách ghé vườn, bó hoa của tháng) trên máy thật nếu chưa thử
+- Đã xong giai đoạn 8, phần A (tưới cây, thanh mốc chuỗi, nhân vật) ngày 26/12/2026
+- Đang chờ người dùng: dán lại `scripts/backup/Code.gs` vào Google Apps Script (bản mới thêm bảng `characters`); kiểm tra trên máy thật (tưới cây, thanh mốc, bật tắt nhân vật, mở hai tab khi đạt mốc mới) trước khi sang phần B
 
 ## Các giai đoạn
 
@@ -18,6 +18,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Xong, người dùng đã thử trên iPad và điện thoại | 26/12/2026 |
 | 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, người dùng chưa báo kết quả thử trên máy thật | 25/12/2026 |
 | 7 | Chỉnh giao diện (phiên bản 14): trang chủ, Câu hỏi, trang viết/đọc theo cảm xúc, Lịch viết, phụ kiện cây cỏ, Cài đặt, Cảm xúc, Nhật ký, icon màn hình chính. Không đổi database | Xong, đã push lên main; chờ thử icon màn hình chính trên máy thật | 26/12/2026 |
+| 8A | Tưới cây, thanh mốc chuỗi, 5 nhân vật (`characters`), bật/tắt đồng bộ, sao lưu/khôi phục `characters` | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` và thử máy thật | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -140,6 +141,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Giai đoạn 8, phần A
+
+- Đã làm: tưới cây (khôi phục chuỗi tối đa 2 ngày/tháng trong 3 ngày sau ngày bị lỡ), thanh mốc chuỗi ở trang chủ, phần "Khách của khu vườn" ở Lịch viết (mốc 3, 7, 14, 30, 60), 5 nhân vật (thêm ốc sên và thỏ), hộp "Nhân vật của tôi" và dòng mở trong Cài đặt. Không làm phần B, không sửa `entrySaver.js` hay `draftSaver.js`, không thêm thư viện.
+- Migration: `supabase/migrations/20261226120000_watering_and_characters.sql` (cập nhật `get_written_days` thêm `late`, bảng `characters` có RLS/quyền đúng mục 6, thêm `show_characters` và `table_bouquet` vào `profiles`, thêm `characters` vào `backup_rows`).
+- File chính: `scripts/backup/{Code.gs,Code.test.mjs,download.mjs,restore.mjs,restore.sql}`, `scripts/check-db.mjs`; `src/lib/{garden.js,characterList.js,characters.js,useCharacters.js,useGarden.js,AuthContext.jsx,guests.js,guestFlight.js}`; `src/components/{Guest.jsx,GardenGuests.jsx,DayPlant.jsx,HomeGarden.jsx,CalendarGrid.jsx,DayDialog.jsx,BloomDialogs.jsx,MilestoneBar.jsx,CharactersDialog.jsx,CalendarMilestones.jsx,HomeQuestion.jsx,Dialog.jsx}`; `src/pages/{HomePage.jsx,CalendarPage.jsx,SettingsPage.jsx}`.
+- Đã kiểm tra: `npm test` 110/110 ĐẠT; `npm run build` sạch; Supabase Docker `db reset` + `npm run test:db` TẤT CẢ ĐẠT; khôi phục file mới (có `characters` + tự sinh trùng) và file cũ (chưa có `characters`/cột mới) đều thành công. Trên Chromium nối Docker: 6 ảnh lưu tại `docs/mau-giao-dien/giai-doan-8/anh-that/`, kiểm tra 5 cỡ chuẩn + `1520x686` (câu hỏi dài nhất 119 ký tự + nút thư + thanh mốc: `scrollHeight = 686`), sáng và tối thật (đủ 5 con ngủ + 15 đom đóm), điện thoại đúng 3 con, hộp nhân vật không lộ tên `Thỏ` khi chưa mở, tắt Bướm lưu thẳng DB `is_shown = false`.
+- Supabase thật: sao lưu trước khi đẩy (`backups/dayseye-before-8a-2026-12-26_114753.json.gz`), `db push --remote --dry-run` đúng 1 migration mới, đẩy thật thành công, số dòng 9 bảng cũ trước và sau khớp hoàn toàn, `db advisors` không có cảnh báo mới.
+- Đánh dấu 11/12 dòng mục 9 (còn lại dòng kiểm tra mở hai tab khi đạt mốc mới để người dùng/kiểm tra thực tế xác nhận — logic đã dùng `upsert ignoreDuplicates` + `pendingUnlocks` Map ở `characters.js`).
+- Còn lại: người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script; thử trên máy thật trước khi làm phần B.
 
 ### 26/12/2026: Giai đoạn 7
 

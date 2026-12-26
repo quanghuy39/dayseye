@@ -28,3 +28,20 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   }
   return null
 }
+
+// Bình tưới có giọt nước cho ngày còn tưới được (mục 2.13). Lấy nét vẽ từ khu-vuon-nha-kinh.html.
+export function WateringCan({ className = '', transform }) {
+  return (
+    <g className={className} transform={transform}>
+      <g transform="rotate(-10 0 -14)">
+        <path d="M17 -10L34 -28" stroke="#5fa899" strokeWidth="6" strokeLinecap="round" />
+        <path d="M29 -34L41 -24" stroke="#5fa899" strokeWidth="6" strokeLinecap="round" />
+        <path d="M-14 -24Q-30 -26 -28 -12Q-26 -3 -15 -5" fill="none" stroke="#5fa899" strokeWidth="5" strokeLinecap="round" />
+        <path d="M-16 -28H17L19 -2Q19 0 16 0H-15Q-18 0 -18 -2z" fill="#7cc4b4" />
+        <ellipse cx="0.5" cy="-28" rx="16.5" ry="4" fill="#4d9384" />
+        <circle cx="42" cy="-16" r="2.6" fill="#8fd3f4" />
+        <circle cx="46" cy="-7" r="2.1" fill="#8fd3f4" />
+      </g>
+    </g>
+  )
+}

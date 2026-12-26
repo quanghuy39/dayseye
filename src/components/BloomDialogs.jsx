@@ -1,17 +1,24 @@
-// Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi), có chuỗi ngày
-// và khách vừa ghé vườn, nếu có.
+// Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi),
+// có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
-import { formatShortDay, isOnTime } from '../lib/dates.js'
-import { getMonthEntries, getWrittenDays } from '../lib/entries.js'
-import { getMonthDays, getStreak } from '../lib/garden.js'
-import { findNewGuest, PERCHES } from '../lib/guests.js'
-import { getMonthAnswers } from '../lib/questions.js'
+import { getEligibleKinds, unlockCharacters } from '../lib/characters.js'
+import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
+import { getWrittenDays } from '../lib/entries.js'
+import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
+import { PERCHES } from '../lib/guests.js'
 import Button, { LinkButton } from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
 import Guest, { GUEST_NAMES } from './Guest.jsx'
 
 const STEM = 'var(--plant-stem)'
+
+function joinNames(kinds) {
+  const names = kinds.map((kind) => GUEST_NAMES[kind])
+  if (names.length === 1) return `một ${names[0]}`
+  if (names.length === 2) return `${names[0]} và ${names[1]}`
+  return `${names.slice(0, -1).join(', ')} và ${names.at(-1)}`
+}
 
 // Hiện ở lần hoàn thành đầu tiên. mood trống nghĩa là bài không chọn cảm xúc.
 export function BloomDialog({ day, publishedAt, mood, onClose }) {
@@ -32,8 +39,18 @@ export function BloomDialog({ day, publishedAt, mood, onClose }) {
     plant = <Bud color={mood.color} stem={STEM} />
   }
 
-  // replaceAddress: rời trang viết thì nút quay lại không mở lại trang viết nữa.
-  return <PlantDialog {...{ title, message, plant, day, onTime, onClose }} replaceAddress />
+  return (
+    <PlantDialog
+      title={title}
+      message={message}
+      plant={plant}
+      day={day}
+      eventTime={publishedAt}
+      onTime={onTime}
+      onClose={onClose}
+      replaceAddress
+    />
+  )
 }
 
 // Hiện khi trả lời câu hỏi lần đầu mà ngày đó chưa có bài nhật ký.
@@ -45,16 +62,19 @@ export function LeafDialog({ day, answeredAt, onClose }) {
       message={`Viết nhật ký và chọn cảm xúc, cây sẽ ${onTime ? 'nở hoa' : 'thành nụ hoa'}.`}
       plant={<Leaf stem={STEM} />}
       day={day}
+      eventTime={answeredAt}
       onTime={onTime}
       onClose={onClose}
     />
   )
 }
 
-function PlantDialog({ title, message, plant, day, onTime, onClose, replaceAddress }) {
-  const { streak, newGuest, failed } = useSavedDay(day, onTime)
+function PlantDialog({ title, message, plant, day, eventTime, onTime, onClose, replaceAddress }) {
+  const { loading, isWatered, streak, newGuests, failed } = useSavedDay(day, eventTime, onTime)
+  const showStreak = onTime || isWatered
   // Có khách mới thì sang trang chủ, vì khách chỉ sống trong khu vườn ở đó.
-  const garden = newGuest ? { to: '/', state: { newGuest } } : { to: `/lich?thang=${day.slice(0, 7)}` }
+  const garden = newGuests.length > 0 ? { to: '/', state: { newGuests } } : { to: `/lich?thang=${day.slice(0, 7)}` }
+  const firstNew = newGuests[0] ?? null
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -64,18 +84,21 @@ function PlantDialog({ title, message, plant, day, onTime, onClose, replaceAddre
           width="110"
           height="145"
           viewBox="-39 -98 78 103"
-          className={newGuest ? 'mt-5 overflow-visible' : ''}
+          className={firstNew ? 'mt-5 overflow-visible' : ''}
           aria-hidden="true"
         >
           <g className="sway">{plant}</g>
-          {newGuest && <ArrivingGuest kind={newGuest} plantState={plant.type === Leaf ? 'leaf' : 'flower'} />}
+          {firstNew && <ArrivingGuest kind={firstNew} plantState={plant.type === Leaf ? 'leaf' : 'flower'} />}
         </svg>
       </div>
-      {!onTime && <p>Viết bù hoặc trả lời bù không cộng vào chuỗi ngày.</p>}
-      {onTime && !failed && <StreakLine streak={streak} />}
-      {newGuest && (
+      {isWatered && (
+        <p className="font-semibold">Đã tưới cây cho ngày {formatShortDay(day)}.</p>
+      )}
+      {!loading && !failed && !showStreak && <p>Viết bù hoặc trả lời bù không cộng vào chuỗi ngày.</p>}
+      {showStreak && !failed && <StreakLine streak={streak} />}
+      {newGuests.length > 0 && (
         <p className="rounded-2xl bg-highlight px-4 py-3 font-semibold text-on-brand">
-          Có một {GUEST_NAMES[newGuest]} vừa ghé vườn bạn.
+          Có {joinNames(newGuests)} vừa ghé vườn bạn.
         </p>
       )}
       <DialogButtons>
@@ -90,9 +113,9 @@ function PlantDialog({ title, message, plant, day, onTime, onClose, replaceAddre
   )
 }
 
-// Chim đứng trên đất cạnh gốc cây, bướm và ong đậu trên cây như trong khu vườn.
 function ArrivingGuest({ kind, plantState }) {
-  const { x, y } = kind === 'bird' ? { x: 40, y: -3 } : PERCHES[plantState]
+  const groundSpot = { x: 40, y: -3 }
+  const { x, y } = ['bird', 'snail', 'rabbit'].includes(kind) ? groundSpot : PERCHES[plantState]
   return (
     <g transform={`translate(${x} ${y})`}>
       <g className={`guest-arrive guest-${kind}`}>
@@ -102,34 +125,54 @@ function ArrivingGuest({ kind, plantState }) {
   )
 }
 
-// Tính chuỗi ngày và khách vừa tới. Bài đã lưu xong trước khi hộp này hiện, nên tải bị lỗi (failed)
-// thì chỉ thiếu hai dòng đó, hộp vẫn dùng được. streak là null khi đang tải.
-function useSavedDay(day, onTime) {
-  const [result, setResult] = useState({ streak: null, newGuest: null, failed: false })
+// Tính tưới cây, chuỗi ngày và mở khóa nhân vật mới (lưu vào bảng characters để chỉ báo đúng 1 lần).
+// eventKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
+function useSavedDay(day, eventTime, onTime) {
+  const [result, setResult] = useState({
+    loading: true,
+    isWatered: false,
+    streak: null,
+    newGuests: [],
+    failed: false,
+  })
 
   useEffect(() => {
-    if (!onTime) return
     let ignore = false
-    const month = day.slice(0, 7) // đúng ngày nên day chính là hôm nay
-    Promise.all([getWrittenDays(), getMonthEntries(month), getMonthAnswers(month)]).then(
-      ([{ on_time: onTimeDays }, entries, answers]) => {
-        if (ignore) return
-        const today = getMonthDays(month, day, entries, answers).find((item) => item.day === day)
-        const times = today.entries.map((entry) => entry.published_at)
-        if (today.answer) times.push(today.answer.answered_at)
-        const onTimeCount = times.filter((time) => isOnTime(time, day)).length
-        setResult({
-          streak: getStreak(onTimeDays, day),
-          newGuest: findNewGuest({ onTimeDays, today: day, onTimeCount }),
-          failed: false,
-        })
-      },
-      () => !ignore && setResult({ streak: null, newGuest: null, failed: true }),
-    )
+    const today = toDay(new Date(eventTime || Date.now()))
+    const cacheKey = `${day}:${eventTime ?? ''}`
+
+    getWrittenDays()
+      .then(async ({ on_time: onTimeDays, late: lateDays = [] }) => {
+        const wateredDays = getWateredDays(onTimeDays, lateDays)
+        const streakDays = getStreakDays(onTimeDays, lateDays)
+        const isWatered = !onTime && wateredDays.includes(day)
+        const streak = getStreak(streakDays, today)
+        const longest = getLongestStreak(streakDays)
+
+        let newGuests = []
+        if (onTime || isWatered) {
+          const eligible = getEligibleKinds(longest)
+          if (eligible.length > 0) {
+            try {
+              const added = await unlockCharacters(eligible, cacheKey)
+              newGuests = added.map((row) => row.kind)
+            } catch {
+              newGuests = []
+            }
+          }
+        }
+        if (!ignore) {
+          setResult({ loading: false, isWatered, streak, newGuests, failed: false })
+        }
+      })
+      .catch(() => {
+        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], failed: true })
+      })
+
     return () => {
       ignore = true
     }
-  }, [day, onTime])
+  }, [day, eventTime, onTime])
 
   return result
 }

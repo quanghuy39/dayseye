@@ -9,7 +9,7 @@ import Icon from './Icon.jsx'
 
 const LONG_QUESTION = 80 // câu dài hơn số ký tự này thì dùng chữ nhỏ hơn, để khu vườn không bị đẩy xuống xa
 
-export default function HomeQuestion({ today, isNight, isNew }) {
+export default function HomeQuestion({ today, isNight, isNew, milestoneBar = null }) {
   const { dueIds } = useDueLetters()
   const [data, setData] = useState(null) // { day, question, isAnswered }
   const [error, setError] = useState('')
@@ -59,6 +59,7 @@ export default function HomeQuestion({ today, isNight, isNew }) {
           </LinkButton>
           <LinkButton to="/cau-hoi">Trả lời câu hỏi</LinkButton>
           {letterButton}
+          {milestoneBar}
         </Buttons>
       </Frame>
     )
@@ -90,6 +91,7 @@ export default function HomeQuestion({ today, isNight, isNew }) {
           </LinkButton>
         )}
         {letterButton}
+        {milestoneBar}
       </Buttons>
     </Frame>
   )

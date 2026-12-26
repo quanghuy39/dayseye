@@ -1,7 +1,11 @@
-// Hình ba vị khách ghé vườn, đặt trong thẻ <svg>. Điểm đậu là (0, 0), mặt quay sang phải.
-// awake là nét mặt lúc thức, asleep lúc ngủ. Cánh vỗ và đổi nét mặt nằm ở mục 13 của index.css.
+// Hình 5 nhân vật (bướm, ong, ốc sên, chim nhỏ, thỏ), đặt trong thẻ <svg>. Điểm đứng là (0, 0), mặt quay sang phải.
+// Mã vẽ ốc sên và thỏ lấy từ docs/mau-giao-dien/giai-doan-8/khu-vuon-nha-kinh.html.
+// awake là nét mặt lúc thức, asleep lúc ngủ. silhouette=true vẽ hình dáng một màu xám cho nhân vật chưa mở khóa.
+import { CHARACTER_BY_KIND } from '../lib/characters.js'
 
-export const GUEST_NAMES = { butterfly: 'chú bướm', bee: 'chú ong', bird: 'chú chim nhỏ' }
+export const GUEST_NAMES = Object.fromEntries(
+  Object.entries(CHARACTER_BY_KIND).map(([kind, item]) => [kind, item.storyName]),
+)
 
 const DARK = '#23211d'
 const BROWN = '#74443a'
@@ -70,6 +74,25 @@ function Bee() {
   )
 }
 
+function Snail() {
+  return (
+    <>
+      <g className="snail-limb">
+        <path d="M-18 0Q-20 -5 -14 -5H12Q15 -5 16 -13Q22 -16 23 -10Q23 0 14 0z" fill="#f3d48c" />
+        <path d="M18 -14L16 -21M21 -14L23 -21" stroke="#f3d48c" strokeWidth="2" strokeLinecap="round" />
+        <g className="awake">
+          <circle cx="20" cy="-10" r="1.2" fill={DARK} />
+        </g>
+        <g className="asleep">
+          <Line d="M18.6 -10q1.4 1.1 2.8 0" width={1} />
+        </g>
+      </g>
+      <circle cx="-1" cy="-12" r="11.5" fill="#d9745d" />
+      <path d="M-1 -12m-6 1a6 6 0 1 1 7 6a4 4 0 1 1 1 -6" fill="none" stroke="#fff1cf" strokeWidth="2" strokeLinecap="round" />
+    </>
+  )
+}
+
 function Bird() {
   return (
     <>
@@ -100,9 +123,79 @@ function Bird() {
   )
 }
 
-const SHAPES = { butterfly: Butterfly, bee: Bee, bird: Bird }
+function Rabbit() {
+  return (
+    <>
+      <ellipse cx="-2" cy="-14" rx="19" ry="14" fill="#fffdf6" />
+      <circle cx="-21" cy="-15" r="6" fill="#fffdf6" />
+      <ellipse cx="-8" cy="-2" rx="9" ry="4" fill="#f1e6d0" />
+      <ellipse cx="12" cy="-2" rx="7" ry="3.6" fill="#f1e6d0" />
+      <path d="M8 -36Q2 -60 9 -62Q15 -60 14 -38zM16 -37Q17 -61 24 -60Q29 -56 22 -35z" fill="#fffdf6" />
+      <path d="M10 -40Q7 -54 10 -56Q13 -54 12.5 -40zM18.5 -40Q20 -54 23 -54Q25 -51 21 -39z" fill="#f3b8c6" />
+      <circle cx="14" cy="-28" r="12.5" fill="#fffdf6" />
+      <g className="awake">
+        <circle cx="11" cy="-30" r="1.7" fill={DARK} />
+        <circle cx="20" cy="-30" r="1.7" fill={DARK} />
+      </g>
+      <g className="asleep">
+        <Line d="M9 -29.5q2 1.6 4 0M18 -29.5q2 1.6 4 0" width={1.3} />
+      </g>
+      <path d="M14 -25.5h3l-1.5 1.8z" fill="#d9745d" />
+      <circle cx="8.5" cy="-25" r="2.2" fill="#f3b8c6" />
+      <circle cx="22" cy="-25" r="2.2" fill="#f3b8c6" />
+    </>
+  )
+}
 
-export default function Guest({ kind }) {
+// Hình dáng một màu xám cho nhân vật chưa mở khóa — không lộ chi tiết hay màu thật.
+const SILHOUETTES = {
+  butterfly: (
+    <g transform="rotate(14)">
+      <path d="M1 -13C7 -31 25 -32 25 -19C25 -10 12 -7 1 -9zM1 -9C13 -9 21 -3 17 5C13 12 4 4 1 -4z" />
+      <g transform="scale(-1 1)">
+        <path d="M1 -13C7 -31 25 -32 25 -19C25 -10 12 -7 1 -9zM1 -9C13 -9 21 -3 17 5C13 12 4 4 1 -4z" />
+      </g>
+      <rect x="-2.8" y="-15" width="5.6" height="20" rx="2.8" />
+      <circle cy="-17" r="5.5" />
+    </g>
+  ),
+  bee: (
+    <g transform="translate(0 -10)">
+      <ellipse rx="16" ry="11.5" />
+      <ellipse cx="-7" cy="-18" rx="5.5" ry="10" transform="rotate(-24 -7 -18)" />
+      <ellipse cx="3" cy="-18" rx="5.5" ry="10" transform="rotate(14 3 -18)" />
+      <circle cx="12" r="8" />
+    </g>
+  ),
+  snail: (
+    <>
+      <path d="M-18 0Q-20 -5 -14 -5H12Q15 -5 16 -13Q22 -16 23 -10Q23 0 14 0z" />
+      <circle cx="-1" cy="-12" r="11.5" />
+    </>
+  ),
+  bird: (
+    <>
+      <path d="M-13 -15L-31 -23L-27 -10z" />
+      <path d="M-17 -15C-17 -30 -6 -39 5 -39C17 -39 22 -30 20 -20C18 -8 9 -3 0 -3C-10 -3 -17 -7 -17 -15z" />
+      <path d="M20 -31L29 -27L20 -24z" />
+    </>
+  ),
+  rabbit: (
+    <>
+      <ellipse cx="-2" cy="-14" rx="19" ry="14" />
+      <circle cx="-21" cy="-15" r="6" />
+      <path d="M8 -36Q2 -60 9 -62Q15 -60 14 -38zM16 -37Q17 -61 24 -60Q29 -56 22 -35z" />
+      <circle cx="14" cy="-28" r="12.5" />
+    </>
+  ),
+}
+
+const SHAPES = { butterfly: Butterfly, bee: Bee, snail: Snail, bird: Bird, rabbit: Rabbit }
+
+export default function Guest({ kind, silhouette = false }) {
+  if (silhouette) {
+    return <g className="guest-silhouette">{SILHOUETTES[kind]}</g>
+  }
   const Shape = SHAPES[kind]
   return (
     <g className="guest-body">
