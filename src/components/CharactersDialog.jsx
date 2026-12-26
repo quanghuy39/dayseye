@@ -167,7 +167,7 @@ export default function CharactersDialog({
                   key={item.kind}
                   className="flex flex-col items-center rounded-2xl bg-(--answer-field) px-2 py-3 text-center"
                 >
-                  <div className="flex h-15 items-end justify-center">
+                  <div className="flex h-16 w-full items-end justify-center rounded-xl bg-garden/60 pb-1">
                     <svg
                       viewBox={VIEW_BOXES[item.kind]}
                       className={`h-13 w-15 overflow-visible ${isUnlocked && shown === 0 ? 'opacity-45' : ''}`}

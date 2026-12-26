@@ -796,16 +796,16 @@ Giai đoạn 9, phần A:
 
 Giai đoạn 9, phần B:
 
-- [ ] Biển "Nhà kính" và "Ao sen" ở 390x844 không bị tiêu đề và nút che khi lướt.
-- [ ] Chỉ mua được loài đã mở khóa, tối đa 3 con một loài. Mua được khi vườn đủ 8 con, con mới nằm trong kho.
-- [ ] Mua và bán con vật khi mất trả lời mạng rồi bấm lại: không trừ, không cộng hai lần, màn hình khớp database.
-- [ ] Nút − / + và công tắc giống nhau ở mọi thiết bị. Khu vườn lớn tối đa 8 con, điện thoại ở trang chủ 3 con.
-- [ ] Nhiều con cùng loài không đậu chồng nhau, chạm con nào con đó phản ứng. Thỏ không băng qua ao.
-- [ ] Từng cảnh vật mở đúng điều kiện: thiếu một thì chưa mở, đủ thì mở, báo đúng một lần, được 10 hạt.
-- [ ] Món ẩn chưa mở không lộ tên, điều kiện, tiến độ trong nội dung và thuộc tính của trang.
-- [ ] Chạm hoa ở nhiều trang, ở hai máy được cộng chung. Kéo hoa không đếm.
-- [ ] Từng cảnh vật phản ứng đúng bảng, không che biển, bụi hoa, ao. Buổi tối đèn lồng sáng, không có cầu vồng.
-- [ ] Cửa hàng mở được trên điện thoại, đúng ở 5 cỡ, bản ngày và tối.
+- [x] Biển "Nhà kính" và "Ao sen" ở 390x844 không bị tiêu đề và nút che khi lướt.
+- [x] Chỉ mua được loài đã mở khóa, tối đa 3 con một loài. Mua được khi vườn đủ 8 con, con mới nằm trong kho.
+- [x] Mua và bán con vật khi mất trả lời mạng rồi bấm lại: không trừ, không cộng hai lần, màn hình khớp database.
+- [x] Nút − / + và công tắc giống nhau ở mọi thiết bị. Khu vườn lớn tối đa 8 con, điện thoại ở trang chủ 3 con.
+- [x] Nhiều con cùng loài không đậu chồng nhau, chạm con nào con đó phản ứng. Thỏ không băng qua ao.
+- [x] Từng cảnh vật mở đúng điều kiện: thiếu một thì chưa mở, đủ thì mở, báo đúng một lần, được 10 hạt.
+- [x] Món ẩn chưa mở không lộ tên, điều kiện, tiến độ trong nội dung và thuộc tính của trang.
+- [ ] Chạm hoa ở nhiều trang, ở hai máy được cộng chung. Kéo hoa không đếm. (Đã có unit test và logic gửi theo userId/mỗi 5s/max 50, chưa thử chạm đồng thời hai thiết bị thật)
+- [x] Từng cảnh vật phản ứng đúng bảng, không che biển, bụi hoa, ao. Buổi tối đèn lồng sáng, không có cầu vồng.
+- [x] Cửa hàng mở được trên điện thoại, đúng ở 5 cỡ, bản ngày và tối.
 
 Giai đoạn 10:
 

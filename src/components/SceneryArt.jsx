@@ -69,7 +69,7 @@ export default function SceneryArt({ kind, lit = false }) {
       <>
         <path d="M0 0V-46" stroke="#8a5a3e" strokeWidth="4" strokeLinecap="round" />
         <g transform="translate(0 -48)">
-          <g className="pinwheel-spin">
+          <g className="pw-spin">
             <path transform="rotate(0)" d="M0 0L0 -24Q17 -22 17 -8z" fill="#f0957f" />
             <path transform="rotate(90)" d="M0 0L0 -24Q17 -22 17 -8z" fill="#fdbb2e" />
             <path transform="rotate(180)" d="M0 0L0 -24Q17 -22 17 -8z" fill="#8fb6ea" />

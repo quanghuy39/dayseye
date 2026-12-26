@@ -515,10 +515,10 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         )
       })
     } else if (toy === 'pinwheel') {
-      const spin = toyEl.querySelector('.pinwheel-spin')
+      const spin = toyEl.querySelector('.pw-spin')
       if (spin) {
-        spin.classList.add('pinwheel-quick')
-        later(() => spin.classList.remove('pinwheel-quick'), 2600)
+        spin.classList.add('pw-quick')
+        later(() => spin.classList.remove('pw-quick'), 2600)
       }
       const pt = layout.scenery?.pinwheel
       if (pt) {

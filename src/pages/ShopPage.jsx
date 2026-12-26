@@ -155,7 +155,7 @@ export default function ShopPage() {
                   key={item.kind}
                   className="flex flex-col items-center rounded-3xl bg-card p-3.5 text-center shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
                 >
-                  <div className="flex h-20 items-end justify-center">
+                  <div className="flex h-22 w-full items-end justify-center rounded-2xl bg-garden/65 pb-2">
                     <svg
                       viewBox={VIEW_BOXES[item.kind]}
                       className="h-16 w-20 overflow-visible"

@@ -152,7 +152,7 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   // Vị trí 8 cảnh vật (mục 2.20), khớp tỉ lệ bản thử giai đoạn 10.
   const scenery = {
     rainbow: { x: P(0.67), y: b + 46, scale: 3.6 * k },
-    balloon: { x: P(0.3), y: groundHeight * 0.285, scale: 0.95 * k },
+    balloon: { x: P(bottomInset > 0 ? 0.32 : 0.3), y: groundHeight * (bottomInset > 0 ? 0.35 : 0.285), scale: 0.95 * k },
     bench: { x: P(0.085), y: groundHeight * 0.775, scale: 1.05 * k },
     basket: { x: P(0.213), y: groundHeight * 0.775, scale: 0.9 * k },
     pinwheel: { x: P(0.912), y: groundHeight * 0.672, scale: 1.05 * k },
