@@ -159,6 +159,22 @@ test('suối, cầu, cây không lọt vào màn hình lúc đứng yên; bụi 
   }
 })
 
+test('bụi hoa bên trái ẩn (scale = 0) hoặc không chạm cây non sproutFront', () => {
+  const BUSH_HALF_WIDTH = 58
+  const SPROUT_HALF_WIDTH = 26
+  for (const [vw, vh] of SIZES) {
+    const { result } = buildForSize(vw, vh)
+    const { bushLeft, sproutFront } = result.props
+    if (bushLeft.scale === 0) continue
+    const minGap = BUSH_HALF_WIDTH * bushLeft.scale + SPROUT_HALF_WIDTH * sproutFront.scale
+    const actualGap = Math.abs(bushLeft.x - sproutFront.x)
+    assert.ok(
+      actualGap > minGap,
+      `bushLeft overlaps sproutFront at ${vw}x${vh}: gap=${actualGap.toFixed(1)} <= minGap=${minGap.toFixed(1)}`,
+    )
+  }
+})
+
 test('nhà kính đang xây đúng giai đoạn theo tổng số ngày viết', () => {
   const cases = [
     [0, 1, false],

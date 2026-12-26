@@ -1,0 +1,532 @@
+diff --git a/src/components/BigGardenArt.jsx b/src/components/BigGardenArt.jsx
+index 980355c..925f7f6 100644
+--- a/src/components/BigGardenArt.jsx
++++ b/src/components/BigGardenArt.jsx
+@@ -30,7 +30,6 @@ import SceneryArt from './SceneryArt.jsx'
+ 
+ const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
+ const SCROLL_KEY = 'dayseye:big-garden-scroll'
+-const HINT_KEY = 'dayseye:big-garden-pan-hint'
+ 
+ function InteractiveGrassTuft({ id, x, y, scale, isNight }) {
+   return (
+@@ -71,7 +70,6 @@ export default function BigGardenArt({
+   const activeRef = useRef(active)
+   activeRef.current = active
+   const isPanning = layout.width > viewportWidth
+-  const [showHint, setShowHint] = useState(false)
+   const [lanternLit, setLanternLit] = useState(isNight)
+   const [lampOn, setLampOn] = useState(() => getGreenhouseLamp(user?.id))
+   const [saveError, setSaveError] = useState('')
+@@ -163,15 +161,6 @@ export default function BigGardenArt({
+     }
+   }, [isPanning, layout.width, viewportWidth])
+ 
+-  useEffect(() => {
+-    if (!isPanning || !active) return
+-    if (sessionStorage.getItem(HINT_KEY)) return
+-    sessionStorage.setItem(HINT_KEY, '1')
+-    setShowHint(true)
+-    const timer = setTimeout(() => setShowHint(false), 2200)
+-    return () => clearTimeout(timer)
+-  }, [isPanning, active])
+-
+   // Giữ chuột kéo nền để lướt ngang; bỏ qua nếu bắt đầu từ xích đu, cảnh vật hoặc bầu trời.
+   useEffect(() => {
+     const el = scrollRef.current
+@@ -390,11 +379,17 @@ export default function BigGardenArt({
+           aria-label="Khu vườn của bạn"
+         >
+           {/* Cầu vồng sau đồi (chỉ hiện ban ngày, kéo ngang được) */}
++          {/* Khung cắt theo mép đồi xa, để lúc quay cảnh cầu vồng mờ dần mà chân không lộ ra trước đồi. */}
++          <clipPath id="above-hill">
++            <path d={`M0 ${b + 18}Q${width * 0.35} ${b - 34} ${width * 0.65} ${b + 6}T${width} ${b - 6}V-200H0z`} />
++          </clipPath>
+           {!isNight && positions.rainbow && (
+-            <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
+-              <g transform={`scale(${positions.rainbow.scale})`}>
+-                <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
+-                  <SceneryArt kind="rainbow" />
++            <g clipPath="url(#above-hill)">
++              <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
++                <g transform={`scale(${positions.rainbow.scale})`}>
++                  <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
++                    <SceneryArt kind="rainbow" />
++                  </g>
+                 </g>
+               </g>
+             </g>
+@@ -606,7 +601,7 @@ export default function BigGardenArt({
+       {isPanning && (
+         <div
+           aria-hidden="true"
+-          className="garden-hint pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
++          className="garden-thumb pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
+         >
+           <span
+             ref={thumbRef}
+@@ -616,15 +611,6 @@ export default function BigGardenArt({
+         </div>
+       )}
+ 
+-      {showHint && (
+-        <div
+-          role="status"
+-          className="garden-hint pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
+-        >
+-          Lướt ngang để xem hết khu vườn
+-        </div>
+-      )}
+-
+       {saveError && (
+         <div
+           role="alert"
+diff --git a/src/components/PanoramaHills.jsx b/src/components/PanoramaHills.jsx
+index 174174c..71124b8 100644
+--- a/src/components/PanoramaHills.jsx
++++ b/src/components/PanoramaHills.jsx
+@@ -1,6 +1,8 @@
+ // Đoạn đường giữa hai cảnh, chỉ hiện trong lúc quay: đồi nối liền, con suối và cây cầu ngăn vườn hoa của tháng với khu vườn lớn.
+ // Ở đây chỉ có hình: usePanorama.js điền đường đồi, đường suối (data-hill) và chỗ của từng hình (data-hill-prop) trước mỗi lần quay.
+ // Số liệu lấy từ panorama.js, tên phải khớp.
++import { useEffect, useRef } from 'react'
++import { attachStreamPlay } from '../lib/streamPlay.js'
+ import { BushArt, TreeArt } from './BigGardenItems.jsx'
+ import { Bud, Sprout } from './Flower.jsx'
+ import { GrassTuft, Mushroom, Wildflower } from './GardenProps.jsx'
+@@ -41,6 +43,9 @@ const Stone = () => (
+ )
+ 
+ export default function PanoramaHills({ isNight }) {
++  const groundRef = useRef(null)
++  useEffect(() => attachStreamPlay(groundRef.current), [])
++
+   return (
+     <div className="panorama-hills pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+       <svg data-pan="far-month" className={LAYER}>
+@@ -49,15 +54,20 @@ export default function PanoramaHills({ isNight }) {
+       <svg data-pan="far-garden" className={LAYER}>
+         <path data-hill="farGarden" fill="var(--hill-1)" />
+       </svg>
+-      <svg data-pan="ground" className={LAYER}>
++      <svg ref={groundRef} data-pan="ground" className={LAYER}>
+         <path data-hill="middle" fill="var(--hill-2)" />
+         <path data-hill="near" fill="var(--hill-3)" />
+         <path data-hill="front" fill="var(--hill-4)" />
+ 
+         <path data-hill="bank" fill="var(--bg-path)" />
+-        <path data-hill="water" fill="var(--bg-pond-2)" />
++        <path data-hill="water" className="stream-water" fill="var(--bg-pond-2)" />
+         <path data-hill="shine" fill="var(--bg-pond-1)" opacity="0.7" />
+         <path data-hill="flow" className="stream-flow" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="14 22" strokeLinecap="round" opacity="0.6" />
++        {/* Gợn nước do streamPlay.js thêm vào, chỉ hiện trong lòng suối */}
++        <clipPath id="stream-clip">
++          <path data-hill="water" />
++        </clipPath>
++        <g data-ripples="" clipPath="url(#stream-clip)" />
+ 
+         {/* Hàng xa */}
+         <g className="garden-row-1">
+@@ -97,6 +107,14 @@ export default function PanoramaHills({ isNight }) {
+           <At key={name} name={name}><Stone /></At>
+         ))}
+         <At name="flowersRight"><Wildflower x={0} y={0} /></At>
++
++        {/* Cá nhảy lên khi chạm vào suối */}
++        <g data-fish="" opacity="0">
++          <path d="M-15 0L-27 -8Q-23 0 -27 8z" fill="#e8743b" />
++          <path d="M-18 0Q-4 -13 17 -2Q20 0 17 2Q-4 13 -18 0z" fill="#f59a5b" />
++          <path d="M-8 5Q4 9 15 3Q4 3 -8 5z" fill="#fdeaf0" />
++          <circle cx="10" cy="-2" r="1.8" fill="#23211d" />
++        </g>
+       </svg>
+     </div>
+   )
+diff --git a/src/index.css b/src/index.css
+index 507e2cf..4a13fda 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1840,23 +1840,31 @@ body:has(.calendar-scene) {
+ .home-stage:not([data-view='moving']) .panorama-hills,
+ .home-stage:not([data-view='month']) .month-hills,
+ .home-stage[data-view='moving'] .own-hills,
+-.home-stage:not([data-view='garden']) .garden-hint {
++.home-stage:not([data-view='garden']) .garden-thumb {
+   visibility: hidden;
+ }
+-/* Nước chỉ chảy khi đứng lại ngắm, để lúc lướt nhẹ máy. */
+-.home-stage[data-resting] .stream-flow {
++/* Nước chảy suốt lúc đang ở quãng giữa. Lúc cảnh tự trôi nhanh thì tạm dừng cho nhẹ máy, rồi chảy tiếp từ chỗ cũ. */
++.home-stage[data-view='moving'] .stream-flow {
+   animation: bg-flow 1.4s linear infinite;
+ }
++.home-stage[data-gliding] .stream-flow {
++  animation-play-state: paused;
++}
++/* Mặt suối nhận chạm: gợn nước và cá nhảy, xem streamPlay.js. */
++.home-stage[data-view='moving'] .stream-water {
++  pointer-events: auto;
++  cursor: pointer;
++}
+ /* Độ mờ và chỗ của các lớp do usePanorama.js ghi từng khung hình, không để CSS làm chậm lại. */
+ .home-stage [data-pan],
+ .home-stage .own-hills {
+   transition: none;
+ }
+-/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi. */
++/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi, rời đi thì mờ dần. */
+ .home-stage [data-mv='rainbow'] {
+   opacity: 0;
++  transition: opacity 300ms;
+ }
+ .home-stage[data-view='garden'] [data-mv='rainbow'] {
+   opacity: 1;
+-  transition: opacity 300ms;
+ }
+diff --git a/src/lib/panorama.js b/src/lib/panorama.js
+index 56ecc08..b4c0597 100644
+--- a/src/lib/panorama.js
++++ b/src/lib/panorama.js
+@@ -5,8 +5,10 @@ import { getHillY } from './hills.js'
+ 
+ const STEP = 12 // lấy một điểm trên mép đồi mỗi 12px, nhìn không thấy góc cạnh
+ 
+-// Mặt đất dời nhiều hơn một màn hình, phần dư là con suối ngăn giữa hai cảnh. Điện thoại hẹp nên cần phần dư dài hơn.
+-export const getPan = (width) => Math.round(width * (width < 768 ? 2 : 1.5))
++// Đoạn nối giữa hai cảnh, tính theo chiều rộng màn hình: left từ "Tháng này" tới giữa suối, right từ giữa suối tới khu vườn.
++// Muốn khu vườn gần suối hơn nữa thì giảm right. Điện thoại hẹp nên cần đoạn nối dài hơn.
++const getBanks = (width) => (width < 768 ? { left: 0.5, right: 0.28 } : { left: 0.25, right: 0.15 })
++export const getPan = (width) => Math.round(width * (1 + getBanks(width).left + getBanks(width).right))
+ 
+ // Mép đồi của khu vườn lớn là đường cong "M Q T" trong BigGardenArt.jsx. Trả về y tại x.
+ function curveY(points, x) {
+@@ -93,11 +95,14 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
+   }
+   const bottom = height + 2
+   const u = Math.max(0.55, Math.min(1.1, garden.k)) // cỡ hình, bằng cỡ hình ở khu vườn lớn
+-  const at = (ratio) => width + gap * ratio
++  // Chỗ trên hai bờ: onLeft(0) là mép "Tháng này", onLeft(1) và onRight(0) là giữa suối, onRight(1) là mép khu vườn.
++  const middleX = width + width * getBanks(width).left
++  const onLeft = (ratio) => width + (middleX - width) * ratio
++  const onRight = (ratio) => middleX + (pan - middleX) * ratio
+ 
+-  // Suối nằm giữa đoạn nối. Bờ trái là vườn hoa của tháng, bờ phải là khu vườn lớn.
+-  const streamTop = Math.round(joined(1)(at(0.5)))
+-  const stream = getStream(at(0.5), streamTop, height, u)
++  // Bờ trái là vườn hoa của tháng, bờ phải là khu vườn lớn.
++  const streamTop = Math.round(joined(1)(middleX))
++  const stream = getStream(middleX, streamTop, height, u)
+   // Đồi gần nhất chỉ có ở "Tháng này" và dừng đúng ở lòng suối, nên màu đất hai bờ khác nhau là vì hai bờ khác nhau.
+   const monthEnd = monthY(3, width)
+   const front = (x) => (x <= width ? monthY(3, x) : monthEnd + Math.sin(((x - width) / gap) * 4) * 7 * u)
+@@ -113,6 +118,7 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
+     return { x: x + side * (half + 5 * u), y, scale: u * (0.5 + ((y - streamTop) / (height - streamTop)) * 0.9) }
+   }
+   const down = (ratio) => streamTop + (height - streamTop) * ratio
++  const bushX = stream(down(0.86)).x - stream(down(0.86)).half - 44 * u
+   const edge = 90 // vẽ dư hai bên để lúc kéo quá mép không hở
+   // Đồi xa của hai cảnh khác nhau: lúc đầu đồi của khu vườn nấp dưới đồi của "Tháng này", quay tới đâu nhô lên tới đó.
+   const xs = Array.from({ length: 60 }, (_, i) => (i / 59) * width)
+@@ -138,14 +144,15 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
+     // Chỗ của từng hình trên hai bờ, tên khớp với data-hill-prop trong PanoramaHills.jsx.
+     props: {
+       // Bờ trái: ba hàng hoa của tháng thưa dần thành nụ và mầm, không dừng đột ngột.
+-      budFar: { x: at(0.08), y: joined(1)(at(0.08)) + 4, scale: month.isPhone ? 0.44 : 0.62 },
+-      sproutFar: { x: at(0.22), y: joined(1)(at(0.22)) + 5, scale: month.isPhone ? 0.4 : 0.56 },
+-      budNear: { x: at(0.1), y: joined(2)(at(0.1)) + 5, scale: month.isPhone ? 0.46 : 0.76 },
+-      sproutNear: { x: at(0.25), y: joined(2)(at(0.25)) + 7, scale: month.isPhone ? 0.42 : 0.66 },
+-      budFront: { x: at(0.06), y: front(at(0.06)) + 8, scale: month.isPhone ? 0.5 : 0.95 },
+-      sproutFront: { x: at(0.2), y: front(at(0.2)) + 10, scale: month.isPhone ? 0.46 : 0.8 },
+-      bushLeft: { x: Math.min(at(0.27), stream(down(0.76)).x - stream(down(0.76)).half - 66 * u), y: down(0.76), scale: u * 0.95 },
+-      flowersLeft: { x: at(0.13), y: down(0.72), scale: u * 1.2 },
++      budFar: { x: onLeft(0.16), y: joined(1)(onLeft(0.16)) + 4, scale: month.isPhone ? 0.44 : 0.62 },
++      sproutFar: { x: onLeft(0.44), y: joined(1)(onLeft(0.44)) + 5, scale: month.isPhone ? 0.4 : 0.56 },
++      budNear: { x: onLeft(0.2), y: joined(2)(onLeft(0.2)) + 5, scale: month.isPhone ? 0.46 : 0.76 },
++      sproutNear: { x: onLeft(0.5), y: joined(2)(onLeft(0.5)) + 7, scale: month.isPhone ? 0.42 : 0.66 },
++      budFront: { x: onLeft(0.05), y: front(onLeft(0.05)) + 8, scale: month.isPhone ? 0.5 : 0.95 },
++      sproutFront: { x: onLeft(0.2), y: front(onLeft(0.2)) + 10, scale: month.isPhone ? 0.46 : 0.8 },
++      // Bụi hoa nép sát bờ suối. Màn hình hẹp không đủ chỗ thì bỏ, để không che hai cây non ở hàng gần nhất.
++      bushLeft: { x: bushX, y: down(0.86), scale: bushX - onLeft(0.2) > 66 * u ? u * 0.7 : 0 },
++      flowersLeft: { x: onLeft(0.34), y: down(0.6), scale: u * 1.2 },
+       // Suối và cầu
+       ...Object.fromEntries(
+         [[0.13, -1], [0.2, 1], [0.32, -1], [0.62, 1], [0.7, -1], [0.86, 1], [0.95, -1]].map(([ratio, side], i) => [`stone${i}`, stone(down(ratio), side)]),
+@@ -155,11 +162,11 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
+       lampLeft: { x: bridgeAt.x - bridgeScale * 112, y: bridgeY0 + 12 * u, scale: u * 0.95 },
+       lampRight: { x: bridgeAt.x + bridgeScale * 104, y: bridgeY0 + 12 * u, scale: u * 0.95 },
+       // Bờ phải: cây và bụi hoa như ở khu vườn lớn.
+-      tree: { x: at(0.8), y: joined(2)(at(0.8)) - 4 * u, scale: u * 0.72 },
+-      bushRight: { x: Math.max(at(0.77), stream(down(0.72)).x + stream(down(0.72)).half + 70 * u), y: down(0.72), scale: u },
+-      mushroom: { x: at(0.9), y: down(0.6), scale: u * 1.2 },
+-      flowersRight: { x: at(0.92), y: down(0.86), scale: u * 1.2 },
+-      tuft: { x: at(0.68), y: joined(1)(at(0.68)) + 26 * u, scale: u * 1.2 },
++      tree: { x: onRight(0.62), y: joined(2)(onRight(0.62)) - 4 * u, scale: u * 0.62 },
++      bushRight: { x: stream(down(0.72)).x + stream(down(0.72)).half + 62 * u, y: down(0.72), scale: u * 0.85 },
++      mushroom: { x: onRight(0.85), y: down(0.6), scale: u * 1.2 },
++      flowersRight: { x: onRight(0.8), y: down(0.9), scale: u * 1.2 },
++      tuft: { x: onRight(0.36), y: joined(1)(onRight(0.36)) + 26 * u, scale: u * 1.2 },
+     },
+   }
+ }
+diff --git a/src/lib/panoramaInput.js b/src/lib/panoramaInput.js
+index c78443c..203e9df 100644
+--- a/src/lib/panoramaInput.js
++++ b/src/lib/panoramaInput.js
+@@ -1,11 +1,14 @@
+ // Nghe thao tác tay (touch), chuột (pointer), bàn di (wheel) và phím mũi tên cho cảnh quay ngang ở trang chủ.
+-// Tách ra từ usePanorama.js để mỗi file ngắn gọn, dễ đọc. Không đổi cách chạy.
++// Tách ra từ usePanorama.js để mỗi file ngắn gọn, dễ đọc.
+ import { isMotionReduced } from './scenePlay.js'
+ 
+ const LOCK_DISTANCE = 10 // đi đủ 10px mới biết là vuốt ngang hay cuộn dọc
+ const NEAR_END = 0.14 // dừng cách một đầu ít hơn mức này thì trôi nốt vào đầu đó, để chữ không bị mờ dở
+-const GLIDE = 300 // trôi thêm quãng bằng tốc độ tay x 300ms, giống cuộn trang trên điện thoại
+-const MAX_GLIDE = 0.35 // một lần hất không trôi quá mức này, nên không vượt mất con suối
++const GLIDE = 300 // lướt chậm: thả tay thì trôi thêm quãng bằng tốc độ tay x 300ms, giống cuộn trang trên điện thoại
++const FLICK_SPEED = 0.4 // lướt nhanh hơn mức này (px mỗi ms) rồi thả tay thì sang hẳn cảnh kia. Giảm số này thì dễ sang hơn
++const FLICK_DISTANCE = 30 // và phải đi ít nhất bấy nhiêu px, để chạm lỡ tay không bị sang cảnh
++const WHEEL_FLICK_SPEED = 1.2 // bàn di chuột báo số to hơn ngón tay nên mức riêng
++const WHEEL_FADE = 6 // bàn di không báo lúc nhấc ngón. Nhấc rồi thì các số báo nhỏ dần đều, thấy 6 lần liền là biết
+ const MOUSE_DISTANCE = 6
+ const WHEEL_QUIET = 140 // bàn di chuột im bấy lâu (ms) thì coi như đã nhấc tay
+ 
+@@ -34,6 +37,10 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+   let press = null // lần nhấn đang diễn ra: { x, y, from, locked, onlyBack, points }
+   let paint = 0
+   let wheelTimer = 0
++  let wheelMoves = [] // các lần báo của bàn di trong 120ms gần nhất: [quãng, thời điểm]
++  let wheelPeak = 0 // tốc độ nhanh nhất của lần vuốt bàn di này
++  let wheelFade = 0 // số lần báo nhỏ dần liên tiếp
++  let wheelFlick = 0 // hướng vừa hất bằng bàn di, 0 là không hất
+ 
+   const paintSoon = () => {
+     paint ||= requestAnimationFrame(() => {
+@@ -46,12 +53,17 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+     p.current = raw < 0 ? Math.max(-0.05, raw * 0.2) : raw > 1 ? Math.min(1.05, 1 + (raw - 1) * 0.2) : raw
+     paintSoon()
+   }
+-  // Thả tay: trôi theo đà rồi dừng. Cảnh gần hơn được coi là cảnh đang xem.
+-  const settle = (speed = 0) => {
++  const resetWheel = () => {
++    wheelMoves = []
++    wheelPeak = 0
++    wheelFade = 0
++  }
++  // Thả tay. isFlick: lướt nhanh thì sang hẳn cảnh ở phía đó. Lướt chậm thì trôi thêm chút rồi dừng.
++  // Cảnh gần hơn được coi là cảnh đang xem.
++  const settle = (speed = 0, isFlick = false) => {
+     cancelAnimationFrame(paint)
+     paint = 0
+-    const slide = Math.max(-MAX_GLIDE, Math.min(MAX_GLIDE, speed * GLIDE))
+-    const stopAt = p.current + slide
++    const stopAt = isFlick ? (speed > 0 ? 1 : 0) : p.current + speed * GLIDE
+     const to = stopAt < NEAR_END ? 0 : stopAt > 1 - NEAR_END ? 1 : stopAt
+     const next = to < 0.5 ? 'month' : 'garden'
+     const changed = next !== target.current
+@@ -67,6 +79,7 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+     if (moving.current) {
+       cancelAnimationFrame(frame.current)
+       stage.removeAttribute('data-resting')
++      stage.removeAttribute('data-gliding')
+     }
+     const scroller = node.closest?.('[data-big-garden-pan="true"]')
+     press = { x, y, from: p.current, locked: false, onlyBack: Boolean(scroller), atEdge: !scroller || scroller.scrollLeft <= 2, points: [] }
+@@ -111,7 +124,7 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+     const b = last.points.at(-1)
+     const a = last.points.find(([, t]) => b[1] - t < 150)
+     const speed = time - b[1] < 80 && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0
+-    settle(-speed / sizes.current.pan)
++    settle(-speed / sizes.current.pan, Math.abs(speed) > FLICK_SPEED && Math.abs(b[0] - last.x) > FLICK_DISTANCE)
+   }
+ 
+   // Ngón tay
+@@ -149,6 +162,14 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+   // Bàn di chuột: vuốt hai ngón ngang (chuột thường: giữ Shift rồi lăn).
+   const onWheel = (event) => {
+     const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
++    // Vừa hất xong thì bàn di còn báo thêm theo đà. Bỏ qua cho tới khi im hẳn hoặc đổi hướng.
++    if (wheelFlick && dx * wheelFlick >= 0) {
++      event.preventDefault()
++      clearTimeout(wheelTimer)
++      wheelTimer = setTimeout(() => (wheelFlick = 0), WHEEL_QUIET)
++      return
++    }
++    wheelFlick = 0
+     if (!moving.current && Math.abs(dx) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return
+     if (event.ctrlKey || document.querySelector('dialog[open]') || isMotionReduced()) return
+     const scroller = event.target.closest?.('[data-big-garden-pan="true"]')
+@@ -158,9 +179,27 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
+     begin()
+     cancelAnimationFrame(frame.current)
+     stage.removeAttribute('data-resting')
++    stage.removeAttribute('data-gliding')
+     setAngle(Math.max(0, Math.min(1, p.current + dx / sizes.current.pan)))
+     clearTimeout(wheelTimer)
+-    wheelTimer = setTimeout(settle, WHEEL_QUIET) // bàn di tự có đà, nên im hẳn mới dừng
++    // Còn đặt ngón trên bàn di thì cảnh chỉ đi theo ngón. Nhấc ngón sau khi vuốt nhanh mới sang hẳn cảnh kia.
++    const before = wheelMoves.at(-1)?.[0] ?? 0
++    wheelFade = dx * before > 0 && Math.abs(dx) < Math.abs(before) ? wheelFade + 1 : dx === before ? wheelFade : 0
++    wheelMoves = [...wheelMoves.filter(([, time]) => event.timeStamp - time < 120), [dx, event.timeStamp]]
++    const speed = wheelMoves.reduce((sum, [move]) => sum + move, 0) / 120
++    if (speed * wheelPeak < 0) wheelPeak = 0 // đổi hướng thì tính lại từ đầu
++    if (Math.abs(speed) > Math.abs(wheelPeak)) wheelPeak = speed
++    if (wheelFade >= WHEEL_FADE && Math.abs(wheelPeak) > WHEEL_FLICK_SPEED) {
++      wheelFlick = Math.sign(speed)
++      resetWheel()
++      wheelTimer = setTimeout(() => (wheelFlick = 0), WHEEL_QUIET)
++      settle(speed / sizes.current.pan, true)
++      return
++    }
++    wheelTimer = setTimeout(() => {
++      resetWheel()
++      settle()
++    }, WHEEL_QUIET) // im hẳn mới dừng
+   }
+ 
+   // Phím mũi tên trái, phải.
+diff --git a/src/lib/streamPlay.js b/src/lib/streamPlay.js
+new file mode 100644
+index 0000000..979cde4
+--- /dev/null
++++ b/src/lib/streamPlay.js
+@@ -0,0 +1,86 @@
++// Chơi với con suối ở trang chủ: chạm hoặc rê chuột qua thì nước gợn, chạm một cái thì cá nhảy lên.
++// Gợn nước chỉ là hình tạm: vẽ xong thì tự xóa, không lưu gì.
++const SVG = 'http://www.w3.org/2000/svg'
++const HOVER_STEP = 34 // rê chuột đi bấy nhiêu px thì có một gợn nhỏ
++const JUMP_TIME = 850
++
++// svg: lớp mặt đất trong PanoramaHills.jsx. Trả về hàm gỡ bỏ.
++export function attachStreamPlay(svg) {
++  const water = svg.querySelector('.stream-water')
++  const ripples = svg.querySelector('[data-ripples]')
++  const fish = svg.querySelector('[data-fish]')
++  let isJumping = false
++  let lastHover = null
++  const timers = new Set()
++
++  // Đổi chỗ chạm trên màn hình thành chỗ trong hình. Càng gần người xem thì gợn và cá càng to.
++  const getSpot = (event) => {
++    const box = svg.getBoundingClientRect()
++    const x = event.clientX - box.left
++    const y = event.clientY - box.top
++    const area = water.getBBox()
++    return { x, y, scale: 0.4 + 0.7 * ((y - area.y) / area.height) }
++  }
++
++  const addRipple = ({ x, y, scale }, size = 1, delay = 0) => {
++    const ring = document.createElementNS(SVG, 'ellipse')
++    const attributes = { cx: x, cy: y, rx: 40, ry: 15, fill: 'none', stroke: '#fff', 'stroke-width': 3, opacity: 0 }
++    for (const [name, value] of Object.entries(attributes)) ring.setAttribute(name, value)
++    ring.style.transformOrigin = `${x}px ${y}px`
++    ripples.append(ring)
++    const wave = ring.animate(
++      [
++        { transform: 'scale(0.1)', opacity: 0.9 },
++        { transform: `scale(${scale * size})`, opacity: 0 },
++      ],
++      { duration: 950, delay, easing: 'ease-out' },
++    )
++    wave.onfinish = () => ring.remove()
++  }
++
++  const jump = (spot) => {
++    if (isJumping) return
++    isJumping = true
++    const { x, y, scale } = spot
++    // Nhảy về phía còn nước, để không rơi lên bờ.
++    const point = svg.createSVGPoint()
++    Object.assign(point, { x: x + 44 * scale, y })
++    const side = water.isPointInFill(point) ? 1 : -1
++    // Đường cong nhảy: lên cao nhất ở giữa, đầu chúc xuống khi rơi.
++    const at = (t) => ({
++      transform: `translate(${x + side * 44 * scale * t}px, ${y - Math.sin(t * Math.PI) * 74 * scale}px) scale(${side * scale}, ${scale}) rotate(${-55 + 110 * t}deg)`,
++      opacity: t === 0 || t === 1 ? 0 : 1,
++    })
++    fish.animate([0, 0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.92, 1].map((t) => ({ ...at(t), offset: t })), JUMP_TIME)
++    const timer = setTimeout(() => {
++      timers.delete(timer)
++      isJumping = false
++      addRipple({ x: x + side * 44 * scale, y, scale }, 0.9)
++    }, JUMP_TIME)
++    timers.add(timer)
++  }
++
++  const onDown = (event) => {
++    const spot = getSpot(event)
++    addRipple(spot)
++    addRipple(spot, 1.5, 160)
++  }
++  const onHover = (event) => {
++    if (event.pointerType !== 'mouse' || event.buttons) return
++    if (lastHover && Math.hypot(event.clientX - lastHover.x, event.clientY - lastHover.y) < HOVER_STEP) return
++    lastHover = { x: event.clientX, y: event.clientY }
++    addRipple(getSpot(event), 0.6)
++  }
++  // Lướt cảnh thì trình duyệt không báo click (xem blockNextClick), nên cá chỉ nhảy khi chạm thật.
++  const onClick = (event) => jump(getSpot(event))
++
++  water.addEventListener('pointerdown', onDown)
++  water.addEventListener('pointermove', onHover)
++  water.addEventListener('click', onClick)
++  return () => {
++    for (const timer of timers) clearTimeout(timer)
++    water.removeEventListener('pointerdown', onDown)
++    water.removeEventListener('pointermove', onHover)
++    water.removeEventListener('click', onClick)
++  }
++}
+diff --git a/src/lib/usePanorama.js b/src/lib/usePanorama.js
+index d569fe7..debff85 100644
+--- a/src/lib/usePanorama.js
++++ b/src/lib/usePanorama.js
+@@ -1,6 +1,6 @@
+ // Chuyển giữa "Tháng này" và "Khu vườn" như đứng trên một ngọn đồi rồi quay sang nhìn chỗ khác.
+ // p là góc đang nhìn: 0 là "Tháng này", 1 là "Khu vườn", ở giữa là quãng có con suối.
+-// Tay lướt tới đâu cảnh đi tới đó, thả tay thì trôi thêm một chút theo đà rồi dừng, dừng được ở cả quãng giữa.
++// Lướt chậm: tay tới đâu cảnh đi tới đó, thả ra thì dừng, dừng được ở cả quãng giữa. Lướt nhanh rồi thả: sang hẳn cảnh kia.
+ // Mỗi lớp cảnh dời một quãng khác nhau theo p (xa dời ít, gần dời nhiều) nên thấy được chiều sâu.
+ // Lúc đứng yên, mỗi cảnh dùng đồi của riêng nó. Lúc quay thì thay bằng dải đồi nối liền (PanoramaHills.jsx),
+ // hai đầu dải trùng khít với đồi của hai cảnh nên không thấy lúc thay.
+@@ -73,7 +73,7 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
+     const size = mix(sunFrom.size, sunTo.size, t)
+     layers.sun.style.transform = `translate3d(${mix(sunFrom.x, sunTo.x, t) - size / 2}px, ${mix(sunFrom.y, sunTo.y, t) - size / 2}px, 0) scale(${size / 410})`
+     layers.cloud.style.transform = `translate3d(${mix(cloudFrom.x, cloudTo.x, t)}px, ${mix(cloudFrom.y, cloudTo.y, t)}px, 0)`
+-    if (layers.number) layers.number.style.opacity = clamp01(1 - t * 5)
++    if (layers.number) layers.number.style.opacity = clamp01(1 - t * 7)
+ 
+     const move = (name, x, opacity = 1, y = 0) => {
+       const el = layers[name]
+@@ -82,8 +82,8 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
+       el.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : ''
+       el.style.opacity = opacity >= 1 ? '' : clamp01(opacity)
+     }
+-    move('text', -t * width * 0.3, 1 - t * 6.5) // chữ mờ đi tại chỗ, không trượt như một trang giấy
+-    move('ui', (1 - t) * width * 0.2, t * 6.5 - 5.5)
++    move('text', -t * width * 0.3, 1 - t * 7) // chữ mờ đi tại chỗ, không trượt như một trang giấy
++    move('ui', (1 - t) * width * 0.2, t * 7 - 6)
+     move('days', -t * pan) // cây của từng ngày đứng trên mặt đất
+     const inside = pan * t - s.bridge // âm: khu vườn còn ở bên phải, dương: đã vào sâu trong khu vườn
+     move('art', Math.max(0, -inside))
+@@ -122,9 +122,11 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
+     (to, speed = 0) => {
+       cancelAnimationFrame(frame.current)
+       stageRef.current.removeAttribute('data-resting')
++      stageRef.current.setAttribute('data-gliding', '') // nước suối tạm dừng lúc cảnh tự trôi
+       const stop = () => {
++        stageRef.current?.removeAttribute('data-gliding')
+         if (to === 0 || to === 1) finish()
+-        else stageRef.current?.setAttribute('data-resting', '') // nước suối chảy khi đứng ngắm
++        else stageRef.current?.setAttribute('data-resting', '') // đang đứng ngắm ở quãng giữa
+       }
+       const from = p.current
+       const rest = Math.abs(to - from)
+@@ -132,7 +134,7 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
+       const byHand = speed && Math.sign(speed) === Math.sign(to - from)
+       const time = byHand
+         ? Math.max(300, Math.min(GLIDE_MS * 3, (3 * rest) / Math.abs(speed)))
+-        : Math.max(320, Math.min(1500, 1400 * Math.sqrt(rest) + 60))
++        : Math.max(320, Math.min(1250, 1200 * Math.sqrt(rest) + 50))
+       const limit = (3 * rest) / time
+       const v = Math.max(-limit, Math.min(limit, speed)) * time
+       let start = 0

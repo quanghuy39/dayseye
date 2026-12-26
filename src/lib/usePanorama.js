@@ -1,6 +1,6 @@
 // Chuyển giữa "Tháng này" và "Khu vườn" như đứng trên một ngọn đồi rồi quay sang nhìn chỗ khác.
 // p là góc đang nhìn: 0 là "Tháng này", 1 là "Khu vườn", ở giữa là quãng có con suối.
-// Tay lướt tới đâu cảnh đi tới đó, thả tay thì trôi thêm một chút theo đà rồi dừng, dừng được ở cả quãng giữa.
+// Lướt chậm: tay tới đâu cảnh đi tới đó, thả ra thì dừng, dừng được ở cả quãng giữa. Lướt nhanh rồi thả: sang hẳn cảnh kia.
 // Mỗi lớp cảnh dời một quãng khác nhau theo p (xa dời ít, gần dời nhiều) nên thấy được chiều sâu.
 // Lúc đứng yên, mỗi cảnh dùng đồi của riêng nó. Lúc quay thì thay bằng dải đồi nối liền (PanoramaHills.jsx),
 // hai đầu dải trùng khít với đồi của hai cảnh nên không thấy lúc thay.
@@ -73,7 +73,7 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
     const size = mix(sunFrom.size, sunTo.size, t)
     layers.sun.style.transform = `translate3d(${mix(sunFrom.x, sunTo.x, t) - size / 2}px, ${mix(sunFrom.y, sunTo.y, t) - size / 2}px, 0) scale(${size / 410})`
     layers.cloud.style.transform = `translate3d(${mix(cloudFrom.x, cloudTo.x, t)}px, ${mix(cloudFrom.y, cloudTo.y, t)}px, 0)`
-    if (layers.number) layers.number.style.opacity = clamp01(1 - t * 5)
+    if (layers.number) layers.number.style.opacity = clamp01(1 - t * 7)
 
     const move = (name, x, opacity = 1, y = 0) => {
       const el = layers[name]
@@ -82,8 +82,8 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
       el.style.transform = x || y ? `translate3d(${x}px, ${y}px, 0)` : ''
       el.style.opacity = opacity >= 1 ? '' : clamp01(opacity)
     }
-    move('text', -t * width * 0.3, 1 - t * 6.5) // chữ mờ đi tại chỗ, không trượt như một trang giấy
-    move('ui', (1 - t) * width * 0.2, t * 6.5 - 5.5)
+    move('text', -t * width * 0.3, 1 - t * 7) // chữ mờ đi tại chỗ, không trượt như một trang giấy
+    move('ui', (1 - t) * width * 0.2, t * 7 - 6)
     move('days', -t * pan) // cây của từng ngày đứng trên mặt đất
     const inside = pan * t - s.bridge // âm: khu vườn còn ở bên phải, dương: đã vào sâu trong khu vườn
     move('art', Math.max(0, -inside))
@@ -122,9 +122,11 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
     (to, speed = 0) => {
       cancelAnimationFrame(frame.current)
       stageRef.current.removeAttribute('data-resting')
+      stageRef.current.setAttribute('data-gliding', '') // nước suối tạm dừng lúc cảnh tự trôi
       const stop = () => {
+        stageRef.current?.removeAttribute('data-gliding')
         if (to === 0 || to === 1) finish()
-        else stageRef.current?.setAttribute('data-resting', '') // nước suối chảy khi đứng ngắm
+        else stageRef.current?.setAttribute('data-resting', '') // đang đứng ngắm ở quãng giữa
       }
       const from = p.current
       const rest = Math.abs(to - from)
@@ -132,7 +134,7 @@ export function usePanorama({ view, stageRef, gardenLayout, onChange, onStart })
       const byHand = speed && Math.sign(speed) === Math.sign(to - from)
       const time = byHand
         ? Math.max(300, Math.min(GLIDE_MS * 3, (3 * rest) / Math.abs(speed)))
-        : Math.max(320, Math.min(1500, 1400 * Math.sqrt(rest) + 60))
+        : Math.max(320, Math.min(1250, 1200 * Math.sqrt(rest) + 50))
       const limit = (3 * rest) / time
       const v = Math.max(-limit, Math.min(limit, speed)) * time
       let start = 0

@@ -1840,23 +1840,31 @@ body:has(.calendar-scene) {
 .home-stage:not([data-view='moving']) .panorama-hills,
 .home-stage:not([data-view='month']) .month-hills,
 .home-stage[data-view='moving'] .own-hills,
-.home-stage:not([data-view='garden']) .garden-hint {
+.home-stage:not([data-view='garden']) .garden-thumb {
   visibility: hidden;
 }
-/* Nước chỉ chảy khi đứng lại ngắm, để lúc lướt nhẹ máy. */
-.home-stage[data-resting] .stream-flow {
+/* Nước chảy suốt lúc đang ở quãng giữa. Lúc cảnh tự trôi nhanh thì tạm dừng cho nhẹ máy, rồi chảy tiếp từ chỗ cũ. */
+.home-stage[data-view='moving'] .stream-flow {
   animation: bg-flow 1.4s linear infinite;
+}
+.home-stage[data-gliding] .stream-flow {
+  animation-play-state: paused;
+}
+/* Mặt suối nhận chạm: gợn nước và cá nhảy, xem streamPlay.js. */
+.home-stage[data-view='moving'] .stream-water {
+  pointer-events: auto;
+  cursor: pointer;
 }
 /* Độ mờ và chỗ của các lớp do usePanorama.js ghi từng khung hình, không để CSS làm chậm lại. */
 .home-stage [data-pan],
 .home-stage .own-hills {
   transition: none;
 }
-/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi. */
+/* Cầu vồng mọc lên từ sau đồi của khu vườn, nên chỉ hiện khi đã quay tới nơi, rời đi thì mờ dần. */
 .home-stage [data-mv='rainbow'] {
   opacity: 0;
+  transition: opacity 300ms;
 }
 .home-stage[data-view='garden'] [data-mv='rainbow'] {
   opacity: 1;
-  transition: opacity 300ms;
 }

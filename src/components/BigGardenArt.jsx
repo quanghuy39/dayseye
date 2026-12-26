@@ -30,7 +30,6 @@ import SceneryArt from './SceneryArt.jsx'
 
 const GUEST_SIZES = { butterfly: 1.05, bee: 0.78, snail: 1.0, bird: 1.05, rabbit: 0.96 }
 const SCROLL_KEY = 'dayseye:big-garden-scroll'
-const HINT_KEY = 'dayseye:big-garden-pan-hint'
 
 function InteractiveGrassTuft({ id, x, y, scale, isNight }) {
   return (
@@ -71,7 +70,6 @@ export default function BigGardenArt({
   const activeRef = useRef(active)
   activeRef.current = active
   const isPanning = layout.width > viewportWidth
-  const [showHint, setShowHint] = useState(false)
   const [lanternLit, setLanternLit] = useState(isNight)
   const [lampOn, setLampOn] = useState(() => getGreenhouseLamp(user?.id))
   const [saveError, setSaveError] = useState('')
@@ -162,15 +160,6 @@ export default function BigGardenArt({
       el.removeEventListener('scroll', onScroll)
     }
   }, [isPanning, layout.width, viewportWidth])
-
-  useEffect(() => {
-    if (!isPanning || !active) return
-    if (sessionStorage.getItem(HINT_KEY)) return
-    sessionStorage.setItem(HINT_KEY, '1')
-    setShowHint(true)
-    const timer = setTimeout(() => setShowHint(false), 2200)
-    return () => clearTimeout(timer)
-  }, [isPanning, active])
 
   // Giữ chuột kéo nền để lướt ngang; bỏ qua nếu bắt đầu từ xích đu, cảnh vật hoặc bầu trời.
   useEffect(() => {
@@ -390,11 +379,17 @@ export default function BigGardenArt({
           aria-label="Khu vườn của bạn"
         >
           {/* Cầu vồng sau đồi (chỉ hiện ban ngày, kéo ngang được) */}
+          {/* Khung cắt theo mép đồi xa, để lúc quay cảnh cầu vồng mờ dần mà chân không lộ ra trước đồi. */}
+          <clipPath id="above-hill">
+            <path d={`M0 ${b + 18}Q${width * 0.35} ${b - 34} ${width * 0.65} ${b + 6}T${width} ${b - 6}V-200H0z`} />
+          </clipPath>
           {!isNight && positions.rainbow && (
-            <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
-              <g transform={`scale(${positions.rainbow.scale})`}>
-                <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
-                  <SceneryArt kind="rainbow" />
+            <g clipPath="url(#above-hill)">
+              <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
+                <g transform={`scale(${positions.rainbow.scale})`}>
+                  <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
+                    <SceneryArt kind="rainbow" />
+                  </g>
                 </g>
               </g>
             </g>
@@ -606,22 +601,13 @@ export default function BigGardenArt({
       {isPanning && (
         <div
           aria-hidden="true"
-          className="garden-hint pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
+          className="garden-thumb pointer-events-none absolute right-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-20 h-2 w-24 rounded-full bg-black/25 md:bottom-7"
         >
           <span
             ref={thumbRef}
             className="block h-2 rounded-full bg-cream"
             style={{ width: `${Math.min(100, (viewportWidth / Math.max(1, layout.width)) * 100)}%`, marginLeft: '0%' }}
           />
-        </div>
-      )}
-
-      {showHint && (
-        <div
-          role="status"
-          className="garden-hint pointer-events-none absolute bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
-        >
-          Lướt ngang để xem hết khu vườn
         </div>
       )}
 

@@ -5,8 +5,10 @@ import { getHillY } from './hills.js'
 
 const STEP = 12 // lấy một điểm trên mép đồi mỗi 12px, nhìn không thấy góc cạnh
 
-// Mặt đất dời nhiều hơn một màn hình, phần dư là con suối ngăn giữa hai cảnh. Điện thoại hẹp nên cần phần dư dài hơn.
-export const getPan = (width) => Math.round(width * (width < 768 ? 2 : 1.5))
+// Đoạn nối giữa hai cảnh, tính theo chiều rộng màn hình: left từ "Tháng này" tới giữa suối, right từ giữa suối tới khu vườn.
+// Muốn khu vườn gần suối hơn nữa thì giảm right. Điện thoại hẹp nên cần đoạn nối dài hơn.
+const getBanks = (width) => (width < 768 ? { left: 0.5, right: 0.28 } : { left: 0.25, right: 0.15 })
+export const getPan = (width) => Math.round(width * (1 + getBanks(width).left + getBanks(width).right))
 
 // Mép đồi của khu vườn lớn là đường cong "M Q T" trong BigGardenArt.jsx. Trả về y tại x.
 function curveY(points, x) {
@@ -93,11 +95,14 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
   }
   const bottom = height + 2
   const u = Math.max(0.55, Math.min(1.1, garden.k)) // cỡ hình, bằng cỡ hình ở khu vườn lớn
-  const at = (ratio) => width + gap * ratio
+  // Chỗ trên hai bờ: onLeft(0) là mép "Tháng này", onLeft(1) và onRight(0) là giữa suối, onRight(1) là mép khu vườn.
+  const middleX = width + width * getBanks(width).left
+  const onLeft = (ratio) => width + (middleX - width) * ratio
+  const onRight = (ratio) => middleX + (pan - middleX) * ratio
 
-  // Suối nằm giữa đoạn nối. Bờ trái là vườn hoa của tháng, bờ phải là khu vườn lớn.
-  const streamTop = Math.round(joined(1)(at(0.5)))
-  const stream = getStream(at(0.5), streamTop, height, u)
+  // Bờ trái là vườn hoa của tháng, bờ phải là khu vườn lớn.
+  const streamTop = Math.round(joined(1)(middleX))
+  const stream = getStream(middleX, streamTop, height, u)
   // Đồi gần nhất chỉ có ở "Tháng này" và dừng đúng ở lòng suối, nên màu đất hai bờ khác nhau là vì hai bờ khác nhau.
   const monthEnd = monthY(3, width)
   const front = (x) => (x <= width ? monthY(3, x) : monthEnd + Math.sin(((x - width) / gap) * 4) * 7 * u)
@@ -113,6 +118,7 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
     return { x: x + side * (half + 5 * u), y, scale: u * (0.5 + ((y - streamTop) / (height - streamTop)) * 0.9) }
   }
   const down = (ratio) => streamTop + (height - streamTop) * ratio
+  const bushX = stream(down(0.86)).x - stream(down(0.86)).half - 44 * u
   const edge = 90 // vẽ dư hai bên để lúc kéo quá mép không hở
   // Đồi xa của hai cảnh khác nhau: lúc đầu đồi của khu vườn nấp dưới đồi của "Tháng này", quay tới đâu nhô lên tới đó.
   const xs = Array.from({ length: 60 }, (_, i) => (i / 59) * width)
@@ -138,14 +144,15 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
     // Chỗ của từng hình trên hai bờ, tên khớp với data-hill-prop trong PanoramaHills.jsx.
     props: {
       // Bờ trái: ba hàng hoa của tháng thưa dần thành nụ và mầm, không dừng đột ngột.
-      budFar: { x: at(0.08), y: joined(1)(at(0.08)) + 4, scale: month.isPhone ? 0.44 : 0.62 },
-      sproutFar: { x: at(0.22), y: joined(1)(at(0.22)) + 5, scale: month.isPhone ? 0.4 : 0.56 },
-      budNear: { x: at(0.1), y: joined(2)(at(0.1)) + 5, scale: month.isPhone ? 0.46 : 0.76 },
-      sproutNear: { x: at(0.25), y: joined(2)(at(0.25)) + 7, scale: month.isPhone ? 0.42 : 0.66 },
-      budFront: { x: at(0.06), y: front(at(0.06)) + 8, scale: month.isPhone ? 0.5 : 0.95 },
-      sproutFront: { x: at(0.2), y: front(at(0.2)) + 10, scale: month.isPhone ? 0.46 : 0.8 },
-      bushLeft: { x: Math.min(at(0.27), stream(down(0.76)).x - stream(down(0.76)).half - 66 * u), y: down(0.76), scale: u * 0.95 },
-      flowersLeft: { x: at(0.13), y: down(0.72), scale: u * 1.2 },
+      budFar: { x: onLeft(0.16), y: joined(1)(onLeft(0.16)) + 4, scale: month.isPhone ? 0.44 : 0.62 },
+      sproutFar: { x: onLeft(0.44), y: joined(1)(onLeft(0.44)) + 5, scale: month.isPhone ? 0.4 : 0.56 },
+      budNear: { x: onLeft(0.2), y: joined(2)(onLeft(0.2)) + 5, scale: month.isPhone ? 0.46 : 0.76 },
+      sproutNear: { x: onLeft(0.5), y: joined(2)(onLeft(0.5)) + 7, scale: month.isPhone ? 0.42 : 0.66 },
+      budFront: { x: onLeft(0.05), y: front(onLeft(0.05)) + 8, scale: month.isPhone ? 0.5 : 0.95 },
+      sproutFront: { x: onLeft(0.2), y: front(onLeft(0.2)) + 10, scale: month.isPhone ? 0.46 : 0.8 },
+      // Bụi hoa nép sát bờ suối. Màn hình hẹp không đủ chỗ thì bỏ, để không che hai cây non ở hàng gần nhất.
+      bushLeft: { x: bushX, y: down(0.86), scale: bushX - onLeft(0.2) > 66 * u ? u * 0.7 : 0 },
+      flowersLeft: { x: onLeft(0.34), y: down(0.6), scale: u * 1.2 },
       // Suối và cầu
       ...Object.fromEntries(
         [[0.13, -1], [0.2, 1], [0.32, -1], [0.62, 1], [0.7, -1], [0.86, 1], [0.95, -1]].map(([ratio, side], i) => [`stone${i}`, stone(down(ratio), side)]),
@@ -155,11 +162,11 @@ export function buildPanorama({ width, height, month, garden, scroll }) {
       lampLeft: { x: bridgeAt.x - bridgeScale * 112, y: bridgeY0 + 12 * u, scale: u * 0.95 },
       lampRight: { x: bridgeAt.x + bridgeScale * 104, y: bridgeY0 + 12 * u, scale: u * 0.95 },
       // Bờ phải: cây và bụi hoa như ở khu vườn lớn.
-      tree: { x: at(0.8), y: joined(2)(at(0.8)) - 4 * u, scale: u * 0.72 },
-      bushRight: { x: Math.max(at(0.77), stream(down(0.72)).x + stream(down(0.72)).half + 70 * u), y: down(0.72), scale: u },
-      mushroom: { x: at(0.9), y: down(0.6), scale: u * 1.2 },
-      flowersRight: { x: at(0.92), y: down(0.86), scale: u * 1.2 },
-      tuft: { x: at(0.68), y: joined(1)(at(0.68)) + 26 * u, scale: u * 1.2 },
+      tree: { x: onRight(0.62), y: joined(2)(onRight(0.62)) - 4 * u, scale: u * 0.62 },
+      bushRight: { x: stream(down(0.72)).x + stream(down(0.72)).half + 62 * u, y: down(0.72), scale: u * 0.85 },
+      mushroom: { x: onRight(0.85), y: down(0.6), scale: u * 1.2 },
+      flowersRight: { x: onRight(0.8), y: down(0.9), scale: u * 1.2 },
+      tuft: { x: onRight(0.36), y: joined(1)(onRight(0.36)) + 26 * u, scale: u * 1.2 },
     },
   }
 }

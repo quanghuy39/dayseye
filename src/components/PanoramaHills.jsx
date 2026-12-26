@@ -1,6 +1,8 @@
 // Đoạn đường giữa hai cảnh, chỉ hiện trong lúc quay: đồi nối liền, con suối và cây cầu ngăn vườn hoa của tháng với khu vườn lớn.
 // Ở đây chỉ có hình: usePanorama.js điền đường đồi, đường suối (data-hill) và chỗ của từng hình (data-hill-prop) trước mỗi lần quay.
 // Số liệu lấy từ panorama.js, tên phải khớp.
+import { useEffect, useRef } from 'react'
+import { attachStreamPlay } from '../lib/streamPlay.js'
 import { BushArt, TreeArt } from './BigGardenItems.jsx'
 import { Bud, Sprout } from './Flower.jsx'
 import { GrassTuft, Mushroom, Wildflower } from './GardenProps.jsx'
@@ -41,6 +43,9 @@ const Stone = () => (
 )
 
 export default function PanoramaHills({ isNight }) {
+  const groundRef = useRef(null)
+  useEffect(() => attachStreamPlay(groundRef.current), [])
+
   return (
     <div className="panorama-hills pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <svg data-pan="far-month" className={LAYER}>
@@ -49,15 +54,20 @@ export default function PanoramaHills({ isNight }) {
       <svg data-pan="far-garden" className={LAYER}>
         <path data-hill="farGarden" fill="var(--hill-1)" />
       </svg>
-      <svg data-pan="ground" className={LAYER}>
+      <svg ref={groundRef} data-pan="ground" className={LAYER}>
         <path data-hill="middle" fill="var(--hill-2)" />
         <path data-hill="near" fill="var(--hill-3)" />
         <path data-hill="front" fill="var(--hill-4)" />
 
         <path data-hill="bank" fill="var(--bg-path)" />
-        <path data-hill="water" fill="var(--bg-pond-2)" />
+        <path data-hill="water" className="stream-water" fill="var(--bg-pond-2)" />
         <path data-hill="shine" fill="var(--bg-pond-1)" opacity="0.7" />
         <path data-hill="flow" className="stream-flow" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="14 22" strokeLinecap="round" opacity="0.6" />
+        {/* Gợn nước do streamPlay.js thêm vào, chỉ hiện trong lòng suối */}
+        <clipPath id="stream-clip">
+          <path data-hill="water" />
+        </clipPath>
+        <g data-ripples="" clipPath="url(#stream-clip)" />
 
         {/* Hàng xa */}
         <g className="garden-row-1">
@@ -97,6 +107,14 @@ export default function PanoramaHills({ isNight }) {
           <At key={name} name={name}><Stone /></At>
         ))}
         <At name="flowersRight"><Wildflower x={0} y={0} /></At>
+
+        {/* Cá nhảy lên khi chạm vào suối */}
+        <g data-fish="" opacity="0">
+          <path d="M-15 0L-27 -8Q-23 0 -27 8z" fill="#e8743b" />
+          <path d="M-18 0Q-4 -13 17 -2Q20 0 17 2Q-4 13 -18 0z" fill="#f59a5b" />
+          <path d="M-8 5Q4 9 15 3Q4 3 -8 5z" fill="#fdeaf0" />
+          <circle cx="10" cy="-2" r="1.8" fill="#23211d" />
+        </g>
       </svg>
     </div>
   )

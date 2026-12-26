@@ -1,11 +1,14 @@
 // Nghe thao tác tay (touch), chuột (pointer), bàn di (wheel) và phím mũi tên cho cảnh quay ngang ở trang chủ.
-// Tách ra từ usePanorama.js để mỗi file ngắn gọn, dễ đọc. Không đổi cách chạy.
+// Tách ra từ usePanorama.js để mỗi file ngắn gọn, dễ đọc.
 import { isMotionReduced } from './scenePlay.js'
 
 const LOCK_DISTANCE = 10 // đi đủ 10px mới biết là vuốt ngang hay cuộn dọc
 const NEAR_END = 0.14 // dừng cách một đầu ít hơn mức này thì trôi nốt vào đầu đó, để chữ không bị mờ dở
-const GLIDE = 300 // trôi thêm quãng bằng tốc độ tay x 300ms, giống cuộn trang trên điện thoại
-const MAX_GLIDE = 0.35 // một lần hất không trôi quá mức này, nên không vượt mất con suối
+const GLIDE = 300 // lướt chậm: thả tay thì trôi thêm quãng bằng tốc độ tay x 300ms, giống cuộn trang trên điện thoại
+const FLICK_SPEED = 0.4 // lướt nhanh hơn mức này (px mỗi ms) rồi thả tay thì sang hẳn cảnh kia. Giảm số này thì dễ sang hơn
+const FLICK_DISTANCE = 30 // và phải đi ít nhất bấy nhiêu px, để chạm lỡ tay không bị sang cảnh
+const WHEEL_FLICK_SPEED = 1.2 // bàn di chuột báo số to hơn ngón tay nên mức riêng
+const WHEEL_FADE = 6 // bàn di không báo lúc nhấc ngón. Nhấc rồi thì các số báo nhỏ dần đều, thấy 6 lần liền là biết
 const MOUSE_DISTANCE = 6
 const WHEEL_QUIET = 140 // bàn di chuột im bấy lâu (ms) thì coi như đã nhấc tay
 
@@ -34,6 +37,10 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
   let press = null // lần nhấn đang diễn ra: { x, y, from, locked, onlyBack, points }
   let paint = 0
   let wheelTimer = 0
+  let wheelMoves = [] // các lần báo của bàn di trong 120ms gần nhất: [quãng, thời điểm]
+  let wheelPeak = 0 // tốc độ nhanh nhất của lần vuốt bàn di này
+  let wheelFade = 0 // số lần báo nhỏ dần liên tiếp
+  let wheelFlick = 0 // hướng vừa hất bằng bàn di, 0 là không hất
 
   const paintSoon = () => {
     paint ||= requestAnimationFrame(() => {
@@ -46,12 +53,17 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
     p.current = raw < 0 ? Math.max(-0.05, raw * 0.2) : raw > 1 ? Math.min(1.05, 1 + (raw - 1) * 0.2) : raw
     paintSoon()
   }
-  // Thả tay: trôi theo đà rồi dừng. Cảnh gần hơn được coi là cảnh đang xem.
-  const settle = (speed = 0) => {
+  const resetWheel = () => {
+    wheelMoves = []
+    wheelPeak = 0
+    wheelFade = 0
+  }
+  // Thả tay. isFlick: lướt nhanh thì sang hẳn cảnh ở phía đó. Lướt chậm thì trôi thêm chút rồi dừng.
+  // Cảnh gần hơn được coi là cảnh đang xem.
+  const settle = (speed = 0, isFlick = false) => {
     cancelAnimationFrame(paint)
     paint = 0
-    const slide = Math.max(-MAX_GLIDE, Math.min(MAX_GLIDE, speed * GLIDE))
-    const stopAt = p.current + slide
+    const stopAt = isFlick ? (speed > 0 ? 1 : 0) : p.current + speed * GLIDE
     const to = stopAt < NEAR_END ? 0 : stopAt > 1 - NEAR_END ? 1 : stopAt
     const next = to < 0.5 ? 'month' : 'garden'
     const changed = next !== target.current
@@ -67,6 +79,7 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
     if (moving.current) {
       cancelAnimationFrame(frame.current)
       stage.removeAttribute('data-resting')
+      stage.removeAttribute('data-gliding')
     }
     const scroller = node.closest?.('[data-big-garden-pan="true"]')
     press = { x, y, from: p.current, locked: false, onlyBack: Boolean(scroller), atEdge: !scroller || scroller.scrollLeft <= 2, points: [] }
@@ -111,7 +124,7 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
     const b = last.points.at(-1)
     const a = last.points.find(([, t]) => b[1] - t < 150)
     const speed = time - b[1] < 80 && b[1] > a[1] ? (b[0] - a[0]) / (b[1] - a[1]) : 0
-    settle(-speed / sizes.current.pan)
+    settle(-speed / sizes.current.pan, Math.abs(speed) > FLICK_SPEED && Math.abs(b[0] - last.x) > FLICK_DISTANCE)
   }
 
   // Ngón tay
@@ -149,6 +162,14 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
   // Bàn di chuột: vuốt hai ngón ngang (chuột thường: giữ Shift rồi lăn).
   const onWheel = (event) => {
     const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0)
+    // Vừa hất xong thì bàn di còn báo thêm theo đà. Bỏ qua cho tới khi im hẳn hoặc đổi hướng.
+    if (wheelFlick && dx * wheelFlick >= 0) {
+      event.preventDefault()
+      clearTimeout(wheelTimer)
+      wheelTimer = setTimeout(() => (wheelFlick = 0), WHEEL_QUIET)
+      return
+    }
+    wheelFlick = 0
     if (!moving.current && Math.abs(dx) <= Math.abs(event.shiftKey ? 0 : event.deltaY)) return
     if (event.ctrlKey || document.querySelector('dialog[open]') || isMotionReduced()) return
     const scroller = event.target.closest?.('[data-big-garden-pan="true"]')
@@ -158,9 +179,27 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
     begin()
     cancelAnimationFrame(frame.current)
     stage.removeAttribute('data-resting')
+    stage.removeAttribute('data-gliding')
     setAngle(Math.max(0, Math.min(1, p.current + dx / sizes.current.pan)))
     clearTimeout(wheelTimer)
-    wheelTimer = setTimeout(settle, WHEEL_QUIET) // bàn di tự có đà, nên im hẳn mới dừng
+    // Còn đặt ngón trên bàn di thì cảnh chỉ đi theo ngón. Nhấc ngón sau khi vuốt nhanh mới sang hẳn cảnh kia.
+    const before = wheelMoves.at(-1)?.[0] ?? 0
+    wheelFade = dx * before > 0 && Math.abs(dx) < Math.abs(before) ? wheelFade + 1 : dx === before ? wheelFade : 0
+    wheelMoves = [...wheelMoves.filter(([, time]) => event.timeStamp - time < 120), [dx, event.timeStamp]]
+    const speed = wheelMoves.reduce((sum, [move]) => sum + move, 0) / 120
+    if (speed * wheelPeak < 0) wheelPeak = 0 // đổi hướng thì tính lại từ đầu
+    if (Math.abs(speed) > Math.abs(wheelPeak)) wheelPeak = speed
+    if (wheelFade >= WHEEL_FADE && Math.abs(wheelPeak) > WHEEL_FLICK_SPEED) {
+      wheelFlick = Math.sign(speed)
+      resetWheel()
+      wheelTimer = setTimeout(() => (wheelFlick = 0), WHEEL_QUIET)
+      settle(speed / sizes.current.pan, true)
+      return
+    }
+    wheelTimer = setTimeout(() => {
+      resetWheel()
+      settle()
+    }, WHEEL_QUIET) // im hẳn mới dừng
   }
 
   // Phím mũi tên trái, phải.

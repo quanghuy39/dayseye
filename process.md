@@ -4,7 +4,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **giai đoạn 11**, sửa 6 lỗi nhỏ, chuyển cảnh mượt, và thay bằng bản **"quay cảnh trên một ngọn đồi"** kèm **nhà kính đang xây** (bản thiết kế Phiên bản 23) ngày 26/12/2026. Dòng "Quay giữa..." ở mục 9 giữ `[ ]` để chủ dự án tự thử trên máy thật.
+- Đã hoàn thành **giai đoạn 11**, sửa 6 lỗi nhỏ, chuyển cảnh mượt, bản **"quay cảnh trên một ngọn đồi"** kèm **nhà kính đang xây** (v23), và bản chỉnh **"lướt nhanh và con suối"** (bản thiết kế **Phiên bản 24**) ngày 26/12/2026. Dòng "Quay giữa..." ở mục 9 giữ `[ ]` để chủ dự án tự thử trên máy thật.
 - Đang bật bản thử Docker (`http://localhost:5173`) với 2 tài khoản thử: `thu230@example.com` (231 bài thật sự đúng ngày, đủ 8 cảnh vật, bài năm trước & tháng trước) và `thu12@example.com` (12 ngày viết).
 
 ## Tiến độ giai đoạn 11
@@ -191,6 +191,24 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Lướt nhanh và con suối (Thiết kế phiên bản 24)
+
+- Đã áp patch `docs/mau-giao-dien/giai-doan-11/luot-nhanh.patch` sạch sẽ (không đổi database, không thêm thư viện, không đổi các con số tốc độ trong `panoramaInput.js`):
+  - File mới: `src/lib/streamPlay.js` (nước gợn khi chạm/rê chuột, cá nhảy khi chạm, hình tạm tự xóa).
+  - File đã sửa: `src/lib/panoramaInput.js` (giữ tay chỉ đi theo tay; lướt nhanh rồi thả mới sang hẳn; lướt chậm hoặc dừng 0,3s rồi thả dừng được ở suối; hỗ trợ bàn di chuột), `src/lib/usePanorama.js` (`data-gliding` tạm dừng dòng chảy khi tự trôi nhanh), `src/lib/panorama.js` (bờ bên khu vườn ngắn hơn, `bushLeft` tự ẩn trên màn hình hẹp để không che `sproutFront`), `src/components/PanoramaHills.jsx` (gắn `attachStreamPlay`, `stream-clip`, `data-ripples`, `data-fish`), `src/components/BigGardenArt.jsx` (cắt cầu vồng theo `#above-hill`, bỏ dòng nhắc `"Lướt ngang để xem hết khu vườn"`, giữ thanh `.garden-thumb`), `src/index.css` (dòng chảy liên tục ở quãng giữa, `.stream-water` nhận chạm, cầu vồng mờ dần `300ms`).
+- Đã thêm test vào `src/lib/panorama.test.js`: bụi hoa bên trái (`bushLeft`) hoặc có `scale === 0`, hoặc không chạm cây non `sproutFront` ở cả 3 cỡ (`390x844`, `820x1180`, `1536x695`).
+- Đã kiểm tra:
+  - `npm run lint` sạch, `npm test` **152/152 ĐẠT**, `npm run build` sạch.
+  - Trình duyệt trên Docker (`http://localhost:5173`, `remoteHits: 0`, `consoleErrors: 0`, `pageErrors: 0`):
+    - `390x844` & `820x1180` (giả lập ngón tay): đạt đủ 4 trường hợp (giữ tay không sang, lướt nhanh thả sang cả 2 chiều, lướt chậm dừng ở suối, lướt nhanh dừng 0,3s rồi thả không sang).
+    - `1536x695` (`thu230@example.com`): kéo chuột ở trời trống đạt đủ 4 trường hợp; bàn di chuột, phím mũi tên, 2 dấu chấm hoạt động đúng.
+    - Suối: giữ chuột vào nước `currentTime` tăng (`1049.9` → `1299.9`, không về 0); chạm suối có 2 gợn nước và cá nhảy (`playState: running`); sau 3 giây `[data-ripples]` trống (`0`).
+    - Cầu vồng: `opacity` giảm `1` → `0.26` → `0` khi rời khu vườn, nằm trong `clipPath="url(#above-hill)"`.
+    - Phiên mới (`sessionStorage.clear()`) ở `390x844` và `820x1180`: không hiện dòng `"Lướt ngang để xem hết khu vườn"`; `.garden-thumb` hiện ở Khu vườn, chạy theo `scrollLeft`, ẩn ở Tháng này.
+    - `prefers-reduced-motion: reduce`: đổi cảnh ngay lập tức.
+  - Đã chụp và mở xem 7 ảnh trong `docs/mau-giao-dien/giai-doan-11/anh-that/`: `suoi-390x844-day.png`, `suoi-390x844-night.png`, `suoi-820x1180-day.png`, `suoi-820x1180-night.png`, `suoi-1536x695-day.png`, `suoi-1536x695-night.png`, `site-12days-1536x695-day.png`.
+- Chưa kiểm tra được (giữ `[ ]` ở mục 9): dòng "Quay giữa..." trên điện thoại, iPad, laptop thật của chủ dự án.
 
 ### 26/12/2026: Sửa 6 lỗi nhỏ + tách component sau Giai đoạn 11
 
