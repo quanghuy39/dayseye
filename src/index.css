@@ -394,6 +394,60 @@
     linear-gradient(black 0 0) 0 32px / 100% 12px no-repeat;
 }
 
+/* Màu nền theo cảm xúc ở trang viết và trang đọc (mục 4 bản thiết kế). */
+.mood-write,
+.mood-read {
+  --mood-surface: var(--field);
+  --mood-hill: var(--field);
+  --mood-write-weather: transparent;
+  --mood-read-weather: transparent;
+}
+.mood-write .mood-bg {
+  background: var(--write-page);
+  transition: background-color 400ms;
+}
+.mood-read .mood-bg {
+  background: var(--page);
+  transition: background-color 400ms;
+}
+.mood-write[data-has-mood='true'] {
+  --mood-write-bg: color-mix(in srgb, var(--mood-tint-light) 20%, #fffdf6);
+  --mood-surface: color-mix(in srgb, var(--mood-tint-light) 34%, #fffdf6);
+  --mood-hill: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+  --mood-write-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
+}
+.mood-write[data-has-mood='true'] .mood-bg {
+  background: var(--mood-write-bg);
+}
+.mood-read[data-has-mood='true'] {
+  --mood-read-bg: color-mix(in srgb, var(--mood-tint-light) 38%, #fffdf6);
+  --mood-read-weather: color-mix(in srgb, var(--mood-tint-light) 12%, #fffdf6);
+}
+.mood-read[data-has-mood='true'] .mood-bg {
+  background: var(--mood-read-bg);
+}
+:root[data-scene='toi'] .mood-write[data-has-mood='true'] {
+  --mood-write-bg: color-mix(in srgb, var(--mood-tint-dark) 9%, #1d2a40);
+  --mood-surface: color-mix(in srgb, var(--mood-tint-dark) 20%, #1d2a40);
+  --mood-hill: color-mix(in srgb, var(--mood-tint-dark) 14%, #1d2a40);
+  --mood-write-weather: color-mix(in srgb, var(--mood-tint-dark) 26%, #1d2a40);
+}
+:root[data-scene='toi'] .mood-read[data-has-mood='true'] {
+  --mood-read-bg: color-mix(in srgb, var(--mood-tint-dark) 16%, #1d2a40);
+  --mood-read-weather: color-mix(in srgb, var(--mood-tint-dark) 30%, #1d2a40);
+}
+.mood-write .mood-surface {
+  background: var(--mood-surface);
+  transition: background-color 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood-write .mood-bg,
+  .mood-read .mood-bg,
+  .mood-write .mood-surface {
+    transition: none;
+  }
+}
+
 /* Kéo quá mép trang trên iPad thì thấy màu của body, nên body lấy cùng màu với nền đang hiện. */
 body:has(.journal-scene) {
   background: var(--journal-back);

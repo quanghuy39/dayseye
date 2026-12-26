@@ -8,6 +8,7 @@ import EntryContent from '../components/EntryContent.jsx'
 import Flower from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
+import MoodScene, { getMoodTintStyle } from '../components/MoodScene.jsx'
 import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatLongDate, fromDay, isOnTime } from '../lib/dates.js'
@@ -62,19 +63,25 @@ export default function EntryPage() {
 
   const { kind, entry } = page
   if (kind === 'ready' && entry.status === 'draft') return <Navigate to={`/nhat-ky/${id}/sua`} replace />
+  const mood = kind === 'ready' ? entry.mood : null
 
   return (
-    <main className="flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]">
+    <main
+      data-has-mood={mood ? 'true' : 'false'}
+      style={getMoodTintStyle(mood)}
+      className="mood-read relative isolate flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]"
+    >
+      <MoodScene mood={mood} variant="read" />
       <header className="flex items-center gap-2.5">
-        <Link to={`/nhat-ky?${listSearch}`} aria-label="Về danh sách" className={`${circleClass} mr-auto`}>
+        <Link to={`/nhat-ky?${listSearch}`} title="Về danh sách" aria-label="Về danh sách" className={`${circleClass} mr-auto`}>
           <Icon name="back" />
         </Link>
         {kind === 'ready' && (
           <>
-            <Link to={`/nhat-ky/${id}/ban-cu`} state={{ listSearch }} aria-label="Bản cũ" className={circleClass}>
+            <Link to={`/nhat-ky/${id}/ban-cu`} state={{ listSearch }} title="Bản cũ" aria-label="Bản cũ" className={circleClass}>
               <Icon name="history" />
             </Link>
-            <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} aria-label="Sửa bài" className={circleClass}>
+            <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} title="Sửa bài" aria-label="Sửa bài" className={circleClass}>
               <Icon name="edit" />
             </Link>
             <IconButton label="Xóa bài" onClick={() => setDeleting(true)} className="bg-card text-error">
@@ -126,59 +133,76 @@ export default function EntryPage() {
   )
 }
 
-// Trên điện thoại: đầu bài căn giữa, chỉ phần nội dung nằm trong thẻ. Từ 768px: cả bài nằm trong một thẻ.
+// Trên điện thoại: đầu bài căn giữa, bông hoa nhỏ nằm giữa tiêu đề và tờ giấy nội dung.
+// Từ 768px: cả bài nằm trên tờ giấy dài theo nội dung, có băng dính ở cạnh trên. Từ 1024px: hoa lớn đứng trên đồi bên phải.
 function EntryArticle({ entry }) {
   const { category, mood } = entry
   const isLate = !isOnTime(entry.published_at, entry.entry_date)
+  const tapeColor = mood?.color ?? 'var(--tape)'
 
   return (
-    <article className="md:flex-1 md:rounded-[28px] md:bg-card md:px-8 md:py-9">
-      <div className="mx-auto md:max-w-170">
-        <div className="flex flex-col items-center gap-2 text-center md:flex-row md:items-end md:gap-5.5 md:text-left">
-          <div className="min-w-0 md:flex-1">
-            <p className="font-medium text-date md:font-semibold">{formatLongDate(fromDay(entry.entry_date))}</p>
-            <h1 className="mt-2 mb-3 text-[29px] leading-[1.25] font-semibold wrap-anywhere md:text-[38px] md:font-bold">
-              {getTitle(entry)}
-            </h1>
-            <p className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
-              <CategoryTag {...category} />
-              {isLate && <LateTag />}
-              {mood && <span className="text-sm font-semibold wrap-anywhere">{mood.name}</span>}
-            </p>
-          </div>
-          {mood && (
-            <svg width="100" height="134" viewBox="-36 -93 72 97" aria-hidden="true" className="-mb-2 shrink-0 md:mb-0">
-              <Flower {...mood} stem="var(--stem)" />
-            </svg>
-          )}
+    <article className="relative md:max-w-[780px] md:rounded-[28px] md:bg-card md:px-9 md:py-8 lg:mr-64 xl:mr-72">
+      {/* Miếng băng dính ở cạnh trên tờ giấy (từ 768px). */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2.5 left-1/2 hidden h-5 w-24 -translate-x-1/2 -rotate-2 rounded-xs md:block"
+        style={{ background: tapeColor }}
+      />
+      <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
+        <div className="min-w-0 w-full">
+          <p className="font-medium text-date md:font-semibold">{formatLongDate(fromDay(entry.entry_date))}</p>
+          <h1 className="mt-2 mb-3 text-[29px] leading-[1.25] font-semibold wrap-anywhere md:text-[38px] md:font-bold">
+            {getTitle(entry)}
+          </h1>
+          <p className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
+            <CategoryTag {...category} />
+            {isLate && <LateTag />}
+            {mood && <span className="text-sm font-semibold text-ink wrap-anywhere">{mood.name}</span>}
+          </p>
         </div>
-        <div className="mt-2 rounded-3xl bg-card p-5.5 text-[17px] leading-[1.8] md:mt-5.5 md:rounded-none md:p-0 md:text-lg md:leading-[1.8]">
-          <EntryContent content={fromRow(entry).fields.content} />
-        </div>
+        {mood && (
+          <svg
+            width="100"
+            height="134"
+            viewBox="-36 -93 72 97"
+            aria-hidden="true"
+            className="-mb-2 shrink-0 lg:hidden"
+          >
+            <Flower {...mood} stem="var(--stem)" />
+          </svg>
+        )}
+      </div>
+      <div className="mt-2 rounded-3xl bg-card p-5.5 text-[17px] leading-[1.8] md:mt-5.5 md:rounded-none md:bg-transparent md:p-0 md:text-lg md:leading-[1.8]">
+        <EntryContent content={fromRow(entry).fields.content} />
       </div>
     </article>
   )
 }
 
 function EntryNav({ older, newer, listSearch }) {
-  const linkClass = 'flex min-h-11 min-w-0 max-w-[48%] items-center gap-2'
+  const buttonClass =
+    'press-soft inline-flex min-h-11 min-w-0 max-w-[48%] items-center gap-2 rounded-full bg-card px-4.5 text-sm font-semibold text-ink'
   return (
-    <nav aria-label="Bài khác" className="flex justify-between gap-4">
+    <nav aria-label="Bài khác" className="mt-auto flex justify-between gap-4 pt-6">
       {older ? (
-        <Link to={`/nhat-ky/${older.id}`} state={{ listSearch }} aria-label={`Bài trước: ${getTitle(older)}`} className={linkClass}>
+        <Link to={`/nhat-ky/${older.id}`} state={{ listSearch }} aria-label={`Bài trước: ${getTitle(older)}`} className={buttonClass}>
           <Icon name="back" size={18} />
           <span className="truncate">{getTitle(older)}</span>
         </Link>
       ) : (
-        <span className={`${linkClass} text-ink-soft`}>Đây là bài cũ nhất</span>
+        <span className="inline-flex min-h-11 items-center rounded-full bg-card/85 px-4.5 text-sm text-ink">
+          Đây là bài cũ nhất
+        </span>
       )}
       {newer ? (
-        <Link to={`/nhat-ky/${newer.id}`} state={{ listSearch }} aria-label={`Bài sau: ${getTitle(newer)}`} className={linkClass}>
+        <Link to={`/nhat-ky/${newer.id}`} state={{ listSearch }} aria-label={`Bài sau: ${getTitle(newer)}`} className={buttonClass}>
           <span className="truncate">{getTitle(newer)}</span>
           <Icon name="next" size={18} />
         </Link>
       ) : (
-        <span className={`${linkClass} text-ink-soft`}>Đây là bài mới nhất</span>
+        <span className="inline-flex min-h-11 items-center rounded-full bg-card/85 px-4.5 text-sm text-ink">
+          Đây là bài mới nhất
+        </span>
       )}
     </nav>
   )

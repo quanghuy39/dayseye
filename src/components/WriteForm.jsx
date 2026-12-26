@@ -16,6 +16,7 @@ import { BloomDialog } from './BloomDialogs.jsx'
 import EditorToolbar from './EditorToolbar.jsx'
 import EntryOptions from './EntryOptions.jsx'
 import Icon from './Icon.jsx'
+import MoodScene, { getMoodTintStyle } from './MoodScene.jsx'
 import SaveNotice from './SaveNotice.jsx'
 import { ConflictDialog } from './WriteDialogs.jsx'
 
@@ -139,22 +140,28 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
   }
 
   const toolbar = (className) => <EditorToolbar editor={editor} className={className} />
+  const selectedMood = lists.moods.find((mood) => mood.id === fields.mood_id) ?? null
 
   return (
-    <div className="fixed inset-x-0 top-(--view-top) flex h-(--view-height) flex-col bg-write-page pr-[env(safe-area-inset-right)] pl-(--safe-left)">
+    <div
+      data-has-mood={selectedMood ? 'true' : 'false'}
+      style={getMoodTintStyle(selectedMood)}
+      className="mood-write fixed inset-x-0 top-(--view-top) isolate flex h-(--view-height) flex-col pr-[env(safe-area-inset-right)] pl-(--safe-left)"
+    >
+      <MoodScene mood={selectedMood} variant="write" />
       <header className="flex shrink-0 items-center gap-2.5 px-4.5 pt-[calc(20px+env(safe-area-inset-top))] md:gap-3.5 md:px-7">
-        <IconButton label="Quay lại" onClick={handleBack} disabled={busy} className="press-strong bg-field">
+        <IconButton label="Quay lại" onClick={handleBack} disabled={busy} className="mood-surface press-strong">
           <Icon name="back" />
         </IconButton>
-        <p aria-live="polite" className="min-w-0 flex-1 text-[13px] leading-tight text-ink-soft lg:text-sm">
+        <p aria-live="polite" className="min-w-0 flex-1 text-[13px] leading-tight text-ink lg:text-sm">
           {getStatusText(saveState, isDone)}
         </p>
         {saver.getInfo().id && (
-          <IconButton label="Bản cũ" onClick={handleVersions} disabled={busy} className="press-strong bg-field">
+          <IconButton label="Bản cũ" onClick={handleVersions} disabled={busy} className="mood-surface press-strong">
             <Icon name="history" />
           </IconButton>
         )}
-        {toolbar('hidden shrink-0 rounded-full bg-field px-2.5 py-0.5 md:flex')}
+        {toolbar('mood-surface hidden shrink-0 rounded-full px-2.5 py-0.5 md:flex')}
         <div className="flex shrink-0 justify-end lg:flex-1">
           <Button kind="main" onClick={handleFinish} disabled={busy}>
             {isDone ? 'Xong' : 'Hoàn thành'}
@@ -181,8 +188,8 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
         </p>
       )}
 
-      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5.5 pt-6 pb-8 md:pt-10">
-        <div className="mx-auto flex min-h-full max-w-160 flex-col lg:max-w-170 xl:max-w-190">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-5 md:px-7 md:pt-5 md:pb-6">
+        <div className="mx-auto flex min-h-full max-w-170 flex-col rounded-[28px] bg-card px-5 py-5 md:px-9 md:py-8 xl:max-w-185">
           <input
             aria-label="Tiêu đề"
             placeholder="Tiêu đề"
@@ -203,7 +210,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
               editor.commands.setTextSelection(0)
               editor.view.focus() // chuyển con trỏ ngay, vì lệnh focus() của TipTap bị trễ, gõ nhanh sẽ mất chữ đầu
             }}
-            className="mb-3.5 w-full shrink-0 bg-transparent text-[27px] font-bold outline-none placeholder:text-ink-soft md:mb-5 md:text-[40px]"
+            className="mb-3.5 w-full shrink-0 bg-transparent text-[27px] font-bold outline-none placeholder:text-ink-soft md:mb-5 md:text-[36px]"
           />
           {/* Bấm vào khoảng trống bên dưới cũng đưa con trỏ vào bài. */}
           <EditorContent
@@ -217,7 +224,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       </main>
 
       {/* Khi bàn phím ảo mở, chỉ giữ lại thanh định dạng để còn chỗ viết. */}
-      <footer className="shrink-0 rounded-t-[26px] bg-field px-3.5 pt-3.5 pb-[calc(10px+env(safe-area-inset-bottom))] in-data-keyboard:rounded-none in-data-keyboard:py-1 md:mx-7 md:mb-5.5 md:rounded-[28px] md:px-5 md:py-3 md:in-data-keyboard:hidden">
+      <footer className="mood-surface shrink-0 rounded-t-[26px] px-3.5 pt-3.5 pb-[calc(10px+env(safe-area-inset-bottom))] in-data-keyboard:rounded-none in-data-keyboard:py-1 md:mx-7 md:mb-5 md:rounded-[28px] md:px-5 md:py-3 md:in-data-keyboard:hidden">
         <div className="in-data-keyboard:hidden">
           <EntryOptions
             fields={fields}
