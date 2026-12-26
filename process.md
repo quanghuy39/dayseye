@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã xong giai đoạn 8 (cả phần A và phần B: tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính) ngày 26/12/2026
-- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 365 ngày (`thu365@example.com`) để người dùng tự thử; chờ người dùng bảo "tắt bản thử" và dán lại `scripts/backup/Code.gs` vào Google Apps Script (từ phần A)
+- Đã xong giai đoạn 9, phần A (hạt giống, ao sen, khu vườn lớn lướt ngang, sửa nút Thử lại ở Nhà kính) ngày 26/12/2026. Chưa làm phần B.
+- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 130 ngày viết và 200 hạt để người dùng tự thử; chờ người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script.
 
 ## Các giai đoạn
 
@@ -20,6 +20,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 7 | Chỉnh giao diện (phiên bản 14): trang chủ, Câu hỏi, trang viết/đọc theo cảm xúc, Lịch viết, phụ kiện cây cỏ, Cài đặt, Cảm xúc, Nhật ký, icon màn hình chính. Không đổi database | Xong, đã push lên main; chờ thử icon màn hình chính trên máy thật | 26/12/2026 |
 | 8A | Tưới cây, thanh mốc chuỗi, 5 nhân vật (`characters`), bật/tắt đồng bộ, sao lưu/khôi phục `characters` | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
 | 8B | Khu vườn lớn (`/?xem=vuon`), Nhà kính (`/nha-kinh`), đặt bó hoa lên bàn (`table_bouquet`), sửa 3 chỗ phần A | Xong, đã push lên main; đang mở bản thử Docker cho người dùng tự thử | 26/12/2026 |
+| 9A | Database giai đoạn 9, hạt giống (mục 2.17), ao sen (`/ao-sen`, mục 2.18), khu vườn lớn lướt ngang (mục 2.15), sửa nút Thử lại Nhà kính | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -142,6 +143,24 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Giai đoạn 9, phần A
+
+- Đã làm:
+  - Việc 0 (commit riêng `86b5baf`): xóa mật khẩu tài khoản thử Docker khỏi `process.md`; sửa `GreenhousePage.jsx` và `GreenhouseArt.jsx` để luôn tải `vaseMonth` (kể cả năm khác) và hiện nút `"Thử lại"` trên bàn gỗ khi tải lỗi.
+  - Việc 1 (database, một migration mới `supabase/migrations/20261226140000_seeds_shop_and_pond.sql`, gồm cả phần B sẽ dùng): bảng `shop_items` (ghi sẵn 5 nhân vật + 12 món ao), `seed_log`, `garden_items` có RLS/GRANT; mở rộng `characters` thêm 8 loại đặc biệt; thêm `flower_taps`, `apple_drops` vào `profiles` (cho phép NULL, không cấp update trực tiếp); 7 hàm RPC (`collect_seeds`, `buy_item`, `sell_item`, `open_pond`, `update_item`, `get_special_progress`, `add_taps`) đặt `search_path = ''`, kiểm tra `auth.uid()`, khóa dòng `profiles` trước khi đổi hạt/đồ; cập nhật `backup_rows`; **không gắn trigger nào vào `entries` và `answers`**. Cập nhật sao lưu/khôi phục (`Code.gs`, `download.mjs`, `restore.mjs`, `restore.sql`, `Code.test.mjs`) và `scripts/check-db.mjs`.
+  - Việc 2 (hạt giống): `src/lib/seedMath.js`, `src/lib/seeds.js`, `src/lib/seeds.test.js`, `src/components/SeedIcon.jsx`; cập nhật `BloomDialogs.jsx` (chạy `unlockCharacters` xong mới gọi `collectSeeds`, khung vàng `+5`/`+10` gộp chung, chống StrictMode), `QuestionPage.jsx`/`TextForm.jsx` (dòng `"+3 hạt giống"` khi trả lời mà không có hộp), `HomePage.jsx`/`BigGarden.jsx` (hiện số hạt trên khu vườn lớn, `"–"` khi chưa tải, chưa có nút Cửa hàng).
+  - Việc 3 (ao sen `/ao-sen`): `src/lib/pondCatalog.js`, `src/lib/pondItems.js`, `src/lib/pondItems.test.js`, `src/components/PondItemArt.jsx`, `src/lib/pondMotion.js` (có `destroy()`, `touch-action: none`, lưu `x` sau khi thả tay, hỗ trợ bàn phím), `src/components/PondShop.jsx` (2 tab Mua / Của tôi, UUID cố định khi mất mạng lúc mua), `src/pages/PondPage.jsx`, CSS mục 16 trong `src/index.css`; thêm lại `role`/`tabIndex`/`aria-label`/nhãn `"Ao sen"` và bỏ gợn sóng ở khu vườn lớn.
+  - Việc 4 (khu vườn lớn lướt ngang): `getBigGardenWorldWidth` và bỏ bố cục riêng điện thoại trong `src/lib/bigGarden.js`, cập nhật `bigGarden.test.js`, `useSwipeView.js` (chỉ vuốt từ sát mép trái mới về `"Tháng này"`), `BigGardenArt.jsx` (khung cuộn ngang gốc, thanh chỉ báo dùng `thumbRef` để mượt 60 fps, gợi ý 2s nằm trên 2 dấu chấm, nhớ `scrollLeft`, kéo nền chuột), `bigGardenMotion.js` (chặn cuộn khi kéo xích đu).
+- Đã kiểm tra:
+  - `npm test`: **121/121 ĐẠT**. `npm run build`: sạch.
+  - Supabase Docker: `db reset` + `npm run test:db` **TẤT CẢ ĐẠT** (gồm gọi trùng mã mua, 2 lệnh mua song song chỉ đủ hạt cho 1 món -> đúng 1 thành công, hạt = 0; bán nửa giá làm tròn xuống; không bán được cá vàng tặng; B không đụng đồ A; giới hạn 14 con vật; `add_taps`/`get_special_progress`).
+  - Sao lưu & khôi phục trên Docker: file mới (xóa dòng tự sinh trước khi ghi, khớp 100% `seed_log` và `garden_items`) và file cũ (thiếu 2 bảng + 2 cột mới) đều **ĐẠT**.
+  - Trình duyệt Chromium nối Docker (`remoteHits: 0`): kiểm tra 29 ngày chưa vào được ao sen; mất mạng lúc mua bấm lại gửi đúng cùng UUID; `collect_seeds` lỗi 500 khi vừa viết xong bài thì bài vẫn lưu và hộp báo vẫn mở; Nhà kính lỗi kệ Tháng 10 + bó hoa trên bàn năm 2025 hiện đủ 2 nút `"Thử lại"`, bấm thì tải lại bó hoa; nhớ `scrollLeft = 320` khi vào Ao sen quay lại; bản ngày và tối ở 5 cỡ. Chụp và mở xem ảnh tại `docs/mau-giao-dien/giai-doan-9/anh-that/`.
+  - FPS (CPU chậm 4x): Ao sen 14 con vật + 12 phụ kiện **38 fps**; Khu vườn lớn đang lướt ở `390x844` **60 fps**.
+- Supabase thật: đã sao lưu (`backups/dayseye-2026-12-26_132650.json.gz`), `db push --remote --dry-run` đúng 1 migration mới, đẩy thật thành công, số dòng 10 bảng cũ trước/sau khớp hoàn toàn (`shop_items` = 17, `seed_log` = 0, `garden_items` = 0), `db advisors` không có cảnh báo bất ngờ ngoài các cảnh báo cố ý của hàm `SECURITY DEFINER` và `auth_leaked_password_protection`.
+- Chưa thử thật trên thiết bị: kéo phụ kiện bằng ngón tay trên Safari iPad/iPhone thật, và bật "Giảm chuyển động" của hệ điều hành (để trống 2 dòng này ở mục 9).
+- Còn lại: người dùng dán lại `scripts/backup/Code.gs` vào Google Apps Script; thử trên máy thật trước khi làm phần B.
 
 ### 26/12/2026: Giai đoạn 8, phần B (sửa 9 lỗi sau kiểm tra)
 

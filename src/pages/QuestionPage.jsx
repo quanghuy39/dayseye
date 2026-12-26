@@ -21,6 +21,7 @@ import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
 import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
+import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
 import { getAnswerDrafts } from '../lib/textDrafts.js'
 import { saveAllDrafts } from '../lib/useDraftSaver.js'
 import { useNow } from '../lib/useNow.js'
@@ -43,6 +44,7 @@ function QuestionOfDay({ day, today }) {
   const [loadCount, setLoadCount] = useState(0)
   const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
   const [leaf, setLeaf] = useState(null) // { day, answeredAt }: hộp "vừa mọc cây lá"
+  const [savedSeedNote, setSavedSeedNote] = useState('') // dòng báo "+3 hạt giống" khi ngày đó đã có bài nhật ký
 
   useEffect(() => {
     let ignore = false
@@ -88,10 +90,23 @@ function QuestionOfDay({ day, today }) {
   async function handleSaved(content, { isNew, answeredAt }) {
     setData((old) => ({ ...old, answers: { ...old.answers, [day]: content } }))
     setSavedCount((count) => count + 1)
+    setSavedSeedNote('')
     if (!isNew) return
     // Ngày đã có bài nhật ký thì đã có cây hoặc hoa. Không kiểm tra được thì thôi, ô viết đã báo "Đã lưu".
     const hasEntry = await hasDoneEntry(day).catch(() => true)
-    if (!hasEntry) setLeaf({ day, answeredAt })
+    if (!hasEntry) {
+      setLeaf({ day, answeredAt })
+      return
+    }
+    // Không có hộp nhưng vẫn cộng hạt cho câu trả lời mới.
+    try {
+      const result = await collectSeeds(`answer:${day}:${answeredAt ?? ''}`)
+      const summary = summarizeSeedReward(result, { day, reason: 'answer' })
+      if (summary.amount > 0) setSavedSeedNote(`+${summary.amount} hạt giống`)
+      else if (summary.backfillAmount > 0) setSavedSeedNote(formatBackfillNotice(summary.backfillAmount))
+    } catch {
+      // Lỗi hạt giống không cản việc lưu câu trả lời.
+    }
   }
 
   const renderExpired = (draft) => (
@@ -170,6 +185,7 @@ function QuestionOfDay({ day, today }) {
                     label="Câu trả lời của bạn"
                     placeholder="Viết câu trả lời của bạn ở đây…"
                     saveLabel="Lưu câu trả lời"
+                    savedNote={savedSeedNote}
                   />
                 )}
                 {!canWrite && <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>}

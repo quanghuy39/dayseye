@@ -1,7 +1,15 @@
 // Kiểm tra bigGarden.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getBigGardenLayout, getBigGardenProgress, isInsidePondWater } from './bigGarden.js'
+import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, isInsidePondWater } from './bigGarden.js'
+
+test('chiều rộng cảnh khu vườn lớn lướt ngang trên màn hình hẹp hoặc dọc', () => {
+  assert.equal(getBigGardenWorldWidth(390, 844), Math.round(844 * 1.3))
+  assert.equal(getBigGardenWorldWidth(820, 1180), Math.round(1180 * 1.3))
+  assert.equal(getBigGardenWorldWidth(1180, 820), 1180)
+  assert.equal(getBigGardenWorldWidth(1440, 900), 1440)
+  assert.equal(getBigGardenWorldWidth(1920, 1080), 1920)
+})
 
 test('các mốc mở khóa của khu vườn lớn (14, 30, 60, 120, 365)', () => {
   assert.deepEqual(getBigGardenProgress(0), {
@@ -41,7 +49,8 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
     { width: 390, height: 844, sidebarWidth: 0 },
   ]
   for (const size of sizes) {
-    const layout = getBigGardenLayout({ ...size, totalDays: 365 })
+    const worldWidth = getBigGardenWorldWidth(size.width, size.height)
+    const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, totalDays: 365 })
     for (const pt of layout.birdAt) {
       if (pt === 'seat') continue
       assert.equal(isInsidePondWater(pt.x, pt.y, layout.pond), false, `bird inside pond at ${size.width}x${size.height}`)

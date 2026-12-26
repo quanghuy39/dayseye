@@ -251,20 +251,6 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     if (state.actors.butterfly && !state.actors.butterfly.m && !isNight) flit('butterfly')
   }
 
-  function ripplePond(clientX, clientY) {
-    if (isMotionReduced()) return
-    const rect = svg.getBoundingClientRect()
-    const x = clientX ? clientX - rect.left : layout.pond.x
-    const y = clientY ? clientY - rect.top : layout.pond.y
-    addFx(
-      x,
-      y,
-      '<ellipse class="bg-ripple" rx="28" ry="10" fill="none" stroke="#fff" stroke-width="3"/>',
-      [{ opacity: 0.9 }, { opacity: 0 }],
-      1000,
-    )
-  }
-
   function hasSmoothWork() {
     if (bladesEl) return true
     if (swingEl && (state.sw.held || Math.abs(state.sw.a) > 0.008 || Math.abs(state.sw.v) > 0.02)) return true
@@ -367,8 +353,13 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     ensureLoop()
   }
 
-  // Kéo xích đu bằng chuột hoặc ngón tay.
+  // Kéo xích đu bằng chuột hoặc ngón tay. Trên màn hình cảm ứng, ngăn khung cuộn ngang trôi theo.
   let swingDrag = null
+  const onTouchStart = (event) => {
+    if (event.target.closest?.('[data-swing]') && !isMotionReduced()) {
+      event.preventDefault()
+    }
+  }
   const onPointerDown = (event) => {
     if (!event.target.closest('[data-swing]') || isMotionReduced()) return
     event.stopPropagation()
@@ -432,7 +423,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     else if (toy === 'mill') {
       state.mill.v = Math.min(720, state.mill.v + 300)
       ensureLoop()
-    } else if (toy === 'pond') ripplePond(event.clientX, event.clientY)
+    }
   }
 
   const onPointerOver = (event) => {
@@ -450,6 +441,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
     else ensureLoop()
   }
 
+  svg.addEventListener('touchstart', onTouchStart, { passive: false })
   svg.addEventListener('pointerdown', onPointerDown)
   svg.addEventListener('pointermove', onPointerMove)
   svg.addEventListener('pointerup', onPointerUp)
@@ -468,6 +460,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds }) {
       timers.forEach(clearTimeout)
       timers.clear()
       fxLayer?.replaceChildren()
+      svg.removeEventListener('touchstart', onTouchStart)
       svg.removeEventListener('pointerdown', onPointerDown)
       svg.removeEventListener('pointermove', onPointerMove)
       svg.removeEventListener('pointerup', onPointerUp)

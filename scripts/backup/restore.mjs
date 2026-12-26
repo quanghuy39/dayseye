@@ -34,6 +34,16 @@ if (!backup.tables.characters) {
   backup.tables.characters = []
   backup.counts.characters = 0
 }
+// Bảng seed_log và garden_items có từ giai đoạn 9, phần A. File cũ hơn không có hai bảng này.
+for (const [table, label] of [['seed_log', 'dòng sổ hạt giống'], ['garden_items', 'đồ vườn và ao']]) {
+  if (!backup.tables[table]) {
+    if (backup.counts[table] > 0) {
+      console.log(`CHÚ Ý: file này thiếu ${backup.counts[table]} ${label}, vì được tạo bằng bản Code.gs cũ.`)
+    }
+    backup.tables[table] = []
+    backup.counts[table] = 0
+  }
+}
 for (const [table, count] of Object.entries(backup.counts)) {
   if (backup.tables[table]?.length !== count) throw new Error(`File bị thiếu dòng ở bảng ${table}`)
 }
@@ -103,6 +113,8 @@ try {
     'Thư': countOf('letters', old_id),
     'Nháp trả lời, thư': countOf('drafts', old_id),
     'Nhân vật': countOf('characters', old_id),
+    'Sổ hạt': countOf('seed_log', old_id),
+    'Đồ vườn/ao': countOf('garden_items', old_id),
   })))
   const skipped = people.filter((person) => person.result !== 'đã khôi phục')
   if (skipped.length > 0) {

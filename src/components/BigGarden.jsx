@@ -2,12 +2,22 @@
 // Xem mục 2.15 của bản thiết kế.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { getBigGardenLayout, getBigGardenProgress } from '../lib/bigGarden.js'
+import { getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth } from '../lib/bigGarden.js'
 import BigGardenArt from './BigGardenArt.jsx'
 import Button from './Button.jsx'
 import LoadError from './LoadError.jsx'
+import SeedIcon from './SeedIcon.jsx'
 
-export default function BigGarden({ stats, error, onRetry, isNight, shownCharacters, onOpenCharacters, headerRight }) {
+export default function BigGarden({
+  stats,
+  error,
+  onRetry,
+  isNight,
+  shownCharacters,
+  onOpenCharacters,
+  headerRight,
+  seeds,
+}) {
   const outer = useRef(null)
   const navigate = useNavigate()
   const [size, setSize] = useState(null)
@@ -15,14 +25,15 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
   useLayoutEffect(() => {
     function measure() {
       if (!outer.current) return
-      const width = outer.current.clientWidth
+      const viewportWidth = outer.current.clientWidth
       const height = outer.current.clientHeight
       const hasSidebar = window.matchMedia('(min-width: 768px)').matches
       const sidebarWidth = hasSidebar ? 256 : 0
+      const width = getBigGardenWorldWidth(viewportWidth, height)
       setSize((old) =>
-        old && old.width === width && old.height === height && old.sidebarWidth === sidebarWidth
+        old && old.width === width && old.viewportWidth === viewportWidth && old.height === height && old.sidebarWidth === sidebarWidth
           ? old
-          : { width, height, sidebarWidth },
+          : { width, viewportWidth, height, sidebarWidth },
       )
     }
     measure()
@@ -34,21 +45,21 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
   const totalDays = stats ? stats.writtenDays.length : null
   const progress = useMemo(() => (totalDays !== null ? getBigGardenProgress(totalDays) : null), [totalDays])
   const layout = useMemo(
-    () => (size && totalDays !== null ? getBigGardenLayout({ ...size, totalDays }) : null),
+    () => (size && totalDays !== null ? getBigGardenLayout({ width: size.width, height: size.height, sidebarWidth: size.sidebarWidth, totalDays }) : null),
     [size, totalDays],
   )
   const kindsKey = (shownCharacters ?? []).map((row) => row.kind).join(',')
-  const kinds = useMemo(() => (kindsKey ? kindsKey.split(',') : []), [kindsKey])
 
   return (
-    <main ref={outer} className="relative isolate flex min-h-dvh flex-col overflow-hidden">
+    <main ref={outer} className="relative isolate flex h-dvh flex-col overflow-hidden">
       {layout && (
         <BigGardenArt
           layout={layout}
+          viewportWidth={size.viewportWidth}
           isNight={isNight}
-          kinds={kinds}
           kindsKey={kindsKey}
           onEnterGreenhouse={() => navigate('/nha-kinh')}
+          onEnterPond={() => navigate('/ao-sen')}
         />
       )}
 
@@ -93,6 +104,14 @@ export default function BigGarden({ stats, error, onRetry, isNight, shownCharact
             <Button onClick={onOpenCharacters} className="min-h-11 bg-card px-4 text-[13px]">
               Nhân vật của tôi
             </Button>
+            {/* Số hạt giống (chưa có nút Cửa hàng ở phần A). Chưa tải được thì hiện "–". */}
+            <span
+              aria-label={seeds === null ? 'Chưa tải được số hạt giống' : `${seeds} hạt giống`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
+            >
+              <SeedIcon size={15} />
+              {seeds === null ? '–' : seeds}
+            </span>
           </div>
         )}
       </div>

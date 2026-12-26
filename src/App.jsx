@@ -21,6 +21,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import MoodsPage from './pages/MoodsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import NotificationsPage from './pages/NotificationsPage.jsx'
+import PondPage from './pages/PondPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
@@ -76,6 +77,7 @@ export default function App() {
           </Route>
           <Route path="/thu/:id" element={<LetterPage />} />
           <Route path="/nha-kinh" element={<GreenhousePage now={now} scene={scene} />} />
+          <Route path="/ao-sen" element={<PondPage now={now} scene={scene} />} />
           {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một
               WritePage, nên lúc bài mới được tạo và địa chỉ đổi thì trang không bị tạo lại. */}
           <Route element={<WritePage />}>

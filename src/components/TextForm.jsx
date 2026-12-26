@@ -14,7 +14,7 @@ import DraftNotice, { getDraftStatus } from './DraftNotice.jsx'
 import ErrorText from './ErrorText.jsx'
 import LoadError from './LoadError.jsx'
 
-export default function TextForm({ slot, saved, onSaved, ...props }) {
+export default function TextForm({ slot, saved, onSaved, savedNote = '', ...props }) {
   const { page, reopen } = useOpenDraft(slot, { ...EMPTY_DRAFT, content: saved })
   const [justSaved, setJustSaved] = useState(false)
 
@@ -26,6 +26,7 @@ export default function TextForm({ slot, saved, onSaved, ...props }) {
       slot={slot}
       start={page.start}
       saved={saved}
+      savedNote={savedNote}
       justSaved={justSaved}
       onSaved={(content, result) => {
         setJustSaved(true)
@@ -41,7 +42,7 @@ export default function TextForm({ slot, saved, onSaved, ...props }) {
   )
 }
 
-function Editor({ slot, start, saved, save, justSaved, onSaved, onDiscarded, label, placeholder, saveLabel }) {
+function Editor({ slot, start, saved, savedNote, save, justSaved, onSaved, onDiscarded, label, placeholder, saveLabel }) {
   const { saver, saveState, fields, change, applySaved } = useDraftSaver(slot, start)
   const [known] = useState(saved) // bản đã lưu lúc mở ô này, để biết ở nơi khác có ai vừa sửa không
   const [message, setMessage] = useState('')
@@ -86,7 +87,9 @@ function Editor({ slot, start, saved, save, justSaved, onSaved, onDiscarded, lab
   }
 
   let status = getDraftStatus(saveState)
-  if (saveState.kind === 'idle') status = hasDraft ? 'Đang có nháp chưa lưu' : justSaved ? 'Đã lưu' : ''
+  if (saveState.kind === 'idle') {
+    status = hasDraft ? 'Đang có nháp chưa lưu' : justSaved ? (savedNote ? `Đã lưu · ${savedNote}` : 'Đã lưu') : ''
+  }
   if (isBlank && hasDraft) status = 'Ô đang trống. Nháp cũ vẫn được giữ, muốn bỏ thì bấm nút bỏ.'
 
   return (

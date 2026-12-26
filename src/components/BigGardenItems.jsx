@@ -127,6 +127,12 @@ export function PondArt() {
         <path d="M-34 -18H34M-38 -1H38M-42 16H42" stroke="var(--bg-wood-dark)" strokeWidth="3" />
         <path d="M-30 -48V-26M30 -48V-26" stroke="#74443a" strokeWidth="8" strokeLinecap="round" />
       </g>
+      {/* Nhãn Ao sen */}
+      <g transform="translate(0 -104)">
+        <rect x="-46" y="-17" width="92" height="34" rx="17" fill="#fffdf6" />
+        <text x="-8" y="5.5" textAnchor="middle" fontSize="15" fontWeight="700" fill="#23211d">Ao sen</text>
+        <path d="M22 -5l5 5l-5 5" fill="none" stroke="#23211d" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </>
   )
 }

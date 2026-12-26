@@ -1628,3 +1628,54 @@ body:has(.calendar-scene) {
     transform: translate(54px, -46px) scaleX(-1);
   }
 }
+
+/* 16. Chuyển động trong Ao sen (/ao-sen) */
+@keyframes pond-tail {
+  50% {
+    transform: scaleX(0.62);
+  }
+}
+.pond-tail {
+  animation: pond-tail 0.55s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+}
+@keyframes pond-glint {
+  50% {
+    opacity: 0.15;
+  }
+}
+.pond-glint {
+  animation: pond-glint 2.8s ease-in-out infinite;
+}
+@keyframes pond-up {
+  to {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+}
+.pond-up {
+  animation: pond-up 1.8s ease-out both;
+}
+@keyframes pond-hop {
+  30% {
+    transform: translateY(-22px);
+  }
+  60% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-8px);
+  }
+}
+.pond-hop {
+  animation: pond-hop 0.7s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pond-tail,
+  .pond-glint,
+  .pond-up,
+  .pond-hop {
+    animation: none !important;
+  }
+}

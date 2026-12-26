@@ -6,10 +6,12 @@ import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
 import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
+import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
 import Button, { LinkButton } from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
 import Guest, { GUEST_NAMES } from './Guest.jsx'
+import SeedIcon from './SeedIcon.jsx'
 
 const STEM = 'var(--plant-stem)'
 
@@ -47,6 +49,7 @@ export function BloomDialog({ day, publishedAt, mood, onClose }) {
       day={day}
       eventTime={publishedAt}
       onTime={onTime}
+      seedReason="entry"
       onClose={onClose}
       replaceAddress
     />
@@ -64,17 +67,19 @@ export function LeafDialog({ day, answeredAt, onClose }) {
       day={day}
       eventTime={answeredAt}
       onTime={onTime}
+      seedReason="answer"
       onClose={onClose}
     />
   )
 }
 
-function PlantDialog({ title, message, plant, day, eventTime, onTime, onClose, replaceAddress }) {
-  const { loading, isWatered, streak, newGuests, failed } = useSavedDay(day, eventTime, onTime)
+function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
+  const { loading, isWatered, streak, newGuests, seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
   const showStreak = onTime || isWatered
   // Có khách mới thì sang trang chủ, vì khách chỉ sống trong khu vườn ở đó.
   const garden = newGuests.length > 0 ? { to: '/', state: { newGuests } } : { to: `/lich?thang=${day.slice(0, 7)}` }
   const firstNew = newGuests[0] ?? null
+  const backfillText = seedReward ? formatBackfillNotice(seedReward.backfillAmount) : ''
 
   return (
     <Dialog title={title} onClose={onClose}>
@@ -101,6 +106,22 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, onClose, r
           Có {joinNames(newGuests)} vừa ghé vườn bạn.
         </p>
       )}
+      {seedReward && seedReward.amount > 0 && (
+        <div className="flex items-center gap-3.5 rounded-[18px] bg-highlight px-4 py-3 text-on-brand">
+          <span className="flex shrink-0 items-center gap-1.5 text-[27px] leading-none font-bold">
+            <SeedIcon size={24} />+{seedReward.amount}
+          </span>
+          <div className="min-w-0 flex-1 text-sm leading-snug font-semibold">
+            {seedReward.lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            {seedReward.total !== null && (
+              <p className="font-normal">Bạn có {seedReward.total} hạt giống</p>
+            )}
+          </div>
+        </div>
+      )}
+      {backfillText && <p className="text-sm text-ink-soft">{backfillText}</p>}
       <DialogButtons>
         <LinkButton {...garden} replace={replaceAddress}>
           Xem khu vườn
@@ -125,14 +146,15 @@ function ArrivingGuest({ kind, plantState }) {
   )
 }
 
-// Tính tưới cây, chuỗi ngày và mở khóa nhân vật mới (lưu vào bảng characters để chỉ báo đúng 1 lần).
-// eventKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
-function useSavedDay(day, eventTime, onTime) {
+// Tính tưới cây, chuỗi ngày, mở khóa nhân vật mới rồi mới gọi collectSeeds để hộp báo có cả 10 hạt của nhân vật.
+// cacheKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
+function useSavedDay(day, eventTime, onTime, seedReason) {
   const [result, setResult] = useState({
     loading: true,
     isWatered: false,
     streak: null,
     newGuests: [],
+    seedReward: null,
     failed: false,
   })
 
@@ -161,18 +183,28 @@ function useSavedDay(day, eventTime, onTime) {
             }
           }
         }
+
+        // Gọi collectSeeds sau unlockCharacters. Lỗi hạt không bao giờ chặn hộp báo hay chuỗi ngày.
+        let seedReward = null
+        try {
+          const seedResult = await collectSeeds(cacheKey)
+          seedReward = summarizeSeedReward(seedResult, { day, reason: seedReason, newGuests })
+        } catch {
+          seedReward = null
+        }
+
         if (!ignore) {
-          setResult({ loading: false, isWatered, streak, newGuests, failed: false })
+          setResult({ loading: false, isWatered, streak, newGuests, seedReward, failed: false })
         }
       })
       .catch(() => {
-        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], failed: true })
+        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], seedReward: null, failed: true })
       })
 
     return () => {
       ignore = true
     }
-  }, [day, eventTime, onTime])
+  }, [day, eventTime, onTime, seedReason])
 
   return result
 }

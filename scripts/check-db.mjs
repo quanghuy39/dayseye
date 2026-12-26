@@ -6,7 +6,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 const MARK = '[test:db]'
-const TABLES = ['profiles', 'characters', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
+const TABLES = ['profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
 
 const EMAIL_A = 'test-db-a@example.com'
 const EMAIL_B = 'test-db-b@example.com'
@@ -253,13 +253,14 @@ async function run(A, B) {
 
   console.log('\n1. B không đụng được dữ liệu của A')
   const newValue = {
-    profiles: { display_name: 'x' }, characters: { is_shown: false }, categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
+    profiles: { display_name: 'x' }, characters: { is_shown: false }, seed_log: { amount: 99 }, garden_items: { is_shown: false },
+    categories: { name: 'x' }, moods: { name: 'x' }, entries: { title: 'x' },
     answers: { content: 'x' }, letters: { title: 'x' }, letter_contents: { content: 'x' }, entry_versions: { title: 'x' },
     drafts: { content: 'x' },
   }
   // Bảng không cấp quyền sửa hoặc xóa cho ai thì báo thiếu quyền, bảng còn lại thì RLS trả về 0 dòng.
-  const noUpdate = ['letters', 'letter_contents', 'entry_versions']
-  const noDelete = ['profiles', 'characters', 'moods', 'letters', 'letter_contents', 'entries', 'entry_versions']
+  const noUpdate = ['seed_log', 'garden_items', 'letters', 'letter_contents', 'entry_versions']
+  const noDelete = ['profiles', 'characters', 'seed_log', 'garden_items', 'moods', 'letters', 'letter_contents', 'entries', 'entry_versions']
   for (const table of TABLES) {
     const owner = table === 'profiles' ? 'id' : 'user_id'
     await checkAllowed(`${table}: B không đọc được`, b.from(table).select().eq(owner, A.id), noRow)
@@ -272,6 +273,8 @@ async function run(A, B) {
   const forA = {
     profiles: { id: A.id, display_name: 'x' },
     characters: { user_id: A.id, kind: 'butterfly' },
+    seed_log: { user_id: A.id, reason: 'entry', ref: '2026-01-01', amount: 5 },
+    garden_items: { id: crypto.randomUUID(), user_id: A.id, kind: 'goldfish' },
     categories: { user_id: A.id, name: MARK, color: '#C9DDF5' },
     moods: { user_id: A.id, name: MARK, flower: 'cuc', color: '#FDBB2E', face: 'cuoi' },
     entries: { ...newEntry, user_id: A.id },
@@ -315,11 +318,12 @@ async function run(A, B) {
   await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
   await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'entries' }),
-    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 10)
+    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 12)
   await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
     guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
 
   await checkCharactersAndWatering(A, B)
+  await checkSeedsAndPond(A, B, guest)
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -564,6 +568,166 @@ async function checkCharactersAndWatering(A, B) {
   await must(a.rpc('purge_entry', { p_id: lateEntry.id }))
 }
 
+// Kiểm tra hạt giống, cửa hàng, ao sen và nhân vật đặc biệt (giai đoạn 9, phần A).
+async function checkSeedsAndPond(A, B, guest) {
+  const a = A.client
+  const b = B.client
+
+  console.log('\n14. Hạt giống, cửa hàng, ao sen và tiến độ nhân vật đặc biệt')
+  // Người chưa đăng nhập bị chặn đọc shop_items và gọi mọi RPC mới.
+  const guestShop = await guest.from('shop_items').select()
+  report(guestShop.error?.code === '42501', 'Người chưa đăng nhập không đọc được shop_items')
+  for (const [fn, args] of [
+    ['collect_seeds', {}],
+    ['open_pond', {}],
+    ['buy_item', { p_id: crypto.randomUUID(), p_kind: 'goldfish' }],
+    ['sell_item', { p_id: crypto.randomUUID() }],
+    ['update_item', { p_id: crypto.randomUUID(), p_is_shown: false }],
+    ['get_special_progress', {}],
+    ['add_taps', { p_flowers: 1, p_apples: 0 }],
+  ]) {
+    const res = await guest.rpc(fn, args)
+    report(res.error?.code === '42501', `Người chưa đăng nhập không gọi được ${fn}`)
+  }
+
+  // shop_items: đọc được 17 món, không ai sửa/thêm/xóa được.
+  const shopRows = await must(a.from('shop_items').select())
+  report(shopRows.length === 17, 'shop_items có đủ 17 món (5 nhân vật + 12 đồ ao)', shopRows.length)
+  await checkBlocked('Không thêm được vào shop_items', a.from('shop_items').insert({ kind: 'x', place: 'pond', role: 'decor', price: 1, min_days: 0, position: 99 }), '42501', [A])
+  await checkBlocked('Không sửa được shop_items', a.from('shop_items').update({ price: 1 }).eq('kind', 'goldfish'), '42501', [A])
+  await checkBlocked('Không xóa được shop_items', a.from('shop_items').delete().eq('kind', 'goldfish'), '42501', [A])
+
+  // profiles.flower_taps và apple_drops không ghi thẳng được.
+  await checkBlocked('Không sửa thẳng được flower_taps', a.from('profiles').update({ flower_taps: 5 }).eq('id', A.id), '42501', [A])
+  await checkBlocked('Không sửa thẳng được apple_drops', a.from('profiles').update({ apple_drops: 5 }).eq('id', A.id), '42501', [A])
+
+  // Mở rộng characters đủ 8 loại mới.
+  for (const kind of ['frog', 'pigeon', 'ladybug', 'hedgehog', 'dragonfly', 'squirrel', 'owl', 'chick']) {
+    const res = await a.from('characters').insert({ kind }).select()
+    report(!res.error && res.data.length === 1, `Thêm được nhân vật đặc biệt ${kind}`, res.error?.message)
+  }
+
+  // Xóa dữ liệu thử seed_log/garden_items/characters/entries/answers của A bằng quyền quản trị để kiểm tra sạch.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    delete from public.garden_items where user_id = '${A.id}';
+    delete from public.characters where user_id = '${A.id}';
+    delete from public.answers where user_id = '${A.id}';
+    delete from public.entries where user_id = '${A.id}';
+    update public.profiles set flower_taps = 0, apple_drops = 0 where id = '${A.id}';
+  end $$`)
+
+  // Tạo 1 bài hôm nay (+5), 1 câu trả lời hôm nay (+3), 1 bài viết bù hôm qua (+2), 1 trả lời bù 2 ngày trước (+1), 1 bài bù 4 ngày trước (0), 1 nhân vật (+10).
+  const [catA] = await must(a.from('categories').select().eq('is_default', true))
+  const eToday = await must(a.from('entries').insert({ category_id: catA.id, entry_date: day(0), title: `${MARK} t`, status: 'done' }).select().single())
+  await must(a.from('entries').insert({ category_id: catA.id, entry_date: day(0), title: `${MARK} t2`, status: 'done' })) // bài thứ 2 cùng ngày: 0
+  await must(a.from('entries').insert({ category_id: catA.id, entry_date: day(-1), title: `${MARK} late`, status: 'done' })) // +2
+  await must(a.from('entries').insert({ category_id: catA.id, entry_date: day(-4), title: `${MARK} old`, status: 'done' })) // 0
+  await must(a.from('answers').insert({ question_date: day(0), content: `${MARK} a` })) // +3
+  await must(a.from('answers').insert({ question_date: day(-2), content: `${MARK} a2` })) // +1
+  await must(a.from('characters').insert({ kind: 'butterfly' })) // +10
+
+  const c1 = await must(a.rpc('collect_seeds'))
+  report(c1.total === 21 && c1.added.length === 5, 'collect_seeds cộng đủ 5+3+2+1+10 = 21 hạt, bỏ qua bài thứ 2 và bài bù ngày thứ 4', JSON.stringify(c1))
+  const c2 = await must(a.rpc('collect_seeds'))
+  report(c2.total === 21 && c2.added.length === 0, 'Gọi collect_seeds lần 2 không cộng trùng', JSON.stringify(c2))
+
+  // Xóa bài hôm nay: hạt không giảm. Viết lại: không cộng thêm.
+  await must(a.rpc('trash_entry', { p_id: eToday.id }))
+  const c3 = await must(a.rpc('collect_seeds'))
+  report(c3.total === 21 && c3.added.length === 0, 'Xóa bài không trừ hạt', JSON.stringify(c3))
+  await must(a.from('entries').insert({ category_id: catA.id, entry_date: day(0), title: `${MARK} t-new`, status: 'done' }))
+  const c4 = await must(a.rpc('collect_seeds'))
+  report(c4.total === 21 && c4.added.length === 0, 'Viết lại cho ngày đó không cộng thêm', JSON.stringify(c4))
+
+  // Kiểm tra open_pond khi < 30 ngày.
+  const pondUnder = await must(a.rpc('open_pond'))
+  report(pondUnder.written_days < 30 && pondUnder.gifted === false && pondUnder.items.length === 0, 'Dưới 30 ngày không được tặng cá vàng')
+
+  // Chèn thêm cho đủ 30 ngày viết (để thử ao sen).
+  runSql(`
+    insert into public.entries (user_id, category_id, entry_date, title, status, published_at)
+    select '${A.id}', '${catA.id}', (current_date - g)::date, '${MARK} fill ' || g, 'done', now()
+    from generate_series(10, 40) as g;
+  `)
+  const pondOpen1 = await must(a.rpc('open_pond'))
+  const pondOpen2 = await must(a.rpc('open_pond'))
+  const giftFish = pondOpen1.items.find((i) => i.is_gift && i.kind === 'goldfish')
+  report(pondOpen1.gifted === true && Boolean(giftFish) && pondOpen2.gifted === false && pondOpen2.items.length === 1, 'Đủ 30 ngày tặng đúng 1 cá vàng, gọi lại không tặng thêm')
+
+  // Không bán được cá vàng được tặng.
+  const sellGift = await a.rpc('sell_item', { p_id: giftFish.id })
+  report(Boolean(sellGift.error), 'Không bán được cá vàng được tặng')
+
+  // Đặt hạt đúng 5 hạt để kiểm tra race condition 2 lệnh mua cùng lúc.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 5);
+  end $$`)
+  const buyId1 = crypto.randomUUID()
+  const buyId2 = crypto.randomUUID()
+  const [r1, r2] = await Promise.all([
+    a.rpc('buy_item', { p_id: buyId1, p_kind: 'goldfish' }),
+    a.rpc('buy_item', { p_id: buyId2, p_kind: 'goldfish' }),
+  ])
+  const okCount = [r1, r2].filter((r) => !r.error).length
+  const finalBalanceRows = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)
+  const winnerId = !r1.error ? buyId1 : buyId2
+  report(okCount === 1 && finalBalanceRows[0].total === 0, 'Hai lệnh mua chạy cùng lúc khi chỉ đủ hạt cho 1 món: đúng 1 thành công, hạt = 0 không âm', JSON.stringify({ okCount, total: finalBalanceRows[0].total }))
+
+  // Gọi trùng mã mua không trừ thêm, không tạo trùng.
+  const dupBuy = await must(a.rpc('buy_item', { p_id: winnerId, p_kind: 'goldfish' }))
+  report(dupBuy.already_bought === true && dupBuy.total === 0, 'Gọi buy_item trùng mã không trừ thêm hạt')
+
+  // Tài khoản B không bán/dời được đồ của A.
+  const bSell = await b.rpc('sell_item', { p_id: winnerId })
+  const bUpdate = await b.rpc('update_item', { p_id: winnerId, p_is_shown: false })
+  report(Boolean(bSell.error) && Boolean(bUpdate.error), 'B không bán hoặc cất/dời được đồ của A')
+
+  // Bán cá vàng (giá 5 -> nhận floor(5/2) = 2), bán lại không cộng thêm, mua lại cùng mã đã bán không mua lần nữa.
+  const sell1 = await must(a.rpc('sell_item', { p_id: winnerId }))
+  const sell2 = await must(a.rpc('sell_item', { p_id: winnerId }))
+  report(sell1.sold === true && sell1.refund === 2 && sell1.total === 2 && sell2.sold === false && sell2.total === 2, 'Bán cá vàng hoàn 2 hạt (làm tròn xuống), gọi lại không cộng thêm')
+  const rebuyAfterSell = await must(a.rpc('buy_item', { p_id: winnerId, p_kind: 'goldfish' }))
+  report(rebuyAfterSell.already_bought === true && rebuyAfterSell.total === 2, 'Gọi lại buy_item cùng mã sau khi đã bán vẫn không mua lần nữa')
+
+  // Kiểm tra giới hạn 14 con vật dưới ao, mua thêm tự vào kho.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 200);
+  end $$`)
+  for (let i = 0; i < 13; i++) await must(a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'goldfish' })) // +1 tặng = 14 đang hiện
+  const overflow = await must(a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'goldfish' }))
+  report(overflow.item.is_shown === false, 'Ao đã đủ 14 con vật thì con mua thêm tự nằm trong kho')
+  const overUpdate = await a.rpc('update_item', { p_id: overflow.item.id, p_is_shown: true })
+  report(Boolean(overUpdate.error), 'update_item chặn thả thêm khi ao đã đủ 14 con vật')
+
+  // Mua phụ kiện, dời x hợp lệ, chặn x ngoài [0, 1].
+  const decorRes = await must(a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'weed', p_x: 0.25 }))
+  const moved = await must(a.rpc('update_item', { p_id: decorRes.item.id, p_x: 0.72 }))
+  report(moved.x === 0.72, 'update_item lưu đúng vị trí x của phụ kiện')
+  const badX = await a.rpc('update_item', { p_id: decorRes.item.id, p_x: 1.5 })
+  report(Boolean(badX.error), 'update_item chặn x ngoài [0, 1]')
+
+  // add_taps và get_special_progress.
+  const t1 = await must(a.rpc('add_taps', { p_flowers: 5, p_apples: 2 }))
+  report(t1.flower_taps === 5 && t1.apple_drops === 2, 'add_taps cộng đúng flower_taps và apple_drops')
+  const badTap = await a.rpc('add_taps', { p_flowers: 51, p_apples: 0 })
+  report(Boolean(badTap.error), 'add_taps chặn giá trị > 50')
+  const prog = await must(a.rpc('get_special_progress'))
+  report(prog.flower_taps === 5 && prog.apple_drops === 2 && prog.answers_count === 2, 'get_special_progress trả về đúng tiến độ')
+
+  // Dọn sạch A bằng quyền quản trị để snapshot cuối khớp ban đầu.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    delete from public.garden_items where user_id = '${A.id}';
+    delete from public.characters where user_id = '${A.id}';
+    delete from public.answers where user_id = '${A.id}';
+    delete from public.entries where user_id = '${A.id}';
+    update public.profiles set flower_taps = 0, apple_drops = 0 where id = '${A.id}';
+  end $$`)
+}
+
 const docker = readDocker()
 const tokenHash = createHash('sha256').update(BACKUP_TOKEN).digest('hex')
 
@@ -576,7 +740,7 @@ try {
   const B = await signUp(EMAIL_B, 'Thử B')
 
   const [startA, startB] = await Promise.all([snapshot(A), snapshot(B)])
-  const { id, ...profileA } = await must(A.client.from('profiles').select().single())
+  const { id, flower_taps: _ft, apple_drops: _ad, ...profileA } = await must(A.client.from('profiles').select().single())
   await run(A, B)
   await must(A.client.from('profiles').update(profileA).eq('id', id)) // trả lại tên và ảnh đại diện
   await Promise.all([cleanUp(A), cleanUp(B)])

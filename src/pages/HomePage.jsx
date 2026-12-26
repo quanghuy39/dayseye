@@ -20,6 +20,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { collectSeeds, formatBackfillNotice } from '../lib/seeds.js'
 import { useCharacters } from '../lib/useCharacters.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
 import { useGarden } from '../lib/useGarden.js'
@@ -102,6 +103,8 @@ export default function HomePage({ now, greeting, scene }) {
   const showCharacters = profile.show_characters !== false
   const [openDay, setOpenDay] = useState(null)
   const [isCharactersOpen, setIsCharactersOpen] = useState(false)
+  const [seeds, setSeeds] = useState(null) // null: chưa tải được -> hiện "–"
+  const [seedNotice, setSeedNotice] = useState('')
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
   const invitedMonth = getInvitedMonth(today)
@@ -134,9 +137,12 @@ export default function HomePage({ now, greeting, scene }) {
   }, [view, newGuests.length])
 
   const changeView = useCallback(
-    (next) => {
+    (next, fromSwipe = false) => {
       if (next === view) return
       setNewGuests([])
+      if (next === 'garden' && fromSwipe) {
+        sessionStorage.removeItem('dayseye:big-garden-scroll') // vuốt từ "Tháng này" sang thì mở ở mép trái
+      }
       const nextParams = new URLSearchParams(searchParams)
       if (next === 'garden') nextParams.set('xem', 'vuon')
       else nextParams.delete('xem')
@@ -146,9 +152,33 @@ export default function HomePage({ now, greeting, scene }) {
   )
 
   useSwipeView({
-    onNext: () => changeView('garden'),
-    onPrev: () => changeView('month'),
+    onNext: () => changeView('garden', true),
+    onPrev: () => changeView('month', true),
   })
+
+  // Gọi collect_seeds khi mở trang chủ và khi số nhân vật đã mở thay đổi.
+  // Lỗi hạt không làm hỏng khu vườn hay trang chủ.
+  const unlockedCount = charactersState.characters?.length ?? 0
+  useEffect(() => {
+    let ignore = false
+    collectSeeds()
+      .then((res) => {
+        if (ignore) return
+        setSeeds(res.total)
+        const backfill = res.added.reduce((sum, item) => sum + item.amount, 0)
+        if (backfill > 0) {
+          const msg = formatBackfillNotice(backfill)
+          setSeedNotice(msg)
+          setTimeout(() => setSeedNotice((cur) => (cur === msg ? '' : cur)), 5000)
+        }
+      })
+      .catch(() => {
+        if (!ignore) setSeeds(null)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [unlockedCount])
 
   const shownCharacters = useMemo(() => {
     if (!showCharacters || charactersState.status !== 'ready') return []
@@ -207,6 +237,7 @@ export default function HomePage({ now, greeting, scene }) {
           shownCharacters={shownCharacters}
           onOpenCharacters={() => setIsCharactersOpen(true)}
           headerRight={headerRight}
+          seeds={seeds}
         />
       ) : (
         <main className="relative isolate flex min-h-dvh flex-col overflow-x-clip">
@@ -247,6 +278,15 @@ export default function HomePage({ now, greeting, scene }) {
       )}
 
       <MobileDots view={view} onChange={changeView} />
+
+      {seedNotice && (
+        <div
+          role="status"
+          className="pointer-events-none fixed top-20 left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2.5 text-center text-sm font-semibold text-on-brand shadow-md"
+        >
+          {seedNotice}
+        </div>
+      )}
 
       {isCharactersOpen && (
         <CharactersDialog
