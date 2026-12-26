@@ -152,8 +152,7 @@ function QuestionOfDay({ day, today }) {
                   <span className="absolute -top-6 -right-1.5 rounded-full bg-(--question-back) p-1 md:hidden">
                     <FlowerIcon flower="cuc" color="var(--color-brand)" face="cuoi" size={62} isAsking />
                   </span>
-                  <p className="pr-18 text-[13px] font-semibold md:pr-0">Chủ đề: {question.topic}</p>
-                  <h2 className="mt-1.5 mb-2 text-[21px] leading-[1.32] font-bold text-balance md:text-[25px]">
+                  <h2 className="pr-16 text-[21px] leading-[1.32] font-bold text-balance md:pr-0 md:text-[25px] mb-2">
                     {question.text}
                   </h2>
                   <p>{question.follow_up}</p>
@@ -169,6 +168,7 @@ function QuestionOfDay({ day, today }) {
                     save={(content, known, force) => saveAnswer(day, content, known, force)}
                     onSaved={handleSaved}
                     label="Câu trả lời của bạn"
+                    placeholder="Viết câu trả lời của bạn ở đây…"
                     saveLabel="Lưu câu trả lời"
                   />
                 )}

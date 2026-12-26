@@ -63,7 +63,6 @@ export default function AnsweredList({ savedCount, today, onEdit }) {
             >
               <span className="block text-[13px] text-ink-soft">{formatDayLabel(answer.question_date, today)}</span>
               <strong className="block leading-[1.4] font-semibold">{answer.question.text}</strong>
-              <span className="block truncate text-sm text-ink-soft">{answer.content}</span>
             </button>
           </li>
         ))}
@@ -77,9 +76,7 @@ export default function AnsweredList({ savedCount, today, onEdit }) {
 
       {viewing && (
         <Dialog title={viewing.question.text} onClose={() => setViewing(null)}>
-          <p className="-mt-1 text-ink-soft">
-            {formatDayLabel(viewing.question_date, today)}, chủ đề {viewing.question.topic}
-          </p>
+          <p className="-mt-1 text-ink-soft">{formatDayLabel(viewing.question_date, today)}</p>
           <p className="max-h-[50dvh] overflow-y-auto text-base leading-[1.7] whitespace-pre-wrap wrap-anywhere">
             {viewing.content}
           </p>
