@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   addDays, addMonths, clampDay, countDays, getEntryRange, getOpenDayRange, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
-  getDaysInMonth, getFirstWeekday, getHanoiParts, getScene, getTestOffset, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
+  getDaysInMonth, getFirstWeekday, getHanoiParts, getScene, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
   nextMonth, previousMonth, toDay,
 } from './dates.js'
 
@@ -46,17 +46,6 @@ test('23:59 và 00:01 thuộc hai ngày khác nhau', () => {
   assert.equal(formatLongDate(hanoi('00:01', '2026-12-26')), 'Thứ Bảy, 26 tháng 12, 2026')
   assert.equal(formatLongDate(hanoi('00:01', '2027-01-01')), 'Thứ Sáu, 1 tháng 1, 2027')
   assert.equal(formatLongDate(hanoi('12:00', '2026-12-27')), 'Chủ Nhật, 27 tháng 12, 2026')
-})
-
-test('?gio= đổi được giờ, giá trị sai thì bỏ qua', () => {
-  const now = new Date('2026-12-25T09:15:42+07:00')
-  const shifted = new Date(now.getTime() + getTestOffset('?gio=18:29', now))
-  const { hour, minute, second } = getHanoiParts(shifted)
-  assert.deepEqual([hour, minute, second], [18, 29, 0])
-
-  for (const search of ['', '?gio=', '?gio=25:00', '?gio=18:60', '?gio=abc', '?gio=18']) {
-    assert.equal(getTestOffset(search, now), 0)
-  }
 })
 
 test('toDay lấy ngày theo Hà Nội, dù ở nơi khác vẫn là hôm trước', () => {

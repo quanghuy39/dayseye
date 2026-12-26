@@ -68,7 +68,7 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npm run dev`: chạy web trên máy, mở http://localhost:5173
 - `npm test`: kiểm tra các hàm ngày giờ trong `src/lib/dates.js`
 - `npm run build`: tạo bản chính thức trong `dist/`, phải không có lỗi
-- `npm run test:db`: kiểm tra phân quyền trên database thật bằng tài khoản thử A và B trong `.env.local`, tự dọn dữ liệu
+- `npm run test:db`: kiểm tra phân quyền trên Supabase trong Docker (phải bật trước, xem lệnh `supabase start` bên dưới). Tự tạo hai tài khoản thử rồi tự xóa, không đọc `.env.local`, không đụng dự án thật
 - `npx supabase db push --remote --dry-run`: xem migration nào sẽ được đẩy lên. Bỏ `--dry-run` để đẩy thật
 - `npx supabase db query --remote --read-only "select ..."`: đọc database bằng quyền quản trị
 - `npx supabase db advisors --remote`: chạy công cụ kiểm tra bảo mật của Supabase
@@ -78,4 +78,3 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npm run reset-password -- <email>`: đặt lại mật khẩu cho người quên, làm trên dự án thật. Người dùng tự chạy. Claude chỉ thử với `--docker` ở cuối, không in mật khẩu tạm trong câu trả lời
 - `npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`: bật Supabase trong Docker để thử, tắt bằng `npx supabase stop`
 - Không chạy `vercel env pull`, vì sẽ ghi đè `.env.local`
-- Thử cảnh theo giờ: mở http://localhost:5173/?gio=18:29

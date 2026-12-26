@@ -4,7 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
-import { getGreeting, getScene, getTestOffset, toDay } from './lib/dates.js'
+import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
 import { startScenePlay } from './lib/scenePlay.js'
 import { useNow } from './lib/useNow.js'
@@ -28,15 +28,10 @@ import VersionsPage from './pages/VersionsPage.jsx'
 import WriteLetterPage from './pages/WriteLetterPage.jsx'
 import WritePage from './pages/WritePage.jsx'
 
-// TÍNH NĂNG THỬ ?gio=18:29, xóa ở giai đoạn 5.
-// Chỉ tính một lần lúc mở web, nên vẫn giữ khi chuyển trang và mất khi tải lại.
-const testOffset = getTestOffset(window.location.search, new Date())
-
 export default function App() {
   const { loading } = useAuth()
-  const now = useNow() // giờ thật, dùng cho ngày
-  const sceneTime = new Date(now.getTime() + testOffset) // giờ dùng cho cảnh và lời chào
-  const scene = getScene(sceneTime)
+  const now = useNow()
+  const scene = getScene(now)
   useViewport()
   useEffect(startScenePlay, []) // nền tương tác, nghe một lần cho mọi trang
 
@@ -59,7 +54,7 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route element={<Layout />}>
-            <Route path="/" element={<HomePage now={now} greeting={getGreeting(sceneTime)} scene={scene} />} />
+            <Route path="/" element={<HomePage now={now} greeting={getGreeting(now)} scene={scene} />} />
             <Route path="/nhat-ky" element={<JournalPage />} />
             <Route path="/nhat-ky/da-xoa" element={<Navigate to="/da-xoa" replace />} />
             <Route path="/da-xoa" element={<TrashPage />} />

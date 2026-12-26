@@ -239,17 +239,3 @@ export function listMonths(oldestDay, today) {
   for (let month = oldestDay.slice(0, 7); month <= last; month = nextMonth(month)) months.unshift(month)
   return months
 }
-
-// TÍNH NĂNG THỬ, xóa ở giai đoạn 5.
-// Địa chỉ có ?gio=18:29 thì trả về số mili giây cần cộng vào giờ thật để thành 18:29.
-// Không có tham số hoặc giá trị sai thì trả về 0.
-export function getTestOffset(search, date) {
-  const value = new URLSearchParams(search).get('gio') ?? ''
-  const match = value.match(/^([01]?\d|2[0-3]):([0-5]\d)$/)
-  if (!match) return 0
-
-  const { hour, minute, second } = getHanoiParts(date)
-  const wanted = toMinutes(Number(match[1]), Number(match[2])) * 60
-  const current = toMinutes(hour, minute) * 60 + second
-  return (wanted - current) * 1000
-}

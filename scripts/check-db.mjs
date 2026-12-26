@@ -1,13 +1,51 @@
-// Kiểm tra phân quyền của database. Chạy: npm run test:db
-// Script chỉ dùng khóa công khai và gọi thẳng API, giống một người dùng cố lấy dữ liệu của người khác.
-// Mọi dữ liệu tạo ra đều bắt đầu bằng MARK, script tự xóa khi xong. Chạy lại nhiều lần được.
+// Kiểm tra phân quyền của database trên Supabase trong Docker. Chạy: npm run test:db
+// Phần kiểm tra chỉ dùng khóa công khai và gọi thẳng API, giống một người dùng cố lấy dữ liệu của người khác.
+// Script tự tạo hai tài khoản thử và một mã sao lưu, xong thì tự xóa. Không đọc .env.local, không đụng dự án thật.
+import { execSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
 const MARK = '[test:db]'
-const env = process.env
 const TABLES = ['profiles', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'entry_versions', 'drafts']
 
+const EMAIL_A = 'test-db-a@example.com'
+const EMAIL_B = 'test-db-b@example.com'
+const PASSWORD = randomBytes(16).toString('hex')
+const BACKUP_TOKEN = randomBytes(32).toString('hex') // mã riêng cho lần chạy này, không phải mã thật
+
 let failCount = 0
+
+// Hỏi Supabase CLI địa chỉ và khóa công khai của Docker. Địa chỉ không nằm trên máy này thì dừng.
+function readDocker() {
+  let status
+  try {
+    const output = execSync('npx supabase status --output json', { encoding: 'utf8', stdio: 'pipe' })
+    status = JSON.parse(output.slice(output.indexOf('{')))
+  } catch {
+    console.error('Supabase trong Docker chưa chạy. Cách bật:')
+    console.error('  1. Mở Docker Desktop, đợi góc dưới bên trái hiện "Engine running".')
+    console.error('  2. Chạy lệnh "npx supabase start -x ..." ghi đủ trong CLAUDE.md, mục "Lệnh hay dùng".')
+    console.error('  3. Chạy lại: npm run test:db')
+    process.exit(1)
+  }
+  if (!['localhost', '127.0.0.1'].includes(new URL(status.API_URL).hostname)) {
+    console.error('Địa chỉ Supabase không phải localhost hoặc 127.0.0.1. Đã dừng, chưa làm gì.')
+    process.exit(1)
+  }
+  return { url: status.API_URL, key: status.PUBLISHABLE_KEY ?? status.ANON_KEY }
+}
+
+// Chạy một câu SQL bằng quyền quản trị trong Docker (không có --remote nên không tới dự án thật).
+function runSql(sql) {
+  const output = execSync('npx supabase db query --output-format json', { input: sql, encoding: 'utf8', stdio: 'pipe' })
+  const start = output.indexOf('{')
+  return start === -1 ? [] : (JSON.parse(output.slice(start)).rows ?? [])
+}
+
+// Xóa tài khoản thì database tự xóa mọi dữ liệu của tài khoản đó.
+function deleteTestUsers() {
+  runSql(`delete from auth.users where email in ('${EMAIL_A}', '${EMAIL_B}')`)
+}
 
 function report(ok, name, detail = '') {
   if (!ok) failCount++
@@ -22,20 +60,17 @@ async function must(query) {
 }
 
 function connect() {
-  return createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+  return createClient(docker.url, docker.key, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 }
 
-// Đăng nhập tài khoản thử, chưa có thì tạo mới.
-async function login(email, password, name) {
+// Đăng ký một tài khoản thử, đăng ký xong là đã đăng nhập.
+async function signUp(email, name) {
   const client = connect()
-  let { data, error } = await client.auth.signInWithPassword({ email, password })
-  if (error?.code === 'invalid_credentials') {
-    const options = { data: { display_name: name } }
-    ;({ data, error } = await client.auth.signUp({ email, password, options }))
-  }
-  if (error) throw new Error(`Không đăng nhập được ${name}: ${error.message}`)
+  const options = { data: { display_name: name } }
+  const { data, error } = await client.auth.signUp({ email, password: PASSWORD, options })
+  if (error) throw new Error(`Không tạo được tài khoản ${name}: ${error.message}. Docker có thể đã đủ 10 tài khoản, cần trống 2 chỗ.`)
   return { client, id: data.user.id }
 }
 
@@ -278,14 +313,10 @@ async function run(A, B) {
   }
   await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
-  if (env.BACKUP_TOKEN) {
-    await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'entries' }),
-      ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 9)
-    await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
-      guest.rpc('backup_rows', { p_token: env.BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
-  } else {
-    console.log('BỎ QUA  Chưa có BACKUP_TOKEN trong .env.local')
-  }
+  await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'entries' }),
+    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 9)
+  await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
+    guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -463,26 +494,28 @@ async function checkWrittenDays(A, B, newEntry) {
   report(JSON.stringify(await getDays(A)) === JSON.stringify(startA), 'Dọn xong thì danh sách ngày trở lại như trước')
 }
 
-const [A, B] = await Promise.all([
-  login(env.TEST_A_EMAIL, env.TEST_A_PASSWORD, 'Thử A'),
-  login(env.TEST_B_EMAIL, env.TEST_B_PASSWORD, 'Thử B'),
-])
-await Promise.all([cleanUp(A), cleanUp(B)]) // dữ liệu sót lại nếu lần chạy trước bị ngắt
-const manual = await must(A.client.from('answers').select('id').gte('question_date', day(-4)))
-if (manual.length > 0) {
-  throw new Error('Tài khoản A đang có câu trả lời tự viết trong 4 ngày gần đây. Xóa đi rồi chạy lại.')
-}
+const docker = readDocker()
+const tokenHash = createHash('sha256').update(BACKUP_TOKEN).digest('hex')
 
-const [startA, startB] = await Promise.all([snapshot(A), snapshot(B)])
-const { id, ...profileA } = await must(A.client.from('profiles').select().single())
+deleteTestUsers() // tài khoản sót lại nếu lần chạy trước bị ngắt
 try {
+  // Database chỉ lưu bản băm của mã sao lưu.
+  runSql(`insert into public.backup_access (token_hash) values ('${tokenHash}')
+    on conflict (id) do update set token_hash = excluded.token_hash`)
+  const A = await signUp(EMAIL_A, 'Thử A')
+  const B = await signUp(EMAIL_B, 'Thử B')
+
+  const [startA, startB] = await Promise.all([snapshot(A), snapshot(B)])
+  const { id, ...profileA } = await must(A.client.from('profiles').select().single())
   await run(A, B)
-} finally {
   await must(A.client.from('profiles').update(profileA).eq('id', id)) // trả lại tên và ảnh đại diện
   await Promise.all([cleanUp(A), cleanUp(B)])
+  const [endA, endB] = await Promise.all([snapshot(A), snapshot(B)])
+  report(startA === endA && startB === endB, 'Dữ liệu của A và B trở lại như trước khi kiểm tra')
+} finally {
+  deleteTestUsers()
+  runSql('delete from public.backup_access where id = 1') // không còn mã nào lấy được dữ liệu trong Docker
 }
-const [endA, endB] = await Promise.all([snapshot(A), snapshot(B)])
-report(startA === endA && startB === endB, 'Dữ liệu của A và B trở lại như trước khi kiểm tra')
 
 console.log(failCount === 0 ? '\nTất cả đều ĐẠT' : `\nCó ${failCount} mục LỖI`)
 process.exitCode = failCount === 0 ? 0 : 1
