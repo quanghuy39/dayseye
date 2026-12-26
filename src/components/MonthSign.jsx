@@ -32,65 +32,63 @@ export default function MonthSign({ title, canPrev, canNext, onPrev, onNext }) {
 
   return (
     <header ref={rowRef} className="relative z-0 flex min-h-34 items-end pb-3.5 md:min-h-24 lg:min-h-22">
-      {/* Cụm mũi tên trái + biển gỗ + mũi tên phải, tâm đặt đúng trên cột thanh rào.
-          Dùng khung cố định cho hai mũi tên để ẩn/hiện không làm biển nhảy chỗ. */}
-      <div
-        className="relative flex -translate-x-1/2 items-center gap-2 md:gap-3"
-        style={{ left: `max(${postX}px, 128px)` }}
-      >
-        <div className="flex size-11 shrink-0 items-center justify-center md:size-11.5">
-          {canPrev && (
-            <IconButton label="Tháng trước" onClick={onPrev} className="bg-card">
-              <Icon name="back" />
-            </IconButton>
-          )}
-        </div>
+      {/* Đặt chính tâm tấm biển gỗ (và cột gỗ) đúng vào postX.
+          Hai mũi tên treo absolute ở hai bên để ẩn/hiện không bao giờ làm biển hay cột lệch khỏi thanh rào. */}
+      <div className="relative inline-flex -translate-x-1/2 items-center" style={{ left: `${postX}px` }}>
+        {canPrev && (
+          <IconButton
+            label="Tháng trước"
+            onClick={onPrev}
+            className="absolute right-full mr-2 bg-card md:mr-3"
+          >
+            <Icon name="back" />
+          </IconButton>
+        )}
 
-        {/* Tấm biển gỗ tự co giãn theo tên tháng. Cột gỗ nằm lớp sau và dài xuống quá ngọn rào. */}
-        <div className="relative inline-flex items-center">
-          {/* Cột gỗ: kéo dài xuống phía sau hàng rào (z-0 < hàng rào z-10 < lịch z-20). */}
+        {/* Cột gỗ: kéo dài xuống phía sau hàng rào (z-0 < hàng rào z-10 < lịch z-20). */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-28 w-2.5 -translate-x-1/2 bg-seal"
+        />
+
+        {/* Hai chiếc lá nhỏ trên mép biển */}
+        <svg
+          viewBox="-26 -24 52 26"
+          width="42"
+          height="21"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-4.5 left-1/2 -translate-x-1/2 select-none"
+        >
+          <path transform="translate(2 0) rotate(-60) scale(0.9)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="#5f8a35" />
+          <path transform="translate(-2 0) rotate(-140) scale(0.8)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="#9fbe5a" />
+        </svg>
+
+        {/* Tấm biển hình mũi tên sang phải */}
+        <div className="relative flex min-h-10 items-center rounded-l-md bg-[#d6a15f] py-1.5 pr-3 pl-4 md:min-h-11 md:py-2 md:pr-4 md:pl-5">
+          {/* Hai đường vân gỗ nhẹ */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-2 h-0.5 rounded bg-[#c08a49]/80" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 bottom-2 h-0.5 rounded bg-[#c08a49]/80" />
+          <h1 className="relative text-[17px] leading-tight font-bold whitespace-nowrap text-[#23211d] md:text-[21px]">
+            {title}
+          </h1>
+          {/* Đầu nhọn bên phải của biển gỗ */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 h-28 w-2.5 -translate-x-1/2 bg-seal"
+            className="pointer-events-none absolute top-0 left-full h-full w-4 bg-[#d6a15f] md:w-4.5"
+            style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
           />
+        </div>
 
-          {/* Hai chiếc lá nhỏ trên mép biển */}
-          <svg
-            viewBox="-26 -24 52 26"
-            width="42"
-            height="21"
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 select-none"
+        {/* Chừa chỗ cho đầu nhọn bên phải (16px/18px) để mũi tên không chạm. */}
+        {canNext && (
+          <IconButton
+            label="Tháng sau"
+            onClick={onNext}
+            className="absolute left-full ml-6 bg-card md:ml-7.5"
           >
-            <path transform="translate(2 0) rotate(-60) scale(0.9)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="#5f8a35" />
-            <path transform="translate(-2 0) rotate(-140) scale(0.8)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="#9fbe5a" />
-          </svg>
-
-          {/* Tấm biển hình mũi tên sang phải */}
-          <div className="relative flex min-h-10 items-center rounded-l-md bg-[#d6a15f] py-1.5 pr-3 pl-4 md:min-h-11 md:py-2 md:pr-4 md:pl-5">
-            {/* Hai đường vân gỗ nhẹ */}
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 top-2 h-0.5 rounded bg-[#c08a49]/80" />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-2 bottom-2 h-0.5 rounded bg-[#c08a49]/80" />
-            <h1 className="relative text-[17px] leading-tight font-bold whitespace-nowrap text-[#23211d] md:text-[21px]">
-              {title}
-            </h1>
-            {/* Đầu nhọn bên phải của biển gỗ */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-full h-full w-4 bg-[#d6a15f] md:w-4.5"
-              style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
-            />
-          </div>
-        </div>
-
-        {/* Chừa thêm một chút bên phải cho đầu nhọn của biển gỗ để mũi tên không chạm. */}
-        <div className="ml-3 flex size-11 shrink-0 items-center justify-center md:ml-3.5 md:size-11.5">
-          {canNext && (
-            <IconButton label="Tháng sau" onClick={onNext} className="bg-card">
-              <Icon name="next" />
-            </IconButton>
-          )}
-        </div>
+            <Icon name="next" />
+          </IconButton>
+        )}
       </div>
     </header>
   )

@@ -166,7 +166,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
 
         <svg
           viewBox="-45 -105 180 115"
-          className="absolute bottom-22 left-[5%] h-40 w-auto overflow-visible xl:left-[7%] xl:h-46"
+          className="absolute bottom-28 left-[5%] h-40 w-auto overflow-visible xl:left-[7%] xl:h-46"
         >
           <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
           <g transform="translate(64 4) scale(0.66)">
@@ -177,7 +177,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
 
         <svg
           viewBox="-120 -105 170 115"
-          className="absolute right-[5%] bottom-22 h-38 w-auto overflow-visible xl:right-[7%] xl:h-44"
+          className="absolute right-[5%] bottom-28 h-38 w-auto overflow-visible xl:right-[7%] xl:h-44"
         >
           <GrassTuft x={-64} y={6} scale={0.95} />
           <g transform="translate(0 0) scale(0.92)">
