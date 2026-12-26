@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã xong giai đoạn 8, phần A (tưới cây, thanh mốc chuỗi, nhân vật) ngày 26/12/2026
-- Đang chờ người dùng: dán lại `scripts/backup/Code.gs` vào Google Apps Script (bản mới thêm bảng `characters`); kiểm tra trên máy thật (tưới cây, thanh mốc, bật tắt nhân vật, mở hai tab khi đạt mốc mới) trước khi sang phần B
+- Đã xong giai đoạn 8 (cả phần A và phần B: tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính) ngày 26/12/2026
+- Đang bật bản thử Docker (`http://localhost:5173`) với tài khoản thử 365 ngày (`thu365@example.com`) để người dùng tự thử; chờ người dùng bảo "tắt bản thử" và dán lại `scripts/backup/Code.gs` vào Google Apps Script (từ phần A)
 
 ## Các giai đoạn
 
@@ -18,7 +18,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Xong, người dùng đã thử trên iPad và điện thoại | 26/12/2026 |
 | 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, người dùng chưa báo kết quả thử trên máy thật | 25/12/2026 |
 | 7 | Chỉnh giao diện (phiên bản 14): trang chủ, Câu hỏi, trang viết/đọc theo cảm xúc, Lịch viết, phụ kiện cây cỏ, Cài đặt, Cảm xúc, Nhật ký, icon màn hình chính. Không đổi database | Xong, đã push lên main; chờ thử icon màn hình chính trên máy thật | 26/12/2026 |
-| 8A | Tưới cây, thanh mốc chuỗi, 5 nhân vật (`characters`), bật/tắt đồng bộ, sao lưu/khôi phục `characters` | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` và thử máy thật | 26/12/2026 |
+| 8A | Tưới cây, thanh mốc chuỗi, 5 nhân vật (`characters`), bật/tắt đồng bộ, sao lưu/khôi phục `characters` | Xong, đã đẩy migration và push lên main; chờ dán lại `Code.gs` | 26/12/2026 |
+| 8B | Khu vườn lớn (`/?xem=vuon`), Nhà kính (`/nha-kinh`), đặt bó hoa lên bàn (`table_bouquet`), sửa 3 chỗ phần A | Xong, đã push lên main; đang mở bản thử Docker cho người dùng tự thử | 26/12/2026 |
 
 ## Đường dẫn
 
@@ -141,6 +142,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 26/12/2026: Giai đoạn 8, phần B
+
+- Đã làm:
+  - Việc 0 (commit `bd19715`): giảm vòng lặp ốc sên xuống ~10 lần/giây bằng `setTimeout`, làm đậm/viền thân ốc sên, đổi nền vòng tròn khách đã mở ở Lịch viết sang xanh cỏ nhạt (`--milestone-bg`).
+  - Việc 1: Khu vườn lớn (`/?xem=vuon`) với các mốc 14 (bụi hoa), 30 (ao sen), 60 (nhà kính), 120 (cây lớn + xích đu), 365 (cối xay gió); màu đủ 4 cảnh; chuyển cảnh bằng nút "Tháng này / Khu vườn", 2 dấu chấm trên điện thoại và vuốt ngang cảm ứng (chặn khi cuộn dọc, kéo xích đu hoặc kéo hoa); 5 nhân vật dùng lại `Guest.jsx` (chim đậu xích đu, thỏ ăn táo hiện trái tim, bướm bay đi khi rung bụi, ốc sên rụt vỏ, không con nào đứng trên mặt nước).
+  - Việc 2: Nhà kính (`/nha-kinh`, ngoài Layout), mở từ 60 ngày, 12 ô kệ (tháng này một màu xám không lộ cảm xúc, tháng trống có chậu đất, tháng lỗi có nút Thử lại), bó hoa nhỏ tối đa 14 cành không vẽ mặt, nút "Đặt lên bàn" trong `BouquetDialog` lưu vào `profiles.table_bouquet`, đèn treo bật/tắt, bình tưới, bướm bay, chuyển năm chỉ hiện năm có bài.
+  - Không làm bên trong ao sen/hạt giống/cửa hàng, không thêm migration, không sửa `entrySaver.js`/`draftSaver.js`, không thêm thư viện.
+- Đã kiểm tra: `npm test` 114/114 ĐẠT; `npm run build` sạch. Trên Docker + Chromium (2 tài khoản: 14 ngày và 365 ngày trải 2 năm 2025–2026, bỏ trống tháng 4/2026): kiểm tra 5 cỡ + `1520x686` (câu hỏi dài nhất + nút thư + nút chuyển cảnh: `scrollHeight = 686`, tên 50 ký tự không bị đè), 4 cảnh, cảm ứng giả lập (vuốt dọc giữ nguyên, vuốt ngang đổi cảnh), 2 tab cùng mở khóa trả về `[0, 1]`, "Đặt lên bàn" bấm chuột thật lưu DB `table_bouquet = '2026-10'`, `aria-label` tháng này là `"Bó hoa Tháng 12, đang gom"`. FPS (CPU 4x chậm): Khu vườn 365 ngày **60 fps**, Nhà kính 12 bó **44 fps**. Chụp và mở xem 8 ảnh tại `docs/mau-giao-dien/giai-doan-8/anh-that/`.
+- Còn lại: để bản thử Docker + `http://localhost:5173` chạy cho người dùng tự thử; chờ người dùng bảo "tắt bản thử".
 
 ### 26/12/2026: Giai đoạn 8, phần A
 

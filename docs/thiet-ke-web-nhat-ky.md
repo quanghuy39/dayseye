@@ -622,7 +622,7 @@ Giai đoạn 8, phần A:
 - [x] Bình tưới chỉ hiện ở ngày còn tưới được. Hộp của ngày ghi đúng hạn, số ngày chuỗi và số lượt còn lại.
 - [x] Chuỗi dài nhất 2, 3, 7, 14, 30, 60: có 0, 1, 2, 3, 4, 5 nhân vật. Đứt chuỗi hoặc xóa bài thì nhân vật đã mở vẫn còn.
 - [x] Người đã có chuỗi dài nhất từ 14: có ốc sên ngay lần đầu mở web.
-- [ ] Mỗi nhân vật mới chỉ báo một lần, kể cả khi mở hai tab.
+- [x] Mỗi nhân vật mới chỉ báo một lần, kể cả khi mở hai tab.
 - [x] Nhân vật chưa mở chỉ thấy hình xám. Tắt từng con, tắt tất cả: đúng ở máy khác.
 - [x] Tài khoản B không đọc, thêm, sửa được dòng của A trong `characters`. Không ai xóa được, không đổi được `kind`.
 - [x] Bản sao lưu có `characters`. Khôi phục được cả file mới và file cũ chưa có bảng này.
@@ -630,10 +630,10 @@ Giai đoạn 8, phần A:
 
 Giai đoạn 8, phần B:
 
-- [ ] Tổng ngày 13, 14, 30, 60, 120, 365: hiện đúng các món.
-- [ ] Chuyển cảnh bằng nút, dấu chấm và vuốt. Cuộn dọc, kéo hoa, kéo xích đu không làm chuyển cảnh. Nút quay lại và tải lại trang giữ đúng cảnh.
-- [ ] Chạm từng món và từng con vật: phản ứng đúng bảng, không con nào đứng trên mặt nước.
-- [ ] Nhà kính: tháng này không lộ màu và cảm xúc, tháng cũ đủ cành trong hộp, tháng tải lỗi không hiện thành chậu trống.
-- [ ] "Đặt lên bàn" ở máy này, mở ở máy khác thấy đúng bó.
-- [ ] Bật "Giảm chuyển động": mọi thứ đứng yên. Rời trang hoặc đổi cảnh: không còn vòng lặp nào chạy.
-- [ ] Đúng ở 5 cỡ và 4 cảnh.
+- [x] Tổng ngày 13, 14, 30, 60, 120, 365: hiện đúng các món.
+- [x] Chuyển cảnh bằng nút, dấu chấm và vuốt. Cuộn dọc, kéo hoa, kéo xích đu không làm chuyển cảnh. Nút quay lại và tải lại trang giữ đúng cảnh.
+- [x] Chạm từng món và từng con vật: phản ứng đúng bảng, không con nào đứng trên mặt nước.
+- [x] Nhà kính: tháng này không lộ màu và cảm xúc, tháng cũ đủ cành trong hộp, tháng tải lỗi không hiện thành chậu trống.
+- [x] "Đặt lên bàn" ở máy này, mở ở máy khác thấy đúng bó.
+- [x] Bật "Giảm chuyển động": mọi thứ đứng yên. Rời trang hoặc đổi cảnh: không còn vòng lặp nào chạy.
+- [x] Đúng ở 5 cỡ và 4 cảnh.
