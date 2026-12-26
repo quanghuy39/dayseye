@@ -156,7 +156,7 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
   8. Ao sen: bỏ `role`, `tabIndex`, `aria-label` (để dành giai đoạn 9).
   9. Nhà kính: bàn gỗ đậm hơn và có viền (`--gh-table`, `--gh-table-edge`) nổi rõ khỏi sàn trên điện thoại; tiêu đề `"Nhà kính"` và dòng phụ đặt trên miếng nền màu thẻ (1 dòng gọn trên điện thoại); dời điểm đậu của chim trên nhà kính để không che nhãn `"Nhà kính >"`.
 - Đã kiểm tra: `npm test` 114/114 ĐẠT; `npm run build` sạch; kiểm tra trực tiếp trên `http://localhost:5173` nối Docker với các mốc `0, 13, 30, 60, 120, 365` ngày, mở/đóng hộp nhân vật không reset vị trí, cảm ứng giả lập ở `390x844` và `820x1180` (vuốt ngang từ hoa chuyển cảnh và không mở hộp), bật "Giảm chuyển động" vẫn vào được `/nha-kinh`, cảnh trưa và hoàng hôn; đã chụp và mở xem 7 ảnh trong `docs/mau-giao-dien/giai-doan-8/anh-that/`.
-- Còn lại: để bản thử Docker + `http://localhost:5173` chạy tiếp với tài khoản 365 ngày (`thu365@example.com` / `Dayseye365Test!`).
+- Còn lại: để bản thử Docker + `http://localhost:5173` chạy tiếp với tài khoản 365 ngày (`thu365@example.com`).
 
 ### 26/12/2026: Giai đoạn 8, phần B
 

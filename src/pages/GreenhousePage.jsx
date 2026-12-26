@@ -81,6 +81,15 @@ export default function GreenhousePage({ now, scene }) {
   const activeYear = selectedYear && years.includes(selectedYear) ? selectedYear : years.at(-1) ?? Number(today.slice(0, 4))
   const firstMonth = written && written.length > 0 ? written[0].slice(0, 7) : null
 
+  // Bó hoa đặt trên bàn: ưu tiên profiles.table_bouquet nếu còn bài, không thì lấy tháng đã hết gần nhất có bài.
+  const vaseMonth = useMemo(() => {
+    if (!written || written.length === 0) return null
+    const saved = profile.table_bouquet
+    if (saved && saved < thisMonth && written.some((d) => d.startsWith(saved))) return saved
+    const pastMonths = [...new Set(written.map((d) => d.slice(0, 7)))].filter((m) => m < thisMonth).sort()
+    return pastMonths.at(-1) ?? null
+  }, [written, profile.table_bouquet, thisMonth])
+
   const monthsToLoad = useMemo(() => {
     if (!written || written.length < UNLOCK_DAYS) return []
     const set = new Set(
@@ -88,12 +97,10 @@ export default function GreenhousePage({ now, scene }) {
         .filter((day) => day.startsWith(`${activeYear}-`))
         .map((day) => day.slice(0, 7)),
     )
-    // Tải thêm tháng đặt trên bàn nếu nó thuộc năm khác và có viết.
-    if (profile.table_bouquet && written.some((day) => day.startsWith(profile.table_bouquet))) {
-      set.add(profile.table_bouquet)
-    }
+    // Luôn tải thêm tháng đặt trên bàn kể cả khi nó thuộc năm khác hoặc là tháng mặc định.
+    if (vaseMonth) set.add(vaseMonth)
     return [...set]
-  }, [written, activeYear, profile.table_bouquet])
+  }, [written, activeYear, vaseMonth])
 
   const loadMonth = useCallback(
     (monthId) => {
@@ -116,15 +123,6 @@ export default function GreenhousePage({ now, scene }) {
       if (!monthStates[monthId]) loadMonth(monthId)
     }
   }, [monthsToLoad, monthStates, loadMonth])
-
-  // Bó hoa đặt trên bàn: ưu tiên profiles.table_bouquet nếu còn bài, không thì lấy tháng đã hết gần nhất có bài.
-  const vaseMonth = useMemo(() => {
-    if (!written || written.length === 0) return null
-    const saved = profile.table_bouquet
-    if (saved && saved < thisMonth && written.some((d) => d.startsWith(saved))) return saved
-    const pastMonths = [...new Set(written.map((d) => d.slice(0, 7)))].filter((m) => m < thisMonth).sort()
-    return pastMonths.at(-1) ?? null
-  }, [written, profile.table_bouquet, thisMonth])
 
   const showToast = (msg) => {
     setToast(msg)
@@ -189,7 +187,8 @@ export default function GreenhousePage({ now, scene }) {
   }
 
   const openDays = openMonth ? monthStates[openMonth]?.days : null
-  const vaseDays = vaseMonth ? monthStates[vaseMonth]?.days : null
+  const vaseInfo = vaseMonth ? monthStates[vaseMonth] ?? null : null
+  const vaseDays = vaseInfo?.days ?? null
 
   return (
     <main ref={outer} className="relative h-dvh w-full overflow-hidden bg-(--gh-sky)">
@@ -202,6 +201,7 @@ export default function GreenhousePage({ now, scene }) {
           firstMonth={firstMonth}
           monthStates={monthStates}
           vaseMonth={vaseMonth}
+          vaseInfo={vaseInfo}
           vaseDays={vaseDays && getStems(vaseDays).length > 0 ? vaseDays : null}
           lampOn={lampOn}
           watering={watering}

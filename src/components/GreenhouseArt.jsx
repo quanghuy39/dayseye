@@ -13,6 +13,7 @@ export default function GreenhouseArt({
   firstMonth,
   monthStates,
   vaseMonth,
+  vaseInfo,
   vaseDays,
   lampOn,
   watering,
@@ -206,7 +207,23 @@ export default function GreenhouseArt({
         <path d="M-70 0Q0 40 70 0z" fill="#fffdf6" opacity="0.92" aria-hidden="true" />
 
         {/* Bình hoa trên bàn */}
-        {vaseMonth && vaseStems.length > 0 && (
+        {vaseMonth && vaseInfo?.status === 'error' ? (
+          <foreignObject x={-64} y={-76} width="128" height="68">
+            <div className="flex h-full items-center justify-center">
+              <button
+                type="button"
+                onClick={() => onRetryMonth(vaseMonth)}
+                className="press-plain min-h-11 rounded-full border border-line bg-card px-4 text-xs font-semibold text-ink shadow-xs"
+              >
+                Thử lại
+              </button>
+            </div>
+          </foreignObject>
+        ) : vaseMonth && vaseInfo?.status === 'loading' ? (
+          <text y={-34 * tableScale} textAnchor="middle" fontSize="12" fill="var(--ink-soft)">
+            Đang tải…
+          </text>
+        ) : vaseMonth && vaseStems.length > 0 ? (
           <g
             className="big-hot"
             role="button"
@@ -234,7 +251,7 @@ export default function GreenhouseArt({
               />
             </g>
           </g>
-        )}
+        ) : null}
 
         {/* Bình tưới */}
         <g transform={`translate(${92 * tableScale} 0) scale(${tableScale})`}>
