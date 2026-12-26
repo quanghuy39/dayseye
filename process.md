@@ -4,9 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Giai đoạn hiện tại: phần dọn dẹp cuối của giai đoạn 5. Giai đoạn 6 đã xong
-- Việc còn lại: push, rồi xóa ba tài khoản thử (A, B và một tài khoản người dùng chỉ định) trên dự án thật
-- Đang chờ người dùng: đồng ý push và xóa 3 tài khoản; xem khách ghé vườn và bó hoa trên iPad và điện thoại thật
+- Cả 6 giai đoạn đã xong, đã dọn dẹp xong ngày 26/12/2026
+- Đang chờ người dùng: thử giai đoạn 6 (khách ghé vườn, bó hoa của tháng) trên iPad và điện thoại thật. Người dùng chưa báo kết quả
 
 ## Các giai đoạn
 
@@ -16,8 +15,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 | 2 | Database, phân quyền, nạp câu hỏi, đăng ký, đăng nhập | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 3 | Nhật ký: viết, tự lưu, đọc, sửa, xóa, loại, tìm và lọc; trang Cảm xúc của tôi; menu tài khoản; hiệu ứng nút; trang Tài khoản; danh sách chọn | Xong, chờ người dùng kiểm tra | 25/12/2026 |
 | 4 | Câu hỏi mỗi ngày; thư tương lai, cảnh bóc dấu niêm phong; nháp trên Supabase; "Đã xóa gần đây" cho thư | Xong, chờ người dùng kiểm tra | 25/12/2026 |
-| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Đã xóa `?gio=`, còn xóa tài khoản thử trên dự án thật | |
-| 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, chờ người dùng kiểm tra | 25/12/2026 |
+| 5 | Khu vườn ở trang chủ và lịch viết, thông báo, sao lưu trong Cài đặt, kiểm tra trên các thiết bị | Xong, người dùng đã thử trên iPad và điện thoại | 26/12/2026 |
+| 6 | Khách ghé vườn (mục 2.10), bó hoa của tháng (mục 2.11) | Xong, người dùng chưa báo kết quả thử trên máy thật | 25/12/2026 |
 
 ## Đường dẫn
 
@@ -112,7 +111,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - Bật Supabase trong Docker, rồi chạy `npm run test:db`. Không cần `.env.local`, không đụng dự án thật.
 - Lệnh tự tạo hai tài khoản thử và một mã sao lưu ngẫu nhiên, xong thì tự xóa. Bị ngắt giữa chừng thì lần chạy sau tự dọn.
-- Docker cần còn trống 2 chỗ, vì giới hạn 10 tài khoản cũng áp dụng ở đó.
+- Docker cần còn trống 2 chỗ, vì giới hạn 10 tài khoản cũng áp dụng ở đó. Ngày 26/12/2026 Docker có 8 tài khoản thử cũ, tức là vừa đủ 2 chỗ.
 - Chạy lại sau mỗi lần thêm migration, trước khi đẩy lên dự án thật.
 - `supabase db advisors` còn 15 cảnh báo về hàm và 2 ghi chú về bảng, đều là cố ý: `signup_open` và `backup_rows` cho người chưa đăng nhập gọi (`backup_rows` phải có mã bí mật), các hàm còn lại cho người đã đăng nhập gọi (chỉ trả về đúng/sai hoặc một ngày, hoặc tự kiểm tra chủ thư, chủ bài), và `app_settings`, `backup_access` không có policy nào để không ai đọc được. Ghi chú "Unused Index" là do database còn mới. Cảnh báo "Leaked Password Protection" (chặn mật khẩu từng bị lộ) cần gói Pro nên bỏ qua.
 
@@ -121,8 +120,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Chỗ còn có thể mất chữ ở câu trả lời, thư, phản hồi: trình duyệt chặn lưu trên máy và mất mạng mà vẫn chuyển trang; người dùng tự chọn bỏ một bản, bỏ nháp, hoặc vẫn đăng xuất; xóa bớt chữ rồi dừng quá 2 giây thì bản ngắn ghi đè nháp, vì nháp không có bản cũ; sửa câu trả lời, phản hồi là ghi đè.
 - File tải về được gom qua nhiều lần tải. Đang gom mà viết ở máy khác thì phần vừa viết có thể chưa có trong file.
 - Bản cũ không ghi lại từng bước: xóa bớt chữ dần dần, mỗi lần chưa tới một nửa, thì trong 10 phút chỉ có một bản được cất.
-- Giai đoạn 5: xóa ba tài khoản thử trên dự án thật, chờ người dùng đồng ý.
-
+- Giai đoạn 6: người dùng chưa báo kết quả thử trên iPad và điện thoại thật.
 - Hộp nháp so giờ của máy (bản tạm) với giờ của Supabase (nháp đã lưu). Đồng hồ máy sai nhiều phút thì có thể hỏi nhầm nháp không phải mới nhất, nhưng không mất nháp nào.
 - Đổi mật khẩu thì Supabase đăng xuất các thiết bị khác. Trang Tài khoản có ghi rõ.
 - Lệnh `vercel link` tự tạo `.env.local` chứa token tạm và sửa `.gitignore`. Nếu chạy lại, xóa dòng token đó và trả `.gitignore` về như cũ.
@@ -144,7 +142,9 @@ Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file 
 - File chính: `src/App.jsx`, `src/lib/dates.js`, `scripts/check-db.mjs`, `package.json`, `.env.example`.
 - Đã kiểm tra: 108 test (bớt một test của `?gio=`), build, `test:db` 197 mục, không bỏ qua mục nào. Trên Docker bằng Chromium, giả lập đồng hồ: 19 trang ngày và tối; cảnh và lời chào ở 7 mốc giờ với máy đặt múi giờ Mỹ; đang viết qua 18:30; khách ở chuỗi 2, 3, 7, 30 ngày; khách vừa tới; bó hoa chưa mở và đã mở, thẻ ngày 1, 3, 4. Câu lệnh xóa ba tài khoản: đủ 3 thì xóa, thiếu một thì hủy cả câu.
 - Người dùng đã thử và đạt: iPad và điện thoại cho giai đoạn 5, `reset-password` trên dự án thật, sao lưu tự chạy đêm 26/12, mở thư hẹn.
-- Còn lại: push và xóa ba tài khoản thử, chờ người dùng đồng ý.
+- Trên web thật bằng tài khoản A: đăng nhập, viết, tự lưu, hoàn thành, câu hỏi, niêm phong thư, Lịch viết đều đạt; `?gio=20:00` không còn tác dụng. Đã dọn sạch dữ liệu thử.
+- Người dùng đồng ý xóa ba tài khoản thử trên dự án thật (A, B và một tài khoản người dùng chỉ định). Đã sao lưu trước khi xóa. Sau khi xóa: ba tài khoản còn 0 dòng ở mọi bảng, số dòng của 2 tài khoản còn lại trước và sau khớp ở cả 9 bảng. Tài khoản A không đăng nhập được nữa.
+- Còn lại: kết quả thử giai đoạn 6 trên máy thật.
 
 ### 25/12/2026: Giai đoạn 6
 
