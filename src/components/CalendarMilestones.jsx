@@ -22,7 +22,8 @@ export default function CalendarMilestones({ characters, status, error, onRetry,
     )
   }
 
-  const unlocked = new Set((characters ?? []).map((row) => row.kind))
+  const byKind = new Map((characters ?? []).map((row) => [row.kind, row]))
+  const unlocked = new Set(byKind.keys())
   const next = CHARACTERS.find((item) => !unlocked.has(item.kind))
   const remaining = next ? Math.max(0, next.days - streak) : 0
 
@@ -46,7 +47,10 @@ export default function CalendarMilestones({ characters, status, error, onRetry,
                 >
                   {isUnlocked ? (
                     <svg viewBox={VIEW_BOXES[item.kind]} className="size-7 overflow-visible" aria-hidden="true">
-                      <Guest kind={item.kind} />
+                      <Guest
+                        kind={item.kind}
+                        rare={Boolean(byKind.get(item.kind)?.uses_rare && byKind.get(item.kind)?.rare_unlocked_at)}
+                      />
                     </svg>
                   ) : (
                     <span aria-hidden="true">?</span>

@@ -19,6 +19,7 @@ export default function GreenhouseArt({
   watering,
   isNight,
   showButterfly,
+  butterflyRare = false,
   onToggleLamp,
   onWater,
   onOpenMonth,
@@ -293,7 +294,7 @@ export default function GreenhouseArt({
         <g transform={`translate(${width * (wide ? 0.43 : 0.2)} ${height * (wide ? 0.42 : 0.82)})`} aria-hidden="true">
           <g className="gh-butterfly guest-butterfly">
             <g transform={`scale(${wide ? 1 : 0.72})`}>
-              <Guest kind="butterfly" />
+              <Guest kind="butterfly" rare={butterflyRare} />
             </g>
           </g>
         </g>

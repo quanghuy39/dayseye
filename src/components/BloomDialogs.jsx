@@ -1,7 +1,8 @@
 // Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi),
 // có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
-import { getEligibleKinds, unlockCharacters } from '../lib/characters.js'
+import { getEligibleKinds, unlockCharacters, unlockRareColors } from '../lib/characters.js'
+import { getEligibleRareKinds, RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
 import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
@@ -76,7 +77,7 @@ export function LeafDialog({ day, answeredAt, onClose }) {
 }
 
 function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
-  const { loading, isWatered, streak, newGuests, seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
+  const { loading, isWatered, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
   const showStreak = onTime || isWatered
   // Có khách mới thì sang trang chủ, vì khách chỉ sống trong khu vườn ở đó.
   const garden = newGuests.length > 0 ? { to: '/', state: { newGuests } } : { to: `/lich?thang=${day.slice(0, 7)}` }
@@ -107,6 +108,15 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason
         <p className="rounded-2xl bg-highlight px-4 py-3 font-semibold text-on-brand">
           Có {joinNames(newGuests)} vừa ghé vườn bạn.
         </p>
+      )}
+      {newRares.length > 0 && (
+        <div className="space-y-1 rounded-2xl bg-(--answer-field) px-4 py-2.5 text-sm font-semibold">
+          {newRares.map((kind) => (
+            <p key={kind}>
+              {CHARACTER_BY_KIND[kind]?.label ?? kind} có thêm màu {RARE_COLORS[kind]?.label ?? 'hiếm'}.
+            </p>
+          ))}
+        </div>
       )}
       {seedReward && seedReward.amount > 0 && (
         <div className="flex items-center gap-3.5 rounded-[18px] bg-highlight px-4 py-3 text-on-brand">
@@ -158,6 +168,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
     isWatered: false,
     streak: null,
     newGuests: [],
+    newRares: [],
     seedReward: null,
     failed: false,
   })
@@ -176,6 +187,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
         const longest = getLongestStreak(streakDays)
 
         let newGuests = []
+        let newRares = []
         if (onTime || isWatered) {
           const eligible = getEligibleKinds(longest)
           if (eligible.length > 0) {
@@ -184,6 +196,14 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
               newGuests = added.map((row) => row.kind)
             } catch {
               newGuests = []
+            }
+          }
+          const rareEligible = getEligibleRareKinds(longest, eligible)
+          if (rareEligible.length > 0) {
+            try {
+              newRares = await unlockRareColors(rareEligible)
+            } catch {
+              newRares = []
             }
           }
         }
@@ -202,11 +222,11 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
         checkSceneryUnlock?.()
 
         if (!ignore) {
-          setResult({ loading: false, isWatered, streak, newGuests, seedReward, failed: false })
+          setResult({ loading: false, isWatered, streak, newGuests, newRares, seedReward, failed: false })
         }
       })
       .catch(() => {
-        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], seedReward: null, failed: true })
+        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], newRares: [], seedReward: null, failed: true })
       })
 
     return () => {

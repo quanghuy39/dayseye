@@ -9,7 +9,9 @@ import {
   setCharacterUsesRare,
   setPurchasedAnimalShown,
   unlockCharacters,
+  unlockRareColors,
 } from './characters.js'
+import { getEligibleRareKinds } from './rareColors.js'
 import { getDbErrorMessage } from './dbErrors.js'
 import {
   buildGardenAnimals,
@@ -70,6 +72,29 @@ export function useCharacters(longest) {
           const seen = new Set(old.map((row) => row.kind))
           return [...old, ...added.filter((row) => !seen.has(row.kind))]
         })
+      })
+      .catch(() => {})
+    return () => {
+      ignore = true
+    }
+  }, [status, characters, longest])
+
+  // Tự mở khóa màu hiếm cho các loài đã có khi chuỗi dài nhất chạm mốc (90, 120, 150, 180, 210).
+  useEffect(() => {
+    if (status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
+    const lockedRare = characters.filter((row) => !row.rare_unlocked_at).map((row) => row.kind)
+    const missingRare = getEligibleRareKinds(longest, lockedRare)
+    if (missingRare.length === 0) return
+
+    let ignore = false
+    unlockRareColors(missingRare)
+      .then((unlockedKinds) => {
+        if (ignore || unlockedKinds.length === 0) return
+        const set = new Set(unlockedKinds)
+        const nowIso = new Date().toISOString()
+        setCharacters((old) =>
+          old ? old.map((row) => (set.has(row.kind) ? { ...row, rare_unlocked_at: row.rare_unlocked_at ?? nowIso } : row)) : old,
+        )
       })
       .catch(() => {})
     return () => {

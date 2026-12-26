@@ -12,6 +12,7 @@ import {
   pickSellAnimalTarget,
 } from '../lib/gardenInventory.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
+import { RARE_COLORS } from '../lib/rareColors.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button from './Button.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
@@ -70,6 +71,7 @@ export default function CharactersDialog({
   hideOne,
   showOneMore,
   sellAnimal,
+  toggleRare,
   scenerySection = null,
   renderRareDots = null,
   onClose,
@@ -180,7 +182,45 @@ export default function CharactersDialog({
                     {isUnlocked ? item.label : '???'}
                   </strong>
                   <span className="text-[12px] text-ink-soft">Chuỗi {item.days} ngày</span>
-                  {isUnlocked && renderRareDots ? renderRareDots(item, charRow) : null}
+                  {isUnlocked && renderRareDots
+                    ? renderRareDots(item, charRow)
+                    : isUnlocked && RARE_COLORS[item.kind] && (
+                        charRow?.rare_unlocked_at ? (
+                          <div className="mt-1 flex items-center justify-center gap-1.5">
+                            {[false, true].map((isRareChoice) => {
+                              const rc = RARE_COLORS[item.kind]
+                              const active = Boolean(charRow?.uses_rare) === isRareChoice
+                              return (
+                                <button
+                                  key={String(isRareChoice)}
+                                  type="button"
+                                  aria-pressed={active}
+                                  aria-label={`${item.label}, màu ${isRareChoice ? rc.label : 'thường'}`}
+                                  onClick={async () => {
+                                    if (!toggleRare) return
+                                    setActionError('')
+                                    const err = await toggleRare(item.kind, isRareChoice)
+                                    if (err) setActionError(err)
+                                  }}
+                                  className={`flex size-8 items-center justify-center rounded-full border-2 ${
+                                    active ? 'border-brand' : 'border-transparent'
+                                  }`}
+                                >
+                                  <span
+                                    className="size-5 rounded-full border border-black/15"
+                                    style={{ backgroundColor: isRareChoice ? rc.rare : rc.normal }}
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          <small className="mt-1 text-[11.5px] text-ink-soft">
+                            Màu hiếm: chuỗi {RARE_COLORS[item.kind].days} ngày
+                          </small>
+                        )
+                      )}
                   {isUnlocked ? (
                     <>
                       <div className="mt-1.5 flex items-center justify-center gap-0.5">

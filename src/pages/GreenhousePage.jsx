@@ -38,10 +38,12 @@ export default function GreenhousePage({ now, scene }) {
   const [toast, setToast] = useState('')
 
   const { characters, status: charStatus } = useCharacters()
+  const butterflyRow = (characters ?? []).find((row) => row.kind === 'butterfly')
+  const butterflyRare = Boolean(butterflyRow?.uses_rare && butterflyRow?.rare_unlocked_at)
   const showButterfly =
     profile.show_characters !== false &&
     charStatus === 'ready' &&
-    (characters ?? []).some((row) => row.kind === 'butterfly' && row.is_shown !== false)
+    Boolean(butterflyRow && butterflyRow.is_shown !== false)
 
   useLayoutEffect(() => {
     const el = outer.current
@@ -207,6 +209,7 @@ export default function GreenhousePage({ now, scene }) {
           watering={watering}
           isNight={isNight}
           showButterfly={showButterfly}
+          butterflyRare={butterflyRare}
           onToggleLamp={() => setLampOn((on) => !on)}
           onWater={handleWater}
           onOpenMonth={(m) => setOpenMonth(m)}
