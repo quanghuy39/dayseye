@@ -324,6 +324,7 @@ async function run(A, B) {
 
   await checkCharactersAndWatering(A, B)
   await checkSeedsAndPond(A, B, guest)
+  await checkSceneryAndRareColors(A, B, guest)
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -601,10 +602,10 @@ async function checkSeedsAndPond(A, B, guest) {
   await checkBlocked('Không sửa thẳng được flower_taps', a.from('profiles').update({ flower_taps: 5 }).eq('id', A.id), '42501', [A])
   await checkBlocked('Không sửa thẳng được apple_drops', a.from('profiles').update({ apple_drops: 5 }).eq('id', A.id), '42501', [A])
 
-  // Mở rộng characters đủ 8 loại mới.
-  for (const kind of ['frog', 'pigeon', 'ladybug', 'hedgehog', 'dragonfly', 'squirrel', 'owl', 'chick']) {
+  // Mở rộng characters đủ 8 cảnh vật mới (giai đoạn 9B).
+  for (const kind of ['jar', 'mailbox', 'rainbow', 'bench', 'pinwheel', 'basket', 'lantern', 'balloon']) {
     const res = await a.from('characters').insert({ kind }).select()
-    report(!res.error && res.data.length === 1, `Thêm được nhân vật đặc biệt ${kind}`, res.error?.message)
+    report(!res.error && res.data.length === 1, `Thêm được cảnh vật ${kind}`, res.error?.message)
   }
 
   // Xóa dữ liệu thử seed_log/garden_items/characters/entries/answers của A bằng quyền quản trị để kiểm tra sạch.
@@ -725,6 +726,76 @@ async function checkSeedsAndPond(A, B, guest) {
     delete from public.answers where user_id = '${A.id}';
     delete from public.entries where user_id = '${A.id}';
     update public.profiles set flower_taps = 0, apple_drops = 0 where id = '${A.id}';
+  end $$`)
+}
+
+async function checkSceneryAndRareColors(A, B, guest) {
+  const a = A.client
+  const b = B.client
+
+  console.log('\n15. Cảnh vật, màu hiếm và mua con vật khu vườn')
+  await checkBlocked('Người chưa đăng nhập không gọi được unlock_rare', guest.rpc('unlock_rare', { p_kinds: ['butterfly'] }), '42501', [])
+
+  // 8 loại cũ bị chặn, 8 cảnh vật mới thêm được.
+  const oldKind = await a.from('characters').insert({ kind: 'frog' }).select()
+  report(oldKind.error?.code === '23514', 'Chặn loại cũ frog trong characters.kind', oldKind.error?.message ?? 'không chặn')
+  await checkAllowed('Thêm được cảnh vật mới jar', a.from('characters').insert({ kind: 'jar' }).select(), (rows) => rows.length === 1 && rows[0].kind === 'jar')
+
+  // Mở bướm cho A (chưa mở ong).
+  const [butterflyA] = await must(a.from('characters').insert({ kind: 'butterfly' }).select())
+
+  // Chặn đổi uses_rare = true khi chưa mở màu hiếm.
+  const badUsesRare = await a.from('characters').update({ uses_rare: true }).eq('id', butterflyA.id).select()
+  report(badUsesRare.error?.code === '23514', 'Chặn đổi uses_rare = true khi chưa mở màu hiếm', badUsesRare.error?.message ?? 'không chặn')
+
+  // Chặn ghi thẳng rare_unlocked_at.
+  const badRareAt = await a.from('characters').update({ rare_unlocked_at: '2026-01-01T00:00:00Z' }).eq('id', butterflyA.id).select()
+  report(badRareAt.error?.code === '42501', 'Chặn ghi thẳng rare_unlocked_at', badRareAt.error?.message ?? 'không chặn')
+
+  // Chặn gửi loại sai vào unlock_rare.
+  const badKind1 = await a.rpc('unlock_rare', { p_kinds: ['jar'] })
+  const badKind2 = await a.rpc('unlock_rare', { p_kinds: ['dragon'] })
+  report(Boolean(badKind1.error) && Boolean(badKind2.error), 'unlock_rare chặn loại cảnh vật hoặc loại sai')
+
+  // B gọi unlock_rare không mở được màu của A, và không đọc/sửa được uses_rare của A.
+  const bUnlock = await must(b.rpc('unlock_rare', { p_kinds: ['butterfly'] }))
+  const [aCheck1] = await must(a.from('characters').select('rare_unlocked_at, uses_rare').eq('id', butterflyA.id))
+  report(bUnlock.length === 0 && aCheck1.rare_unlocked_at === null, 'B không mở được màu hiếm của A')
+
+  // Gọi unlock_rare lần 1 và lần 2 cho cùng loài.
+  const u1 = await must(a.rpc('unlock_rare', { p_kinds: ['butterfly'] }))
+  const [after1] = await must(a.from('characters').select('rare_unlocked_at').eq('id', butterflyA.id))
+  const u2 = await must(a.rpc('unlock_rare', { p_kinds: ['butterfly'] }))
+  const [after2] = await must(a.from('characters').select('rare_unlocked_at').eq('id', butterflyA.id))
+  report(
+    u1.length === 1 && u1[0] === 'butterfly' && Boolean(after1.rare_unlocked_at) && u2.length === 0 && after2.rare_unlocked_at === after1.rare_unlocked_at,
+    'unlock_rare gọi lần 1 trả về butterfly, lần 2 rỗng và giữ nguyên rare_unlocked_at',
+  )
+
+  // Sau khi mở thì đổi uses_rare được; B vẫn không sửa được của A.
+  const [usesOn] = await must(a.from('characters').update({ uses_rare: true }).eq('id', butterflyA.id).select())
+  const bToggle = await must(b.from('characters').update({ uses_rare: false }).eq('id', butterflyA.id).select())
+  const [usesOff] = await must(a.from('characters').update({ uses_rare: false }).eq('id', butterflyA.id).select())
+  report(usesOn.uses_rare === true && bToggle.length === 0 && usesOff.uses_rare === false, 'Đổi uses_rare sau khi mở được, B không sửa được của A')
+
+  // Mua con vật khu vườn: chưa mở khóa (bee) -> từ chối; đủ 3 con (butterfly: 1 tặng + 2 mua) -> con thứ 4 từ chối.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 200);
+  end $$`)
+  const buyLocked = await a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'bee' })
+  report(Boolean(buyLocked.error), 'Không mua được con vật chưa mở khóa (bee)')
+
+  await must(a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'butterfly' }))
+  await must(a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'butterfly' }))
+  const buyFourth = await a.rpc('buy_item', { p_id: crypto.randomUUID(), p_kind: 'butterfly' })
+  report(Boolean(buyFourth.error), 'Không mua được con thứ 4 cùng loài (tối đa 3 con)')
+
+  // Dọn sạch A.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    delete from public.garden_items where user_id = '${A.id}';
+    delete from public.characters where user_id = '${A.id}';
   end $$`)
 }
 
