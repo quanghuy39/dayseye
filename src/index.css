@@ -1868,3 +1868,76 @@ body:has(.calendar-scene) {
 .home-stage[data-view='garden'] [data-mv='rainbow'] {
   opacity: 1;
 }
+
+/* 18. Chỉ dẫn trong web (mục 2.25) */
+:root {
+  --guide-dim: rgb(18 26 14 / 0.66);
+}
+[data-scene='toi'] {
+  --guide-dim: rgb(4 8 16 / 0.74);
+}
+.guide-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.guide-shield {
+  position: fixed;
+  pointer-events: auto;
+  background: transparent;
+}
+.guide-hole {
+  position: fixed;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px var(--guide-dim);
+  transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s;
+}
+.guide-hole::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 3px solid #fdbb2e;
+  box-shadow: 0 0 26px 6px rgb(253 187 46 / 0.75);
+  animation: guide-pulse 1.6s ease-in-out infinite;
+}
+.guide-hole-soft {
+  box-shadow: none;
+}
+.guide-nudge {
+  animation: guide-nudge 0.35s;
+}
+.guide-tip {
+  position: fixed;
+  width: 318px;
+  max-width: calc(100vw - 24px);
+  pointer-events: auto;
+  background: var(--color-card);
+  color: var(--color-ink);
+  border-radius: 24px;
+  padding: 16px 16px 10px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+.guide-arrow {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: var(--color-card);
+  rotate: 45deg;
+  border-radius: 3px;
+}
+@keyframes guide-pulse {
+  50% {
+    inset: -9px;
+    box-shadow: 0 0 36px 12px rgb(253 187 46 / 0.4);
+  }
+}
+@keyframes guide-nudge {
+  30% { transform: scale(1.06); }
+  65% { transform: scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-hole { transition: none; }
+  .guide-hole::after, .guide-nudge { animation: none; }
+}

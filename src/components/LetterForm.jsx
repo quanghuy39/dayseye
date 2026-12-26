@@ -1,8 +1,9 @@
 // Phần viết thư: tiêu đề, nội dung, ngày mở, bỏ nháp và niêm phong. Việc lưu nháp do draftSaver.js lo.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { addMonths, formatFullDay, getOpenDayRange, isAllowedOpenDay, toDay } from '../lib/dates.js'
 import { goBack } from '../lib/goBack.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useDraftSaver } from '../lib/useDraftSaver.js'
 import { useNow } from '../lib/useNow.js'
 import Button, { IconButton } from './Button.jsx'
@@ -24,6 +25,7 @@ const QUICK_DAYS = [
 
 export default function LetterForm({ start, onReopen }) {
   const navigate = useNavigate()
+  const guide = useGuide()
   const today = toDay(useNow())
   const { saver, saveState, fields, change, applySaved } = useDraftSaver({ kind: 'letter' }, start)
   const [message, setMessage] = useState('')
@@ -32,6 +34,11 @@ export default function LetterForm({ start, onReopen }) {
   // thì phần sửa thêm sẽ mất mà không ai biết.
   const [unknown, setUnknown] = useState(Boolean(start.sealing))
   const [working, setWorking] = useState(false)
+
+  const guideWriteLetter = guide?.evaluateWriteLetterGuide
+  useEffect(() => {
+    guideWriteLetter?.()
+  }, [guideWriteLetter])
 
   const openDay = fields.open_date
   const isPast = openDay && !isAllowedOpenDay(openDay, today)
@@ -93,7 +100,7 @@ export default function LetterForm({ start, onReopen }) {
           {status}
         </p>
         {!unknown && (
-          <Button kind="main" onClick={handleAskSeal} disabled={working} className="px-5 whitespace-nowrap md:px-6">
+          <Button kind="main" data-guide="letter-seal" onClick={handleAskSeal} disabled={working} className="px-5 whitespace-nowrap md:px-6">
             <Icon name="lock" size={18} />
             Niêm phong<span className="-ml-1 hidden md:inline">thư</span>
           </Button>
@@ -125,10 +132,12 @@ export default function LetterForm({ start, onReopen }) {
       </div>
 
       <div className="mt-4 flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row">
-        <LetterPaper fields={fields} readOnly={unknown || working} onEdit={edit} />
+        <div data-guide="letter-paper" className="contents">
+          <LetterPaper fields={fields} readOnly={unknown || working} onEdit={edit} />
+        </div>
 
         <aside className="flex flex-col gap-3.5 md:grid md:grid-cols-2 lg:flex lg:w-72.5 lg:shrink-0">
-          <div className="flex flex-col gap-2.5 rounded-3xl bg-card p-5">
+          <div data-guide="letter-when" className="flex flex-col gap-2.5 rounded-3xl bg-card p-5">
             <h2 className="font-semibold">Ngày mở thư</h2>
             {isPast && !unknown && (
               <p className="text-sm font-medium text-error">Ngày {formatFullDay(openDay)} đã qua, hãy chọn lại.</p>

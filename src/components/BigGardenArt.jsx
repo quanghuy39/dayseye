@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { createBigGardenMotion } from '../lib/bigGardenMotion.js'
 import { getGreenhouseLamp } from '../lib/greenhouseLamp.js'
+import { pickDraggableSceneryKey } from '../lib/guideList.js'
 import {
   buildSpotValue,
   clampTo,
@@ -90,6 +91,8 @@ export default function BigGardenArt({
     }
     return map
   }, [sceneryRows])
+
+  const guideSceneryKey = useMemo(() => pickDraggableSceneryKey(sceneryKinds, isNight), [sceneryKinds, isNight])
 
   const resolvedPositions = useMemo(
     () => resolveSceneryPositions(layout, spotsByKind, sceneryKinds),
@@ -385,7 +388,7 @@ export default function BigGardenArt({
           </clipPath>
           {!isNight && positions.rainbow && (
             <g clipPath="url(#above-hill)">
-              <g data-mv="rainbow" transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
+              <g data-mv="rainbow" data-guide={guideSceneryKey === 'rainbow' ? 'scenery' : undefined} transform={`translate(${positions.rainbow.x} ${positions.rainbow.y})`}>
                 <g transform={`scale(${positions.rainbow.scale})`}>
                   <g data-toy="rainbow" className="cursor-pointer opacity-50" aria-hidden="true">
                     <SceneryArt kind="rainbow" />
@@ -397,7 +400,7 @@ export default function BigGardenArt({
 
           {/* Khinh khí cầu trên trời (kéo được) */}
           {positions.balloon && (
-            <g data-mv="balloon" transform={`translate(${positions.balloon.x} ${positions.balloon.y})`}>
+            <g data-mv="balloon" data-guide={guideSceneryKey === 'balloon' ? 'scenery' : undefined} transform={`translate(${positions.balloon.x} ${positions.balloon.y})`}>
               <g transform={`scale(${positions.balloon.scale})`}>
                 <g data-toy="balloon" className="cursor-pointer" aria-hidden="true">
                   <SceneryArt kind="balloon" />
@@ -458,7 +461,7 @@ export default function BigGardenArt({
 
           {/* Cây lớn và xích đu (120 ngày) */}
           {progress.hasTree && (
-            <g transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}>
+            <g data-guide="tree" transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}>
               <g data-toy="tree" className="cursor-pointer" aria-hidden="true">
                 <TreeArt />
               </g>
@@ -472,7 +475,7 @@ export default function BigGardenArt({
 
           {/* Nhà kính (60 ngày): không còn biển chữ, bấm thẳng vào hình để mở */}
           {progress.hasHouse && (
-            <g transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
+            <g data-guide="house" transform={`translate(${house.x} ${house.y}) scale(${house.scale})`}>
               <g
                 className="big-hot"
                 role="button"
@@ -507,7 +510,7 @@ export default function BigGardenArt({
 
           {/* Ao sen (30 ngày): không còn biển chữ, bấm thẳng vào hình để mở */}
           {progress.hasPond && (
-            <g transform={`translate(${pond.x} ${pond.y}) scale(${pond.scale})`}>
+            <g data-guide="pond" transform={`translate(${pond.x} ${pond.y}) scale(${pond.scale})`}>
               <g
                 className="big-hot"
                 role="button"
@@ -528,7 +531,7 @@ export default function BigGardenArt({
           {groundScenery.map(([key, pt]) => {
             if (key === 'mailbox') {
               return (
-                <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+                <g key={key} data-mv={key} data-guide={key === guideSceneryKey ? 'scenery' : undefined} transform={`translate(${pt.x} ${pt.y})`}>
                   <g transform={`scale(${pt.scale})`}>
                     <g
                       className="big-hot cursor-pointer"
@@ -546,7 +549,7 @@ export default function BigGardenArt({
             }
             if (key.startsWith('lantern:')) {
               return (
-                <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+                <g key={key} data-mv={key} data-guide={key === guideSceneryKey ? 'scenery' : undefined} transform={`translate(${pt.x} ${pt.y})`}>
                   <g transform={`scale(${pt.scale})`}>
                     <g
                       data-toy="lantern"
@@ -561,7 +564,7 @@ export default function BigGardenArt({
               )
             }
             return (
-              <g key={key} data-mv={key} transform={`translate(${pt.x} ${pt.y})`}>
+              <g key={key} data-mv={key} data-guide={key === guideSceneryKey ? 'scenery' : undefined} transform={`translate(${pt.x} ${pt.y})`}>
                 <g transform={`scale(${pt.scale})`}>
                   <g data-toy={key} className="cursor-pointer" aria-hidden="true">
                     <SceneryArt kind={key} />
@@ -575,10 +578,11 @@ export default function BigGardenArt({
 
           {/* Nhân vật đang bật */}
           <g data-actors="" aria-hidden="true">
-            {activeAnimals.map((animal) => (
+            {activeAnimals.map((animal, idx) => (
               <g
                 key={animal.instanceId}
                 data-big-guest={animal.instanceId}
+                data-guide={idx === 0 ? 'animal' : undefined}
                 data-kind={animal.kind}
                 className={`guest-${animal.kind} cursor-pointer`}
               >

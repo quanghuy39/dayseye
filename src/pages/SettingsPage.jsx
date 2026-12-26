@@ -11,12 +11,14 @@ import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useCharacters } from '../lib/useCharacters.js'
 import { useLists } from '../lib/useLists.js'
 import { useSignOut } from '../lib/useSignOut.jsx'
 
 export default function SettingsPage() {
   const { profile, saveProfile } = useAuth()
+  const guide = useGuide()
   const { lists, error, reload } = useLists()
   const charactersState = useCharacters()
   const [isCharactersOpen, setIsCharactersOpen] = useState(false)
@@ -59,6 +61,17 @@ export default function SettingsPage() {
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-semibold">Khu vườn của tôi</span>
               <span className="block text-sm text-ink-soft">Con vật, cảnh vật và bật tắt khách ghé vườn</span>
+            </span>
+            <Icon name="next" />
+          </button>
+          <button
+            type="button"
+            onClick={() => guide?.startReplay()}
+            className="press-soft flex w-full items-center gap-3.5 rounded-3xl bg-card px-5 py-4.5 text-left md:px-6.5"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-semibold">Xem lại chỉ dẫn</span>
+              <span className="block text-sm text-ink-soft">Đi lại các chỗ chính ở trang chủ, Câu hỏi và Thư</span>
             </span>
             <Icon name="next" />
           </button>

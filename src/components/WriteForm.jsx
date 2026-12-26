@@ -8,6 +8,7 @@ import { formatTime, toDay } from '../lib/dates.js'
 import { editorExtensions } from '../lib/editorExtensions.js'
 import { isBlank, normalize } from '../lib/entryFields.js'
 import { goBack } from '../lib/goBack.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { moveToTrash } from '../lib/trash.js'
 import { useEntrySaver } from '../lib/useEntrySaver.js'
 import { useNow } from '../lib/useNow.js'
@@ -39,6 +40,7 @@ function getStatusText({ kind, at }, isDone) {
 export default function WriteForm({ start, lists, onReloadLists, onCreated, onReload, listSearch }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const guide = useGuide()
   const today = toDay(useNow())
 
   const [fields, setFields] = useState(start.fields)
@@ -52,6 +54,9 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
     setFields((old) => ({ ...old, ...newFields }))
     setMessage('')
     saver.change(newFields)
+    if (newFields.mood_id && guide?.isNewUserTourActive && guide.guideState.active?.target === 'moods') {
+      guide.advanceNewTour('paper')
+    }
   }
 
   const editor = useEditor({
@@ -163,7 +168,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
         )}
         {toolbar('mood-surface hidden shrink-0 rounded-full px-2.5 py-0.5 md:flex')}
         <div className="flex shrink-0 justify-end lg:flex-1">
-          <Button kind="main" onClick={handleFinish} disabled={busy}>
+          <Button kind="main" data-guide="done" onClick={handleFinish} disabled={busy}>
             {isDone ? 'Xong' : 'Hoàn thành'}
           </Button>
         </div>
@@ -189,7 +194,15 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       )}
 
       <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-5 md:px-7 md:pt-5 md:pb-6">
-        <div className="mx-auto flex min-h-full max-w-170 flex-col rounded-[28px] bg-card px-5 py-5 md:px-9 md:py-8 xl:max-w-185">
+        <div
+          data-guide="paper"
+          onPointerDown={() => {
+            if (guide?.isNewUserTourActive && guide.guideState.active?.target === 'paper') {
+              guide.advanceNewTour('done')
+            }
+          }}
+          className="mx-auto flex min-h-full max-w-170 flex-col rounded-[28px] bg-card px-5 py-5 md:px-9 md:py-8 xl:max-w-185"
+        >
           <input
             aria-label="Tiêu đề"
             placeholder="Tiêu đề"
@@ -225,7 +238,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
 
       {/* Khi bàn phím ảo mở, chỉ giữ lại thanh định dạng để còn chỗ viết. */}
       <footer className="mood-surface shrink-0 rounded-t-[26px] px-3.5 pt-3.5 pb-[calc(10px+env(safe-area-inset-bottom))] in-data-keyboard:rounded-none in-data-keyboard:py-1 md:mx-7 md:mb-5 md:rounded-[28px] md:px-5 md:py-3 md:in-data-keyboard:hidden">
-        <div className="in-data-keyboard:hidden">
+        <div data-guide="moods" className="in-data-keyboard:hidden">
           <EntryOptions
             fields={fields}
             today={today}

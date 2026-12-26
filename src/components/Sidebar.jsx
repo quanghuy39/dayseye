@@ -54,7 +54,20 @@ export default function Sidebar() {
         </Link>
 
         {ITEMS.map((item) => (
-          <NavLink key={item.to} to={item.to} className={itemClass}>
+          <NavLink
+            key={item.to}
+            to={item.to}
+            data-guide={
+              item.to === '/thu'
+                ? 'nav-letter'
+                : item.to === '/ky-niem'
+                  ? 'nav-memory'
+                  : item.to === '/cua-hang'
+                    ? 'nav-shop'
+                    : undefined
+            }
+            className={itemClass}
+          >
             <Icon name={item.icon} />
             {item.label}
             {item.to === '/thu' && <LetterBadge count={dueIds.length} className="ml-auto" />}

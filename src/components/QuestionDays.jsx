@@ -33,17 +33,21 @@ export default function QuestionDays({ days, today, selected, answers, onChoose 
 
   return (
     <div role="group" aria-label="Chọn ngày" className="flex gap-2 md:gap-3">
-      {days.map((day) => (
+      {days.map((day) => {
+        const status = getStatus(day)
+        const isFirstMakeup = status === 'Trả lời bù' && days.find((d) => getStatus(d) === 'Trả lời bù') === day
+        return (
         <button
           key={day}
           type="button"
+          data-guide={isFirstMakeup ? 'q-makeup' : undefined}
           aria-pressed={day === selected}
           onClick={() => onChoose(day)}
           className={`flex min-h-18 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-2 text-xs whitespace-nowrap lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-0 lg:text-left lg:text-[13px] ${
             day === selected ? 'bg-brand text-on-brand' : 'press-soft bg-card'
           }`}
         >
-          <DayPicture status={getStatus(day)} isSelected={day === selected} />
+          <DayPicture status={status} isSelected={day === selected} />
           <span>
             <strong className="block text-xs font-bold md:text-[15px]">
               {day === today ? (
@@ -56,10 +60,11 @@ export default function QuestionDays({ days, today, selected, answers, onChoose 
               )}
               , {Number(day.slice(8))}
             </strong>
-            {getStatus(day)}
+            {status}
           </span>
         </button>
-      ))}
+        )
+      })}
     </div>
   )
 }

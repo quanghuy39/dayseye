@@ -128,12 +128,13 @@ export default function BigGarden({
                 </span>
               </div>
             )}
-            <Button onClick={onOpenCharacters} className="pointer-events-auto min-h-11 bg-card px-4 text-[13px]">
+            <Button data-guide="mine-btn" onClick={onOpenCharacters} className="pointer-events-auto min-h-11 bg-card px-4 text-[13px]">
               Khu vườn của tôi
             </Button>
             {/* Nút mở Cửa hàng kèm số hạt giống. Chưa tải được thì hiện "–". */}
             <Link
               to="/cua-hang"
+              data-guide="shop-btn"
               aria-label={seeds === null ? 'Cửa hàng, chưa tải được số hạt giống' : `Cửa hàng, ${seeds} hạt giống`}
               className="pointer-events-auto press-soft inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] font-bold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]"
             >

@@ -22,6 +22,9 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
 import { formatLongDate, toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { useGuide } from '../lib/GuideContext.jsx'
+import { ANIMAL_SHOP } from '../lib/gardenInventory.js'
+import { pickDraggableSceneryKey } from '../lib/guideList.js'
 import { SCENERY_KINDS } from '../lib/scenery.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { formatBackfillNotice } from '../lib/seeds.js'
@@ -36,6 +39,7 @@ function ViewDots({ view, onChange, className }) {
   return (
     <div
       role="tablist"
+      data-guide="dots"
       aria-label="Chọn cảnh trang chủ"
       className={`items-center gap-1.5 rounded-full bg-card/90 px-2 shadow-xs ${className}`}
     >
@@ -65,6 +69,7 @@ function ViewDots({ view, onChange, className }) {
 export default function HomePage({ now, greeting, scene }) {
   const { profile, saveProfile } = useAuth()
   const { dueIds } = useDueLetters()
+  const guide = useGuide()
   const name = profile.display_name
   const today = toDay(now)
   const month = today.slice(0, 7)
@@ -209,6 +214,80 @@ export default function HomePage({ now, greeting, scene }) {
   useEffect(() => {
     if (unlockTick > 0) charactersState.reload()
   }, [unlockTick])
+
+  // Đánh giá chỉ dẫn trang chủ (người mới, tài khoản cũ, hoặc 1 chức năng mới).
+  const guideCheck = guide?.evaluateHomeGuides
+  const [extraGuideFlags, setExtraGuideFlags] = useState(null) // { hasAnsweredAny, hasSentAnyLetter }
+  useEffect(() => {
+    if (!guideCheck || !homeLoaded || charactersState.status !== 'ready') return
+    let ignore = false
+    import('../lib/supabase.js').then(({ supabase }) => {
+      Promise.all([
+        supabase.from('answers').select('id', { count: 'exact', head: true }),
+        supabase.from('letters').select('id', { count: 'exact', head: true }).is('deleted_at', null),
+      ]).then(([ansRes, letRes]) => {
+        if (ignore || ansRes.error || letRes.error) return
+        setExtraGuideFlags({
+          hasAnsweredAny: (ansRes.count ?? 0) > 0,
+          hasSentAnyLetter: (letRes.count ?? 0) > 0,
+        })
+      })
+    })
+    return () => {
+      ignore = true
+    }
+  }, [guideCheck, homeLoaded, charactersState.status])
+
+  useEffect(() => {
+    if (!guideCheck || !stats || charactersState.status !== 'ready' || !extraGuideFlags) return
+    const totalDays = stats.writtenDays?.length ?? 0
+    const isPhone = typeof window !== 'undefined' && window.innerWidth < 768
+    const isNight = scene === 'toi'
+    const hasWaterableDay = Boolean(days?.some((item) => item.state === 'empty' && item.canWater))
+    const hasDueLetter = dueIds.length > 0
+    const hasBouquetCard = Boolean(invitedMonth)
+    const hasShownAnimal = shownAnimals.length > 0
+    const hasDraggableScenery = Boolean(pickDraggableSceneryKey(sceneryKinds, isNight))
+    const hasRareColor = Boolean((charactersState.characters ?? []).some((row) => Boolean(row.rare_unlocked_at)))
+    const unlockedAnimals = new Set((charactersState.characters ?? []).filter((row) => !SCENERY_KINDS.has(row.kind)).map((row) => row.kind))
+    const cheapest = ANIMAL_SHOP.filter((item) => unlockedAnimals.has(item.kind)).sort((a, b) => a.price - b.price)[0]
+    const canAffordFirstAnimal = Boolean(cheapest && typeof seeds === 'number' && seeds >= cheapest.price)
+    const hasBoughtAnimal = Boolean((charactersState.purchasedAnimals?.length ?? 0) > 0)
+
+    guideCheck({
+      ready: true,
+      totalDays,
+      homeView: view,
+      isPhone,
+      isTouch: isPhone,
+      hasWaterableDay,
+      hasDueLetter,
+      hasBouquetCard,
+      hasAnyLetter: extraGuideFlags.hasSentAnyLetter,
+      hasAnsweredAny: extraGuideFlags.hasAnsweredAny,
+      hasSentAnyLetter: extraGuideFlags.hasSentAnyLetter,
+      hasShownAnimal,
+      hasDraggableScenery,
+      hasRareColor,
+      canAffordFirstAnimal,
+      hasBoughtAnimal,
+    })
+  }, [
+    guideCheck,
+    stats,
+    charactersState.status,
+    charactersState.characters,
+    charactersState.purchasedAnimals,
+    extraGuideFlags,
+    view,
+    scene,
+    days,
+    dueIds.length,
+    invitedMonth,
+    shownAnimals.length,
+    sceneryKinds,
+    seeds,
+  ])
 
   const sceneryRows = useMemo(() => {
     if (charactersState.status !== 'ready') return []

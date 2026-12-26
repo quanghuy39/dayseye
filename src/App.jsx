@@ -1,11 +1,13 @@
 // Khai báo đường dẫn của các trang và đổi cảnh nền theo giờ Hà Nội.
 import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import GuideLayer from './components/GuideLayer.jsx'
 import Layout from './components/Layout.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
+import { GuideProvider } from './lib/GuideContext.jsx'
 import { MemoriesBadgeProvider } from './lib/MemoriesBadgeContext.jsx'
 import { SceneryProvider } from './lib/SceneryContext.jsx'
 import { SeedsProvider } from './lib/SeedsContext.jsx'
@@ -56,6 +58,7 @@ export default function App() {
       <MemoriesBadgeProvider today={toDay(now)}>
         <SeedsProvider>
           <SceneryProvider>
+            <GuideProvider>
             <Routes>
         <Route element={<GuestOnly />}>
           <Route path="/dang-nhap" element={<LoginPage />} />
@@ -96,6 +99,8 @@ export default function App() {
           </Route>
         </Route>
             </Routes>
+            <GuideLayer />
+            </GuideProvider>
           </SceneryProvider>
         </SeedsProvider>
       </MemoriesBadgeProvider>

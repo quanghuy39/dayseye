@@ -112,6 +112,7 @@ function GardenDay({ item, isToday, place, onClick }) {
   const props = {
     'data-day': day, // guestFlight.js dựa vào đây để biết hoa nào đang bị kéo
     'data-flower-tap': state === 'flower' ? '1' : undefined,
+    'data-guide': isToday && state === 'sprout' ? 'today-sprout' : state === 'empty' && item.canWater ? 'water-can' : undefined,
     // Khung vẽ cao 103 (từ -97 đến 6), gốc cây ở 0, nên mép trên cách gốc cây 97.
     style: { left: x, top: y - 97 * scale, width: Math.min(space, 72) },
     className: `day-button garden-row-${tone} absolute flex -translate-x-1/2 flex-col items-center rounded-2xl`,

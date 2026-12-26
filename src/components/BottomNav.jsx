@@ -6,10 +6,11 @@ import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
 
-function NavItem({ to, icon, label, children }) {
+function NavItem({ to, icon, label, dataGuide, children }) {
   return (
     <NavLink
       to={to}
+      data-guide={dataGuide}
       className={({ isActive }) =>
         `flex min-h-13 flex-1 flex-col items-center justify-center gap-0.75 text-xs whitespace-nowrap ${
           isActive ? 'font-bold text-ink' : 'font-medium text-ink-soft'
@@ -50,10 +51,10 @@ export default function BottomNav() {
       >
         <Icon name="plus" size={24} strokeWidth={2.2} />
       </Link>
-      <NavItem to="/thu" icon="letter" label="Thư">
+      <NavItem to="/thu" icon="letter" label="Thư" dataGuide="nav-letter">
         <LetterBadge count={dueIds.length} compact className="absolute -top-1.5 -right-2.5" />
       </NavItem>
-      <NavItem to="/ky-niem" icon="memory" label={lockedMemories ? `${writtenCount}/${MEMORIES_OPEN_DAYS}` : 'Kỷ niệm'}>
+      <NavItem to="/ky-niem" icon="memory" dataGuide="nav-memory" label={lockedMemories ? `${writtenCount}/${MEMORIES_OPEN_DAYS}` : 'Kỷ niệm'}>
         {!lockedMemories && hasUnseenLookback && (
           <span
             aria-label="có bài của ngày này"

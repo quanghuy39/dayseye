@@ -20,6 +20,7 @@ import {
   MEMORIES_OPEN_DAYS,
   pickNextMemory,
 } from '../lib/memories.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { isMotionReduced } from '../lib/scenePlay.js'
 import { useNow } from '../lib/useNow.js'
@@ -32,6 +33,7 @@ function formatFullDay(dateStr) {
 export default function MemoriesPage() {
   const { profile, saveProfile } = useAuth()
   const { markSeen, refresh } = useMemoriesBadge()
+  const guide = useGuide()
   const today = toDay(useNow())
 
   const [loading, setLoading] = useState(true)
@@ -219,6 +221,12 @@ export default function MemoriesPage() {
     if (err) setPinNotice(err)
   }
 
+  const guideJar = guide?.evaluateMemoriesJarGuide
+  useEffect(() => {
+    if (!guideJar || loading || error) return
+    if (writtenDays >= MEMORIES_OPEN_DAYS) guideJar(true)
+  }, [guideJar, loading, error, writtenDays])
+
   const isOpen = writtenDays >= MEMORIES_OPEN_DAYS
   const jarPaperCount = isOpen ? Math.min(52, Math.max(8, indexItems.length)) : 12
   const remaining = Math.max(0, MEMORIES_OPEN_DAYS - writtenDays)
@@ -295,7 +303,7 @@ export default function MemoriesPage() {
             )}
 
             <div className="grid justify-items-center">
-              <div className="relative w-full">
+              <div data-guide="memories-jar" className="relative w-full">
                 {/* Mặt bàn gỗ bị overflow-clip của <main> cắt gọn, không tạo chiều cao cuộn thừa. */}
                 <div
                   aria-hidden="true"

@@ -17,6 +17,7 @@ import SpeechBubble from '../components/SpeechBubble.jsx'
 import TextForm from '../components/TextForm.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatShortDay, getAnswerDays, isAllowedDay, toDay } from '../lib/dates.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
@@ -40,6 +41,7 @@ export default function QuestionPage() {
 
 function QuestionOfDay({ day, today }) {
   const { user } = useAuth()
+  const guide = useGuide()
   const { setSeeds } = useSeeds() ?? {}
   const { checkSceneryUnlock } = useScenery() ?? {}
   const { refresh: refreshMemories } = useMemoriesBadge()
@@ -81,6 +83,20 @@ function QuestionOfDay({ day, today }) {
   }
 
   const answerDays = getAnswerDays(today)
+  const guideQuestion = guide?.evaluateQuestionGuide
+  useEffect(() => {
+    if (!guideQuestion || !data.questions[day] || error) return
+    let ignore = false
+    import('../lib/supabase.js').then(({ supabase }) => {
+      supabase.from('answers').select('id', { count: 'exact', head: true }).then(({ count, error: err }) => {
+        if (ignore || err) return
+        const hasMakeupDay = answerDays.some((d) => d !== today && data.answers[d] === undefined)
+        guideQuestion({ hasAnsweredAny: (count ?? 0) > 0, hasMakeupDay })
+      })
+    })
+    return () => { ignore = true }
+  }, [guideQuestion, data.questions, data.answers, day, today, error, answerDays])
+
   const question = data.questions[day]
   const saved = data.answers[day] // undefined: chưa trả lời
   const canWrite = saved !== undefined || day >= answerDays[0]
@@ -183,7 +199,7 @@ function QuestionOfDay({ day, today }) {
                 </SpeechBubble>
                 <AskingFlower className="-mb-6 hidden w-26 shrink-0 md:block lg:hidden" />
               </div>
-              <section className="relative flex flex-1 flex-col gap-3 rounded-[28px] bg-card px-4.5 py-4.5 md:rounded-[32px] md:px-7 md:pt-5.5 md:pb-6">
+              <section data-guide="q-box" className="relative flex flex-1 flex-col gap-3 rounded-[28px] bg-card px-4.5 py-4.5 md:rounded-[32px] md:px-7 md:pt-5.5 md:pb-6">
                 {canWrite && (
                   <TextForm
                     key={day}

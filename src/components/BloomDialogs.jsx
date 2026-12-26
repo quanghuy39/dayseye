@@ -8,6 +8,7 @@ import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
@@ -79,14 +80,24 @@ export function LeafDialog({ day, answeredAt, onClose }) {
 
 function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
   const { loading, isWatered, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
+  const guide = useGuide()
   const showStreak = onTime || isWatered
-  // Có khách mới thì sang trang chủ, vì khách chỉ sống trong khu vườn ở đó.
-  const garden = newGuests.length > 0 ? { to: '/', state: { newGuests } } : { to: `/lich?thang=${day.slice(0, 7)}` }
+  // Trong lúc đang đi 5 bước người mới thì đóng hộp hoặc bấm "Xem khu vườn" đều về trang chủ.
+  const inNewTour = Boolean(guide?.isNewUserTourActive)
+  const garden = inNewTour
+    ? { to: '/', state: newGuests.length > 0 ? { newGuests } : undefined }
+    : newGuests.length > 0
+      ? { to: '/', state: { newGuests } }
+      : { to: `/lich?thang=${day.slice(0, 7)}` }
+  const handleFinish = () => {
+    if (inNewTour) guide.advanceNewTour('ask')
+    onClose()
+  }
   const firstNew = newGuests[0] ?? null
   const backfillText = seedReward ? formatBackfillNotice(seedReward.backfillAmount) : ''
 
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={handleFinish}>
       <p className="text-ink-soft">{message}</p>
       <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
         <svg
@@ -136,10 +147,10 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason
       )}
       {backfillText && <p className="text-sm text-ink-soft">{backfillText}</p>}
       <DialogButtons>
-        <LinkButton {...garden} replace={replaceAddress}>
+        <LinkButton {...garden} replace={replaceAddress} onClick={inNewTour ? () => guide.advanceNewTour('ask') : undefined}>
           Xem khu vườn
         </LinkButton>
-        <Button kind="main" autoFocus onClick={onClose}>
+        <Button kind="main" autoFocus onClick={handleFinish}>
           Xong
         </Button>
       </DialogButtons>

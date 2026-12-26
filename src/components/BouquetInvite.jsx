@@ -19,6 +19,7 @@ export default function BouquetInvite({ month, today }) {
     <>
       <button
         type="button"
+        data-guide="bouquet-card"
         onClick={() => setIsShown(true)}
         className="press-soft mt-4 flex min-h-14 items-center gap-3 rounded-3xl bg-card py-2 pr-4 pl-3 text-left md:mt-3 md:-mb-4"
       >

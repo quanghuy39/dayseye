@@ -14,6 +14,7 @@ import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatFullDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { getLetters } from '../lib/letters.js'
 import { hasLetterDraft } from '../lib/textDrafts.js'
@@ -25,6 +26,7 @@ export default function LettersPage() {
   const { user } = useAuth()
   const today = toDay(useNow())
   const { reloadDueLetters } = useDueLetters()
+  const guide = useGuide()
   const message = useLocation().state?.message // câu báo từ trang vừa niêm phong hoặc xóa thư
   const [letters, setLetters] = useState(null) // null khi chưa tải xong
   const [error, setError] = useState('')
@@ -45,6 +47,12 @@ export default function LettersPage() {
   const opened = letters?.filter((letter) => letter.opened_at) ?? []
   opened.sort((a, b) => new Date(b.opened_at) - new Date(a.opened_at))
 
+  const guideLetters = guide?.evaluateLettersGuide
+  useEffect(() => {
+    if (!guideLetters || !letters) return
+    guideLetters({ hasSentAnyLetter: letters.length > 0 })
+  }, [guideLetters, letters])
+
   const hasDue = due.length > 0
 
   return (
@@ -52,7 +60,7 @@ export default function LettersPage() {
       title="Thư tương lai"
       message="Thư được niêm phong cho đến đúng ngày bạn hẹn."
       aside={
-        <LinkButton to="/thu/viet" kind="main" className="shrink-0 whitespace-nowrap">
+        <LinkButton to="/thu/viet" kind="main" data-guide="write-letter" className="shrink-0 whitespace-nowrap">
           <Icon name="plus" size={18} strokeWidth={2.2} />
           Viết thư
         </LinkButton>

@@ -36,7 +36,7 @@ export default function HomeQuestion({ today, isNight, isNew, milestoneBar = nul
   const mainKind = isNight ? 'main' : 'dark'
 
   const letterButton = dueIds.length > 0 && (
-    <LinkButton to={dueIds.length === 1 ? `/thu/${dueIds[0]}` : '/thu'} className="px-4.5">
+    <LinkButton to={dueIds.length === 1 ? `/thu/${dueIds[0]}` : '/thu'} data-guide="due-letter" className="px-4.5">
       <Icon name="letter" />
       <span>
         {dueIds.length} thư<span className="hidden md:inline"> đến ngày mở</span>
@@ -101,7 +101,7 @@ const TITLE_CLASS = 'mt-1 font-bold md:mt-2 md:tracking-[-0.01em] md:text-balanc
 
 function Frame({ label, hideLabel, children }) {
   return (
-    <section className="mt-4 md:mt-6 md:max-w-140 lg:mr-92 lg:max-w-none xl:mr-102">
+    <section data-guide="ask" className="mt-4 md:mt-6 md:max-w-140 lg:mr-92 lg:max-w-none xl:mr-102">
       <h2 className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold md:text-[15px]'}>{label}</h2>
       {children}
     </section>
