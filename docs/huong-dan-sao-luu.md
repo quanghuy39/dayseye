@@ -106,6 +106,14 @@ Lệnh khôi phục ghi hết hoặc không ghi gì: nếu giữa chừng có l�
 
 **Thử khôi phục mà không đụng dữ liệu thật:** mở Docker Desktop, bật Supabase trên máy (lệnh trong `CLAUDE.md`), rồi chạy lệnh ở bước 7 nhưng không ghi mã dự án.
 
+Để kiểm tra tự động toàn bộ quá trình khôi phục (tạo tài khoản trống, chạy restore, so từng dòng từng cột độc lập, thử đăng nhập qua API, thử viết/sửa/xóa/khôi phục, chạy restore lần 2 và tự dọn):
+
+```
+npm run test:restore -- backups/<tên file>
+```
+
+Có thể truyền nhiều file cùng lúc. Lệnh này chỉ chạy khi địa chỉ Supabase là `localhost` hoặc `127.0.0.1` và không in email hay nội dung nhật ký.
+
 ## 6. Đổi mã bí mật
 
 Làm khi nghi mã bị lộ:
