@@ -3,15 +3,15 @@
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import BouquetDialog from '../components/BouquetDialog.jsx'
-import Button, { IconButton } from '../components/Button.jsx'
+import Button from '../components/Button.jsx'
 import CalendarGrid from '../components/CalendarGrid.jsx'
 import CalendarScene from '../components/CalendarScene.jsx'
 import DayDialog from '../components/DayDialog.jsx'
-import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MonthMoods from '../components/MonthMoods.jsx'
+import MonthSign from '../components/MonthSign.jsx'
 import StreakSun from '../components/StreakSun.jsx'
-import { getStems } from '../lib/bouquet.js'
+import { getStems, isBouquetOpen } from '../lib/bouquet.js'
 import { formatMonth, isMonth, nextMonth, previousMonth, toDay } from '../lib/dates.js'
 import { countMoods } from '../lib/garden.js'
 import { useDayTouch } from '../lib/useDayTouch.js'
@@ -48,36 +48,19 @@ export default function CalendarPage() {
       />
 
       <div className="flex flex-col">
-        {/* Dưới 1024px, phần đầu cao 156px để chừa chỗ cho mặt trời ở góc phải. */}
-        <header className="flex min-h-39 flex-col items-start gap-3 px-1.5 md:px-4 lg:min-h-16.5 lg:flex-row lg:gap-4">
-          <h1 className="max-w-[calc(100%-150px)] text-[22px] leading-[1.35] font-bold md:text-[28px] md:leading-11.5 lg:max-w-none lg:flex-1">
-            Khu vườn {monthName.toLowerCase()}
-          </h1>
-          <div className="flex gap-2.5">
-            {/* Chưa biết tháng đầu tiên (chưa tải được) thì chưa cho lùi. */}
-            <IconButton
-              label="Tháng trước"
-              disabled={!stats || month <= stats.firstMonth}
-              onClick={() => choose(previousMonth(month))}
-              className="bg-card"
-            >
-              <Icon name="back" />
-            </IconButton>
-            <IconButton
-              label="Tháng sau"
-              disabled={month >= thisMonth}
-              onClick={() => choose(nextMonth(month))}
-              className="bg-card"
-            >
-              <Icon name="next" />
-            </IconButton>
-          </div>
-        </header>
+        <MonthSign
+          title={monthName}
+          canPrev={Boolean(stats && month > stats.firstMonth)}
+          canNext={Boolean(stats && month < thisMonth)}
+          onPrev={() => choose(previousMonth(month))}
+          onNext={() => choose(nextMonth(month))}
+        />
 
-        <div className="fence h-21 shrink-0" aria-hidden="true" />
+        {/* Hàng rào nằm lớp z-10 để che cột gỗ (z-0) cắm xuống phía sau. */}
+        <div className="fence relative z-10 h-21 shrink-0" aria-hidden="true" />
         <section
           aria-label={`Lịch ${monthName.toLowerCase()}`}
-          className="relative -mt-6.5 flex-1 rounded-[28px] bg-(--calendar-back) px-2.5 pt-3.5 pb-4 text-cream md:px-5 md:pb-5"
+          className="relative z-20 -mt-6.5 flex-1 rounded-[28px] bg-(--calendar-back) px-2.5 pt-3.5 pb-4 text-cream md:px-5 md:pb-5"
         >
           {stats?.isNew && (
             <p className="mb-3 rounded-2xl bg-(--calendar-plot-dark) px-4 py-2.5">
@@ -107,8 +90,12 @@ export default function CalendarPage() {
               </p>
               <p className="text-[13px] text-ink-soft">Chuỗi dài nhất: {stats.longest} ngày</p>
               {days && getStems(days).length > 0 && (
-                <Button kind="main" onClick={() => setIsBouquetShown(true)} className="mt-3 w-full px-3">
-                  Bó hoa {monthName.toLowerCase()}
+                <Button
+                  kind={isBouquetOpen(month, today) ? 'main' : 'plain'}
+                  onClick={() => setIsBouquetShown(true)}
+                  className="mt-3 w-full px-3"
+                >
+                  {isBouquetOpen(month, today) ? `Bó hoa ${monthName.toLowerCase()}` : 'Bó hoa đang gom'}
                 </Button>
               )}
             </>

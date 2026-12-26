@@ -19,7 +19,7 @@ export default function CalendarScene() {
   return (
     <div className="scene calendar-scene fixed inset-0 -z-10 overflow-hidden bg-(--sky)" aria-hidden="true">
       <Stars stars={CALENDAR_STARS} />
-      <Cloud className="top-32 left-[34%] w-20 md:top-24 md:left-[52%] md:w-30 lg:top-5 lg:left-[46%] lg:w-33" />
+      <Cloud className="top-24 left-[52%] hidden w-30 md:block lg:top-5 lg:left-[46%] lg:w-33" />
       <Hills paths={PHONE_HILLS} viewBox="0 0 390 412" className="h-[34%] md:hidden" />
       <Hills paths={WIDE_HILLS} viewBox="0 0 1180 392" className="hidden h-[33%] md:block" />
     </div>

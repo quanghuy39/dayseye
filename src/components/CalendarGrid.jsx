@@ -16,14 +16,14 @@ const STATE_CLASSES = {
 function DayCell({ item, onClick }) {
   const { day, state } = item
   const isWritten = Boolean(item.answer) || item.entries.length > 0
-  const className = `day-button relative block h-16.5 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-260px)/5,160px)] ${STATE_CLASSES[state]}`
+  const className = `day-button relative block h-19 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-260px)/5,160px)] ${STATE_CLASSES[state]}`
   const content = (
     <>
       {/* Lớp đất ở đáy ô. */}
       {(isWritten || state === 'empty') && (
         <span className="absolute inset-x-0 bottom-0 h-[16%] rounded-t-[50%_30%] bg-on-brand/18" />
       )}
-      <svg viewBox="-40 -114 80 124" className="absolute inset-0 size-full" aria-hidden="true">
+      <svg viewBox="-40 -114 80 124" className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
         <DayPlant {...item} stem={state === 'sprout' ? 'var(--plant-stem)' : 'var(--calendar-stem)'} />
       </svg>
       {/* Ô có cây: số nằm trên nền sẫm hơn cho dễ đọc. */}
