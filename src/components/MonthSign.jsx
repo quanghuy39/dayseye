@@ -6,10 +6,10 @@ import Icon from './Icon.jsx'
 
 // Đo tâm thanh rào thứ k (tính từ 0) để cột biển gỗ luôn rơi đúng giữa thanh rào ở mọi cỡ màn hình.
 function getPostCenter(width, isPhone) {
-  if (!width) return isPhone ? 95 : 133
+  if (!width) return isPhone ? 128 : 133
   const count = Math.max(1, Math.round(width / 38))
   const tile = width / count
-  const index = isPhone ? Math.min(2, count - 1) : Math.min(3, count - 1)
+  const index = Math.min(3, count - 1)
   return (index + 0.5) * tile
 }
 
@@ -31,7 +31,7 @@ export default function MonthSign({ title, canPrev, canNext, onPrev, onNext }) {
   }, [])
 
   return (
-    <header ref={rowRef} className="relative z-0 flex min-h-34 items-end pb-3.5 md:min-h-24 lg:min-h-22">
+    <header ref={rowRef} className="relative z-0 flex min-h-39 items-end pb-3.5 lg:min-h-22">
       {/* Đặt chính tâm tấm biển gỗ (và cột gỗ) đúng vào postX.
           Hai mũi tên treo absolute ở hai bên để ẩn/hiện không bao giờ làm biển hay cột lệch khỏi thanh rào. */}
       <div className="relative inline-flex -translate-x-1/2 items-center" style={{ left: `${postX}px` }}>
