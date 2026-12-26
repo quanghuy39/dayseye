@@ -50,7 +50,13 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
   ]
   for (const size of sizes) {
     const worldWidth = getBigGardenWorldWidth(size.width, size.height)
-    const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, totalDays: 365 })
+    const bottomInset = size.width < 768 ? 148 : 0
+    const layout = getBigGardenLayout({ width: worldWidth, height: size.height, sidebarWidth: size.sidebarWidth, bottomInset, totalDays: 365 })
+    if (size.width === 390) {
+      assert.ok(layout.snailBounds.y < 700, `snail too low: ${layout.snailBounds.y}`)
+      assert.ok(layout.rabbitAt.every((pt) => pt.y < 700), 'rabbit too low on phone')
+      assert.ok(layout.pond.y + 98 * layout.pond.scale < 700, `pond bridge too low: ${layout.pond.y + 98 * layout.pond.scale}`)
+    }
     for (const pt of layout.birdAt) {
       if (pt === 'seat') continue
       assert.equal(isInsidePondWater(pt.x, pt.y, layout.pond), false, `bird inside pond at ${size.width}x${size.height}`)

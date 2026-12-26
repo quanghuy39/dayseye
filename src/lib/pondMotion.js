@@ -127,32 +127,64 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
     wbEl.setAttribute('d', `${d}V${H}H0z`)
   }
 
-  function renderEntities() {
-    const makeGroup = (p, cl) => {
-      const g = POND_GOOD_BY_KIND[p.k]
-      const [x, y] = pt(p)
-      const isDec = cl === 'dec'
-      const a11y = isDec
-        ? `tabindex="0" role="slider" aria-label="Dời ${g.name}" aria-valuemin="4" aria-valuemax="96" aria-valuenow="${Math.round(p.x * 100)}"`
-        : ''
-      return `<g id="pond-i-${p.id}" data-${cl}="${p.id}" ${a11y} transform="translate(${x} ${y})" style="cursor:${isDec ? 'grab' : 'pointer'};touch-action:none">
-        <g class="f" transform="scale(${PK * p.dir} ${PK})">
-          <g class="in">${isDec ? '<rect x="-30" y="-60" width="60" height="64" fill="transparent"/>' : '<circle r="30" fill="transparent"/>'}${getPondItemSvg(p.k, isNight)}</g>
-        </g>
-        ${isDec && g.move === 'put' ? `<ellipse class="md" cy="${4 * PK}" rx="${40 * PK}" ry="${8 * PK}" fill="${c('#e6d19c', '#505f75')}"/>` : ''}
-      </g>`
+  function createEntityEl(p, cl, layer) {
+    const g = POND_GOOD_BY_KIND[p.k]
+    const [x, y] = pt(p)
+    const isDec = cl === 'dec'
+    const el = document.createElementNS(SVG_NS, 'g')
+    el.id = `pond-i-${p.id}`
+    el.setAttribute(`data-${cl}`, p.id)
+    el.setAttribute('transform', `translate(${x} ${y})`)
+    el.style.cursor = isDec ? 'grab' : 'pointer'
+    el.style.touchAction = 'none'
+    if (isDec) {
+      el.setAttribute('tabindex', '0')
+      el.setAttribute('role', 'slider')
+      el.setAttribute('aria-label', `Dời ${g.name}`)
+      el.setAttribute('aria-valuemin', '4')
+      el.setAttribute('aria-valuemax', '96')
+      el.setAttribute('aria-valuenow', String(Math.round(p.x * 100)))
     }
-    decLayer.innerHTML = decor.map((p) => makeGroup(p, 'dec')).join('')
-    ptLayer.innerHTML = pets.map((p) => makeGroup(p, 'pet')).join('')
-    pets.concat(decor).forEach((p) => {
-      p.el = svg.querySelector(`#pond-i-${CSS.escape(String(p.id))}`)
-    })
+    el.innerHTML = `<g class="f" transform="scale(${PK * p.dir} ${PK})">
+      <g class="in">${isDec ? '<rect x="-30" y="-60" width="60" height="64" fill="transparent"/>' : '<circle r="30" fill="transparent"/>'}${getPondItemSvg(p.k, isNight)}</g>
+    </g>
+    ${isDec && g.move === 'put' ? `<ellipse class="md" cy="${4 * PK}" rx="${40 * PK}" ry="${8 * PK}" fill="${c('#e6d19c', '#505f75')}"/>` : ''}`
+    layer.append(el)
+    return el
   }
 
+  function flushDecorSave(p) {
+    if (!p) return
+    p.pendingSave = false
+    const nextX = Math.max(0.04, Math.min(0.96, Number(p.x.toFixed(4))))
+    p.x = nextX
+    p.el?.setAttribute('aria-valuenow', String(Math.round(nextX * 100)))
+    if (typeof p.startX === 'number' && Math.abs(nextX - p.startX) > 0.004) {
+      const prevX = p.startX
+      p.startX = nextX
+      onMoveDecor?.(p.id, nextX, prevX)
+    } else {
+      p.startX = nextX
+    }
+  }
+
+  function flushAllPending() {
+    for (const p of decor) {
+      if (p.held || p.pendingSave) {
+        p.held = false
+        flushDecorSave(p)
+      }
+    }
+  }
+
+  // Chỉ thêm hình của món mới và bỏ hình của món đã cất hoặc bán; giữ nguyên các hình còn lại
+  // để không bị mất focus bàn phím khi bấm mũi tên liên tiếp.
   function syncItems(dbItems) {
     const shown = dbItems.filter((item) => item.is_shown)
     const oldPets = new Map(pets.map((p) => [p.id, p]))
     const oldDecor = new Map(decor.map((p) => [p.id, p]))
+    const nextPetIds = new Set()
+    const nextDecorIds = new Set()
     const nextPets = []
     const nextDecor = []
 
@@ -161,29 +193,48 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
       if (!g) continue
       const slot = idHash(item.id)
       if (g.role === 'animal') {
+        nextPetIds.add(item.id)
         const prev = oldPets.get(item.id)
         if (prev) {
           nextPets.push(prev)
         } else {
           const rx = 0.12 + ((slot % 73) / 73) * (W >= 760 ? 0.56 : 0.76)
           const ry = 0.18 + (((slot >> 3) % 53) / 53) * 0.72
-          nextPets.push({ id: item.id, k: item.kind, x: rx, y: ry, tx: rx, ty: ry, dir: slot % 2 ? 1 : -1, wait: 0, fast: 0, slot, hide: 0 })
+          const p = { id: item.id, k: item.kind, x: rx, y: ry, tx: rx, ty: ry, dir: slot % 2 ? 1 : -1, wait: 0, fast: 0, slot, hide: 0 }
+          p.el = createEntityEl(p, 'pet', ptLayer)
+          nextPets.push(p)
         }
       } else {
+        nextDecorIds.add(item.id)
         const prev = oldDecor.get(item.id)
         const targetX = typeof item.x === 'number' ? Math.max(0.04, Math.min(0.96, item.x)) : 0.5
         if (prev) {
-          if (!prev.held) prev.x = targetX
+          // Không giật món đang được giữ hoặc đang trượt về chỗ cũ khi danh sách đồ thay đổi.
+          if (!prev.held && !prev.pendingSave && Math.abs(prev.x - targetX) > 0.002) {
+            prev.x = targetX
+            prev.startX = targetX
+            const [px, py] = pt(prev)
+            prev.el?.setAttribute('transform', `translate(${px} ${py})`)
+            prev.el?.setAttribute('aria-valuenow', String(Math.round(targetX * 100)))
+          }
           nextDecor.push(prev)
         } else {
-          nextDecor.push({ id: item.id, k: item.kind, x: targetX, y: 0.5, dir: 1, slot, oy: 0, vx: 0, vy: 0, r: 0 })
+          const p = { id: item.id, k: item.kind, x: targetX, startX: targetX, y: 0.5, dir: 1, slot, oy: 0, vx: 0, vy: 0, r: 0, pendingSave: false }
+          p.el = createEntityEl(p, 'dec', decLayer)
+          nextDecor.push(p)
         }
       }
     }
 
+    for (const old of pets) {
+      if (!nextPetIds.has(old.id)) old.el?.remove()
+    }
+    for (const old of decor) {
+      if (!nextDecorIds.has(old.id)) old.el?.remove()
+    }
+
     pets = nextPets
     decor = nextDecor
-    renderEntities()
   }
 
   function spray(x, y, n, make) {
@@ -351,6 +402,12 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
           }
         }
       }
+      // Lưu x sau khi đồ đã trượt dừng hẳn.
+      if (p.pendingSave && !p.held && Math.abs(p.vx) < 2 && Math.abs(p.vy) < 2 && (isTop || p.oy < 0.5)) {
+        p.vx = 0
+        p.vy = 0
+        flushDecorSave(p)
+      }
     }
 
     for (const b of bits) {
@@ -516,6 +573,7 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
       const [x, y] = pt(target)
       drag = target
       drag.startX = target.x
+      drag.pendingSave = false
       drag.gx = e.clientX - x
       drag.gy = e.clientY - y
       drag.px = x
@@ -566,10 +624,11 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
       finished.held = false
       drag = null
       svg.style.cursor = ''
-      const nextX = Math.max(0.04, Math.min(0.96, Number(finished.x.toFixed(4))))
-      finished.el?.setAttribute('aria-valuenow', String(Math.round(nextX * 100)))
-      if (Math.abs(nextX - finished.startX) > 0.004) {
-        onMoveDecor?.(finished.id, nextX, finished.startX)
+      if (isMotionReduced()) {
+        flushDecorSave(finished)
+      } else {
+        // Vẫn giữ vận tốc trượt, đợi physics() thấy đồ dừng hẳn rồi mới lưu x.
+        finished.pendingSave = true
       }
     }
     if (wipe) {
@@ -593,6 +652,8 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
     const delta = e.key === 'ArrowRight' ? 0.04 : -0.04
     const nextX = Math.max(0.04, Math.min(0.96, Number((prevX + delta).toFixed(4))))
     target.x = nextX
+    target.startX = nextX
+    target.pendingSave = false
     const [x, y] = pt(target)
     target.el?.setAttribute('transform', `translate(${x} ${y})`)
     target.el?.setAttribute('aria-valuenow', String(Math.round(nextX * 100)))
@@ -600,8 +661,12 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
   }
 
   const onVisibility = () => {
-    if (document.hidden) stopLoop()
-    else startLoop()
+    if (document.hidden) {
+      flushAllPending()
+      stopLoop()
+    } else {
+      startLoop()
+    }
   }
   const onMotionChange = () => {
     if (isMotionReduced()) stopLoop()
@@ -626,11 +691,14 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
       const target = decor.find((item) => item.id === id)
       if (!target) return
       target.x = Math.max(0.04, Math.min(0.96, x))
+      target.startX = target.x
+      target.pendingSave = false
       const [px, py] = pt(target)
       target.el?.setAttribute('transform', `translate(${px} ${py})`)
       target.el?.setAttribute('aria-valuenow', String(Math.round(target.x * 100)))
     },
     destroy() {
+      flushAllPending()
       destroyed = true
       stopLoop()
       timers.forEach(clearTimeout)

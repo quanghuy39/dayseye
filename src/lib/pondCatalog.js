@@ -12,7 +12,7 @@ export const POND_GOODS = [
   { kind: 'duck', name: 'Vịt con', role: 'animal', price: 10, minDays: 50, move: 'float' },
   { kind: 'crab', name: 'Cua nhỏ', role: 'animal', price: 8, minDays: 70, move: 'walk' },
   { kind: 'turtle', name: 'Rùa', role: 'animal', price: 15, minDays: 90, move: 'swim' },
-  { kind: 'koi', name: 'Cá chép koi', role: 'animal', price: 20, minDays: 200, move: 'swim' },
+  { kind: 'koi', name: 'Cá chép', role: 'animal', price: 20, minDays: 200, move: 'swim' },
   { kind: 'weed', name: 'Rong nước', role: 'decor', price: 3, minDays: 30, move: 'put' },
   { kind: 'pebble', name: 'Sỏi màu', role: 'decor', price: 3, minDays: 30, move: 'put' },
   { kind: 'lily', name: 'Hoa súng', role: 'decor', price: 4, minDays: 30, move: 'top' },

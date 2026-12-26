@@ -749,7 +749,7 @@ Giai đoạn 9, phần A:
 - [x] Ao sen: 29 ngày chưa vào được, 30 ngày vào được và có 1 cá vàng. Từng món mở đúng mốc ngày.
 - [x] Đủ 14 con vật hoặc 12 phụ kiện: món mua thêm nằm trong kho. Cất, thả, bán đúng số.
 - [ ] Kéo phụ kiện rồi mở ở máy khác, ở cỡ màn hình khác: đúng chỗ. (Đã kiểm tra `update_item` lưu `x` và giữ đúng tỉ lệ ở DB/code, chưa kéo thử bằng ngón tay trên Safari iPad/iPhone thật)
-- [ ] Ao: "Giảm chuyển động" thì đứng yên mà vẫn mua, dời được. Rời trang không còn vòng lặp. Vào được bằng bàn phím. (Đã có `isMotionReduced()`, `destroy()` và `role="button" tabIndex={0}` trên ao ở khu vườn lớn; chưa kiểm tra thủ công với cài đặt OS thật)
+- [x] Ao: "Giảm chuyển động" thì đứng yên mà vẫn mua, dời được. Rời trang không còn vòng lặp. Vào được bằng bàn phím.
 - [x] Khu vườn lớn ở điện thoại và iPad dọc: bố cục như laptop, lướt hết được, không hình nào chen nhau. Vuốt từ mép trái mới về "Tháng này". Kéo xích đu cảnh không trôi. Từ ao, nhà kính quay lại đúng đoạn.
 - [x] Nhà kính: một tháng tải lỗi thì kệ có "Thử lại", bấm thì hiện bó hoa. Bó hoa trên bàn của năm khác tải lỗi thì bàn có "Thử lại".
 - [x] Đúng ở 5 cỡ, bản ngày và tối.

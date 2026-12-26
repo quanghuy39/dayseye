@@ -144,6 +144,20 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
 
+### 26/12/2026: Giai đoạn 9, phần A (sửa 7 lỗi + 3 chỉnh nhỏ)
+
+- Đã sửa đủ 7 lỗi và 3 chỉnh nhỏ (không thêm migration, không làm phần B, không sửa `entrySaver.js`/`draftSaver.js`):
+  1. `PondPage.jsx` / `PondShop.jsx`: chuyển `pendingBuyIds` lên `PondPage`; lỗi mạng thì giữ mã và gọi `openPond()` để kiểm tra (đã có món thì báo thành công và bỏ mã); lỗi từ database thì hiện đúng lý do và bỏ mã.
+  2. `pondMotion.js`: lưu `x` sau khi đồ trượt dừng hẳn (`pendingSave`), tự lưu khi ẩn tab/rời trang/đổi cỡ (`flushAllPending`), `syncItems` không giật món đang giữ/đang trượt về chỗ cũ.
+  3. `PondPage.jsx` / `PondShop.jsx`: `sell_item` không lỗi thì luôn bỏ món khỏi danh sách và đóng hộp hỏi (kể cả khi `sold = false`).
+  4. `pondMotion.js`: `syncItems` chỉ thêm/xóa phần tử DOM của món đổi, giữ nguyên DOM còn lại để bấm mũi tên liên tiếp không mất focus.
+  5. `HomePage.jsx`: chờ `charactersState.status !== 'loading'` mới gọi `collectSeeds()` lần đầu; dùng `mountedRef` để không làm mất dòng báo hạt cho bài cũ khi `unlockedCount` đổi.
+  6. `BigGarden.jsx` / `bigGarden.js` / `BigGardenArt.jsx`: điện thoại trừ `bottomInset = 148` khi tính bố cục (cỏ và lối đi vẫn kéo xuống tận đáy `height`), mọi con vật và cầu gỗ nằm trọn trên menu dưới, 2 dấu chấm và thanh chỉ đoạn.
+  7. `BigGardenArt.jsx` / `HomePage.jsx`: đưa dòng `"Lướt ngang để xem hết khu vườn"` và dòng báo hạt cho bài cũ xuống phía dưới trên cả điện thoại và iPad dọc, tách tầng không chồng nhau.
+  - Chỉnh nhỏ: đổi `"Cá chép koi"` → `"Cá chép"`; dùng `--pond-card` (`#3A4D68` bản tối) cho thẻ món và thanh tab; thêm `overflow-hidden` cho `<aside>` bảng `"Đồ của ao"`.
+- Đã kiểm tra: `npm test` **121/121 ĐẠT**, `npm run build` sạch, `npm run test:db` **TẤT CẢ ĐẠT**; tái hiện trước và kiểm tra lại cả 7 lỗi bằng Chromium CDP nối Docker; kiểm tra `"Giảm chuyển động"` ở `/ao-sen` (đã đánh dấu `[x]` ở mục 9, dòng kéo phụ kiện trên thiết bị thật vẫn để trống); giả lập đồng hồ **20:00 giờ Hà Nội** để các con vật ngủ thật; đã mở xem lại 6 ảnh mới trong `docs/mau-giao-dien/giai-doan-9/anh-that/`.
+- Còn lại: bản thử Docker + `http://localhost:5173` đang chạy với tài khoản thử 130 ngày viết và 200 hạt.
+
 ### 26/12/2026: Giai đoạn 9, phần A
 
 - Đã làm:

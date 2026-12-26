@@ -29,11 +29,12 @@ export default function BigGarden({
       const height = outer.current.clientHeight
       const hasSidebar = window.matchMedia('(min-width: 768px)').matches
       const sidebarWidth = hasSidebar ? 256 : 0
+      const bottomInset = hasSidebar ? 0 : 148
       const width = getBigGardenWorldWidth(viewportWidth, height)
       setSize((old) =>
-        old && old.width === width && old.viewportWidth === viewportWidth && old.height === height && old.sidebarWidth === sidebarWidth
+        old && old.width === width && old.viewportWidth === viewportWidth && old.height === height && old.sidebarWidth === sidebarWidth && old.bottomInset === bottomInset
           ? old
-          : { width, viewportWidth, height, sidebarWidth },
+          : { width, viewportWidth, height, sidebarWidth, bottomInset },
       )
     }
     measure()
@@ -45,7 +46,16 @@ export default function BigGarden({
   const totalDays = stats ? stats.writtenDays.length : null
   const progress = useMemo(() => (totalDays !== null ? getBigGardenProgress(totalDays) : null), [totalDays])
   const layout = useMemo(
-    () => (size && totalDays !== null ? getBigGardenLayout({ width: size.width, height: size.height, sidebarWidth: size.sidebarWidth, totalDays }) : null),
+    () =>
+      size && totalDays !== null
+        ? getBigGardenLayout({
+            width: size.width,
+            height: size.height,
+            sidebarWidth: size.sidebarWidth,
+            bottomInset: size.bottomInset,
+            totalDays,
+          })
+        : null,
     [size, totalDays],
   )
   const kindsKey = (shownCharacters ?? []).map((row) => row.kind).join(',')

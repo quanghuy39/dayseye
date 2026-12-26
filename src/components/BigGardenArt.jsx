@@ -124,7 +124,7 @@ export default function BigGardenArt({
     }
   }, [isPanning])
 
-  const { width, height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
+  const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
   const kinds = kindsKey ? kindsKey.split(',') : []
   const isPhone = viewportWidth < 768
   const handleKey = (event, fn) => {
@@ -202,7 +202,7 @@ export default function BigGardenArt({
             aria-hidden="true"
           />
           <path
-            d={`M0 ${height * 0.8}Q${width * 0.45} ${height * 0.72} ${width} ${height * 0.81}V${height}H0z`}
+            d={`M0 ${groundHeight * 0.8}Q${width * 0.45} ${groundHeight * 0.72} ${width} ${groundHeight * 0.81}V${height}H0z`}
             fill="var(--hill-3)"
             aria-hidden="true"
           />
@@ -319,7 +319,7 @@ export default function BigGardenArt({
       {showHint && (
         <div
           role="status"
-          className="pointer-events-none fixed bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:top-20 md:bottom-auto"
+          className="pointer-events-none fixed bottom-[calc(146px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-card px-5 py-2.5 text-center text-sm font-semibold text-ink shadow-md md:bottom-14 md:left-[calc(50%+128px)]"
         >
           Lướt ngang để xem hết khu vườn
         </div>

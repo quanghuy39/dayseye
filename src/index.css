@@ -1630,6 +1630,12 @@ body:has(.calendar-scene) {
 }
 
 /* 16. Chuyển động trong Ao sen (/ao-sen) */
+:root {
+  --pond-card: var(--field);
+}
+:root[data-scene='toi'] {
+  --pond-card: var(--selected);
+}
 @keyframes pond-tail {
   50% {
     transform: scaleX(0.62);

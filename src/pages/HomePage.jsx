@@ -2,7 +2,7 @@
 //   - "Tháng này" (mặc định): cảnh nền, lời chào, câu hỏi hôm nay và khu vườn tháng này.
 //   - "Khu vườn" (/?xem=vuon): khu vườn lớn dần theo tổng số ngày đã viết.
 // Chỉ dựng và chạy cảnh đang xem.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
@@ -156,29 +156,36 @@ export default function HomePage({ now, greeting, scene }) {
     onPrev: () => changeView('month', true),
   })
 
-  // Gọi collect_seeds khi mở trang chủ và khi số nhân vật đã mở thay đổi.
-  // Lỗi hạt không làm hỏng khu vườn hay trang chủ.
+  // Chờ danh sách nhân vật tải xong (kể cả tải lỗi) rồi mới gọi collect_seeds lần đầu.
+  // Dùng mountedRef để không làm mất dòng báo hạt cho bài cũ khi unlockedCount đổi giữa chừng.
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+  const charsSettled = charactersState.status !== 'loading'
   const unlockedCount = charactersState.characters?.length ?? 0
   useEffect(() => {
-    let ignore = false
+    if (!charsSettled) return
     collectSeeds()
       .then((res) => {
-        if (ignore) return
+        if (!mountedRef.current) return
         setSeeds(res.total)
         const backfill = res.added.reduce((sum, item) => sum + item.amount, 0)
         if (backfill > 0) {
           const msg = formatBackfillNotice(backfill)
           setSeedNotice(msg)
-          setTimeout(() => setSeedNotice((cur) => (cur === msg ? '' : cur)), 5000)
+          setTimeout(() => {
+            if (mountedRef.current) setSeedNotice((cur) => (cur === msg ? '' : cur))
+          }, 5000)
         }
       })
       .catch(() => {
-        if (!ignore) setSeeds(null)
+        if (mountedRef.current) setSeeds(null)
       })
-    return () => {
-      ignore = true
-    }
-  }, [unlockedCount])
+  }, [charsSettled, unlockedCount])
 
   const shownCharacters = useMemo(() => {
     if (!showCharacters || charactersState.status !== 'ready') return []
@@ -282,7 +289,7 @@ export default function HomePage({ now, greeting, scene }) {
       {seedNotice && (
         <div
           role="status"
-          className="pointer-events-none fixed top-20 left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2.5 text-center text-sm font-semibold text-on-brand shadow-md"
+          className="pointer-events-none fixed bottom-[calc(200px+env(safe-area-inset-bottom))] left-1/2 z-30 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-full bg-highlight px-5 py-2.5 text-center text-sm font-semibold text-on-brand shadow-md md:bottom-28 md:left-[calc(50%+128px)]"
         >
           {seedNotice}
         </div>

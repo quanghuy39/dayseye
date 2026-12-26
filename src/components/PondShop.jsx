@@ -1,7 +1,6 @@
 // Bảng "Đồ của ao" (mục 2.18): laptop cột phải 340px, điện thoại nửa dưới 52vh.
-// Có 2 tab "Mua" và "Của tôi". Mỗi lần bấm mua tạo một UUID cố định cho tới khi thành công
-// để mất mạng bấm lại vẫn gửi đúng mã đó, không bao giờ trừ hạt hai lần.
-import { useRef, useState } from 'react'
+// Có 2 tab "Mua" và "Của tôi". Mã mua đang chờ được giữ ở PondPage.jsx để đóng bảng mở lại không bị mất.
+import { useState } from 'react'
 import {
   getPondCounts,
   halfPrice,
@@ -29,8 +28,6 @@ export default function PondShop({
   const [busyKey, setBusyKey] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const [sellKind, setSellKind] = useState(null)
-  // Lưu UUID tạm theo từng kind khi mua bị lỗi mạng để lần bấm lại dùng đúng mã đó.
-  const pendingBuyIds = useRef({})
 
   const shownAnimals = items.filter((item) => item.is_shown && POND_GOODS.some((g) => g.kind === item.kind && g.role === 'animal')).length
   const shownDecor = items.filter((item) => item.is_shown && POND_GOODS.some((g) => g.kind === item.kind && g.role === 'decor')).length
@@ -38,13 +35,10 @@ export default function PondShop({
   async function handleBuy(good) {
     if (busyKey) return
     setErrorMsg('')
-    const id = pendingBuyIds.current[good.kind] ?? crypto.randomUUID()
-    pendingBuyIds.current[good.kind] = id
     setBusyKey(`buy:${good.kind}`)
     try {
-      const ok = await onBuy(good, id)
-      if (ok) delete pendingBuyIds.current[good.kind]
-      else setErrorMsg('Chưa mua được, bấm lại để thử.')
+      const res = await onBuy(good)
+      if (!res?.ok) setErrorMsg(res?.error || 'Chưa mua được, bấm lại để thử.')
     } catch {
       setErrorMsg('Chưa mua được, bấm lại để thử.')
     }
@@ -83,7 +77,7 @@ export default function PondShop({
     if (tab === 'own') {
       if (counts.owned === 0) return null
       return (
-        <div key={good.kind} className="rounded-[20px] bg-field p-2.5 text-center">
+        <div key={good.kind} className="rounded-[20px] bg-(--pond-card) p-2.5 text-center">
           <PondItemArt kind={good.kind} isAnimal={isAnimal} isNight={isNight} className="mx-auto h-15.5 w-21" />
           <b className="block text-sm leading-tight">{good.name}</b>
           <small className="block text-[13px] text-ink-soft">Trong kho {counts.stored}</small>
@@ -127,7 +121,7 @@ export default function PondShop({
     }
 
     return (
-      <div key={good.kind} className="rounded-[20px] bg-field p-2.5 text-center">
+      <div key={good.kind} className="rounded-[20px] bg-(--pond-card) p-2.5 text-center">
         <div className={locked ? 'brightness-0 invert-[0.68] dark:invert-[0.45]' : ''}>
           <PondItemArt kind={good.kind} isAnimal={isAnimal} isNight={isNight} className="mx-auto h-15.5 w-21" />
         </div>
@@ -157,7 +151,7 @@ export default function PondShop({
   return (
     <aside
       aria-label="Đồ của ao"
-      className="fixed inset-x-0 bottom-0 z-20 flex h-[52vh] flex-col rounded-t-[26px] bg-card shadow-[0_8px_40px_rgb(0_0_0/0.2)] md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-85 md:rounded-[28px]"
+      className="fixed inset-x-0 bottom-0 z-20 flex h-[52vh] flex-col overflow-hidden rounded-t-[26px] bg-card shadow-[0_8px_40px_rgb(0_0_0/0.2)] md:inset-y-4 md:right-4 md:left-auto md:h-auto md:w-85 md:rounded-[28px]"
     >
       <header className="flex items-center gap-2.5 px-4.5 pt-4 pb-1.5">
         <h2 className="flex-1 text-[19px] leading-tight font-bold">Đồ của ao</h2>
@@ -170,7 +164,7 @@ export default function PondShop({
         </Button>
       </header>
 
-      <div className="mx-4.5 my-1.5 flex rounded-full bg-field p-1">
+      <div className="mx-4.5 my-1.5 flex rounded-full bg-(--pond-card) p-1">
         {[
           { id: 'buy', label: 'Mua' },
           { id: 'own', label: 'Của tôi' },
@@ -217,7 +211,6 @@ export default function PondShop({
           onConfirm={async () => {
             const err = await onSell(sellTarget.id, sellGood)
             if (err) return err
-            setSellKind(null)
           }}
           onClose={() => setSellKind(null)}
         >
