@@ -4,6 +4,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
+import { SidebarPlant } from './GardenProps.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
 
@@ -52,6 +53,11 @@ export default function Sidebar() {
             {item.to === '/thu' && <LetterBadge count={dueIds.length} className="ml-auto" />}
           </NavLink>
         ))}
+      </div>
+
+      {/* Chậu cây trang trí: màn hình thấp không đủ chỗ thì ẩn, không đẩy menu. */}
+      <div className="hidden shrink-0 justify-center pb-2 [@media(min-height:650px)]:flex">
+        <SidebarPlant />
       </div>
 
       <AccountMenu

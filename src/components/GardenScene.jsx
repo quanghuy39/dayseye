@@ -15,7 +15,7 @@ export default function GardenScene({ streak }) {
           Từ 1024px, mặt trời ở bên phải câu hỏi và cao thấp theo giờ. */}
       <StreakSun
         streak={streak}
-        className="-right-9 bottom-[calc(var(--garden-height)-52px)] w-58 md:right-0.5 md:bottom-[calc(var(--garden-height)-31px)] md:w-89 lg:top-(--sun-top) lg:right-4 lg:bottom-auto lg:w-[min(410px,50dvh)] lg:-translate-y-1/2"
+        className="-right-9 bottom-[calc(var(--garden-height)-52px)] w-58 md:right-0.5 md:bottom-[calc(var(--garden-height)-31px)] md:w-89 lg:top-(--sun-top) lg:right-4 lg:bottom-auto lg:w-[min(390px,48dvh)] lg:-translate-y-1/2"
       />
 
       <Cloud className="top-10 right-28 hidden w-33 md:block lg:right-91" />

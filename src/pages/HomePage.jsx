@@ -5,6 +5,7 @@ import AccountMenu from '../components/AccountMenu.jsx'
 import Avatar from '../components/Avatar.jsx'
 import BouquetInvite from '../components/BouquetInvite.jsx'
 import DayDialog from '../components/DayDialog.jsx'
+import { LeafSprig } from '../components/GardenProps.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
@@ -44,17 +45,21 @@ export default function HomePage({ now, greeting, scene }) {
 
       {/* Khoảng trống bên dưới ở 768 đến 1023px là chỗ của mặt trời.
           z-10: chữ và nút luôn nằm trên khách đang bay. */}
-      <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-7.5 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-6">
+      <div className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
         <header className="relative z-10 flex items-center gap-2.5 md:items-start">
-          <div className="min-w-0 flex-1 md:pt-1">
-            <h1 className="line-clamp-2 text-lg leading-[1.3] font-semibold wrap-anywhere md:text-[22px]">
-              {greeting}
-              {name && `, ${name}`}
+          <div className="min-w-0 flex-1">
+            <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
+              <span>
+                {greeting}
+                {name && `, ${name}`}
+              </span>
+              <LeafSprig />
             </h1>
-            <p className="text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+            <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
           </div>
           <Link
             to="/thong-bao"
+            title="Thông báo"
             aria-label={dueIds.length > 0 ? `Thông báo, có ${dueIds.length} thư đã đến ngày mở` : 'Thông báo'}
             className="press-soft relative flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card md:size-12"
           >
@@ -83,6 +88,7 @@ export default function HomePage({ now, greeting, scene }) {
 
       <HomeGarden
         days={days}
+        today={today}
         error={error}
         onRetry={reload}
         onDayClick={handleDayClick}

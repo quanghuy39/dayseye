@@ -89,6 +89,20 @@
   --sun-top: 37.5dvh;
   --cloud-opacity: 0.85;
   --stars-opacity: 0;
+  --home-question: #2f5219;
+  --home-greeting: #8a4a12;
+  --prop-stem: #3f6826;
+  --prop-leaf-1: #5f8a35;
+  --prop-leaf-2: #7fae45;
+  --prop-grass-far: #3f6826;
+  --prop-grass-near: #7fae45;
+  --prop-mushroom-cap: #d9745d;
+  --prop-mushroom-stem: #fff6dd;
+  --prop-pebble-1: #cfc8b6;
+  --prop-pebble-2: #b8b09c;
+  --prop-flower-petal: #fffdf6;
+  --prop-pot: #d9745d;
+  --prop-pot-rim: #f0957f;
 }
 :root[data-scene='trua'] {
   --sky: #ffd069;
@@ -104,6 +118,8 @@
   --garden-stem-3: #2c3d12;
   --garden-leaf-far: #4c6122;
   --sun-top: 25dvh;
+  --home-question: #2c4a12;
+  --home-greeting: #7a3412;
 }
 :root[data-scene='hoang-hon'] {
   --sky: #f6a868;
@@ -121,6 +137,8 @@
   --garden-text-far: #fffdf6;
   --garden-leaf-far: #c9db6a;
   --sun-top: 42dvh;
+  --home-question: #4a2413;
+  --home-greeting: #1f3d10;
 }
 :root[data-scene='toi'] {
   --sky: #1d2a40;
@@ -139,6 +157,20 @@
   --sun-top: 30dvh;
   --cloud-opacity: 0;
   --stars-opacity: 1;
+  --home-question: #fdbb2e;
+  --home-greeting: #c9db6a;
+  --prop-stem: #6e936c;
+  --prop-leaf-1: #8fae45;
+  --prop-leaf-2: #7fae45;
+  --prop-grass-far: #3c5b43;
+  --prop-grass-near: #4e7348;
+  --prop-mushroom-cap: #c46854;
+  --prop-mushroom-stem: #e8e0cc;
+  --prop-pebble-1: #7b8796;
+  --prop-pebble-2: #5e6a7a;
+  --prop-flower-petal: #f8f2e2;
+  --prop-pot: #c46854;
+  --prop-pot-rim: #dc8672;
 }
 
 /* Chiều cao khu vườn ở trang chủ, cũng là chiều cao của đồi. Màn hình thấp thì giữ mức tối thiểu và trang cuộn được. */
@@ -147,17 +179,17 @@
 }
 @media (min-width: 48rem) {
   :root {
-    --garden-height: max(41.3dvh, 360px);
+    --garden-height: max(41.3dvh, 340px);
   }
 }
 @media (min-width: 64rem) {
   :root {
-    --garden-height: max(47.8dvh, 360px);
+    --garden-height: max(47.8dvh, 340px);
   }
 }
 @media (min-width: 80rem) {
   :root {
-    --garden-height: max(43.6dvh, 360px);
+    --garden-height: max(43.6dvh, 340px);
   }
 }
 
@@ -188,6 +220,12 @@
 .garden-row-2 .garden-number {
   border-radius: 999px;
   background: var(--hill-4);
+}
+/* Số của ngày hôm nay luôn nằm trên nền vàng để dễ nhận ra, kể cả khi đã viết. */
+.garden-number.garden-today {
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
 }
 
 /* Nền riêng của Nhật ký, Câu hỏi, Thư. Chỉ có hai bản: ban ngày và tối. */

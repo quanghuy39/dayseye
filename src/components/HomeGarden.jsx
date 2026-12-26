@@ -7,10 +7,11 @@ import { getGuests, getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
 import DayPlant from './DayPlant.jsx'
 import GardenGuests, { Fireflies } from './GardenGuests.jsx'
+import { GardenGroundProps, getGroundProps } from './GardenProps.jsx'
 import LoadError from './LoadError.jsx'
 
 // onDayClick(event, item) do useDayTouch.js tạo ra. longest là chuỗi dài nhất, quyết định có những khách nào.
-export default function HomeGarden({ days, error, onRetry, onDayClick, longest = 0, isNight, newGuest }) {
+export default function HomeGarden({ days, today, error, onRetry, onDayClick, longest = 0, isNight, newGuest }) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -36,7 +37,18 @@ export default function HomeGarden({ days, error, onRetry, onDayClick, longest =
 
   // useMemo: trang chủ vẽ lại mỗi phút, chỗ đậu chỉ tính lại khi dữ liệu hoặc cỡ màn hình đổi.
   const places = useMemo(() => (days && box ? placeDays(days.length, box) : []), [days, box])
-  const spots = useMemo(() => (places.length > 0 ? getSpots(days, places) : []), [days, places])
+  const props = useMemo(
+    () => (days && places.length > 0 ? getGroundProps(days, places, box.isPhone) : []),
+    [days, places, box],
+  )
+  // Tránh đặt chim đậu trùng lên khe đã có phụ kiện cây cỏ.
+  const spots = useMemo(() => {
+    if (places.length === 0) return []
+    const allSpots = getSpots(days, places)
+    const propKeys = new Set(props.map((item) => item.spotKey))
+    const filtered = allSpots.filter((spot) => spot.type !== 'ground' || !propKeys.has(spot.key))
+    return filtered.some((spot) => spot.type === 'ground') ? filtered : allSpots
+  }, [days, places, props])
   const guests = useMemo(() => getGuests(longest), [longest])
   const hasGuests = guests.length > 0 && spots.length > 0
 
@@ -70,8 +82,15 @@ export default function HomeGarden({ days, error, onRetry, onDayClick, longest =
       </LinkButton>
 
       {hasGuests && isNight && <Fireflies isPhone={box.isPhone} />}
+      {props.length > 0 && <GardenGroundProps items={props} width={box.width} height={box.height} />}
       {places.map((place, index) => (
-        <GardenDay key={days[index].day} item={days[index]} place={place} onClick={onDayClick} />
+        <GardenDay
+          key={days[index].day}
+          item={days[index]}
+          isToday={days[index].day === today}
+          place={place}
+          onClick={onDayClick}
+        />
       ))}
       {hasGuests && (
         <GardenGuests kinds={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuest={newGuest} />
@@ -80,7 +99,7 @@ export default function HomeGarden({ days, error, onRetry, onDayClick, longest =
   )
 }
 
-function GardenDay({ item, place, onClick }) {
+function GardenDay({ item, isToday, place, onClick }) {
   const { day, state } = item
   const { x, y, scale, space, tone, isFront } = place
 
@@ -104,8 +123,8 @@ function GardenDay({ item, place, onClick }) {
         </g>
       </svg>
       <span
-        className={`garden-number px-1.5 text-[11px] leading-[1.45] md:text-[13px] ${isFront ? 'md:text-[15px]' : ''} ${
-          state === 'sprout' ? 'font-extrabold underline underline-offset-2' : 'font-semibold'
+        className={`garden-number text-[11px] leading-[1.45] md:text-[13px] ${isFront ? 'md:text-[15px]' : ''} ${
+          isToday ? 'garden-today px-2 font-extrabold' : 'px-1.5 font-semibold'
         }`}
       >
         {Number(day.slice(8))}

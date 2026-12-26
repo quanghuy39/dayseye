@@ -46,8 +46,10 @@ export default function HomeQuestion({ today, isNight, isNew }) {
 
   if (isNew) {
     return (
-      <Frame label="Chào mừng bạn">
-        <p className={`${TITLE_CLASS} text-[23px] md:text-[32px]`}>Khu vườn của bạn đang chờ hạt giống đầu tiên</p>
+      <Frame label="Chào mừng bạn" hideLabel={false}>
+        <p className={`${TITLE_CLASS} text-[27px] text-(--home-question) md:text-[40px]`}>
+          Khu vườn của bạn đang chờ hạt giống đầu tiên
+        </p>
         <p className="mt-2 text-[15px] md:text-[17px] md:leading-[1.6]">
           Chỉ cần vài dòng về hôm nay, hoặc trả lời câu hỏi của ngày, là mầm cây số {Number(today.slice(8))} sẽ lớn lên.
         </p>
@@ -63,16 +65,15 @@ export default function HomeQuestion({ today, isNight, isNew }) {
   }
 
   return (
-    <Frame label="Câu hỏi hôm nay">
+    <Frame label="Câu hỏi hôm nay" hideLabel>
       {question && (
-        <>
-          <p
-            className={`${TITLE_CLASS} ${isLong ? 'text-xl md:text-[26px]' : 'text-[23px] md:text-[32px]'}`}
-          >
-            {question.text}
-          </p>
-          <p className="mt-2 text-[15px] md:text-[17px] md:leading-[1.6]">{question.follow_up}</p>
-        </>
+        <p
+          className={`${TITLE_CLASS} text-(--home-question) ${
+            isLong ? 'text-[22px] leading-[1.28] md:text-[32px] md:leading-[1.22]' : 'text-[27px] leading-[1.26] md:text-[40px] md:leading-[1.2]'
+          }`}
+        >
+          {question.text}
+        </p>
       )}
       {!question && !error && <p className="mt-2">Đang tải…</p>}
       {error && !question && (
@@ -94,13 +95,12 @@ export default function HomeQuestion({ today, isNight, isNew }) {
   )
 }
 
-const TITLE_CLASS =
-  'mt-1 leading-[1.3] font-bold md:mt-2 md:leading-[1.26] md:tracking-[-0.01em] md:text-balance'
+const TITLE_CLASS = 'mt-1 font-bold md:mt-2 md:tracking-[-0.01em] md:text-balance'
 
-function Frame({ label, children }) {
+function Frame({ label, hideLabel, children }) {
   return (
-    <section className="mt-5 md:mt-9 md:max-w-125 lg:mr-78 xl:max-w-150">
-      <h2 className="text-[13px] font-semibold md:text-[15px]">{label}</h2>
+    <section className="mt-4 md:mt-6 md:max-w-140 lg:mr-92 lg:max-w-none xl:mr-102">
+      <h2 className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold md:text-[15px]'}>{label}</h2>
       {children}
     </section>
   )
