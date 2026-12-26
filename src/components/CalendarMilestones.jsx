@@ -41,7 +41,7 @@ export default function CalendarMilestones({ characters, status, error, onRetry,
               <li key={item.kind} className="flex flex-col items-center gap-0.5">
                 <span
                   className={`flex size-9 items-center justify-center rounded-full ${
-                    isUnlocked ? 'bg-(--answer-field)' : 'border-[1.5px] border-dashed border-line bg-field text-xs font-bold text-ink-soft'
+                    isUnlocked ? 'bg-(--milestone-bg)' : 'border-[1.5px] border-dashed border-line bg-field text-xs font-bold text-ink-soft'
                   }`}
                 >
                   {isUnlocked ? (

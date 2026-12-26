@@ -24,6 +24,7 @@
   --selected-strong: #e2d9ba; /* nền khi di chuột, cho nút có nền cũ gần giống --selected */
   --cream-flower-stroke: #cdb67e; /* viền hoa màu kem trên nền sáng để không chìm vào nền */
   --badge-border: transparent; /* viền số báo thư */
+  --milestone-bg: #d4e4a5; /* nền vòng tròn khách đã mở ở Lịch viết để thỏ trắng nổi rõ */
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
   --text-mac-dinh: #23211d;
   --text-do: #9a3b26;
@@ -62,6 +63,7 @@
   --selected-strong: #4b5e7a;
   --cream-flower-stroke: none;
   --badge-border: #b9c2cf;
+  --milestone-bg: #3b5542;
   --text-mac-dinh: #f8f2e2;
   --text-do: #f0957f;
   --text-cam: #fdbb2e;

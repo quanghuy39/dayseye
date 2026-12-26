@@ -154,24 +154,25 @@ export function createFlock(area) {
     stop()
     if (document.hidden || isMotionReduced()) return
     const now = performance.now()
-    const dt = lastTime ? Math.min(0.1, (now - lastTime) / 1000) : 0.016
+    const dt = lastTime ? Math.min(0.2, (now - lastTime) / 1000) : 0.1
     lastTime = now
 
-    let needsFrame = false
+    let hasActiveFlight = false
+    let hasCrawlingSnail = false
     for (const guest of guests) {
       if (guest.path) {
         moveAlong(guest, now)
-        if (guest.path) needsFrame = true
+        if (guest.path) hasActiveFlight = true
       } else if (!isNight) {
         if (guest.kind === 'snail') {
-          if (tickSnail(guest, now, dt)) needsFrame = true
+          if (tickSnail(guest, now, dt)) hasCrawlingSnail = true
         } else if (now >= guest.restUntil) {
           if (guest.kind === 'bird') {
             guest.element.setAttribute('data-hopping', '')
             rest(guest)
           } else {
             flyAway(guest)
-            if (guest.path) needsFrame = true
+            if (guest.path) hasActiveFlight = true
           }
         }
       } else {
@@ -179,8 +180,11 @@ export function createFlock(area) {
       }
     }
 
-    if (needsFrame) {
+    if (hasActiveFlight) {
       frame = requestAnimationFrame(run)
+    } else if (hasCrawlingSnail) {
+      // Chỉ có ốc sên đang bò chậm: cập nhật ~10 lần/giây thay vì 60 lần/giây để đỡ tốn pin.
+      timer = setTimeout(run, 100)
     } else if (!isNight && guests.length > 0) {
       lastTime = 0
       const wakeTimes = guests.map((guest) =>
