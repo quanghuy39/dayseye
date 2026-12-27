@@ -83,19 +83,21 @@ function QuestionOfDay({ day, today }) {
   }
 
   const answerDays = getAnswerDays(today)
+  const hasMakeupDay = answerDays.some((d) => d !== today && data.answers[d] === undefined)
+  const hasQuestion = Boolean(data.questions[day])
+  const hasError = Boolean(error)
   const guideQuestion = guide?.evaluateQuestionGuide
   useEffect(() => {
-    if (!guideQuestion || !data.questions[day] || error) return
+    if (!guideQuestion || !hasQuestion || hasError) return
     let ignore = false
     import('../lib/supabase.js').then(({ supabase }) => {
       supabase.from('answers').select('id', { count: 'exact', head: true }).then(({ count, error: err }) => {
         if (ignore || err) return
-        const hasMakeupDay = answerDays.some((d) => d !== today && data.answers[d] === undefined)
         guideQuestion({ hasAnsweredAny: (count ?? 0) > 0, hasMakeupDay })
       })
     })
     return () => { ignore = true }
-  }, [guideQuestion, data.questions, data.answers, day, today, error, answerDays])
+  }, [guideQuestion, hasQuestion, hasError, hasMakeupDay])
 
   const question = data.questions[day]
   const saved = data.answers[day] // undefined: chưa trả lời

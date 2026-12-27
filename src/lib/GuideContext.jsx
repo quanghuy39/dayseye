@@ -19,6 +19,7 @@ import { supabase } from './supabase.js'
 
 const GuideContext = createContext(null)
 const SESSION_KEY = 'dayseye-guide-feature-shown'
+const REPLAY_KEY = 'dayseye-guide-replay-pages'
 
 function readSessionFlag() {
   try {
@@ -34,6 +35,31 @@ function writeSessionFlag() {
   } catch {
     // Bỏ qua nếu trình duyệt chặn sessionStorage.
   }
+}
+
+function readReplayPages() {
+  try {
+    const raw = window.localStorage.getItem(REPLAY_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeReplayPages(pages) {
+  try {
+    if (pages.length === 0) window.localStorage.removeItem(REPLAY_KEY)
+    else window.localStorage.setItem(REPLAY_KEY, JSON.stringify(pages))
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn localStorage.
+  }
+}
+
+function removeReplayPage(pageKey) {
+  const current = readReplayPages()
+  if (!current.includes(pageKey)) return
+  writeReplayPages(current.filter((key) => key !== pageKey))
 }
 
 export function useGuide() {
@@ -81,29 +107,34 @@ export function GuideProvider({ children }) {
     if (!user || savingRef.current) return
     if (!forceReplace && pendingSaveRef.current.size === 0) return
     savingRef.current = true
+    let shouldRetry = false
     try {
       let nextIds
       if (Array.isArray(forceReplace)) {
         nextIds = mergeSeenIds([], forceReplace)
       } else {
         const toAdd = [...pendingSaveRef.current]
-        const { data } = await supabase
+        const { data, error: readErr } = await supabase
           .from('profiles')
           .select('seen_guides')
           .eq('id', user.id)
           .maybeSingle()
+        // Đọc cột bị lỗi thì dừng ngay, không ghi đè dữ liệu trên DB.
+        if (readErr) return
         const serverIds = Array.isArray(data?.seen_guides) ? data.seen_guides : []
         nextIds = mergeSeenIds(serverIds, toAdd)
       }
       const err = await saveProfile({ seen_guides: nextIds })
       if (!err && !forceReplace) {
         for (const id of nextIds) pendingSaveRef.current.delete(id)
+        if (pendingSaveRef.current.size > 0) shouldRetry = true
       }
       if (!err) setLocalSeen(nextIds)
     } catch {
       // Lưu lỗi thì vẫn giữ trong bộ nhớ phiên này và thử lại lần sau, không báo lỗi che màn hình.
     } finally {
       savingRef.current = false
+      if (shouldRetry) void flushSeen()
     }
   }, [user, saveProfile])
 
@@ -140,58 +171,10 @@ export function GuideProvider({ children }) {
     setGuideState({ mode: null, stepIndex: 0, steps: [], active: null, dialog: null })
   }, [])
 
-  // Bắt đầu chuỗi 5 bước cho người mới.
-  const startNewUserTour = useCallback(() => {
-    writeSessionFlag()
-    sessionFeatureShownRef.current = true
-    markSeen([GUIDE_KEYS.WELCOME])
-    setGuideState({
-      mode: 'new-tour',
-      stepIndex: 0,
-      steps: [NEW_USER_STEPS.sprout],
-      active: {
-        ...NEW_USER_STEPS.sprout,
-        mode: 'new-tour',
-        onAction: () => {
-          // Bấm vào mầm hôm nay sẽ mở /nhat-ky/viet -> bước 2 sẽ bật ở WritePage.
-          setGuideState((prev) =>
-            prev.mode === 'new-tour'
-              ? { ...prev, active: { ...NEW_USER_STEPS.moods, mode: 'new-tour' }, stepIndex: 1 }
-              : prev,
-          )
-        },
-        onLater: () => {
-          // "Để sau" ở bước 1 thì sang bước 4 (câu hỏi ở trang chủ).
-          setGuideState((prev) => ({
-            ...prev,
-            stepIndex: 3,
-            active: {
-              ...NEW_USER_STEPS.ask,
-              mode: 'new-tour',
-              onQuit: clearGuide,
-              onLater: () => advanceNewTour('dots'),
-              onAction: () => advanceNewTour('dots'),
-            },
-          }))
-        },
-        onQuit: clearGuide,
-      },
-      dialog: null,
-    })
-  }, [markSeen, clearGuide])
-
-  // Bỏ qua hộp chào người mới.
-  const skipNewWelcome = useCallback(() => {
-    writeSessionFlag()
-    sessionFeatureShownRef.current = true
-    markSeen([GUIDE_KEYS.WELCOME])
-    clearGuide()
-  }, [markSeen, clearGuide])
-
-  // Chuyển bước trong chuỗi người mới (gọi từ WritePage / BloomDialogs / HomePage).
-  const advanceNewTour = useCallback((nextKey) => {
+  // Mọi bước của chuỗi 5 bước người mới đều đi qua đây để luôn có đủ onQuit, onLater, onAction.
+  const advanceNewTour = useCallback((nextKey, { forceStart = false } = {}) => {
     setGuideState((prev) => {
-      if (prev.mode !== 'new-tour') return prev
+      if (!forceStart && prev.mode !== 'new-tour') return prev
       if (nextKey === 'done-dialog') {
         return {
           mode: 'new-done',
@@ -208,30 +191,77 @@ export function GuideProvider({ children }) {
       }
       const step = NEW_USER_STEPS[nextKey]
       if (!step) return prev
-      const nextStepObj = {
-        ...step,
+      const config = {
+        sprout: {
+          stepIndex: 0,
+          onAction: () => advanceNewTour('moods'),
+          onLater: () => advanceNewTour('ask'),
+        },
+        moods: {
+          stepIndex: 1,
+          onAction: () => advanceNewTour('paper'),
+          onLater: () => advanceNewTour('paper'),
+        },
+        paper: {
+          stepIndex: 2,
+          onAction: () => advanceNewTour('done'),
+          onLater: () => advanceNewTour('done'),
+        },
+        done: {
+          stepIndex: 2,
+          // Bấm "Đã hiểu" chỉ tắt viền sáng, vẫn giữ mode 'new-tour' để sau khi đóng hộp hoa nở đi tiếp bước 4, 5.
+          onLater: () => setGuideState((cur) => (cur.mode === 'new-tour' ? { ...cur, active: null } : cur)),
+          onAction: undefined,
+        },
+        ask: {
+          stepIndex: 3,
+          onAction: () => advanceNewTour('dots'),
+          onLater: () => advanceNewTour('dots'),
+        },
+        dots: {
+          stepIndex: 4,
+          onAction: () => advanceNewTour('done-dialog'),
+          onLater: () => advanceNewTour('done-dialog'),
+        },
+      }[nextKey] ?? { stepIndex: prev.stepIndex, onLater: clearGuide }
+
+      return {
         mode: 'new-tour',
-        onQuit: clearGuide,
-        onLater:
-          nextKey === 'ask'
-            ? () => advanceNewTour('dots')
-            : nextKey === 'dots'
-              ? () => advanceNewTour('done-dialog')
-              : clearGuide,
-        onAction:
-          nextKey === 'ask'
-            ? () => advanceNewTour('dots')
-            : nextKey === 'dots'
-              ? () => advanceNewTour('done-dialog')
-              : undefined,
+        stepIndex: config.stepIndex,
+        steps: [],
+        dialog: null,
+        active: {
+          ...step,
+          mode: 'new-tour',
+          onQuit: clearGuide,
+          onTimeout: clearGuide,
+          onLater: config.onLater,
+          onAction: config.onAction,
+        },
       }
-      return { ...prev, active: nextStepObj }
     })
   }, [clearGuide])
 
+  // Bắt đầu chuỗi 5 bước cho người mới.
+  const startNewUserTour = useCallback(() => {
+    writeSessionFlag()
+    sessionFeatureShownRef.current = true
+    markSeen([GUIDE_KEYS.WELCOME])
+    advanceNewTour('sprout', { forceStart: true })
+  }, [markSeen, advanceNewTour])
+
+  // Bỏ qua hộp chào người mới.
+  const skipNewWelcome = useCallback(() => {
+    writeSessionFlag()
+    sessionFeatureShownRef.current = true
+    markSeen([GUIDE_KEYS.WELCOME])
+    clearGuide()
+  }, [markSeen, clearGuide])
+
   // Khi rời trang bất ngờ giữa chừng thì dọn sạch chỉ dẫn đang hiện (không để kẹt màn hình tối).
+  // Nếu chuyển đúng sang trang tiếp theo của chuỗi (/nhat-ky/viet hoặc /thu/viet) thì tự bật bước kế tiếp.
   useEffect(() => {
-    const { mode } = guideState
+    const { mode, active } = guideState
     if (!mode) return
     const p = location.pathname
     if (mode === 'question-tour' && p !== '/cau-hoi') clearGuide()
@@ -239,64 +269,71 @@ export function GuideProvider({ children }) {
     else if (mode === 'intro-tour' && p !== '/') clearGuide()
     else if (mode === 'feature' && p !== '/' && p !== '/ky-niem') clearGuide()
     else if (mode === 'new-tour' && p !== '/' && p !== '/nhat-ky/viet' && !p.endsWith('/sua')) clearGuide()
-  }, [location.pathname, guideState.mode, clearGuide])
+    else if (mode === 'new-tour' && p === '/nhat-ky/viet' && active?.target === 'today-sprout') {
+      advanceNewTour('moods')
+    }
+  }, [location.pathname, guideState.mode, guideState.active?.target, clearGuide, advanceNewTour])
 
-  // Khi đang ở bước 5 (dots) hoặc bước 3 của hộp bổ sung và cảnh bắt đầu quay sang khu vườn:
+  // Khi đang ở bước hai dấu chấm (new-tour hoặc intro-tour) và đã sang khu vườn (?xem=vuon).
   useEffect(() => {
     const viewParam = new URLSearchParams(location.search).get('xem')
-    if (viewParam === 'vuon' && guideState.mode === 'new-tour' && guideState.active?.target === 'dots') {
-      advanceNewTour('done-dialog')
+    if (
+      viewParam === 'vuon' &&
+      (guideState.mode === 'new-tour' || guideState.mode === 'intro-tour') &&
+      guideState.active?.target === 'dots'
+    ) {
+      guideState.active.onAction?.()
     }
-  }, [location.search, guideState.mode, guideState.active?.target, advanceNewTour])
+  }, [location.search, guideState.mode, guideState.active])
 
   // Chạy chuỗi bước đơn giản (bổ sung tài khoản cũ, Xem lại, Câu hỏi, Thư).
-  const runStepTour = useCallback((mode, steps, seenKey = null) => {
-    if (!steps || steps.length === 0) {
+  const runStepTour = useCallback((mode, steps, seenKey = null, { startStep = 1, totalSteps = steps.length, onDone } = {}) => {
+    const finish = () => {
       if (seenKey) markSeen([seenKey])
+      onDone?.()
       clearGuide()
+    }
+    if (!steps || steps.length === 0) {
+      finish()
       return
     }
     const showAt = (index) => {
       if (index >= steps.length) {
-        if (seenKey) markSeen([seenKey])
-        clearGuide()
+        finish()
         return
       }
       const item = steps[index]
+      const stepNum = startStep + index
       const isLast = index === steps.length - 1
       setGuideState({
         mode,
-        stepIndex: index,
+        stepIndex: stepNum - 1,
         steps,
         dialog: null,
         active: {
           ...item,
           mode,
-          step: index + 1,
-          of: steps.length > 1 ? steps.length : 0,
+          step: stepNum,
+          of: totalSteps > 1 ? totalSteps : 0,
           laterLabel: item.laterLabel ?? (isLast ? 'Xong' : 'Tiếp'),
           onLater: () => showAt(index + 1),
-          onQuit: () => {
-            if (seenKey) markSeen([seenKey])
-            clearGuide()
-          },
-          onAction: () => showAt(index + 1),
+          onQuit: finish,
+          onTimeout: () => showAt(index + 1),
+          onAction: item.soft ? undefined : () => showAt(index + 1),
         },
       })
     }
     showAt(0)
   }, [markSeen, clearGuide])
 
-  // Nút "Xem lại chỉ dẫn" ở Cài đặt.
+  // Nút "Xem lại chỉ dẫn" ở Cài đặt: đi lại 3 chỗ ở trang chủ, và bật lại trang Câu hỏi & Thư một lần.
   const startReplay = useCallback(() => {
-    const base = Array.isArray(localSeen) ? localSeen : []
-    const next = base.filter((id) => id !== GUIDE_KEYS.PAGE_QUESTION && id !== GUIDE_KEYS.PAGE_LETTERS)
-    markSeen(next, { replace: true })
+    writeReplayPages(['question', 'letters'])
     navigate('/')
     setTimeout(() => {
       runStepTour('intro-tour', getIntroSteps({ includeUsed: true }))
     }, 350)
-  }, [localSeen, markSeen, navigate, runStepTour])
+  }, [navigate, runStepTour])
 
   // Được gọi từ HomePage khi đã tải đủ dữ liệu trang chủ.
   const evaluateHomeGuides = useCallback((ctx) => {
@@ -377,6 +414,8 @@ export function GuideProvider({ children }) {
           markSeen([nextFeature.id])
           clearGuide()
         },
+        // Không tìm thấy chỗ cần chỉ sau 3 giây thì đóng, KHÔNG đánh dấu đã xem.
+        onTimeout: clearGuide,
         onAction: () => {
           markSeen([nextFeature.id])
           clearGuide()
@@ -385,30 +424,76 @@ export function GuideProvider({ children }) {
     })
   }, [user, userId, profileState, guideState.mode, location.pathname, localSeen, profile.display_name, markSeen, clearGuide])
 
-  // Chỉ dẫn lần đầu mở trang Câu hỏi mỗi ngày.
+  // Chỉ dẫn lần đầu mở trang Câu hỏi mỗi ngày (hoặc khi người dùng bấm "Xem lại chỉ dẫn").
   const evaluateQuestionGuide = useCallback(({ hasAnsweredAny, hasMakeupDay }) => {
     if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
-    if (guideState.mode) return
-    if (hasAnsweredAny || localSeen.includes(GUIDE_KEYS.PAGE_QUESTION)) return
+    const replaying = readReplayPages().includes('question')
+    if (guideState.mode === 'question-tour') return
+    if (guideState.mode && !replaying) return
+    if (!replaying && (hasAnsweredAny || localSeen.includes(GUIDE_KEYS.PAGE_QUESTION))) return
     const steps = hasMakeupDay ? QUESTION_PAGE_STEPS : [QUESTION_PAGE_STEPS[1]]
-    runStepTour('question-tour', steps, GUIDE_KEYS.PAGE_QUESTION)
+    runStepTour('question-tour', steps, GUIDE_KEYS.PAGE_QUESTION, {
+      onDone: () => removeReplayPage('question'),
+    })
   }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
 
-  // Chỉ dẫn lần đầu mở trang Thư tương lai.
+  // Chỉ dẫn lần đầu mở trang Thư tương lai (bước 1/3).
   const evaluateLettersGuide = useCallback(({ hasSentAnyLetter }) => {
     if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
-    if (guideState.mode) return
-    if (hasSentAnyLetter || localSeen.includes(GUIDE_KEYS.PAGE_LETTERS)) return
-    runStepTour('letter-tour', [LETTER_PAGE_STEPS[0]], null)
-  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
+    const replaying = readReplayPages().includes('letters')
+    if (guideState.mode === 'letter-tour') return
+    if (guideState.mode && !replaying) return
+    if (!replaying && (hasSentAnyLetter || localSeen.includes(GUIDE_KEYS.PAGE_LETTERS))) return
+    const step1 = LETTER_PAGE_STEPS[0]
+    const finishLetters = () => {
+      markSeen([GUIDE_KEYS.PAGE_LETTERS])
+      removeReplayPage('letters')
+      clearGuide()
+    }
+    setGuideState({
+      mode: 'letter-tour',
+      stepIndex: 0,
+      steps: LETTER_PAGE_STEPS,
+      dialog: null,
+      active: {
+        ...step1,
+        mode: 'letter-tour',
+        step: 1,
+        of: 3,
+        laterLabel: 'Để sau',
+        onLater: finishLetters,
+        onQuit: finishLetters,
+        onTimeout: finishLetters,
+        onAction: () => {
+          // Chỉ xóa active nếu vẫn đang ở bước 'wl', tránh xóa nhầm bước 2 nếu /thu/viet đã mở trước.
+          setGuideState((prev) =>
+            prev.mode === 'letter-tour' && prev.active?.key === 'wl' ? { ...prev, active: null } : prev,
+          )
+        },
+      },
+    })
+  }, [user, userId, profileState, localSeen, guideState.mode, markSeen, clearGuide])
 
-  // Khi vào trang viết thư trong lúc đang đi chỉ dẫn Thư.
+  // Khi vào trang viết thư trong lúc đang đi chỉ dẫn Thư (bước 2/3 và 3/3).
   const evaluateWriteLetterGuide = useCallback(() => {
     if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
-    if (localSeen.includes(GUIDE_KEYS.PAGE_LETTERS)) return
+    const replaying = readReplayPages().includes('letters')
+    if (!replaying && localSeen.includes(GUIDE_KEYS.PAGE_LETTERS)) return
     if (guideState.mode !== 'letter-tour') return
-    runStepTour('letter-tour', [LETTER_PAGE_STEPS[1], LETTER_PAGE_STEPS[2]], GUIDE_KEYS.PAGE_LETTERS)
-  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
+    if (guideState.active && guideState.active.key !== 'wl') return
+    runStepTour('letter-tour', [LETTER_PAGE_STEPS[1], LETTER_PAGE_STEPS[2]], GUIDE_KEYS.PAGE_LETTERS, {
+      startStep: 2,
+      totalSteps: 3,
+      onDone: () => removeReplayPage('letters'),
+    })
+  }, [user, userId, profileState, localSeen, guideState.mode, guideState.active, runStepTour])
+
+  // Tự bật bước 2/3 của Thư ngay khi địa chỉ đổi sang /thu/viet trong lúc đang đi letter-tour.
+  useEffect(() => {
+    if (location.pathname === '/thu/viet' && guideState.mode === 'letter-tour' && (!guideState.active || guideState.active.key === 'wl')) {
+      evaluateWriteLetterGuide()
+    }
+  }, [location.pathname, guideState.mode, guideState.active, evaluateWriteLetterGuide])
 
   // Chỉ dẫn phụ chạm vào hũ Kỷ niệm lần đầu.
   const evaluateMemoriesJarGuide = useCallback((isUnlocked) => {
@@ -431,13 +516,14 @@ export function GuideProvider({ children }) {
           markSeen([GUIDE_KEYS.FEAT_MEMORIES_JAR])
           clearGuide()
         },
+        onTimeout: clearGuide,
         onAction: () => {
           markSeen([GUIDE_KEYS.FEAT_MEMORIES_JAR])
           clearGuide()
         },
       },
     })
-  }, [user, profileState, localSeen, guideState.mode, markSeen, clearGuide])
+  }, [user, userId, profileState, localSeen, guideState.mode, markSeen, clearGuide])
 
   const value = useMemo(() => ({
     guideState,

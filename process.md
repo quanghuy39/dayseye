@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **giai đoạn 12** ngày 27/12/2026: sửa bông hoa `FlowerHead` ở nút "Khu vườn của tôi" trong Cửa hàng, thêm migration `profiles.seen_guides`, xây lớp chỉ dẫn trong web (`guideList.js`, `GuideContext.jsx`, `GuideLayer.jsx`, "Xem lại chỉ dẫn"), đã sao lưu, đẩy migration lên Supabase thật (mọi tài khoản cũ đều `null`, số dòng khớp 100%) và push lên `main`.
-- Đang bật sẵn bản thử LAN Wi-Fi (`http://192.168.1.140:5173`, nối Supabase Docker) với 1 tài khoản mới tinh (`g12-new@example.com`) và 1 tài khoản cũ 30 ngày (`g12-old30@example.com`).
+- Đã hoàn thành **sửa lỗi giai đoạn 12** ngày 27/12/2026: sửa đủ 7 lỗi chỉ dẫn (kẹt trang Thư, kẹt bước 2 người mới, mất bước 4–5 sau hộp hoa nở, vuốt sang khu vườn ở bước 2 dấu chấm, thẻ bước Niêm phong nằm góc trái trên, "Xem lại chỉ dẫn" hiện lại `/cau-hoi` và `/thu`, cùng 5 việc nhỏ). Đã tự kiểm tra trên Docker đủ `a–g` và 12 chức năng mới ở `390x844`, `820x1180`, `1440x900` (38/38 đạt, 0 yêu cầu tới `*.supabase.co`), `lint`/`test` (161/161)/`build` đều đạt.
+- Đang bật sẵn bản thử local Vite (`http://localhost:5173`, nối Supabase Docker).
 
 ## Tiến độ giai đoạn 12
 

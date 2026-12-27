@@ -1,6 +1,7 @@
 // Hai hộp thoại báo đã lưu xong: hoa vừa nở (viết bài) và vừa mọc cây lá (trả lời câu hỏi),
 // có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { CHARACTER_BY_KIND, getEligibleKinds, unlockCharacters, unlockRareColors } from '../lib/characters.js'
 import { getEligibleRareKinds, RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
@@ -81,8 +82,9 @@ export function LeafDialog({ day, answeredAt, onClose }) {
 function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
   const { loading, isWatered, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
   const guide = useGuide()
+  const navigate = useNavigate()
   const showStreak = onTime || isWatered
-  // Trong lúc đang đi 5 bước người mới thì đóng hộp hoặc bấm "Xem khu vườn" đều về trang chủ.
+  // Trong lúc đang đi 5 bước người mới thì đóng hộp hoặc bấm "Xem khu vườn" đều về trang chủ, không gọi onClose (tránh mở trang đọc bài).
   const inNewTour = Boolean(guide?.isNewUserTourActive)
   const garden = inNewTour
     ? { to: '/', state: newGuests.length > 0 ? { newGuests } : undefined }
@@ -90,7 +92,11 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason
       ? { to: '/', state: { newGuests } }
       : { to: `/lich?thang=${day.slice(0, 7)}` }
   const handleFinish = () => {
-    if (inNewTour) guide.advanceNewTour('ask')
+    if (inNewTour) {
+      guide.advanceNewTour('ask')
+      navigate('/', { replace: true })
+      return
+    }
     onClose()
   }
   const firstNew = newGuests[0] ?? null

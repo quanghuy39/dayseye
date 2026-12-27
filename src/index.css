@@ -1891,7 +1891,6 @@ body:has(.calendar-scene) {
   position: fixed;
   pointer-events: none;
   box-shadow: 0 0 0 9999px var(--guide-dim);
-  transition: left 0.25s, top 0.25s, width 0.25s, height 0.25s;
 }
 .guide-hole::after {
   content: '';

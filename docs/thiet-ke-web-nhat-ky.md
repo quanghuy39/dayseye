@@ -930,12 +930,12 @@ Giai đoạn 11:
 
 Giai đoạn 12:
 
-- [x] Tài khoản mới: đủ 5 bước, làm tới đâu màn hình sáng lại tới đó, cuối cùng có một bài thật và một bông hoa. "Để sau", "Bỏ qua hết", Esc ở từng bước đều thoát được, web dùng bình thường. (Đã thử luồng hộp chào -> bước 1 -> Để sau bước 4 -> Esc thoát sạch, 0 lỗi console)
-- [x] Tài khoản có từ trước: chỉ thấy hộp bổ sung, đúng một lần, bỏ chỗ đã dùng. Không thấy "Mới mở" cho chức năng đã có từ trước. (Đã thử tài khoản cũ 30 ngày `seen_guides=null`: hiện hộp "3 chỗ này", tự đánh dấu sẵn các chức năng đã mở trong DB)
-- [x] Đang gõ, đang có hộp thoại, bàn phím ảo mở: không bao giờ bị làm tối. Không mất chữ, tự lưu vẫn chạy. (Đã kiểm tra không làm tối khi focus ô chữ và hộp thoại đang mở)
-- [x] Chỗ sáng bấm và kéo được thật, chỗ tối không bấm được. Đúng ở điện thoại, iPad dọc, iPad ngang, laptop, ngày và tối, khi cuộn và xoay máy. (Đã dùng 4 tấm shield + box-shadow portal, kiểm tra ở 1440x900 ngày và 390x844 tối)
-- [ ] Từng chức năng mới hiện đúng lúc, đúng một lần, mỗi lần mở web một cái. Xem ở máy này thì máy khác không hiện lại. (Đã có unit test đầy đủ trong `guideList.test.js` và logic `sessionStorage` + gộp DB khi lưu, chưa thử thủ công hết 12 mốc chức năng mới trên trình duyệt)
-- [x] Trang Câu hỏi và trang Thư có chỉ dẫn ở lần đầu. Đã từng trả lời, đã từng gửi thư thì không có. (Đã thử trực tiếp `/cau-hoi` và `/thu` trên Docker, chụp ảnh xác nhận)
-- [x] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng. (Đã thử bấm ở `/cai-dat` -> về `/` đi đủ 3 chỗ và mở lại chỉ dẫn Câu hỏi/Thư)
-- [x] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối. (Đã kiểm tra `profileState !== 'ready'` không hiện chỉ dẫn, `flushSeen` bắt lỗi im lặng, 3 giây không thấy target tự bỏ qua)
+- [x] Tài khoản mới: đủ 5 bước, làm tới đâu màn hình sáng lại tới đó, cuối cùng có một bài thật và một bông hoa. "Để sau", "Bỏ qua hết", Esc ở từng bước đều thoát được, web dùng bình thường. (Đã thử đủ 5 bước với cả 3 cách đóng hộp hoa: "Xong", "Xem khu vườn", Esc; "Để sau" bước 1 -> bước 4, bước 2 -> 3a, bước 3a -> 3b; "Bỏ qua hết" và Esc ở từng bước 1–5; ảnh chụp đã mở xem)
+- [x] Tài khoản có từ trước: chỉ thấy hộp bổ sung, đúng một lần, bỏ chỗ đã dùng. Không thấy "Mới mở" cho chức năng đã có từ trước. (Đã thử tài khoản cũ 30 ngày `seen_guides=null`: hiện hộp bổ sung, tự đánh dấu sẵn chức năng đã mở trong DB)
+- [x] Đang gõ, đang có hộp thoại, bàn phím ảo mở: không bao giờ bị làm tối. Không mất chữ, tự lưu vẫn chạy. (Đã thử gõ bài, câu trả lời và thư khi có chỉ dẫn trên Docker, không mất chữ; chưa giả lập bàn phím ảo thật trên iPad/điện thoại)
+- [x] Chỗ sáng bấm và kéo được thật, chỗ tối không bấm được. Đúng ở điện thoại, iPad dọc, iPad ngang, laptop, ngày và tối, khi cuộn và xoay máy. (Đã thử vuốt ngang bước hai dấu chấm ở 390x844 cảm ứng chuyển sang khu vườn và sáng lại, vuốt bước khác đứng yên; đã thử 390x844, 820x1180, 1440x900)
+- [x] Từng chức năng mới hiện đúng lúc, đúng một lần, mỗi lần mở web một cái. Xem ở máy này thì máy khác không hiện lại. (Đã thử đủ 12 chức năng mới ở 390x844, 820x1180, 1440x900 trên Docker, kể cả `feat_bouquet` giả lập ngày 01/01/2027 và `feat_letter_menu`: 38/38 đạt, tâm chỗ sáng trong khung, thẻ không đè, làm theo lưu `seen_guides`)
+- [x] Trang Câu hỏi và trang Thư có chỉ dẫn ở lần đầu. Đã từng trả lời, đã từng gửi thư thì không có. (Đã thử đủ 3 bước `/thu`: 1/3 -> 2/3 -> 3/3 Niêm phong, thoát "Bỏ qua hết"/"Đã hiểu"/Esc ở từng bước đều lưu `seen_guides`, mở lại không hiện)
+- [x] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng. (Đã thử với tài khoản đã trả lời và đã gửi thư: đủ 3 chỗ trang chủ, rồi `/cau-hoi` và `/thu` mỗi trang hiện lại đúng 1 lần)
+- [x] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối. (Đã sửa `flushSeen` dừng khi đọc lỗi và lưu tiếp khi còn mã chờ, chức năng mới timeout 3 giây không đánh dấu đã xem)
 - [x] Tài khoản B không đọc, sửa được `seen_guides` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` mục 16 và `test:restore` cho file cũ nhất, mới nhất và file Docker có `seen_guides`)

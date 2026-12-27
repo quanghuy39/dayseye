@@ -23,7 +23,7 @@ function isAnyDialogOpen() {
 }
 
 function isPanoramaMoving() {
-  return Boolean(document.querySelector('[data-gliding="true"], [data-pan-moving="true"]'))
+  return Boolean(document.querySelector('.home-stage[data-view="moving"]'))
 }
 
 function findTarget(name) {
@@ -45,7 +45,8 @@ function placeCard(rect, cardEl, sidePref, soft) {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
   if (soft) {
-    const paper = document.querySelector('[data-guide="paper"], [data-guide="letter-paper"]')
+    // Khung data-guide="letter-paper" dùng display: contents nên phải đo phần tử con của nó.
+    const paper = document.querySelector('[data-guide="paper"], [data-guide="letter-paper"] > *')
     const pr = paper?.getBoundingClientRect()
     const tx = pr ? clamp(pr.left + pr.width / 2 - cw / 2, 12, vw - cw - 12) : clamp(vw / 2 - cw / 2, 12, vw - cw - 12)
     const ty = pr ? clamp(pr.bottom - ch - 12, 12, vh - ch - 12) : clamp(rect.bottom + 18, 12, vh - ch - 12)
@@ -192,7 +193,7 @@ export default function GuideLayer() {
       if (!el) {
         if (missingSince === null) missingSince = performance.now()
         if (performance.now() - missingSince > 3000) {
-          active.onLater?.()
+          ;(active.onTimeout ?? active.onLater)?.()
           return
         }
         setRect(null)
@@ -207,9 +208,11 @@ export default function GuideLayer() {
       }
 
       const r = el.getBoundingClientRect()
-      // Tự cuộn tới nếu phần tử nằm ngoài khung nhìn.
+      // Tự cuộn tới nếu TÂM của phần tử nằm ngoài khung nhìn (tránh món chỉ ló một mép ở màn hình hẹp).
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
       const key = `${active.id ?? active.target}`
-      if (scrolledKeyRef.current !== key && (r.right < 12 || r.left > window.innerWidth - 12 || r.bottom < 12 || r.top > window.innerHeight - 12)) {
+      if (scrolledKeyRef.current !== key && (cx < 12 || cx > window.innerWidth - 12 || cy < 12 || cy > window.innerHeight - 12)) {
         scrolledKeyRef.current = key
         el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' })
       }
@@ -279,9 +282,9 @@ export default function GuideLayer() {
     <>
       {dialogNode}
       {active && rect && !hidden && (
-        <div className="guide-portal" aria-live="polite">
-          {/* 4 tấm trong suốt chặn chạm quanh chỗ sáng, chính chỗ sáng nhận chạm và kéo thật */}
-          {!isSoft && (
+        <div className="guide-portal" data-guide-step={active.target} aria-live="polite">
+          {/* 4 tấm trong suốt chặn chạm quanh chỗ sáng; riêng bước hai dấu chấm để người dùng vuốt ngang sang khu vườn. */}
+          {!isSoft && active.target !== 'dots' && (
             <>
               <div className="guide-shield" style={{ top: 0, left: 0, right: 0, height: Math.max(0, rect.top) }} onClick={nudge} />
               <div className="guide-shield" style={{ top: Math.max(0, rect.bottom), left: 0, right: 0, bottom: 0 }} onClick={nudge} />

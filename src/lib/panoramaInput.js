@@ -16,8 +16,14 @@ export const GLIDE_MS = GLIDE
 
 const isBlocked = (target) => {
   const control = target.closest?.('a, button')
+  const portal = document.querySelector('.guide-portal')
+  const guideBlocks = Boolean(
+    (portal && portal.dataset.guideStep !== 'dots') ||
+      (target.closest?.('.guide-portal') && target.closest('.guide-portal').dataset.guideStep !== 'dots'),
+  )
   return Boolean(
-    document.querySelector('dialog[open]') ||
+    guideBlocks ||
+      document.querySelector('dialog[open]') ||
       document.documentElement.hasAttribute('data-dragging') ||
       target.closest?.('[data-swing], input, textarea') ||
       (control && !control.classList.contains('day-button')),
