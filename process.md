@@ -13,7 +13,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Việc 2: Không tương tác với đồ vật chưa có (`src/lib/bigGarden.js`, `src/lib/pairScenes.js`, `src/components/BigGardenArt.jsx`)
 - [x] Việc 3: Ngăn con vật đậu chồng nhau (`src/lib/bigGardenMotion.js`, `src/lib/bigGarden.js`)
 - [x] Việc 4: Chạm đồ vật thì con đang ở đó bay hoặc chạy đi
-- [ ] Việc 5: Ghế gỗ (gọi thỏ gần nhất, ngồi 8s tự xuống, chạm xuống ngay, tránh điểm sát ghế)
+- [x] Việc 5: Ghế gỗ (gọi thỏ gần nhất, ngồi 8s tự xuống, chạm xuống ngay, tránh điểm sát ghế)
 - [ ] Việc 6: Táo và thức ăn dưới ao tự mờ rồi biến mất (20s / 15s)
 - [ ] Việc 7: Kéo con vật lại gần nhau (`src/lib/animalDrag.js`, `src/lib/pairScenes.js`, `src/lib/panoramaInput.js`, `src/components/BigGardenArt.jsx`)
 - [ ] Việc 8: Đỡ phải đợi và dễ biết (10–20s cảnh đầu, chọn ngẫu nhiên, dòng gợi ý, `guideList.js`)

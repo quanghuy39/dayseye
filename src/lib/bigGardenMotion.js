@@ -1,7 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
-import { getAppleRollTarget, getRabbitPath, isInsidePondWater } from './bigGarden.js'
+import { filterRabbitPointsNearBench, getAppleRollTarget, getRabbitPath, isInsidePondWater } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
@@ -144,7 +144,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       return pick(preferred, { x: layout.P(0.35), y: layout.groundHeight * 0.62, owner: 'ground' })
     }
     if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.groundHeight * 0.62, owner: 'ground' })
-    if (kind === 'rabbit') return pick(layout.rabbitAt, { x: layout.P(0.2), y: layout.groundHeight * 0.84, owner: 'ground' })
+    if (kind === 'rabbit') return pick(getRabbitSpots(), { x: layout.P(0.2), y: layout.groundHeight * 0.84, owner: 'ground' })
     const { minX, maxX, y } = layout.snailBounds
     const existingSnails = Object.values(state.actors).filter((a) => a.kind === 'snail').length
     const spread = existingSnails === 0 ? 0.5 : existingSnails === 1 ? 0.22 : 0.78
@@ -256,11 +256,13 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     return state.sw.held || Math.abs(state.sw.a) > 0.12 || Math.abs(state.sw.v) > 0.35
   }
 
-  function getPointList(kind) {
+  const getRabbitSpots = () => filterRabbitPointsNearBench(layout.rabbitAt, state.scenery?.bench ?? null, layout.k)
+
+  const getPointList = (kind) => {
     if (kind === 'bird') return layout.birdAt
     if (kind === 'bee') return layout.beeAt
     if (kind === 'butterfly') return layout.butterflyAt
-    if (kind === 'rabbit') return layout.rabbitAt
+    if (kind === 'rabbit') return getRabbitSpots()
     return []
   }
 
@@ -273,6 +275,10 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       const onOwner = getPointOwner(actor.on)
       const toOwner = actor.m ? getPointOwner(actor.m.to) : null
       if (onOwner !== owner && toOwner !== owner) continue
+      if (actor.benchTimer) {
+        clearTimeout(actor.benchTimer)
+        actor.benchTimer = 0
+      }
       const list = getPointList(actor.kind)
       const target = pickFreePoint(list, actor.on, actor.id, {
         excludeOwner: owner,
@@ -649,7 +655,11 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         wobble(actor.el.querySelector('.guest-in'), 7, 380)
         ensureLoop()
       } else if (actor.kind === 'rabbit' && !actor.m) {
-        const to = pickFreePoint(layout.rabbitAt, actor.on, actor.id)
+        if (actor.benchTimer) {
+          clearTimeout(actor.benchTimer)
+          actor.benchTimer = 0
+        }
+        const to = pickFreePoint(getRabbitSpots(), actor.on, actor.id)
         if (to) moveActor(actor, to, 1.25, 36 * layout.k, 3, eatApple)
       } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
         flit(actor)
@@ -708,13 +718,42 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       }
     } else if (toy === 'bench') {
       const pt = getSceneryPoint('bench')
-      const rabbit = Object.values(state.actors).find((a) => a.kind === 'rabbit' && !isBusyInScene(a))
-      if (!rabbit || isNight || !pt) {
+      if (!pt) {
         wobble(toyEl, 3, 420)
         return
       }
-      const dist = Math.hypot(pt.x - rabbit.x, pt.y - rabbit.y)
-      moveActor(rabbit, { x: pt.x, y: pt.y - 18 * pt.scale }, 0.5 + dist / 280, 26 * layout.k, Math.max(2, Math.round(dist / 70)), () => {
+      const jumpDown = (rabbit) => {
+        if (rabbit.benchTimer) {
+          clearTimeout(rabbit.benchTimer)
+          rabbit.benchTimer = 0
+        }
+        const spots = getRabbitSpots()
+        const to = pickFreePoint(spots, rabbit.on, rabbit.id) ?? findNonOverlappingFallback(spots[0], rabbit.id)
+        if (!to) return
+        const dist = Math.hypot(to.x - rabbit.x, to.y - rabbit.y)
+        moveActor(rabbit, to, 0.45 + dist / 280, 26 * layout.k, Math.max(2, Math.round(dist / 70)))
+      }
+      const sitter = Object.values(state.actors).find(
+        (a) => a.kind === 'rabbit' && (getPointOwner(a.on) === 'bench' || (a.m && getPointOwner(a.m.to) === 'bench')),
+      )
+      if (sitter) {
+        jumpDown(sitter)
+        return
+      }
+      if (isNight) {
+        wobble(toyEl, 3, 420)
+        return
+      }
+      const rabbit = Object.values(state.actors)
+        .filter((a) => a.kind === 'rabbit' && !isBusyInScene(a))
+        .sort((a, b) => Math.hypot(a.x - pt.x, a.y - pt.y) - Math.hypot(b.x - pt.x, b.y - pt.y))[0]
+      if (!rabbit) {
+        wobble(toyEl, 3, 420)
+        return
+      }
+      const seatTarget = { x: pt.x, y: pt.y - 18 * pt.scale, owner: 'bench' }
+      const dist = Math.hypot(seatTarget.x - rabbit.x, seatTarget.y - rabbit.y)
+      moveActor(rabbit, seatTarget, 0.5 + dist / 280, 26 * layout.k, Math.max(2, Math.round(dist / 70)), () => {
         addFx(
           rabbit.x,
           rabbit.y - 54 * layout.k,
@@ -722,6 +761,13 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
           [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'translateY(-24px) scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'translateY(-48px)', opacity: 0 }],
           1400,
         )
+        // Ngồi khoảng 8 giây rồi tự nhảy xuống một chỗ trống.
+        rabbit.benchTimer = later(() => {
+          rabbit.benchTimer = 0
+          if (getPointOwner(rabbit.on) === 'bench' && !isBusyInScene(rabbit)) {
+            jumpDown(rabbit)
+          }
+        }, 8000)
       })
     } else if (toy === 'pinwheel') {
       const spin = toyEl.querySelector('.pw-spin')

@@ -65,6 +65,15 @@ export function segmentHitsPond(a, b, pond, padding = 1.06) {
   return cx * cx + cy * cy < 1
 }
 
+// Lọc bỏ các điểm đứng sát ghế gỗ để thỏ khác không tụ tập quanh ghế (kể cả sau khi kéo ghế).
+export function filterRabbitPointsNearBench(rabbitAt, benchPt, k = 1) {
+  if (!benchPt || !rabbitAt?.length) return rabbitAt ?? []
+  const filtered = rabbitAt.filter(
+    (pt) => Math.hypot(pt.x - benchPt.x, (pt.y - benchPt.y) * 1.3) >= 72 * k,
+  )
+  return filtered.length > 0 ? filtered : rabbitAt
+}
+
 // Tính đường đi của thỏ từ `from` tới `to`. Nếu đoạn thẳng cắt mặt nước ao thì đi vòng qua 1 hoặc 2 điểm ngoài mép ao.
 export function getRabbitPath(from, to, layout) {
   const pond = layout?.pond
