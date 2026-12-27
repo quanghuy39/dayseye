@@ -1,180 +1,243 @@
-// Thẻ một bài nhật ký hoặc lá thư trong trang "Đã xóa gần đây" (mục 2.27).
-// Nhật ký: hoa héo, nhạt màu và rụng cánh dần theo số ngày còn lại.
-// Thư: phong bì có tem (1 hoặc 2 tem), lá phủ nhiều dần theo số ngày còn lại. Không hiện nội dung thư.
-import { getDaysLeft } from '../lib/dates.js'
+// Tờ thu nhỏ và hộp thoại mở to của trang "Đã xóa gần đây" (mục 2.28).
+// Nhật ký: giấy kẻ dòng có hoa héo dần, mở to hiện toàn bộ content_text đã tải sẵn.
+// Thư: phong bì có tem và lá phủ dần, mở to KHÔNG hiện nội dung và KHÔNG gọi letter_contents.
+import { useEffect, useRef } from 'react'
+import { formatFullDay, getDaysLeft, toDay } from '../lib/dates.js'
+import { isMotionReduced } from '../lib/scenePlay.js'
 import Button from './Button.jsx'
 import { FlowerHead, Leaf } from './Flower.jsx'
 import { StampArt } from './Stamp.jsx'
 import { AutumnLeaf } from './TrashScene.jsx'
 
-const FALLEN_POSITIONS = [
-  [34, 2],
-  [-30, 3],
-  [52, 5],
-  [-48, 1],
-  [18, 7],
-  [-14, 6],
-]
+const TILTS = [-1.6, 1.1, -0.7, 1.7, -1.1]
 const COVER_LEAVES = [
-  [-62, 2, 60],
-  [58, -2, -50],
-  [-30, 8, 100],
-  [80, 6, 20],
-  [-86, -4, -80],
+  [-6, -8, -40],
+  [90, 60, 60],
+  [-5, 74, 110],
+  [92, -6, 20],
+  [46, -10, -70],
 ]
-const ENVELOPE_TILTS = [-4, 3, -2]
 
-function WiltedFlower({ mood, daysLeft }) {
+function WiltedFlower({ mood, daysLeft, className = '' }) {
   const clamped = Math.max(0, Math.min(30, daysLeft))
   const q = (30 - clamped) / 30
-  const petalColor = mood?.color ?? '#a9c95a'
-  const fallenCount = Math.round(q * 6)
-
   return (
-    <g transform="translate(0 -6)">
-      <g style={{ filter: `saturate(${1 - q * 0.75}) brightness(${1 - q * 0.12})` }}>
-        <g transform={`rotate(${q * 24}) scale(1.05)`}>
-          {mood ? (
-            <>
-              <path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke="#4d5b2a" strokeWidth="4" strokeLinecap="round" />
-              <path
-                d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z"
-                fill="#4d5b2a"
-              />
-              <g transform={`translate(0 -56) rotate(${q * 58}) translate(0 -6)`}>
-                <FlowerHead flower={mood.flower} color={mood.color} face={mood.face} />
-              </g>
-            </>
-          ) : (
-            <Leaf stem="#4d5b2a" color="#8fae45" />
-          )}
-        </g>
-        {FALLEN_POSITIONS.slice(0, fallenCount).map(([cx, cy], index) => (
-          <ellipse
-            key={index}
-            cx={cx}
-            cy={cy}
-            rx="6"
-            ry="3"
-            fill={petalColor}
-            transform={`rotate(${index * 17 - 30} ${cx} 3)`}
-          />
-        ))}
-      </g>
-    </g>
-  )
-}
-
-function CoveredLetter({ item, index, daysLeft }) {
-  const clamped = Math.max(0, Math.min(30, daysLeft))
-  const coverCount = Math.min(COVER_LEAVES.length, Math.ceil((30 - clamped) / 6))
-  const twoStamps = Boolean(item.replied_at)
-  const tilt = ENVELOPE_TILTS[index % ENVELOPE_TILTS.length]
-
-  return (
-    <g>
-      <g transform={`rotate(${tilt}) translate(-68 -88) scale(0.5)`}>
-        <rect x="5" y="9" width="272" height="176" rx="16" fill="#74443a" opacity="0.35" />
-        <rect width="272" height="176" rx="16" fill={twoStamps ? '#f4e5c6' : '#fff1cf'} />
-        <path
-          d="M0 18Q0 0 18 0H254Q272 0 272 18L148 62Q136 66 124 62z"
-          fill={twoStamps ? '#ead7b2' : '#ffe09a'}
-        />
-        <g transform="translate(136 58)">
-          <circle r="20" fill="#74443a" />
-          <circle r="16" fill="none" stroke="#a06a5c" strokeWidth="1.1" />
-          <circle r="6" fill="#a06a5c" />
-        </g>
-        {twoStamps ? (
+    <svg viewBox="-36 -92 72 98" aria-hidden="true" className={className}>
+      <g style={{ filter: `saturate(${1 - q * 0.75})` }} transform={`rotate(${q * 20})`}>
+        {mood ? (
           <>
-            <g transform="translate(118 92) scale(1.25) rotate(-4)">
-              <StampArt mood={item.mood} />
-            </g>
-            <g transform="translate(188 90) scale(1.25) rotate(3)">
-              <StampArt mood={item.reply_mood} />
+            <path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke="#5a6b30" strokeWidth="4" strokeLinecap="round" />
+            <path
+              d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z"
+              fill="#5a6b30"
+            />
+            <g transform={`translate(0 -58) rotate(${q * 52}) translate(0 -5)`}>
+              <FlowerHead flower={mood.flower} color={mood.color} face={mood.face} />
             </g>
           </>
         ) : (
-          <g transform="translate(192 92) scale(1.25)">
-            <StampArt mood={item.mood} />
-          </g>
+          <Leaf stem="#5a6b30" color="#8fae45" />
         )}
       </g>
-      {COVER_LEAVES.slice(0, coverCount).map(([lx, ly, rot], j) => (
-        <AutumnLeaf key={j} x={lx} y={ly} rotate={rot} scale={0.75} tintIndex={index + j} />
-      ))}
-    </g>
+    </svg>
   )
 }
 
-export default function TrashCard({
-  item,
-  index,
-  kind,
-  title,
-  details,
-  now,
-  leaving,
-  restoring,
-  onRestore,
-  onPurge,
-}) {
+function LetterStamps({ item, isBig = false }) {
+  const twoStamps = Boolean(item.replied_at)
+  const sizeCls = isBig ? 'size-full' : 'size-full'
+  if (!twoStamps) {
+    return (
+      <span className="trash-stp">
+        <svg viewBox="0 0 60 72" className={sizeCls} aria-hidden="true">
+          <StampArt mood={item.mood} />
+        </svg>
+      </span>
+    )
+  }
+  return (
+    <span className="trash-stp trash-stp-pair flex shrink-0 items-center gap-1">
+      <svg viewBox="0 0 60 72" className="h-full flex-1" aria-hidden="true">
+        <StampArt mood={item.mood} />
+      </svg>
+      <svg viewBox="0 0 60 72" className="h-full flex-1" aria-hidden="true">
+        <StampArt mood={item.reply_mood} />
+      </svg>
+    </span>
+  )
+}
+
+export function TrashMiniCard({ item, index, kind, title, now, isFirst, onOpen }) {
   const daysLeft = getDaysLeft(item.deleted_at, now)
+  const clamped = Math.max(0, Math.min(30, daysLeft))
+  const coverCount = Math.floor(((30 - clamped) / 30) * 5)
   const isSoon = daysLeft <= 3
-  const barPercent = Math.max(0, Math.min(100, (daysLeft / 30) * 100))
+  const isMail = kind === 'thu'
+  const tilt = TILTS[index % TILTS.length]
 
   return (
-    <article
-      className={`trash-card flex flex-col rounded-[24px] bg-card px-4.5 pb-4.5 ${leaving ? 'trash-card-up' : ''}`}
+    <button
+      type="button"
+      data-trash-id={item.id}
+      data-guide={isFirst ? 'trash-first' : undefined}
+      onClick={(e) => onOpen(item, e.currentTarget)}
+      style={{ '--r': `${tilt}deg` }}
+      className={`trash-g1 ${isMail ? 'trash-mail' : 'trash-pg'}`}
     >
-      <div className="-mx-4.5 mb-3.5 h-[142px] overflow-hidden rounded-t-[24px] bg-(--trash-pic)">
-        <svg viewBox="-110 -106 220 120" className="size-full" aria-hidden="true">
-          {kind === 'nhat-ky' ? (
-            <>
-              <path d="M-240 -2Q0 -18 240 -2V60H-240z" fill="var(--trash-g1)" />
-              <WiltedFlower mood={item.mood} daysLeft={daysLeft} />
-            </>
-          ) : (
-            <>
-              <path d="M-240 -10Q0 -26 240 -10V60H-240z" fill="var(--trash-g1)" />
-              <CoveredLetter item={item} index={index} daysLeft={daysLeft} />
-            </>
-          )}
-        </svg>
-      </div>
+      {isMail ? (
+        <>
+          <span className="trash-seal" aria-hidden="true" />
+          <LetterStamps item={item} />
+          {COVER_LEAVES.slice(0, coverCount).map(([lx, ly, rot], j) => (
+            <svg
+              key={j}
+              aria-hidden="true"
+              className="trash-lf"
+              style={{ left: `${lx}%`, top: `${ly}%`, transform: `rotate(${rot}deg)` }}
+              viewBox="-15 -35 30 42"
+            >
+              <AutumnLeaf x={0} y={0} rotate={0} scale={1} tintIndex={j} />
+            </svg>
+          ))}
+        </>
+      ) : (
+        <WiltedFlower mood={item.mood} daysLeft={daysLeft} className="trash-fw" />
+      )}
+      <b>{title}</b>
+      <small className={isSoon ? 'soon' : ''}>
+        {daysLeft > 0 ? `Còn ${daysLeft} ngày` : 'Sắp bị xóa hẳn'}
+      </small>
+    </button>
+  )
+}
 
-      <h3 className="line-clamp-2 text-[17px] leading-[1.35] font-semibold wrap-anywhere">{title}</h3>
-      <div className="mt-1 mb-3 space-y-0.5 text-[13px] text-ink-soft">{details}</div>
+export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, onRestore, onPurge, onClose }) {
+  const dialogRef = useRef(null)
+  const cardRef = useRef(null)
+  const closingRef = useRef(false)
+  const daysLeft = getDaysLeft(item.deleted_at, now)
+  const isSoon = daysLeft <= 3
+  const isMail = kind === 'thu'
 
-      <div className="mt-auto">
-        <div className="h-2 overflow-hidden rounded-full bg-(--trash-track)">
-          <div
-            className={`h-full rounded-full ${isSoon ? 'bg-(--trash-soon)' : 'bg-(--trash-bar)'}`}
-            style={{ width: `${barPercent}%` }}
-          />
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return undefined
+    if (!dialog.open) dialog.showModal()
+
+    const card = cardRef.current
+    if (card && fromEl && !isMotionReduced()) {
+      const a = fromEl.getBoundingClientRect()
+      const b = card.getBoundingClientRect()
+      card.animate(
+        [
+          {
+            transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${Math.max(0.2, a.width / Math.max(1, b.width))})`,
+            opacity: 0.4,
+          },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 340, easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)' },
+      )
+    }
+
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [fromEl])
+
+  function finishClose() {
+    if (closingRef.current) return
+    closingRef.current = true
+    const target = fromEl
+    onClose()
+    if (target?.isConnected) {
+      requestAnimationFrame(() => target.focus({ preventScroll: true }))
+    }
+  }
+
+  function handleClose() {
+    const card = cardRef.current
+    if (!card || !fromEl || isMotionReduced()) {
+      finishClose()
+      return
+    }
+    const a = fromEl.getBoundingClientRect()
+    const b = card.getBoundingClientRect()
+    const anim = card.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        {
+          transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${Math.max(0.2, a.width / Math.max(1, b.width))})`,
+          opacity: 0.4,
+        },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)' },
+    )
+    anim.onfinish = finishClose
+  }
+
+  const mailMessage = item.opened_at
+    ? 'Khôi phục để đọc lại thư.'
+    : 'Thư còn niêm phong nên không xem được nội dung. Khôi phục thì thư trở lại như trước khi xóa.'
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault()
+        handleClose()
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) handleClose()
+      }}
+      className="trash-view m-0 max-h-none max-w-none bg-transparent p-4 backdrop:bg-[#3c2218]/55"
+    >
+      <div
+        ref={cardRef}
+        className={`trash-big ${isMail ? 'trash-mail' : 'trash-pg'}`}
+      >
+        <button type="button" onClick={handleClose} aria-label="Đóng" className="trash-cx">
+          ×
+        </button>
+        {isMail ? (
+          <>
+            <span className="trash-seal" aria-hidden="true" />
+            <LetterStamps item={item} isBig />
+          </>
+        ) : (
+          <WiltedFlower mood={item.mood} daysLeft={daysLeft} className="trash-fw" />
+        )}
+        <h3>{title}</h3>
+        <small>
+          {isMail
+            ? `Viết ${formatFullDay(toDay(new Date(item.created_at)))}, mở ${formatFullDay(item.open_date)}`
+            : `${item.status === 'draft' ? 'Bản nháp, ' : ''}Viết ngày ${formatFullDay(item.entry_date)}`}
+        </small>
+        <div className="tx whitespace-pre-wrap wrap-anywhere">
+          {isMail ? mailMessage : (item.content_text || 'Bài này chưa có nội dung.')}
         </div>
-        <p className={`mt-1.5 mb-3.5 text-sm font-semibold ${isSoon ? 'text-(--trash-soon-text)' : ''}`}>
-          {daysLeft > 0 ? `Còn ${daysLeft} ngày` : 'Sắp bị xóa hẳn'}
-        </p>
-
-        <div className="flex gap-2">
+        <small className={isSoon ? 'soon' : ''}>
+          {daysLeft > 0 ? `Còn ${daysLeft} ngày nữa sẽ mất hẳn` : 'Sắp bị xóa hẳn'}
+        </small>
+        <div className="a">
           <Button
             kind="main"
-            onClick={onRestore}
-            disabled={restoring || leaving}
-            className="min-h-11 flex-1 px-2 text-sm whitespace-nowrap"
+            disabled={restoring}
+            onClick={() => onRestore(item, cardRef.current)}
+            className="min-h-11 flex-1 px-3 whitespace-nowrap"
           >
-            Khôi phục
+            {restoring ? 'Đang khôi phục…' : 'Khôi phục'}
           </Button>
           <Button
-            onClick={onPurge}
-            disabled={leaving}
-            className="min-h-11 flex-1 border-[1.5px] border-ink-soft bg-transparent px-2 text-sm whitespace-nowrap text-ink"
+            onClick={() => onPurge(item)}
+            disabled={restoring}
+            className="min-h-11 flex-1 border-[1.5px] border-[#6b675f] !bg-[#fffdf6] px-3 whitespace-nowrap !text-[#23211d]"
           >
             Xóa hẳn
           </Button>
         </div>
       </div>
-    </article>
+    </dialog>
   )
 }

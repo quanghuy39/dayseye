@@ -1,134 +1,185 @@
-// Danh sách bài hoặc thư đã xóa: khôi phục (có bay lên khi không giảm chuyển động), xóa hẳn.
-// Dùng chung cho hai phần của trang "Đã xóa gần đây".
-import { useCallback, useEffect, useState } from 'react'
-import { getDbErrorMessage } from '../lib/dbErrors.js'
-import ConfirmDialog from './ConfirmDialog.jsx'
-import ErrorText from './ErrorText.jsx'
+// Một ngăn danh sách trong trang "Đã xóa gần đây" (mục 2.28):
+// chia trang đúng 2 hàng (không tờ nào mờ hay lộ nửa chừng), hỗ trợ lướt dọc/lăn chuột/phím mũi tên
+// và nút "Còn X bên trên / bên dưới / Lên đầu". Dùng chung một hàm sang trang.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import LoadError from './LoadError.jsx'
-import TrashCard from './TrashCard.jsx'
+import { TrashMiniCard } from './TrashCard.jsx'
 
-const getTitle = (item) => item.title.trim() || 'Không có tiêu đề'
+const PAGE_STEP_PX = 294 // 2 hàng (122*2 + 16) + 34px khoảng cách giữa các trang
+
+function getCols(containerWidth) {
+  const inner = Math.max(240, containerWidth - 28)
+  if (inner < 330) return 2
+  if (inner < 540) return 3
+  return Math.max(3, Math.floor((inner + 16) / 162))
+}
 
 export default function TrashList({
   kind,
+  active,
+  items,
+  error,
+  onRetry,
   now,
-  load,
-  restore,
-  purge,
-  onChanged = () => {},
-  onCountChange,
-  emptyTitle,
-  emptyText,
-  purgeText,
-  getRestoredText,
-  renderDetails,
+  onOpen,
+  word,
+  ariaLabel,
+  onPagingChange,
 }) {
-  const [items, setItems] = useState(null) // null khi chưa tải xong
-  const [loadError, setLoadError] = useState('')
-  const [error, setError] = useState('') // lỗi khi khôi phục
-  const [message, setMessage] = useState('')
-  const [workingId, setWorkingId] = useState(null) // mục đang được khôi phục
-  const [leavingIds, setLeavingIds] = useState(() => new Set()) // thẻ đang bay lên sau khi khôi phục
-  const [purging, setPurging] = useState(null) // mục đang được hỏi xóa hẳn
+  const vpRef = useRef(null)
+  const [cols, setCols] = useState(3)
+  const [page, setPage] = useState(0)
+  const busyRef = useRef(0)
 
-  const reload = useCallback(() => {
-    setLoadError('')
-    load().then(setItems, (loadingError) => setLoadError(getDbErrorMessage(loadingError)))
-  }, [load])
-  useEffect(reload, [reload])
+  useLayoutEffect(() => {
+    const el = vpRef.current
+    if (!el) return undefined
+    const measure = () => setCols(getCols(el.clientWidth))
+    measure()
+    const obs = new ResizeObserver(measure)
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  const total = items?.length ?? 0
+  const perPage = cols * 2
+  const lastPage = Math.max(0, Math.ceil(total / perPage) - 1)
+  const safePage = Math.min(page, lastPage)
 
   useEffect(() => {
-    if (items && onCountChange) onCountChange(items.length)
-  }, [items, onCountChange])
+    if (page !== safePage) setPage(safePage)
+  }, [page, safePage])
 
-  function removeFromList(id) {
-    setItems((old) => (old ? old.filter((item) => item.id !== id) : old))
-    onChanged()
-  }
+  const goToPage = useCallback(
+    (next) => {
+      const clamped = Math.max(0, Math.min(lastPage, next))
+      setPage(clamped)
+    },
+    [lastPage],
+  )
 
-  async function handleRestore(item) {
-    setError('')
-    setMessage('')
-    setWorkingId(item.id)
-    try {
-      await restore(item.id)
-      setMessage(`Đã khôi phục “${getTitle(item)}”.${getRestoredText(item)}`)
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-      if (reduceMotion) {
-        removeFromList(item.id)
-      } else {
-        setLeavingIds((old) => new Set(old).add(item.id))
-        setTimeout(() => {
-          setLeavingIds((old) => {
-            const next = new Set(old)
-            next.delete(item.id)
-            return next
-          })
-          removeFromList(item.id)
-        }, 480)
+  const flip = useCallback(
+    (delta) => {
+      const target = safePage + delta
+      if (target < 0 || target > lastPage) return false
+      const nowMs = performance.now()
+      if (nowMs - busyRef.current > 520) {
+        busyRef.current = nowMs
+        goToPage(target)
       }
-    } catch (restoreError) {
-      setError(getDbErrorMessage(restoreError))
-    }
-    setWorkingId(null)
-  }
+      return true
+    },
+    [safePage, lastPage, goToPage],
+  )
 
-  async function handlePurge() {
-    setMessage('')
-    try {
-      await purge(purging.id)
-    } catch (purgeError) {
-      return getDbErrorMessage(purgeError)
+  useEffect(() => {
+    if (!active || !onPagingChange) return
+    onPagingChange({
+      up: safePage * perPage,
+      down: Math.max(0, total - (safePage + 1) * perPage),
+      page: safePage,
+      word,
+      goTo: (target) => goToPage(target),
+      flip,
+    })
+  }, [active, onPagingChange, safePage, perPage, total, word, goToPage, flip])
+
+  useEffect(() => {
+    const el = vpRef.current
+    if (!el) return undefined
+    let startY = null
+    let swiped = false
+
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) < 4) return
+      if (flip(Math.sign(e.deltaY)) || performance.now() - busyRef.current < 520) e.preventDefault()
     }
-    removeFromList(purging.id)
-    setPurging(null)
+    const onTouchStart = (e) => {
+      startY = e.touches[0].clientY
+      swiped = false
+    }
+    const onTouchMove = (e) => {
+      if (startY === null) return
+      const d = startY - e.touches[0].clientY
+      if (swiped) {
+        e.preventDefault()
+        return
+      }
+      const canMove = d > 0 ? safePage < lastPage : safePage > 0
+      if (canMove && Math.abs(d) > 3) e.preventDefault()
+      if (canMove && Math.abs(d) > 32) {
+        swiped = true
+        flip(Math.sign(d))
+      }
+    }
+    const onKeyDown = (e) => {
+      const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
+      if (dir && flip(dir)) e.preventDefault()
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: false })
+    el.addEventListener('keydown', onKeyDown)
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('keydown', onKeyDown)
+    }
+  }, [flip, safePage, lastPage])
+
+  const pages = []
+  if (items) {
+    for (let i = 0; i < items.length; i += perPage) {
+      pages.push(items.slice(i, i + perPage))
+    }
   }
 
   return (
-    <>
-      <p role="status" className="mt-3 font-medium wrap-anywhere empty:hidden">
-        {message}
-      </p>
-      <ErrorText inCard>{error}</ErrorText>
-
-      {loadError && <LoadError message={loadError} onRetry={reload} inCard />}
-      {!items && !loadError && <p className="mt-4 font-medium">Đang tải…</p>}
-      {items?.length === 0 && (
-        <div className="mt-4 max-w-[430px] rounded-[28px] bg-card p-6.5">
-          <h2 className="text-[17px] font-semibold">{emptyTitle}</h2>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{emptyText}</p>
+    <div
+      ref={vpRef}
+      tabIndex={active ? 0 : -1}
+      aria-label={ariaLabel}
+      className="trash-vp pointer-events-auto"
+    >
+      {error && (
+        <div className="max-w-md pt-2">
+          <LoadError message={error} onRetry={onRetry} inCard />
         </div>
       )}
-      {items && items.length > 0 && (
-        <div className="mt-4 grid max-w-[940px] grid-cols-[repeat(auto-fill,minmax(min(100%,270px),1fr))] gap-5.5">
-          {items.map((item, index) => (
-            <TrashCard
-              key={item.id}
-              item={item}
-              index={index}
-              kind={kind}
-              title={getTitle(item)}
-              details={renderDetails(item)}
-              now={now}
-              leaving={leavingIds.has(item.id)}
-              restoring={workingId === item.id}
-              onRestore={() => handleRestore(item)}
-              onPurge={() => setPurging(item)}
-            />
+      {!error && items && items.length > 0 && (
+        <div
+          className="trash-roll"
+          style={{ transform: `translateY(${-safePage * PAGE_STEP_PX}px)` }}
+        >
+          {pages.map((pageItems, pIdx) => (
+            <div
+              key={pIdx}
+              inert={pIdx !== safePage ? true : undefined}
+              className="trash-page-grid"
+              style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+            >
+              {pageItems.map((item, idxInPage) => {
+                const index = pIdx * perPage + idxInPage
+                const title = item.title.trim() || 'Không có tiêu đề'
+                return (
+                  <TrashMiniCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    kind={kind}
+                    title={title}
+                    now={now}
+                    isFirst={active && index === 0}
+                    onOpen={(it, el) => onOpen(it, kind, title, el)}
+                  />
+                )
+              })}
+            </div>
           ))}
         </div>
       )}
-
-      {purging && (
-        <ConfirmDialog
-          title={`Xóa hẳn “${getTitle(purging)}”?`}
-          confirmLabel="Xóa hẳn"
-          onConfirm={handlePurge}
-          onClose={() => setPurging(null)}
-        >
-          {purgeText}
-        </ConfirmDialog>
-      )}
-    </>
+    </div>
   )
 }
