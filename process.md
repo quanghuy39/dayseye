@@ -4,7 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa hoàn thành **thêm câu giải thích cho ô đất trống trước ngày viết đúng ngày đầu tiên (mục 2.26, 27/12/2026)**: thêm hàm `getFirstOnTimeDay` ở `src/lib/garden.js` (+ test), hiện câu phụ giải thích trong `DayDialog.jsx` khi ô đất trống nằm trước ngày đúng ngày đầu tiên, cập nhật `docs/thiet-ke-web-nhat-ky.md`.
+- Vừa hoàn thành **bỏ dòng thông báo quyền riêng tư trên trang đăng ký (27/12/2026)**: xóa thẻ `<p>` chứa câu `"Người quản lý web về kỹ thuật có thể đọc được dữ liệu."` trong `src/pages/RegisterPage.jsx`, thêm `mt-1.5` cho nút "Tạo tài khoản" để khoảng cách cân đối như trang đăng nhập, cập nhật câu cuối dòng "Quyền riêng tư" ở mục 7 của `docs/thiet-ke-web-nhat-ky.md`.
+  - Đã kiểm tra: `npm test` (188/188), `npm run lint` (0 lỗi), `npm run build` thành công.
+  - Đã chụp và mở xem 4 ảnh trang `/dang-ky` (`1440x900` và `390x844`, ngày và tối): không còn dòng chữ, khoảng cách 24px cân đối, không tràn ngang, 0 lỗi console.
+  - Đã kiểm tra trên Docker Supabase: nhập hai mật khẩu khác nhau vẫn báo `"Mật khẩu nhập lại không khớp."` đúng dưới ô "Nhập lại mật khẩu" và ở lại `/dang-ky`; nhập khớp đăng ký thành công chuyển sang `/`, 0 lỗi console (đã xóa tài khoản thử trên Docker).
+
+- Trước đó vừa hoàn thành **thêm câu giải thích cho ô đất trống trước ngày viết đúng ngày đầu tiên (mục 2.26, 27/12/2026)** (`743d88e`).
 
 ### Báo cáo câu giải thích trước ngày đúng ngày đầu tiên (27/12/2026)
 

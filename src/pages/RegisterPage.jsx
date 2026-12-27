@@ -108,16 +108,13 @@ export default function RegisterPage() {
           hint="Ít nhất 8 ký tự" value={form.password} onChange={handleChange} error={errors.password} />
         <TextField label="Nhập lại mật khẩu" type="password" name="confirm" autoComplete="new-password"
           value={form.confirm} onChange={handleChange} error={errors.confirm} />
-        <p className="text-[13px] text-ink-soft">
-          Người quản lý web về kỹ thuật có thể đọc được dữ liệu.
-        </p>
         {formError && (
           <p role="alert" className="text-sm font-medium text-error">
             {formError}
           </p>
         )}
         <button type="submit" disabled={sending}
-          className="h-12 press-main rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60">
+          className="mt-1.5 h-12 press-main rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60">
           {sending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
         </button>
         <p className="text-center">
