@@ -1,7 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
-import { getAppleRollTarget, getRabbitPath } from './bigGarden.js'
+import { getAppleRollTarget, getRabbitPath, isInsidePondWater } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
@@ -17,13 +17,10 @@ const BUGS = {
   rua: ['fly', '<path d="M-11 -2A11 10 0 0 1 11 -2z" fill="#e5533c"/><circle cx="11" cy="-4" r="4" fill="#33241f"/><path d="M0 -12V-2" stroke="#33241f" stroke-width="1.5"/><circle cx="-5" cy="-6" r="1.9" fill="#33241f"/><circle cx="4" cy="-7" r="1.9" fill="#33241f"/><path d="M-6 -1V1M1 -1V1M7 -1V1" stroke="#33241f" stroke-width="1.6"/>'],
 }
 
-const pickOther = (list, current) => {
-  if (list.length <= 1) return list[0]
-  let chosen = list[Math.floor(Math.random() * list.length)]
-  for (let i = 0; i < 6 && chosen === current; i++) {
-    chosen = list[Math.floor(Math.random() * list.length)]
-  }
-  return chosen
+// Lấy tên đồ vật sở hữu điểm đậu (xích đu dùng chuỗi 'seat' nên quy về 'swing').
+export function getPointOwner(pt) {
+  if (pt === 'seat') return 'swing'
+  return pt?.owner ?? null
 }
 
 export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppleDrop, active = true } = {}) {
@@ -88,40 +85,70 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   // Lọc bỏ các điểm quá gần vị trí hiện tại hoặc đích đến của bất kỳ con vật khác để không đậu chồng nhau.
-  function pickFreePoint(list, current, selfId) {
-    if (list.length === 0) return null
-    const minDist = 52 * layout.k
+  // Hết chỗ trống thì trả về null (không chọn đè lên chỗ của con khác).
+  function pickFreePoint(list, current, selfId, { excludeOwner = null, allowSeat = true } = {}) {
+    if (!list || list.length === 0) return null
+    const minDist = Math.max(26, 52 * layout.k)
     const others = Object.values(state.actors).filter((actor) => actor.id !== selfId)
     const isFree = (candidate) => {
-      if (candidate === 'seat') return !others.some((other) => other.on === 'seat' || other.m?.to === 'seat')
+      if (candidate === 'seat') {
+        if (!allowSeat) return false
+        return !others.some((other) => other.on === 'seat' || other.m?.to === 'seat')
+      }
       return !others.some((other) => {
         const ox = other.m?.to && other.m.to !== 'seat' ? other.m.to.x : other.x
         const oy = other.m?.to && other.m.to !== 'seat' ? other.m.to.y : other.y
         return Math.hypot(candidate.x - ox, candidate.y - oy) < minDist
       })
     }
-    const free = list.filter((pt) => pt !== current && isFree(pt))
-    if (free.length > 0) return free[Math.floor(Math.random() * free.length)]
-    return pickOther(list, current)
+    const free = list.filter((pt) => {
+      if (pt === current) return false
+      if (excludeOwner && getPointOwner(pt) === excludeOwner) return false
+      return isFree(pt)
+    })
+    if (free.length === 0) return null
+    return free[Math.floor(Math.random() * free.length)]
+  }
+
+  // Khi mới vào vườn hoặc kết thúc cảnh cặp mà hết chỗ trống thì dịch lệch sang bên để không trùng con khác.
+  function findNonOverlappingFallback(basePt, selfId) {
+    if (!basePt || basePt === 'seat') return basePt
+    const minDist = 28
+    const others = Object.values(state.actors).filter((actor) => actor.id !== selfId)
+    const minX = layout.sidebarWidth + 24 * layout.k
+    const maxX = layout.sidebarWidth + layout.V - 24 * layout.k
+    const offsets = [0, 36, -36, 72, -72, 108, -108, 144, -144]
+    for (const dx of offsets) {
+      const cx = Math.max(minX, Math.min(maxX, basePt.x + dx))
+      const cy = basePt.y
+      if (layout.progress?.hasPond && isInsidePondWater(cx, cy, layout.pond, 1.08)) continue
+      const clear = others.every((other) => {
+        const ox = other.m?.to && other.m.to !== 'seat' ? other.m.to.x : other.x
+        const oy = other.m?.to && other.m.to !== 'seat' ? other.m.to.y : other.y
+        return Math.hypot(cx - ox, cy - oy) >= minDist
+      })
+      if (clear) return { x: cx, y: cy, owner: basePt.owner ?? null }
+    }
+    return { x: Math.max(minX, Math.min(maxX, basePt.x + 32)), y: basePt.y, owner: basePt.owner ?? null }
   }
 
   // Khởi tạo vị trí nhân vật theo mã riêng: hai con cùng loài hay khác loài đều không chồng nhau.
   const placeInit = (kind, id) => {
     const pick = (list, fallback) => {
-      if (!list || list.length === 0) return fallback
-      return pickFreePoint(list, null, id) ?? list[0]
+      if (!list || list.length === 0) return findNonOverlappingFallback(fallback, id)
+      return pickFreePoint(list, null, id) ?? findNonOverlappingFallback(list[0], id)
     }
-    if (kind === 'bird') return pick(layout.birdAt, { x: layout.P(0.25), y: layout.height * 0.88 })
+    if (kind === 'bird') return pick(layout.birdAt, { x: layout.P(0.25), y: layout.groundHeight * 0.88, owner: 'ground' })
     if (kind === 'butterfly') {
       const preferred = layout.butterflyAt.length > 1 ? [layout.butterflyAt[1], ...layout.butterflyAt.filter((_, i) => i !== 1)] : layout.butterflyAt
-      return pick(preferred, { x: layout.P(0.35), y: layout.height * 0.62 })
+      return pick(preferred, { x: layout.P(0.35), y: layout.groundHeight * 0.62, owner: 'ground' })
     }
-    if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.height * 0.62 })
-    if (kind === 'rabbit') return pick(layout.rabbitAt, { x: layout.P(0.2), y: layout.height * 0.84 })
+    if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.groundHeight * 0.62, owner: 'ground' })
+    if (kind === 'rabbit') return pick(layout.rabbitAt, { x: layout.P(0.2), y: layout.groundHeight * 0.84, owner: 'ground' })
     const { minX, maxX, y } = layout.snailBounds
     const existingSnails = Object.values(state.actors).filter((a) => a.kind === 'snail').length
     const spread = existingSnails === 0 ? 0.5 : existingSnails === 1 ? 0.22 : 0.78
-    return { x: minX + (maxX - minX) * spread, y }
+    return { x: minX + (maxX - minX) * spread, y, owner: 'ground' }
   }
 
   function addActor(id, kind) {
@@ -783,6 +810,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     moveActor,
     flit,
     pickFreePoint,
+    findNonOverlappingFallback,
     addFx,
     ensureLoop,
   })

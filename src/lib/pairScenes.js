@@ -43,6 +43,7 @@ export function createPairScenes({
   moveActor,
   flit,
   pickFreePoint,
+  findNonOverlappingFallback,
   addFx,
   ensureLoop,
 }) {
@@ -97,7 +98,9 @@ export function createPairScenes({
     if (actor.kind === 'rabbit') {
       const groundLimit = layout.groundHeight * 0.72
       if (actor.y < groundLimit || actor.y > layout.groundHeight) {
-        const pt = pickFreePoint(layout.rabbitAt, null, actor.id) ?? layout.rabbitAt?.[0]
+        const pt =
+          pickFreePoint(layout.rabbitAt, null, actor.id) ??
+          findNonOverlappingFallback?.(layout.rabbitAt?.[0], actor.id)
         if (pt) {
           actor.x = pt.x
           actor.y = pt.y
@@ -110,7 +113,9 @@ export function createPairScenes({
         (pt) => Math.hypot(pt.x - actor.x, pt.y - actor.y) < 12 * layout.k,
       )
       if (!nearPerch) {
-        const target = pickFreePoint(list ?? [], null, actor.id) ?? list?.[0]
+        const target =
+          pickFreePoint(list ?? [], null, actor.id) ??
+          findNonOverlappingFallback?.(list?.[0], actor.id)
         if (target) {
           if (snapToPerch || stopped || isMotionReduced()) {
             actor.x = target.x
@@ -129,7 +134,9 @@ export function createPairScenes({
       )
       if (!nearPerch) {
         const perches = (layout.birdAt ?? []).filter((pt) => pt !== 'seat')
-        const target = pickFreePoint(perches, null, actor.id) ?? perches[0]
+        const target =
+          pickFreePoint(perches, null, actor.id) ??
+          findNonOverlappingFallback?.(perches[0], actor.id)
         if (target) {
           if (snapToPerch || stopped || isMotionReduced()) {
             actor.x = target.x
