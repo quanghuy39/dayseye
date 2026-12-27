@@ -4,6 +4,23 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- Đang thực hiện **tương tác con vật và đồ vật trong vườn (27/12/2026)** (xem `docs/viec-tuong-tac-con-vat.md`).
+
+## Tiến độ tương tác con vật (27/12/2026)
+
+- [x] Bước 0: Lưu prompt vào `docs/viec-tuong-tac-con-vat.md`, bật Docker Supabase, xác nhận ESLint `no-unexpected-multiline` bắt đúng lỗi `pairScenes.js:205` (ghi chú: tái hiện trên trình duyệt sẽ thực hiện khi có Chrome/Playwright)
+- [x] Việc 1: Sửa cảnh bướm và ong (`src/lib/pairScenes.js`, `src/lib/bigGardenMotion.js`, `eslint.config.js`)
+- [ ] Việc 2: Không tương tác với đồ vật chưa có (`src/lib/bigGarden.js`, `src/lib/pairScenes.js`, `src/components/BigGardenArt.jsx`)
+- [ ] Việc 3: Ngăn con vật đậu chồng nhau (`src/lib/bigGardenMotion.js`, `src/lib/bigGarden.js`)
+- [ ] Việc 4: Chạm đồ vật thì con đang ở đó bay hoặc chạy đi
+- [ ] Việc 5: Ghế gỗ (gọi thỏ gần nhất, ngồi 8s tự xuống, chạm xuống ngay, tránh điểm sát ghế)
+- [ ] Việc 6: Táo và thức ăn dưới ao tự mờ rồi biến mất (20s / 15s)
+- [ ] Việc 7: Kéo con vật lại gần nhau (`src/lib/animalDrag.js`, `src/lib/pairScenes.js`, `src/lib/panoramaInput.js`, `src/components/BigGardenArt.jsx`)
+- [ ] Việc 8: Đỡ phải đợi và dễ biết (10–20s cảnh đầu, chọn ngẫu nhiên, dòng gợi ý, `guideList.js`)
+- [ ] Việc 9: Hộp của ngày mọc nụ bỏ câu "Bài viết bù nên mọc nụ hoa."
+- [ ] Việc 10: Cập nhật tài liệu (`docs/thiet-ke-web-nhat-ky.md` phiên bản 26, `process.md`)
+- [ ] Kiểm tra 1–14: unit test, lint, build, trình duyệt nối Docker (ảnh ở `docs/mau-giao-dien/tuong-tac-con-vat/`), push `main`, kiểm tra Vercel & web thật
+
 - Đã hoàn thành **đổi nội dung câu hỏi số 7 (27/12/2026)** ngày 27/12/2026: giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`, sửa dòng 7 trong `docs/cau-hoi-365.csv` và tạo migration `supabase/migrations/20261227104500_update_question_7.sql` (chặn `raise exception` nếu đã có câu trả lời cho câu 7 hoặc nháp ngày `2026-12-27`). Nay chỉ giữ nguyên câu **1–6**. Đã thử trên Docker (`test:db` và `npm test` 166/166 đạt), sao lưu (`backups/dayseye-2026-12-27_104350.json.gz`, `backups/questions-before-q7-2026-12-27.json`), kiểm tra lại điều kiện trước khi đẩy (`answers_pos7=0, drafts_20261227=0`), `--dry-run` đúng 1 migration, đẩy lên Supabase thật và xác nhận 365 dòng khớp 100% CSV, chỉ khác câu 7 (`text`, `follow_up`), số dòng `answers/entries/letters/drafts` giữ nguyên (`3/6/2/0`).
 - Trước đó đã hoàn thành **sửa lỗi lóe Khu vườn lớn** (`be023a8`), **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới 8–365 (Phần B, commit `06db313`)** ngày 27/12/2026:
   - **Phần A**: thêm `src/lib/pageCache.js` (Map trong RAM theo `user.id`, không ghi `localStorage`/`sessionStorage`) kèm test; xóa cache khi đăng xuất ở `AuthContext.jsx`; khởi tạo từ cache và trả thêm `isFresh` ở `useGarden.js`, `useCharacters.js` (2 effect mở khóa chỉ chạy khi `isFresh`, đồng bộ cache sau mọi thao tác khi `isFresh`); cache ở `HomeQuestion.jsx` (giữ kiểm tra `data.day === today`); `HomePage.jsx` chỉ chạy chỉ dẫn khi cả `useGarden` và `useCharacters` đều `isFresh`. Đã kiểm tra trên Docker + mạng trễ 150ms ở `390x844`, `820x1180`, `1440x900` (4 trang quay về `/`, khu vườn lớn, mất mạng, viết bài mới, đổi tài khoản, chỉ dẫn người mới & "Xem lại chỉ dẫn"). Đã push `85a68bc`, Vercel `Ready`.

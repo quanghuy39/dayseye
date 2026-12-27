@@ -567,7 +567,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       if (!actor) return
       // Chạm vào con đang diễn cảnh cặp thì dừng cảnh cặp trước, rồi phản ứng bình thường.
       if (pairScenes?.isActorInScene(id)) {
-        pairScenes.stop()
+        pairScenes.stop({ skipReturnId: id })
         pairScenes.start()
       }
       if (isNight) {
@@ -728,7 +728,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   const onVisibility = () => {
     if (!isActive) return
     if (document.hidden) {
-      pairScenes?.stop()
+      pairScenes?.stop({ snapToPerch: true })
       stopLoop()
     } else {
       pairScenes?.start()
@@ -738,7 +738,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   const onMotionChange = () => {
     if (!isActive) return
     if (isMotionReduced()) {
-      pairScenes?.stop()
+      pairScenes?.stop({ snapToPerch: true })
       stopLoop()
     } else {
       pairScenes?.start()
@@ -800,7 +800,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     if (!isActive) {
       swingDrag = null
       state.sw.held = false
-      pairScenes?.stop()
+      pairScenes?.stop({ snapToPerch: true })
       stopLoop()
       timers.forEach(clearTimeout)
       timers.clear()

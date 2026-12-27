@@ -77,13 +77,21 @@ export function createPairScenes({
   // Trạng thái chờ: không có chuyển động (m=null) và có scr để updateActors không tự cho bay đi.
   const waitState = () => ({ t: 0, s: 99, fn: () => {} })
 
-  function releaseActor(actor, { snapToPerch = false } = {}) {
+  function releaseActor(actor, { snapToPerch = false, skipReturnId = null } = {}) {
     if (!actor) return
     actor.scr = null
     actor.m = null
-    actor.on = { x: actor.x, y: actor.y }
     actor.rest = 2.5 + Math.random() * 3
     actor.el?.removeAttribute('data-flying')
+
+    // Nếu người dùng vừa chạm hoặc kéo chính con này thì để thao tác đó xử lý tiếp.
+    if (actor.id === skipReturnId) {
+      actor.on = { x: actor.x, y: actor.y }
+      place(actor)
+      return
+    }
+
+    actor.on = { x: actor.x, y: actor.y }
 
     // Đảm bảo khi dừng giữa chừng không còn con nào lơ lửng trên không.
     if (actor.kind === 'rabbit') {
@@ -94,6 +102,25 @@ export function createPairScenes({
           actor.x = pt.x
           actor.y = pt.y
           actor.on = pt
+        }
+      }
+    } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
+      const list = actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
+      const nearPerch = (list ?? []).some(
+        (pt) => Math.hypot(pt.x - actor.x, pt.y - actor.y) < 12 * layout.k,
+      )
+      if (!nearPerch) {
+        const target = pickFreePoint(list ?? [], null, actor.id) ?? list?.[0]
+        if (target) {
+          if (snapToPerch || stopped || isMotionReduced()) {
+            actor.x = target.x
+            actor.y = target.y
+            actor.on = target
+          } else {
+            place(actor)
+            moveActor(actor, target, actor.kind === 'bee' ? 1.1 : 1.3, 45 * layout.k, 0)
+            return
+          }
         }
       }
     } else if (actor.kind === 'bird') {
@@ -119,14 +146,14 @@ export function createPairScenes({
     place(actor)
   }
 
-  function stopCurrent({ snapToPerch = false } = {}) {
+  function stopCurrent({ snapToPerch = false, skipReturnId = null } = {}) {
     if (!active) return
     const current = active
     active = null
     current.timers.forEach(clearTimeout)
     current.timers.clear()
     current.tempEl?.remove()
-    current.actors.forEach((actor) => releaseActor(actor, { snapToPerch }))
+    current.actors.forEach((actor) => releaseActor(actor, { snapToPerch, skipReturnId }))
   }
 
   function scheduleNext() {
@@ -202,7 +229,9 @@ export function createPairScenes({
       clearStage([[cx, cy]], [a, b])
       const start = bothDone(() => {
         let ended = 0
-        [[a, 0], [b, Math.PI]].forEach(([actor, phase]) => {
+        // Đặt mảng vào biến có tên để không bị dính vào dòng let ended = 0 phía trên.
+        const dancers = [[a, 0], [b, Math.PI]]
+        dancers.forEach(([actor, phase]) => {
           actor.el.setAttribute('data-flying', '')
           script(
             actor,
@@ -394,10 +423,10 @@ export function createPairScenes({
 
   return {
     start: scheduleNext,
-    stop() {
+    stop(opts) {
       clearTimeout(scheduleTimer)
       scheduleTimer = 0
-      stopCurrent()
+      stopCurrent(opts)
     },
     destroy() {
       stopped = true
