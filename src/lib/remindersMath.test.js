@@ -7,6 +7,7 @@ import {
   pickDailyNote,
   pickNextSameKindNote,
   pickTreeNotes,
+  pickTreeTapNote,
 } from './remindersMath.js'
 
 test('getReminderUnlockState: chưa tải xong không báo sai là khóa', () => {
@@ -63,6 +64,38 @@ test('pickNextSameKindNote: rút ngẫu nhiên không lặp lời vừa xem', ()
 test('pickDailyNote: trả null khi rỗng và chọn đúng phần tử', () => {
   assert.equal(pickDailyNote([]), null)
   assert.equal(pickDailyNote([{ id: 'a' }, { id: 'b' }], () => 0.9).id, 'b')
+})
+
+test('pickTreeTapNote: chạm lần đầu hiện đúng tờ đó, chạm lại cùng tờ mới rút ngẫu nhiên cùng loại', () => {
+  const many = Array.from({ length: 14 }, (_, i) => ({
+    id: `n${i}`,
+    kind_id: i < 7 ? 'k1' : 'k2',
+    content: `Lời ${i}`,
+  }))
+  const first = many[0]
+  const secondSameKind = many[1]
+
+  // Lần đầu chạm tờ 0 -> hiện chính tờ 0
+  const r1 = pickTreeTapNote(many, first, null, () => 0.5)
+  assert.equal(r1.note.id, 'n0')
+  assert.deepEqual(r1.nextTap, { tappedId: 'n0', shownId: 'n0' })
+
+  // Chạm tờ KHÁC cùng loại (n1) -> vẫn phải hiện chính tờ n1, KHÔNG rút ngẫu nhiên
+  const r2 = pickTreeTapNote(many, secondSameKind, r1.nextTap, () => 0.5)
+  assert.equal(r2.note.id, 'n1')
+  assert.deepEqual(r2.nextTap, { tappedId: 'n1', shownId: 'n1' })
+
+  // Chạm lại đúng tờ vừa chạm (n1) -> rút ngẫu nhiên lời khác cùng loại k1 (không lặp n1)
+  const r3 = pickTreeTapNote(many, secondSameKind, r2.nextTap, () => 0)
+  assert.equal(r3.note.kind_id, 'k1')
+  assert.notEqual(r3.note.id, 'n1')
+  assert.equal(r3.nextTap.tappedId, 'n1')
+  assert.equal(r3.nextTap.shownId, r3.note.id)
+
+  // Khi <= 12 lời: chạm lại nhiều lần vẫn hiện đúng tờ đó
+  const few = many.slice(0, 12)
+  const f1 = pickTreeTapNote(few, first, { tappedId: 'n0', shownId: 'n0' }, () => 0.9)
+  assert.equal(f1.note.id, 'n0')
 })
 
 test('packApples: xếp 0, 1, 9, 50 quả trên laptop và điện thoại', () => {

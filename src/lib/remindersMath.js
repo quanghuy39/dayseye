@@ -86,6 +86,24 @@ export function pickNextSameKindNote(notes, kindId, lastNoteId, rand = Math.rand
   return pool[Math.floor(rand() * pool.length) % pool.length]
 }
 
+// Chạm một tờ trên cây (mục 2.29):
+// - Khi <= 12 lời hoặc lần đầu chạm tờ đó: hiện lời của chính tờ đó.
+// - Khi > 12 lời và chạm lại đúng tờ vừa chạm: rút ngẫu nhiên lời khác cùng loại (không lặp lời vừa xem).
+export function pickTreeTapNote(notes, tappedNote, lastTap, rand = Math.random) {
+  if (!tappedNote) return { note: null, nextTap: null }
+  if ((notes?.length ?? 0) <= MAX_TREE_NOTES || lastTap?.tappedId !== tappedNote.id) {
+    return {
+      note: tappedNote,
+      nextTap: { tappedId: tappedNote.id, shownId: tappedNote.id },
+    }
+  }
+  const picked = pickNextSameKindNote(notes, tappedNote.kind_id, lastTap.shownId, rand) ?? tappedNote
+  return {
+    note: picked,
+    nextTap: { tappedId: tappedNote.id, shownId: picked.id },
+  }
+}
+
 // Chọn ngẫu nhiên một lời nhắc mỗi ngày.
 export function pickDailyNote(notes, rand = Math.random) {
   if (!Array.isArray(notes) || notes.length === 0) return null

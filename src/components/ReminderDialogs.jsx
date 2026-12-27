@@ -46,10 +46,13 @@ export function NoteReadDialog({ note, kind, onEdit, onDelete, onClose }) {
   )
 }
 
-export function NoteFormDialog({ initial, kinds, onSave, onEditKinds, onClose }) {
-  const [id] = useState(() => initial?.id ?? crypto.randomUUID())
-  const [kindId, setKindId] = useState(initial?.kind_id ?? kinds[0]?.id ?? '')
-  const [content, setContent] = useState(initial?.content ?? '')
+export function NoteFormDialog({ initial, draft, kinds, onSave, onEditKinds, onClose }) {
+  const [id] = useState(() => initial?.id ?? draft?.id ?? crypto.randomUUID())
+  const [kindId, setKindId] = useState(() => {
+    const preferred = draft?.kindId ?? initial?.kind_id ?? kinds[0]?.id ?? ''
+    return kinds.some((k) => k.id === preferred) ? preferred : (kinds[0]?.id ?? '')
+  })
+  const [content, setContent] = useState(() => draft?.content ?? initial?.content ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -83,7 +86,11 @@ export function NoteFormDialog({ initial, kinds, onSave, onEditKinds, onClose })
             {k.name}
           </button>
         ))}
-        <button type="button" onClick={onEditKinds} className="min-h-11 rounded-full border border-dashed border-ink-soft px-3.5 text-sm font-semibold">
+        <button
+          type="button"
+          onClick={() => onEditKinds({ id, kindId, content })}
+          className="min-h-11 rounded-full border border-dashed border-ink-soft px-3.5 text-sm font-semibold"
+        >
           Thêm hoặc sửa loại
         </button>
       </div>

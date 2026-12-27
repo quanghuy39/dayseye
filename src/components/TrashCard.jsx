@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { formatFullDay, getDaysLeft, toDay } from '../lib/dates.js'
 import { isMotionReduced } from '../lib/scenePlay.js'
 import Button from './Button.jsx'
+import ErrorText from './ErrorText.jsx'
 import { FlowerHead, Leaf } from './Flower.jsx'
 import { StampArt } from './Stamp.jsx'
 import { AutumnLeaf } from './TrashScene.jsx'
@@ -111,7 +112,7 @@ export function TrashMiniCard({ item, index, kind, title, now, isFirst, onOpen }
   )
 }
 
-export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, onRestore, onPurge, onClose }) {
+export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, error, onRestore, onPurge, onClose }) {
   const dialogRef = useRef(null)
   const cardRef = useRef(null)
   const closingRef = useRef(false)
@@ -220,6 +221,11 @@ export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, o
         <small className={isSoon ? 'soon' : ''}>
           {daysLeft > 0 ? `Còn ${daysLeft} ngày nữa sẽ mất hẳn` : 'Sắp bị xóa hẳn'}
         </small>
+        {error && (
+          <div className="mt-2.5 text-center">
+            <ErrorText>{error}</ErrorText>
+          </div>
+        )}
         <div className="a">
           <Button
             kind="main"

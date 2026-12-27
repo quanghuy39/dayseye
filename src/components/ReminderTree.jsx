@@ -116,6 +116,7 @@ export default function ReminderTree({
   kinds,
   achievements,
   dailyNoteOn,
+  dailyError,
   onToggleDaily,
   onWriteNote,
   onAddAchievement,
@@ -123,6 +124,9 @@ export default function ReminderTree({
   onOpenSoil,
   onOpenBasket,
   swingTrigger,
+  hideBasket = false,
+  hideHeader = false,
+  sceneRef,
 }) {
   const wrapRef = useRef(null)
   const svgRef = useRef(null)
@@ -131,26 +135,51 @@ export default function ReminderTree({
   const grabRef = useRef(null)
   const overRef = useRef(null)
   const pmRef = useRef(null)
-  const [isPhone, setIsPhone] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 640 : false))
+  const [size, setSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }))
   const guide = useGuide()
   const freezeNoteRef = useRef(false)
   freezeNoteRef.current = guide?.guideState?.active?.target === 'reminder-note'
 
   useEffect(() => {
-    const onResize = () => setIsPhone(window.innerWidth < 640)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    const el = wrapRef.current
+    if (!el) return undefined
+    const measure = () => {
+      if (el.clientWidth > 0 && el.clientHeight > 0) {
+        setSize({ w: el.clientWidth, h: el.clientHeight })
+      }
+    }
+    measure()
+    const obs = new ResizeObserver(measure)
+    obs.observe(el)
+    return () => obs.disconnect()
   }, [])
 
   const treeNotes = unlock.treeOpen ? pickTreeNotes(notes, kinds) : []
   const kindMap = new Map(kinds.map((k) => [k.id, k]))
 
-  const VW = isPhone ? 660 : 1120
-  const VH = isPhone ? 860 : 660
-  const c = VW / 2
-  const G = isPhone ? 610 : 565
-  const z = isPhone ? 0.7 : 1
-  const lift = isPhone ? 60 : 0
+  // Kích thước thật của vùng nhìn để trời, đồi, hàng rào phủ kín 100% cả dưới sidebar.
+  const VW = size.w
+  const VH = size.h
+  const isPhone = VW < 640
+  const isTabletPortrait = VW >= 640 && VW < 1024 && VH > VW
+  const sidebarW = VW >= 768 ? 256 : 0
+  const contentW = Math.max(320, VW - sidebarW)
+  const c = sidebarW + contentW / 2
+
+  // Tính mặt đất G và tỉ lệ cây z sao cho:
+  // - Ngọn cây tròn đầy (đỉnh ở y = -578) luôn nằm dưới thanh tiêu đề & nút.
+  // - Ở 820x1180 cây phóng to cân đối, không bị dồn sát đáy.
+  const topSafe = isPhone ? 168 : 126
+  const bottomSafe = isPhone ? 228 : isTabletPortrait ? 210 : 108
+  const G = VH - bottomSafe
+  const lift = isPhone ? 22 : isTabletPortrait ? 40 : 0
+  const maxByHeight = Math.max(0.45, (G - lift - topSafe) / 578)
+  const maxByWidth = Math.max(0.45, contentW / (isPhone ? 680 : isTabletPortrait ? 650 : 940))
+  const z = Math.min(maxByHeight, maxByWidth, isTabletPortrait ? 0.92 : 1.08)
+
   const X = (x) => c + x * z
   const Y = (y) => G - lift + y * z
 
@@ -160,7 +189,7 @@ export default function ReminderTree({
       const [x, y, len] = TREE_SLOTS[i]
       return { note, x: X(x), y: Y(y), len: len * z, z, th: 0, om: 0, i, k: 0.43 / (len + 62) }
     })
-  }, [treeNotes.map((n) => n.id).join(','), isPhone, unlock.treeOpen])
+  }, [treeNotes.map((n) => n.id).join(','), VW, VH, unlock.treeOpen])
 
   useEffect(() => {
     if (swingTrigger > 0 && physRef.current[0]) physRef.current[0].om = 0.05
@@ -211,7 +240,7 @@ export default function ReminderTree({
       if (rafId) cancelAnimationFrame(rafId)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [active, unlock.treeOpen, treeNotes.length, isPhone])
+  }, [active, unlock.treeOpen, treeNotes.length, VW, VH])
 
   const toSvgPoint = (e) => {
     const svg = svgRef.current
@@ -278,11 +307,11 @@ export default function ReminderTree({
     if (!g.mv && physRef.current[g.idx]) onOpenNote(physRef.current[g.idx].note)
   }
 
-  const sunX = isPhone ? 556 : 930
-  const sunY = isPhone ? 120 : 150
+  const sunX = VW - (isPhone ? 88 : 138)
+  const sunY = isPhone ? 128 : 134
   const fencePosts = []
-  for (let x = -6; x < VW; x += 44) {
-    const y = G - 50 - Math.sin((x / VW) * 6) * 9
+  for (let x = -6; x < VW + 20; x += 48) {
+    const y = G - 48 - Math.sin((x / VW) * 6) * 9
     fencePosts.push(`M${x} ${y}V${y - 31}l6 -7l6 7V${y}z`)
   }
 
@@ -311,73 +340,21 @@ export default function ReminderTree({
     </g>
   )
 
-  const signX = isPhone ? 250 : 322
-  const signY = isPhone ? G + 160 : G + 56
-  const signK = isPhone ? 0.86 : 0.82
-  const basX = isPhone ? 512 : 925
-  const basY = isPhone ? G + 92 : G + 24
-  const basK = isPhone ? 0.86 : 1.06
+  // Tỉ lệ ghế, biển, rổ luôn đi cùng z của cây và nằm trong phần không bị sidebar/menu dưới che.
+  const benchX = isPhone ? c - 134 * z : c - Math.min(390 * z, contentW * 0.37)
+  const benchY = G + (isPhone ? 58 : 34) * z
+  const benchK = (isPhone ? 0.92 : 1.38) * z
+  const signX = isPhone ? c - 90 * z : c - Math.min(220 * z, contentW * 0.21)
+  const signY = G + (isPhone ? 140 : 54) * z
+  const signK = (isPhone ? 0.72 : 0.84) * z
+  const basX = isPhone ? c + 128 * z : c + Math.min(340 * z, contentW * 0.33)
+  const basY = G + (isPhone ? 88 : 28) * z
+  const basK = (isPhone ? 0.78 : 1.04) * z
 
   return (
-    <div ref={wrapRef} className="relative flex h-full flex-col overflow-hidden bg-(--rm-sky) md:pl-[calc(256px+var(--safe-left))]">
-      {/* Thanh tiêu đề và nút trên trời */}
-      <div className="pointer-events-none relative z-10 flex flex-wrap items-start justify-between gap-3 px-4.5 pt-[calc(16px+env(safe-area-inset-top))] md:px-7 md:pt-5">
-        <div>
-          <h1 className="text-[26px] leading-[1.2] font-bold text-(--rm-hd) md:text-[30px]">Cây nhắc nhở</h1>
-          {unlock.treeOpen && (
-            <div className="pointer-events-auto mt-2.5 flex flex-wrap gap-2.5">
-              <Button kind="main" data-guide="reminder-add" onClick={onWriteNote}>
-                Viết lời nhắc
-              </Button>
-              <button
-                type="button"
-                disabled={!unlock.basketOpen}
-                onClick={onAddAchievement}
-                className="press-soft min-h-11 rounded-full bg-[#f0957f] px-5 font-semibold text-[#23211d] disabled:cursor-default disabled:bg-[#d8cfb4] disabled:text-[#6b675f]"
-              >
-                Ghi thành tựu
-              </button>
-            </div>
-          )}
-        </div>
-
-        {!unlock.loading && !unlock.treeOpen && (
-          <div className="pointer-events-auto w-full max-w-[330px] rounded-[20px] bg-card p-3.5 text-sm text-ink">
-            <b className="block">Viết thêm {unlock.daysRemaining} ngày nữa để cây lớn</b>
-            <p className="mt-0.5 text-ink-soft">Đủ 5 ngày viết là mở, không cần liên tiếp.</p>
-            <div className="mt-2 h-2.25 overflow-hidden rounded-[5px] bg-[#ece4d2]">
-              <div className="h-full rounded-[5px] bg-brand" style={{ width: `${Math.min(100, (writtenCount / 5) * 100)}%` }} />
-            </div>
-          </div>
-        )}
-
-        {!unlock.loading && unlock.treeOpen && !unlock.dailyOpen && (
-          <div className="pointer-events-auto w-full max-w-[330px] rounded-[20px] bg-card p-3.5 text-sm text-ink">
-            <b className="block">Viết đủ 5 lời nhắc để mở khóa. Bạn có {notes.length}/5.</b>
-            <p className="mt-0.5 text-ink-soft">Lần đầu mở web mỗi ngày sẽ hiện ngẫu nhiên một lời.</p>
-            <div className="mt-2 h-2.25 overflow-hidden rounded-[5px] bg-[#ece4d2]">
-              <div className="h-full rounded-[5px] bg-brand" style={{ width: `${Math.min(100, (notes.length / 5) * 100)}%` }} />
-            </div>
-          </div>
-        )}
-
-        {!unlock.loading && unlock.treeOpen && unlock.dailyOpen && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dailyNoteOn}
-            data-guide="reminder-daily-toggle"
-            onClick={onToggleDaily}
-            className="pointer-events-auto rm-switch flex min-h-12 items-center gap-3 rounded-full bg-card pr-2.5 pl-5 text-[15px] font-semibold text-ink"
-          >
-            Lời nhắc mỗi ngày
-            <i aria-hidden="true" />
-          </button>
-        )}
-      </div>
-
-      {/* Cây nhắc nhở SVG phẳng */}
-      <div className="relative mt-auto w-full pb-[calc(68px+env(safe-area-inset-bottom))] md:pb-0">
+    <div ref={wrapRef} className="relative h-full w-full overflow-hidden bg-(--rm-sky)">
+      {/* Cảnh SVG phủ kín 100% khung màn hình (nằm cả dưới sidebar), có sceneRef để phóng vào rổ táo */}
+      <div ref={sceneRef} className="absolute inset-0 size-full">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${VW} ${VH}`}
@@ -387,21 +364,19 @@ export default function ReminderTree({
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={() => { grabRef.current = null }}
-          className="block max-h-[calc(100dvh-110px)] w-full touch-pan-y md:max-h-[calc(100dvh-96px)]"
+          className="block size-full touch-pan-y"
         >
-          <circle cx={sunX} cy={sunY} r={isPhone ? 84 : 92} fill="var(--rm-ha)" />
-          <circle cx={sunX} cy={sunY} r={isPhone ? 46 : 50} fill="var(--rm-sn)" />
+          <circle cx={sunX} cy={sunY} r={isPhone ? 74 : 92} fill="var(--rm-ha)" />
+          <circle cx={sunX} cy={sunY} r={isPhone ? 40 : 50} fill="var(--rm-sn)" />
           {isNight &&
             [
-              [70, 90], [190, 60], [300, 130], [60, 230], [380, 190], [820, 60], [1040, 210], [990, 60],
-            ]
-              .filter(([x]) => x < VW)
-              .map(([x, y], i) => (
-                <circle key={i} cx={x} cy={y} r={1.6 + (i % 3) * 0.6} fill="#fbefc9" />
-              ))}
+              [0.08, 0.14], [0.22, 0.09], [0.34, 0.2], [0.46, 0.12], [0.62, 0.08], [0.76, 0.18], [0.88, 0.09], [0.14, 0.32],
+            ].map(([rx, ry], i) => (
+              <circle key={i} cx={VW * rx} cy={VH * ry} r={1.6 + (i % 3) * 0.6} fill="#fbefc9" />
+            ))}
           <g fill="var(--rm-cl)">
-            <path transform={`translate(${isPhone ? 40 : 60} ${isPhone ? 90 : 215}) scale(${isPhone ? 1 : 0.95})`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />
-            {!isPhone && <path transform="translate(985 235) scale(0.7)" d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />}
+            <path transform={`translate(${sidebarW + contentW * 0.08} ${isPhone ? 190 : 185}) scale(${isPhone ? 0.85 : 0.95})`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />
+            {!isPhone && <path transform={`translate(${VW - 170} 230) scale(0.75)`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />}
           </g>
 
           <path d={`M0 ${G - 95}Q${VW * 0.22} ${G - 150} ${VW * 0.5} ${G - 88}T${VW} ${G - 120}V${VH}H0z`} fill="var(--rm-m1)" />
@@ -521,7 +496,7 @@ export default function ReminderTree({
 
           {unlock.treeOpen && (
             <>
-              <Bench x={isPhone ? 106 : 124} y={isPhone ? G + 62 : G + 34} s={isPhone ? 1.2 : 1.42} />
+              <Bench x={benchX} y={benchY} s={benchK} />
 
               {/* Biển gỗ 2 tấm mũi tên có mái và chuột chũi */}
               <g transform={`translate(${signX} ${signY}) scale(${signK})`}>
@@ -550,11 +525,16 @@ export default function ReminderTree({
 
               {/* Rổ táo thành tựu */}
               <g
+                id="rm-bas"
+                data-x={basX}
+                data-y={basY}
+                data-k={basK}
                 className="rm-tap"
                 data-guide="reminder-basket"
                 tabIndex={0}
                 role="button"
                 aria-label="Rổ táo thành tựu"
+                style={hideBasket ? { visibility: 'hidden' } : undefined}
                 transform={`translate(${basX} ${basY}) scale(${basK})`}
                 onClick={onOpenBasket}
                 onKeyDown={(e) => {
@@ -589,33 +569,96 @@ export default function ReminderTree({
 
           {isPhone ? (
             <>
-              <Grass x={30} y={G + 70} s={1.2} />
-              <Grass x={420} y={G + 66} />
-              <Shroom x={455} y={G + 95} s={0.45} />
-              <Daisy x={570} y={G + 98} s={0.5} />
-              <Grass x={560} y={G + 82} s={0.45} />
-              <Daisy x={60} y={G + 130} s={1.2} />
-              <Shroom x={610} y={G + 196} s={1.2} />
-              <Grass x={70} y={G + 206} s={1.3} />
-              <Grass x={400} y={G + 206} s={1.3} />
+              <Grass x={22} y={G + 46} s={0.95} />
+              <Grass x={VW - 28} y={G + 54} s={1.0} />
+              <Shroom x={basX - 54 * basK} y={basY + 6} s={0.42} />
+              <Daisy x={basX + 52 * basK} y={basY + 8} s={0.46} />
+              <Daisy x={38} y={G + 122} s={0.9} />
+              <Shroom x={VW - 34} y={G + 148} s={0.9} />
+              <Grass x={c + 6} y={G + 48} s={0.8} />
             </>
           ) : (
             <>
-              <Grass x={44} y={G + 44} s={1.1} />
-              <Daisy x={432} y={G + 62} />
-              <Grass x={470} y={G + 42} />
-              <Grass x={690} y={G + 36} s={1.1} />
-              <Daisy x={764} y={G + 58} s={1.1} />
-              <Shroom x={862} y={G + 27} s={0.42} />
-              <Daisy x={989} y={G + 30} s={0.45} />
-              <Grass x={981} y={G + 17} s={0.42} />
-              <Grass x={850} y={G + 31} s={0.34} />
-              <Grass x={1084} y={G + 40} s={1.1} />
-              <Grass x={560} y={G + 72} s={0.9} />
+              <Grass x={sidebarW + contentW * 0.06} y={G + 46} s={1.05} />
+              <Daisy x={c - 120 * z} y={G + 60} />
+              <Grass x={c - 75 * z} y={G + 42} />
+              <Grass x={c + 120 * z} y={G + 38} s={1.05} />
+              <Daisy x={c + 210 * z} y={G + 56} s={1.05} />
+              <Shroom x={basX - 66 * basK} y={basY + 6} s={0.46 * z} />
+              <Daisy x={basX + 64 * basK} y={basY + 8} s={0.5 * z} />
+              <Grass x={basX + 54 * basK} y={basY - 4} s={0.42 * z} />
+              <Grass x={basX - 78 * basK} y={basY + 8} s={0.36 * z} />
+              <Grass x={VW - 36} y={G + 42} s={1.05} />
+              <Grass x={c + 16} y={G + 66} s={0.9} />
             </>
           )}
         </svg>
       </div>
+
+      {/* Thanh tiêu đề và nút trên trời (đặt nổi trên SVG, chừa sidebar, ẩn khi đang ở trong rổ) */}
+      {!hideHeader && (
+      <div className="pointer-events-none relative z-10 flex flex-wrap items-start justify-between gap-3 px-4.5 pt-[calc(16px+env(safe-area-inset-top))] md:pr-7 md:pl-[calc(284px+var(--safe-left))] md:pt-5">
+        <div>
+          <h1 className="text-[26px] leading-[1.2] font-bold text-(--rm-hd) md:text-[30px]">Cây nhắc nhở</h1>
+          {unlock.treeOpen && (
+            <div className="pointer-events-auto mt-2.5 flex flex-wrap gap-2.5">
+              <Button kind="main" data-guide="reminder-add" onClick={onWriteNote}>
+                Viết lời nhắc
+              </Button>
+              <button
+                type="button"
+                disabled={!unlock.basketOpen}
+                onClick={onAddAchievement}
+                className="press-soft min-h-11 rounded-full bg-[#f0957f] px-5 font-semibold text-[#23211d] disabled:cursor-default disabled:bg-[#d8cfb4] disabled:text-[#6b675f]"
+              >
+                Ghi thành tựu
+              </button>
+            </div>
+          )}
+        </div>
+
+        {!unlock.loading && !unlock.treeOpen && (
+          <div className="pointer-events-auto w-full max-w-[330px] rounded-[20px] bg-card p-3.5 text-sm text-ink">
+            <b className="block">Viết thêm {unlock.daysRemaining} ngày nữa để cây lớn</b>
+            <p className="mt-0.5 text-ink-soft">Đủ 5 ngày viết là mở, không cần liên tiếp.</p>
+            <div className="mt-2 h-2.25 overflow-hidden rounded-[5px] bg-[#ece4d2]">
+              <div className="h-full rounded-[5px] bg-brand" style={{ width: `${Math.min(100, (writtenCount / 5) * 100)}%` }} />
+            </div>
+          </div>
+        )}
+
+        {!unlock.loading && unlock.treeOpen && !unlock.dailyOpen && (
+          <div className="pointer-events-auto w-full max-w-[330px] rounded-[20px] bg-card p-3.5 text-sm text-ink">
+            <b className="block">Viết đủ 5 lời nhắc để mở khóa. Bạn có {notes.length}/5.</b>
+            <p className="mt-0.5 text-ink-soft">Lần đầu mở web mỗi ngày sẽ hiện ngẫu nhiên một lời.</p>
+            <div className="mt-2 h-2.25 overflow-hidden rounded-[5px] bg-[#ece4d2]">
+              <div className="h-full rounded-[5px] bg-brand" style={{ width: `${Math.min(100, (notes.length / 5) * 100)}%` }} />
+            </div>
+          </div>
+        )}
+
+        {!unlock.loading && unlock.treeOpen && unlock.dailyOpen && (
+          <div className="pointer-events-auto flex flex-col items-end gap-1.5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={dailyNoteOn}
+              data-guide="reminder-daily-toggle"
+              onClick={onToggleDaily}
+              className="rm-switch flex min-h-12 items-center gap-3 rounded-full bg-card pr-2.5 pl-5 text-[15px] font-semibold text-ink"
+            >
+              Lời nhắc mỗi ngày
+              <i aria-hidden="true" />
+            </button>
+            {dailyError && (
+              <p role="alert" className="rounded-xl bg-card px-3 py-1.5 text-xs font-medium text-error">
+                {dailyError}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+      )}
     </div>
   )
 }

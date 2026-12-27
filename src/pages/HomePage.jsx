@@ -451,7 +451,7 @@ export default function HomePage({ now, greeting, scene }) {
   )
 
   // Chừa chỗ cho các nút trên ở góc phải, để chữ không chui xuống dưới.
-  const headerSpace = <div aria-hidden="true" className="h-11.5 w-25.5 shrink-0 md:w-36" />
+  const headerSpace = <div aria-hidden="true" className="h-11.5 w-24 shrink-0 md:w-36" />
 
   const milestoneBar =
     stats &&
@@ -483,13 +483,13 @@ export default function HomePage({ now, greeting, scene }) {
 
             <div data-pan="text" className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
               <header className="relative z-10 flex items-center gap-2.5 md:items-start">
-                <div className="min-w-0 flex-1 pr-2">
-                  <div className="relative inline-block origin-top-left -rotate-[1.5deg] pl-[18px]">
+                <div className="min-w-0 flex-1 pr-1 md:pr-2">
+                  <div className="relative inline-block origin-top-left -rotate-[1.5deg] pl-[10px] md:pl-[18px]">
                     <svg width="60" height="60" aria-hidden="true" className="pointer-events-none absolute -top-[26px] left-0">
                       <path d="M24 48Q-4 34 10 0" fill="none" stroke="#c98a3c" strokeWidth="2.5" />
                     </svg>
-                    <div className="home-greet-tag relative inline-flex max-w-full items-center bg-[#fff1cf] py-[9px] pr-[20px] pl-[38px]">
-                      <h1 className="text-[16px] leading-[1.25] font-semibold text-(--home-tag-text) wrap-anywhere md:text-[19px]">
+                    <div className="home-greet-tag relative inline-flex max-w-full items-center bg-[#fff1cf] py-[7px] pr-[12px] pl-[34px] md:py-[9px] md:pr-[20px] md:pl-[38px]">
+                      <h1 className="text-[14.5px] leading-[1.25] font-semibold text-(--home-tag-text) wrap-anywhere md:text-[19px]">
                         {greeting}
                         {name && `, ${name}`}
                       </h1>
@@ -565,7 +565,7 @@ export default function HomePage({ now, greeting, scene }) {
         </div>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
         <ViewDots view={view} onChange={goTo} className="pointer-events-auto inline-flex" />
       </div>
 

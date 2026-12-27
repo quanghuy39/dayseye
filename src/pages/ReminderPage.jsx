@@ -35,10 +35,10 @@ import {
   saveNote,
   updateNoteKind,
 } from '../lib/remindersApi.js'
-import { getReminderUnlockState, pickNextSameKindNote } from '../lib/remindersMath.js'
+import { getReminderUnlockState, pickTreeTapNote } from '../lib/remindersMath.js'
 
 export default function ReminderPage({ now, scene }) {
-  const { profile, saveProfile } = useAuth()
+  const { profile, profileState, saveProfile } = useAuth()
   const guide = useGuide()
   const navigate = useNavigate()
   const today = toDay(now)
@@ -53,10 +53,15 @@ export default function ReminderPage({ now, scene }) {
   const [achievements, setAchievements] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [dailyError, setDailyError] = useState('')
   const [swingTrigger, setSwingTrigger] = useState(0)
   const [newestAchId, setNewestAchId] = useState(null)
+  const [hideBasket, setHideBasket] = useState(false)
+  const [animateBasketEnter, setAnimateBasketEnter] = useState(false)
   const [dialog, setDialog] = useState(null)
-  const lastSeenByKindRef = useRef({})
+  const treeSceneRef = useRef(null)
+  const lastTapRef = useRef(null)
+  const autoUnlockTriedRef = useRef(false)
 
   const load = useCallback(() => {
     setLoading(true)
@@ -117,30 +122,50 @@ export default function ReminderPage({ now, scene }) {
     })
   }, [loading, error, view, dialog, evaluateReminderGuide, unlock.treeOpen, unlock.basketOpen, unlock.dailyOpen, notes.length])
 
+  // Tự đồng bộ mở khóa Lời nhắc mỗi ngày nếu đã có >= 5 lời nhắc mà cờ chưa lưu được ở lần trước.
+  useEffect(() => {
+    if (loading || error || profileState !== 'ready' || autoUnlockTriedRef.current) return
+    if (notes.length >= 5 && !profile?.daily_note_unlocked) {
+      autoUnlockTriedRef.current = true
+      saveProfile({ daily_note_unlocked: true, daily_note_on: profile?.daily_note_on ?? true })
+    }
+  }, [loading, error, profileState, notes.length, profile?.daily_note_unlocked, profile?.daily_note_on, saveProfile])
+
   const kindMap = new Map(kinds.map((k) => [k.id, k]))
 
+  // Lần đầu chạm một tờ thì hiện lời của chính tờ đó; chạm lại đúng tờ đó (> 12 lời) mới rút ngẫu nhiên cùng loại.
   function openNoteFromTree(note) {
-    let target = note
-    if (notes.length > 12) {
-      const lastId = lastSeenByKindRef.current[note.kind_id]
-      if (lastId) target = pickNextSameKindNote(notes, note.kind_id, lastId) ?? note
-      lastSeenByKindRef.current[note.kind_id] = target.id
-    }
-    setDialog({ type: 'read-note', note: target })
+    const { note: target, nextTap } = pickTreeTapNote(notes, note, lastTapRef.current)
+    lastTapRef.current = nextTap
+    if (target) setDialog({ type: 'read-note', note: target })
+  }
+
+  async function handleToggleDaily() {
+    setDailyError('')
+    const nextOn = profile?.daily_note_on === false
+    const err = await saveProfile({ daily_note_on: nextOn })
+    if (err) setDailyError(err)
   }
 
   async function handleSaveNote(payload) {
     try {
       const saved = await saveNote(payload)
+      const nextCount = notes.some((n) => n.id === saved.id) ? notes.length : notes.length + 1
       setNotes((old) => {
         const exists = old.some((n) => n.id === saved.id)
         if (exists) return old.map((n) => (n.id === saved.id ? saved : n))
         return [saved, ...old]
       })
-      const unlockedNow = !profile?.daily_note_unlocked && notes.length + (payload.isNew ? 1 : 0) >= 5
-      if (unlockedNow) {
-        await saveProfile({ daily_note_unlocked: true, daily_note_on: true })
-        setDialog({ type: 'daily-unlocked' })
+      if (payload.isNew) lastTapRef.current = null
+      const shouldUnlock = !profile?.daily_note_unlocked && nextCount >= 5
+      if (shouldUnlock) {
+        const unlockErr = await saveProfile({ daily_note_unlocked: true, daily_note_on: true })
+        if (unlockErr) {
+          setDailyError(`Đã lưu lời nhắc nhưng chưa mở khóa Lời nhắc mỗi ngày: ${unlockErr}`)
+          setDialog(null)
+        } else {
+          setDialog({ type: 'daily-unlocked' })
+        }
       } else {
         setDialog(null)
       }
@@ -155,6 +180,7 @@ export default function ReminderPage({ now, scene }) {
     try {
       await deleteNote(note.id)
       setNotes((old) => old.filter((n) => n.id !== note.id))
+      lastTapRef.current = null
       setDialog(null)
       return undefined
     } catch (err) {
@@ -236,63 +262,76 @@ export default function ReminderPage({ now, scene }) {
   }
 
   return (
-    <main className="reminder-world h-dvh overflow-hidden bg-(--rm-sky)">
-      {view === 'basket' ? (
+    <main className="reminder-world relative h-dvh overflow-hidden bg-(--rm-sky)">
+      <div className={`rm-cam h-[200%] ${view === 'soil' ? 'is-down' : ''}`}>
+        <div className="h-1/2" inert={view !== 'tree' ? true : undefined}>
+          <ReminderTree
+            active={view === 'tree'}
+            isNight={isNight}
+            unlock={unlock}
+            writtenCount={metrics.writtenCount}
+            notes={notes}
+            kinds={kinds}
+            achievements={achievements}
+            dailyNoteOn={profile?.daily_note_on !== false}
+            dailyError={dailyError}
+            onToggleDaily={handleToggleDaily}
+            onWriteNote={() => setDialog({ type: 'write-note', initial: null, draft: null })}
+            onAddAchievement={() => setDialog({ type: 'write-ach', initial: null })}
+            onOpenNote={openNoteFromTree}
+            onOpenSoil={(tab) => setParams(tab === 'a' ? { xem: 'duoi-dat', phan: 'thanh-tuu' } : { xem: 'duoi-dat' })}
+            onOpenBasket={() => {
+              if (unlock.basketOpen) {
+                setAnimateBasketEnter(true)
+                setParams({ xem: 'ro-tao' })
+              } else {
+                setDialog({ type: 'basket-locked' })
+              }
+            }}
+            swingTrigger={swingTrigger}
+            hideBasket={hideBasket}
+            hideHeader={view === 'basket'}
+            sceneRef={treeSceneRef}
+          />
+        </div>
+        <div className="h-1/2" inert={view !== 'soil' ? true : undefined}>
+          <ReminderSoil
+            tab={soilTab}
+            onTabChange={(tab) => setParams(tab === 'a' ? { xem: 'duoi-dat', phan: 'thanh-tuu' } : { xem: 'duoi-dat' }, { replace: true })}
+            onGoUp={() => setParams({})}
+            notes={notes}
+            kinds={kinds}
+            achievements={achievements}
+            basketOpen={Boolean(unlock.basketOpen)}
+            streakDisplay={unlock.streakDisplay}
+            onOpenNote={(note) => setDialog({ type: 'read-note', note })}
+            onOpenAchievement={(item) => setDialog({ type: 'read-ach', item })}
+            onEditKinds={() => setDialog({ type: 'kinds' })}
+          />
+        </div>
+      </div>
+
+      {view === 'basket' && !loading && unlock.basketOpen && (
         <ReminderBasket
-          isNight={isNight}
+          sceneRef={treeSceneRef}
+          animateEnter={animateBasketEnter}
           achievements={achievements}
           newestId={newestAchId}
-          onBack={() => setParams({})}
+          onSetHideBasket={setHideBasket}
+          onBack={() => {
+            setAnimateBasketEnter(false)
+            setParams({})
+          }}
           onAddAchievement={() => setDialog({ type: 'write-ach', initial: null })}
           onOpenAchievement={(item) => setDialog({ type: 'read-ach', item })}
         />
-      ) : (
-        <div className={`rm-cam h-[200%] ${view === 'soil' ? 'is-down' : ''}`}>
-          <div className="h-1/2" inert={view === 'soil' ? true : undefined}>
-            <ReminderTree
-              active={view === 'tree'}
-              isNight={isNight}
-              unlock={unlock}
-              writtenCount={metrics.writtenCount}
-              notes={notes}
-              kinds={kinds}
-              achievements={achievements}
-              dailyNoteOn={profile?.daily_note_on !== false}
-              onToggleDaily={() => saveProfile({ daily_note_on: profile?.daily_note_on === false })}
-              onWriteNote={() => setDialog({ type: 'write-note', initial: null })}
-              onAddAchievement={() => setDialog({ type: 'write-ach', initial: null })}
-              onOpenNote={openNoteFromTree}
-              onOpenSoil={(tab) => setParams(tab === 'a' ? { xem: 'duoi-dat', phan: 'thanh-tuu' } : { xem: 'duoi-dat' })}
-              onOpenBasket={() => {
-                if (unlock.basketOpen) setParams({ xem: 'ro-tao' })
-                else setDialog({ type: 'basket-locked' })
-              }}
-              swingTrigger={swingTrigger}
-            />
-          </div>
-          <div className="h-1/2" inert={view !== 'soil' ? true : undefined}>
-            <ReminderSoil
-              tab={soilTab}
-              onTabChange={(tab) => setParams(tab === 'a' ? { xem: 'duoi-dat', phan: 'thanh-tuu' } : { xem: 'duoi-dat' }, { replace: true })}
-              onGoUp={() => setParams({})}
-              notes={notes}
-              kinds={kinds}
-              achievements={achievements}
-              basketOpen={Boolean(unlock.basketOpen)}
-              streakDisplay={unlock.streakDisplay}
-              onOpenNote={(note) => setDialog({ type: 'read-note', note })}
-              onOpenAchievement={(item) => setDialog({ type: 'read-ach', item })}
-              onEditKinds={() => setDialog({ type: 'kinds' })}
-            />
-          </div>
-        </div>
       )}
 
       {dialog?.type === 'read-note' && (
         <NoteReadDialog
           note={dialog.note}
           kind={kindMap.get(dialog.note.kind_id) ?? kinds[0]}
-          onEdit={(note) => setDialog({ type: 'write-note', initial: note })}
+          onEdit={(note) => setDialog({ type: 'write-note', initial: note, draft: null })}
           onDelete={handleDeleteNote}
           onClose={() => setDialog(null)}
         />
@@ -300,9 +339,10 @@ export default function ReminderPage({ now, scene }) {
       {dialog?.type === 'write-note' && (
         <NoteFormDialog
           initial={dialog.initial}
+          draft={dialog.draft}
           kinds={kinds}
           onSave={handleSaveNote}
-          onEditKinds={() => setDialog({ type: 'kinds', backTo: dialog.initial })}
+          onEditKinds={(draft) => setDialog({ type: 'kinds', backTo: { initial: dialog.initial, draft } })}
           onClose={() => setDialog(null)}
         />
       )}
@@ -313,8 +353,11 @@ export default function ReminderPage({ now, scene }) {
           onUpdate={handleUpdateKind}
           onDelete={handleDeleteKind}
           onClose={() => {
-            if (dialog.backTo !== undefined) setDialog({ type: 'write-note', initial: dialog.backTo })
-            else setDialog(null)
+            if (dialog.backTo !== undefined) {
+              setDialog({ type: 'write-note', initial: dialog.backTo.initial, draft: dialog.backTo.draft })
+            } else {
+              setDialog(null)
+            }
           }}
         />
       )}

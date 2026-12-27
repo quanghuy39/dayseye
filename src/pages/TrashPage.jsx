@@ -171,7 +171,7 @@ export default function TrashPage() {
           <p role="status" className="sr-only">
             {srMessage}
           </p>
-          {actionError && (
+          {actionError && !opened && (
             <div className="pointer-events-auto mt-2 max-w-md">
               <ErrorText inCard>{actionError}</ErrorText>
             </div>
@@ -192,7 +192,10 @@ export default function TrashPage() {
                 now={now}
                 word="tờ"
                 ariaLabel="Nhật ký đã xóa"
-                onOpen={(item, kind, title, fromEl) => setOpened({ item, kind, title, fromEl })}
+                onOpen={(item, kind, title, fromEl) => {
+                  setActionError('')
+                  setOpened({ item, kind, title, fromEl })
+                }}
                 onPagingChange={handlePagingChange}
               />
             </div>
@@ -206,7 +209,10 @@ export default function TrashPage() {
                 now={now}
                 word="thư"
                 ariaLabel="Thư đã xóa"
-                onOpen={(item, kind, title, fromEl) => setOpened({ item, kind, title, fromEl })}
+                onOpen={(item, kind, title, fromEl) => {
+                  setActionError('')
+                  setOpened({ item, kind, title, fromEl })
+                }}
                 onPagingChange={handlePagingChange}
               />
             </div>
@@ -245,9 +251,13 @@ export default function TrashPage() {
           now={now}
           fromEl={opened.fromEl}
           restoring={restoring}
+          error={actionError}
           onRestore={handleRestore}
           onPurge={(it) => setPurging({ item: it, kind: opened.kind, title: opened.title })}
-          onClose={() => setOpened(null)}
+          onClose={() => {
+            setActionError('')
+            setOpened(null)
+          }}
         />
       )}
 
