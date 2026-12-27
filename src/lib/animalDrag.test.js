@@ -70,13 +70,14 @@ test('getValidDropPoint đưa thỏ ra khỏi ao, nhà kính, ngoài bãi cỏ v
 test('getBirdRabbitHopTarget chọn đường nhảy không vào ao và không ra ngoài màn hình', () => {
   const pts = [
     { x: layout1440.P(0.1), y: layout1440.groundHeight * 0.85 },
-    { x: layout1440.P(0.55), y: layout1440.groundHeight * 0.84 },
+    { x: layout1440.P(0.48), y: layout1440.groundHeight * 0.84 },
     { x: layout1440.P(0.95), y: layout1440.groundHeight * 0.85 },
   ]
   for (const p of pts) {
-    const t = getBirdRabbitHopTarget(p.x, p.y, layout1440)
+    const start = getValidDropPoint('rabbit', p.x, p.y, layout1440)
+    const t = getBirdRabbitHopTarget(start.x, start.y, layout1440)
     assert.ok(t.x >= layout1440.sidebarWidth + 40 * layout1440.k)
     assert.ok(t.x <= layout1440.sidebarWidth + layout1440.V - 40 * layout1440.k)
-    assert.equal(segmentHitsPond(p, t, layout1440.pond, 1.0), false)
+    assert.equal(segmentHitsPond(start, t, layout1440.pond, 1.0), false)
   }
 })
