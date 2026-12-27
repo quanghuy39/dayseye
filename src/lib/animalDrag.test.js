@@ -1,0 +1,82 @@
+// Kiểm tra các hàm thuần trong animalDrag.js. Chạy bằng lệnh: npm test
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  findNearestPartner,
+  getBirdRabbitHopTarget,
+  getValidDropPoint,
+  isValidRabbitSpot,
+  pickDragSceneType,
+} from './animalDrag.js'
+import { getBigGardenLayout, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
+
+const layout1440 = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, totalDays: 120 })
+
+test('findNearestPartner chọn con rảnh gần nhất trong bán kính 70 * k', () => {
+  const dragged = { id: 'bf1', kind: 'butterfly', x: 500, y: 500 }
+  const actors = [
+    dragged,
+    { id: 'busy', kind: 'bee', x: 510, y: 500, m: { t: 0.5 } },
+    { id: 'scripted', kind: 'bird', x: 505, y: 505, scr: { t: 1 } },
+    { id: 'far', kind: 'snail', x: 600, y: 500 },
+    { id: 'near1', kind: 'bee', x: 550, y: 500 },
+    { id: 'near2', kind: 'rabbit', x: 530, y: 500 },
+  ]
+  const found = findNearestPartner(dragged, actors, 500, 500, 1)
+  assert.equal(found?.id, 'near2')
+  assert.equal(findNearestPartner(dragged, actors, 100, 100, 1), null)
+})
+
+test('pickDragSceneType trả đúng cảnh cho đủ 15 cặp (cả cùng loài) của 5 loài', () => {
+  const expected = [
+    ['butterfly', 'butterfly', 'orbit'],
+    ['butterfly', 'bee', 'orbit'],
+    ['bee', 'bee', 'orbit'],
+    ['butterfly', 'snail', 'bf-snail'],
+    ['bird', 'rabbit', 'bird-rabbit'],
+    ['rabbit', 'rabbit', 'rabbit-nose'],
+    ['butterfly', 'bird', 'friendly'],
+    ['butterfly', 'rabbit', 'friendly'],
+    ['bee', 'snail', 'friendly'],
+    ['bee', 'bird', 'friendly'],
+    ['bee', 'rabbit', 'friendly'],
+    ['snail', 'snail', 'friendly'],
+    ['snail', 'bird', 'friendly'],
+    ['snail', 'rabbit', 'friendly'],
+    ['bird', 'bird', 'friendly'],
+  ]
+  for (const [a, b, scene] of expected) {
+    assert.equal(pickDragSceneType(a, b), scene, `${a} + ${b}`)
+    assert.equal(pickDragSceneType(b, a), scene, `${b} + ${a}`)
+  }
+})
+
+test('getValidDropPoint đưa thỏ ra khỏi ao, nhà kính, ngoài bãi cỏ và ốc sên về đúng đường bò', () => {
+  const onPond = getValidDropPoint('rabbit', layout1440.pond.x, layout1440.pond.y, layout1440)
+  assert.equal(isInsidePondWater(onPond.x, onPond.y, layout1440.pond, 1.0), false)
+  assert.equal(isValidRabbitSpot(onPond.x, onPond.y, layout1440), true)
+
+  const onHouse = getValidDropPoint('rabbit', layout1440.house.x, layout1440.house.y - 60, layout1440)
+  assert.equal(isValidRabbitSpot(onHouse.x, onHouse.y, layout1440), true)
+
+  const offScreen = getValidDropPoint('rabbit', 10, 10, layout1440)
+  assert.equal(isValidRabbitSpot(offScreen.x, offScreen.y, layout1440), true)
+
+  const snailRight = getValidDropPoint('snail', 9999, 100, layout1440)
+  assert.equal(snailRight.x, layout1440.snailBounds.maxX)
+  assert.equal(snailRight.y, layout1440.snailBounds.y)
+})
+
+test('getBirdRabbitHopTarget chọn đường nhảy không vào ao và không ra ngoài màn hình', () => {
+  const pts = [
+    { x: layout1440.P(0.1), y: layout1440.groundHeight * 0.85 },
+    { x: layout1440.P(0.55), y: layout1440.groundHeight * 0.84 },
+    { x: layout1440.P(0.95), y: layout1440.groundHeight * 0.85 },
+  ]
+  for (const p of pts) {
+    const t = getBirdRabbitHopTarget(p.x, p.y, layout1440)
+    assert.ok(t.x >= layout1440.sidebarWidth + 40 * layout1440.k)
+    assert.ok(t.x <= layout1440.sidebarWidth + layout1440.V - 40 * layout1440.k)
+    assert.equal(segmentHitsPond(p, t, layout1440.pond, 1.0), false)
+  }
+})

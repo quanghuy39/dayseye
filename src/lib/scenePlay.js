@@ -38,10 +38,11 @@ const HOLD_TIME = 300 // ngón tay phải giữ yên bấy lâu mới kéo đư�
 const MOUSE_DISTANCE = 6 // di xa hơn (px) thì là kéo, không phải chạm
 const FINGER_DISTANCE = 10
 
-const root = document.documentElement
+const root = typeof document !== 'undefined' ? document.documentElement : null
 
 // Đọc lại mỗi lần, vì người dùng có thể đổi cài đặt khi web đang mở.
-export const isMotionReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const isMotionReduced = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Hình đang chạy thì đợi chạy xong, không chạy lại từ đầu.
 export function play(shape, time) {

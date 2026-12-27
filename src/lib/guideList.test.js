@@ -91,6 +91,27 @@ test('pickDraggableSceneryKey không chọn cầu vồng vào buổi tối', () 
   assert.equal(pickDraggableSceneryKey(['rainbow', 'mailbox'], true), 'mailbox')
 })
 
+test('FEAT_ANIMAL_DRAG chỉ hiện ban ngày ở Khu vườn lớn khi có từ 2 con đang hiện', () => {
+  const base = {
+    homeView: 'garden',
+    hasShownAnimal: true,
+    hasTwoShownAnimals: true,
+    isNight: false,
+  }
+  // Xếp sau FEAT_ANIMAL
+  assert.equal(pickNextFeatureGuide([], base)?.id, GUIDE_KEYS.FEAT_ANIMAL)
+  assert.equal(pickNextFeatureGuide([GUIDE_KEYS.FEAT_ANIMAL], base)?.id, GUIDE_KEYS.FEAT_ANIMAL_DRAG)
+  // Ban đêm hoặc chỉ có 1 con thì không hiện
+  assert.notEqual(
+    pickNextFeatureGuide([GUIDE_KEYS.FEAT_ANIMAL], { ...base, isNight: true })?.id,
+    GUIDE_KEYS.FEAT_ANIMAL_DRAG,
+  )
+  assert.notEqual(
+    pickNextFeatureGuide([GUIDE_KEYS.FEAT_ANIMAL], { ...base, hasTwoShownAnimals: false })?.id,
+    GUIDE_KEYS.FEAT_ANIMAL_DRAG,
+  )
+})
+
 test('mergeSeenIds không trùng lặp và giới hạn tối đa 60 mục', () => {
   const many = Array.from({ length: 65 }, (_, i) => `g_${i}`)
   const merged = mergeSeenIds(['g_0', 'g_1'], many)

@@ -1,7 +1,7 @@
 // Kiểm tra bigGarden.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getAppleRollTarget, getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, getRabbitPath, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
+import { filterRabbitPointsNearBench, getAppleRollTarget, getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, getRabbitPath, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
 import { okAt } from './sceneryLayout.js'
 
 test('chiều rộng cảnh khu vườn lớn lướt ngang trên màn hình hẹp hoặc dọc', () => {
@@ -157,4 +157,37 @@ test('không có điểm đứng/đậu nào của chim, thỏ, ốc sên nằm 
       assert.equal(isInsidePondWater(prop.x, prop.y, layout.pond, 1.24), false, `prop inside pond at ${size.width}x${size.height}`)
     }
   }
+})
+
+test('điểm đậu chỉ thuộc đồ vật đang thật sự mở và đủ chỗ cho 3 bướm + 3 ong', () => {
+  const milestones = [4, 14, 30, 60, 120]
+  for (const totalDays of milestones) {
+    const layout = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, totalDays })
+    assert.ok(layout.butterflyAt.length >= 6, `butterflyAt thiếu chỗ ở mốc ${totalDays}`)
+    assert.ok(layout.beeAt.length >= 6, `beeAt thiếu chỗ ở mốc ${totalDays}`)
+
+    for (const pt of [...layout.butterflyAt, ...layout.beeAt]) {
+      assert.ok(pt.owner, `thiếu owner ở mốc ${totalDays}`)
+      if (totalDays < 14) assert.ok(!pt.owner.startsWith('bush:'), `không được đậu bụi hoa ở mốc ${totalDays}`)
+      if (totalDays < 30) assert.notEqual(pt.owner, 'pond', `không được đậu ao ở mốc ${totalDays}`)
+      if (totalDays < 60) assert.notEqual(pt.owner, 'house', `không được đậu nhà kính đang xây ở mốc ${totalDays}`)
+    }
+    for (const pt of layout.birdAt) {
+      if (pt === 'seat') {
+        assert.ok(totalDays >= 120, `không được có ghế xích đu ở mốc ${totalDays}`)
+        continue
+      }
+      assert.ok(pt.owner, `chim thiếu owner ở mốc ${totalDays}`)
+      if (totalDays < 60) assert.notEqual(pt.owner, 'house')
+      if (totalDays < 120) assert.notEqual(pt.owner, 'tree')
+    }
+  }
+})
+
+test('filterRabbitPointsNearBench loại điểm sát ghế cả ở chỗ mặc định và sau khi kéo', () => {
+  const layout = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, totalDays: 120 })
+  const target = layout.rabbitAt[0]
+  const filtered = filterRabbitPointsNearBench(layout.rabbitAt, { x: target.x + 10, y: target.y + 5 }, layout.k)
+  assert.ok(!filtered.includes(target))
+  assert.ok(filtered.length > 0)
 })
