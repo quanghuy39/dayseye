@@ -189,11 +189,9 @@ export default function ShopPage() {
 
     if (typeof res.total === 'number') setSeeds?.(res.total)
     await loadCans()
-    if (!res.alreadyBought) {
-      setHopKind(STREAK_CAN_KIND)
-      setTimeout(() => setHopKind((cur) => (cur === STREAK_CAN_KIND ? '' : cur)), 720)
-      setNotice({ text: 'Đã có bình tưới. ', isCan: true })
-    }
+    setHopKind(STREAK_CAN_KIND)
+    setTimeout(() => setHopKind((cur) => (cur === STREAK_CAN_KIND ? '' : cur)), 720)
+    setNotice({ text: 'Đã có bình tưới. ', isCan: true })
   }
 
   function renderNiche(item, heightClass, extraClass = '') {

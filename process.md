@@ -4,7 +4,18 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa hoàn thành **Bình tưới hòa hôi (mục 2.26, 27/12/2026)**: thêm món dùng một lần giá 20 hạt ở Cửa hàng để cứu ngày bị lỡ và nối lại chuỗi. Đã đẩy migration `20261227160000_streak_can.sql` lên Supabase thật (`shop_items`: `17 → 18`, mọi bảng người dùng giữ nguyên số dòng).
+- Vừa sửa xong **2 lỗi nhỏ của Bình tưới hòa hôi (mục 2.26, 27/12/2026)**: giọt nước ở màn kết quả dùng thuộc tính `translate` riêng và nâng bình cao hơn chậu; Cửa hàng luôn hiện câu báo `"Đã có bình tưới."` và cho bình nhún khi `res.ok` (kể cả khi `alreadyBought = true` do mất response).
+
+### Báo cáo sửa 2 lỗi nhỏ Bình tưới hòa hôi (27/12/2026)
+
+- `src/index.css`: thay `@keyframes rescue-can-pour` (nâng bình lên cao hơn chậu) và `@keyframes rescue-drop-fall` (dùng `translate: 0 0` → `translate: 0 46px` để không đè mất `transform` vị trí của `WaterDrop`).
+- `src/pages/ShopPage.jsx`: bỏ điều kiện `if (!res.alreadyBought)` trong `handleBuyCan` để cứ `res.ok` là hiện `"Đã có bình tưới. Chạm vào ngày bị lỡ để dùng."` và cho bình nhún. Không đổi phần mua con vật.
+- Kiểm tra trên Docker (`npm test` 187/187, `npm run lint` 0 lỗi, `npm run build` thành công):
+  - Chụp và mở xem 4 bộ 8 khung hình liên tiếp (0–1750ms) ở `1440x900` và `390x844` cho cả đất trống và ngày viết bù (`docs/mau-giao-dien/binh-tuoi/sua-2-loi/`): nước bắt đầu ở vòi, rơi xuống cây/chậu, không rơi dưới đáy chậu, bình không che chậu.
+  - Bật "Giảm chuyển động": bình và 3 giọt nước đều `display: none`, chậu mầm `opacity: 1`.
+  - Giả lập mất response `POST /rest/v1/rpc/buy_item` sau khi máy chủ Docker đã ghi: vẫn báo `"Đã có bình tưới. Chạm vào ngày bị lỡ để dùng."`, nhãn `"Có 1 bình"`, chỉ trừ đúng 20 hạt (`intercepted=1, deducted=20, canCount=1`), console không có lỗi ứng dụng.
+
+- Trước đó vừa hoàn thành **Bình tưới hòa hôi (mục 2.26, 27/12/2026)** (`6403bb3`).
 
 ### Báo cáo Bình tưới hòa hôi (27/12/2026)
 
