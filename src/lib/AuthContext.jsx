@@ -1,6 +1,7 @@
 // Giữ thông tin đăng nhập dùng chung cho cả web. Trang nào cần thì gọi useAuth().
 import { createContext, useContext, useEffect, useState } from 'react'
 import { getDbErrorMessage } from './dbErrors.js'
+import { clearCache } from './pageCache.js'
 import { supabase } from './supabase.js'
 
 const PROFILE_COLUMNS =
@@ -28,6 +29,7 @@ export function AuthProvider({ children }) {
       // Vẫn là người cũ thì giữ nguyên, để trang không vẽ lại và không mất chữ đang gõ.
       setUser((oldUser) => (oldUser?.id === newUser?.id ? oldUser : newUser))
       if (newUser) setSigningOut(false)
+      else clearCache()
       setLoading(false)
     })
     return () => data.subscription.unsubscribe()
@@ -80,6 +82,7 @@ export function AuthProvider({ children }) {
     setSigningOut(true)
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) setSigningOut(false)
+    else clearCache()
     return error
   }
 

@@ -1,6 +1,7 @@
 // Hook dùng chung để tải danh sách nhân vật (cả con tặng, con mua thêm và 8 cảnh vật),
 // tự mở khóa khi đạt mốc chuỗi, bật/tắt/cất/thả và bán lại con mua thêm.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAuth } from './AuthContext.jsx'
 import {
   getCharacters,
   getEligibleKinds,
@@ -22,15 +23,23 @@ import {
   pickShownGardenAnimals,
   pickShowTarget,
 } from './gardenInventory.js'
+import { readCache, writeCache } from './pageCache.js'
 import { sellShopItem } from './shopActions.js'
 import { useTabReturn } from './useTabReturn.js'
+
+const CHARACTERS_CACHE_KEY = 'characters'
 
 // longest: chuỗi dài nhất từ useGarden (undefined/null khi chưa tải xong).
 // Tải lỗi thì status === 'error', characters === null (khu vườn vẫn hiện bình thường).
 export function useCharacters(longest) {
-  const [characters, setCharacters] = useState(null)
-  const [purchased, setPurchased] = useState([])
-  const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'error'
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  const cached = readCache(userId, CHARACTERS_CACHE_KEY)
+
+  const [characters, setCharacters] = useState(() => cached?.characters ?? null)
+  const [purchased, setPurchased] = useState(() => cached?.purchased ?? [])
+  const [status, setStatus] = useState(() => (cached ? 'ready' : 'loading')) // 'loading' | 'ready' | 'error'
+  const [isFresh, setIsFresh] = useState(false)
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
 
@@ -46,21 +55,29 @@ export function useCharacters(longest) {
         setCharacters(rows)
         setPurchased(bought)
         setStatus('ready')
+        setIsFresh(true)
+        writeCache(userId, CHARACTERS_CACHE_KEY, { characters: rows, purchased: bought })
       },
       (loadError) => {
         if (ignore) return
         setError(getDbErrorMessage(loadError))
-        setStatus('error')
+        setStatus((old) => (old === 'ready' ? 'ready' : 'error'))
       },
     )
     return () => {
       ignore = true
     }
-  }, [loadCount])
+  }, [loadCount, userId])
+
+  // Sau khi đã có bản mới, mọi thao tác bật/tắt/mua/bán/kéo đều cập nhật lại bộ nhớ tạm.
+  useEffect(() => {
+    if (!isFresh || !userId || !Array.isArray(characters)) return
+    writeCache(userId, CHARACTERS_CACHE_KEY, { characters, purchased })
+  }, [isFresh, userId, characters, purchased])
 
   // Người đã đạt mốc từ trước khi mở trang sẽ có ngay nhân vật của mốc đó.
   useEffect(() => {
-    if (status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
+    if (!isFresh || status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
     const existing = new Set(characters.map((row) => row.kind))
     const missing = getEligibleKinds(longest).filter((kind) => !existing.has(kind))
     if (missing.length === 0) return
@@ -79,11 +96,11 @@ export function useCharacters(longest) {
     return () => {
       ignore = true
     }
-  }, [status, characters, longest])
+  }, [isFresh, status, characters, longest])
 
   // Tự mở khóa màu hiếm cho các loài đã có khi chuỗi dài nhất chạm mốc (90, 120, 150, 180, 210).
   useEffect(() => {
-    if (status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
+    if (!isFresh || status !== 'ready' || !Array.isArray(characters) || typeof longest !== 'number') return
     const lockedRare = characters.filter((row) => !row.rare_unlocked_at).map((row) => row.kind)
     const missingRare = getEligibleRareKinds(longest, lockedRare)
     if (missingRare.length === 0) return
@@ -102,7 +119,7 @@ export function useCharacters(longest) {
     return () => {
       ignore = true
     }
-  }, [status, characters, longest])
+  }, [isFresh, status, characters, longest])
 
   const animals = useMemo(() => buildGardenAnimals(characters ?? [], purchased), [characters, purchased])
   const shownAnimals = useMemo(() => pickShownGardenAnimals(animals, MAX_SHOWN_GARDEN_ANIMALS), [animals])
@@ -250,6 +267,7 @@ export function useCharacters(longest) {
     shownAnimals,
     shownCount,
     status,
+    isFresh,
     error,
     reload,
     toggleCharacter,

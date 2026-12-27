@@ -73,7 +73,7 @@ export default function HomePage({ now, greeting, scene }) {
   const name = profile.display_name
   const today = toDay(now)
   const month = today.slice(0, 7)
-  const { days, stats, error, reload } = useGarden(month, today)
+  const { days, stats, error, isFresh: gardenFresh, reload } = useGarden(month, today)
   const charactersState = useCharacters(stats?.longest)
   const showCharacters = profile.show_characters !== false
   const [openDay, setOpenDay] = useState(null)
@@ -230,10 +230,11 @@ export default function HomePage({ now, greeting, scene }) {
   }, [showCharacters, charactersState.status, charactersState.shownAnimals])
 
   // Đánh giá chỉ dẫn trang chủ (người mới, tài khoản cũ, hoặc 1 chức năng mới).
+  // Chỉ chạy khi cả khu vườn và nhân vật đều là bản mới tải về, tránh dựa trên dữ liệu cũ trong RAM.
   const guideCheck = guide?.evaluateHomeGuides
   const [extraGuideFlags, setExtraGuideFlags] = useState(null) // { hasAnsweredAny, hasSentAnyLetter }
   useEffect(() => {
-    if (!guideCheck || !homeLoaded || charactersState.status !== 'ready') return
+    if (!guideCheck || !gardenFresh || !charactersState.isFresh) return
     let ignore = false
     import('../lib/supabase.js').then(({ supabase }) => {
       Promise.all([
@@ -250,10 +251,10 @@ export default function HomePage({ now, greeting, scene }) {
     return () => {
       ignore = true
     }
-  }, [guideCheck, homeLoaded, charactersState.status])
+  }, [guideCheck, gardenFresh, charactersState.isFresh])
 
   useEffect(() => {
-    if (!guideCheck || !stats || charactersState.status !== 'ready' || !extraGuideFlags) return
+    if (!guideCheck || !gardenFresh || !charactersState.isFresh || !stats || charactersState.status !== 'ready' || !extraGuideFlags) return
     const totalDays = stats.writtenDays?.length ?? 0
     const isPhone = typeof window !== 'undefined' && window.innerWidth < 768
     const isNight = scene === 'toi'
@@ -288,6 +289,8 @@ export default function HomePage({ now, greeting, scene }) {
     })
   }, [
     guideCheck,
+    gardenFresh,
+    charactersState.isFresh,
     stats,
     charactersState.status,
     charactersState.characters,

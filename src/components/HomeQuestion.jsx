@@ -1,17 +1,22 @@
 // Phần câu hỏi hôm nay ở trang chủ, kèm nút mở thư đã đến ngày.
 // isNew: chưa viết gì bao giờ thì hiện lời chào mừng, câu hỏi mở bằng nút.
 import { useEffect, useState } from 'react'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { readCache, writeCache } from '../lib/pageCache.js'
 import { getAnswers, getQuestions } from '../lib/questions.js'
 import Button, { LinkButton } from './Button.jsx'
 import Icon from './Icon.jsx'
 
 const LONG_QUESTION = 80 // câu dài hơn số ký tự này thì dùng chữ nhỏ hơn, để khu vườn không bị đẩy xuống xa
+const QUESTION_CACHE_KEY = 'home-question'
 
 export default function HomeQuestion({ today, isNight, isNew, milestoneBar = null }) {
+  const { user } = useAuth()
+  const userId = user?.id ?? null
   const { dueIds } = useDueLetters()
-  const [data, setData] = useState(null) // { day, question, isAnswered }
+  const [data, setData] = useState(() => readCache(userId, QUESTION_CACHE_KEY)) // { day, question, isAnswered }
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
 
@@ -20,7 +25,10 @@ export default function HomeQuestion({ today, isNight, isNew, milestoneBar = nul
     setError('')
     Promise.all([getQuestions([today]), getAnswers([today])]).then(
       ([questions, answers]) => {
-        if (!ignore) setData({ day: today, question: questions[today], isAnswered: today in answers })
+        if (ignore) return
+        const next = { day: today, question: questions[today], isAnswered: today in answers }
+        writeCache(userId, QUESTION_CACHE_KEY, next)
+        setData(next)
       },
       (loadError) => {
         if (!ignore) setError(getDbErrorMessage(loadError))
@@ -29,7 +37,7 @@ export default function HomeQuestion({ today, isNight, isNew, milestoneBar = nul
     return () => {
       ignore = true
     }
-  }, [today, loadCount])
+  }, [today, loadCount, userId])
 
   const question = data?.day === today ? data.question : null // sang ngày mới thì không hiện câu cũ
   const isLong = question?.text.length > LONG_QUESTION
