@@ -252,6 +252,42 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     if (target) moveActor(actor, target, actor.kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
   }
 
+  function isSwingBusy() {
+    return state.sw.held || Math.abs(state.sw.a) > 0.12 || Math.abs(state.sw.v) > 0.35
+  }
+
+  function getPointList(kind) {
+    if (kind === 'bird') return layout.birdAt
+    if (kind === 'bee') return layout.beeAt
+    if (kind === 'butterfly') return layout.butterflyAt
+    if (kind === 'rabbit') return layout.rabbitAt
+    return []
+  }
+
+  // Đuổi mọi con đang ở trên (hoặc đang bay/nhảy tới) đồ vật có tên `owner` sang chỗ trống khác.
+  // Chạy được cả buổi tối; tới nơi `place(actor)` tự gắn lại `data-asleep` để con vật ngủ tiếp.
+  function scareFrom(owner) {
+    if (!owner || isMotionReduced()) return
+    for (const actor of Object.values(state.actors)) {
+      if (actor.kind === 'snail' || pairScenes?.isActorInScene(actor.id)) continue
+      const onOwner = getPointOwner(actor.on)
+      const toOwner = actor.m ? getPointOwner(actor.m.to) : null
+      if (onOwner !== owner && toOwner !== owner) continue
+      const list = getPointList(actor.kind)
+      const target = pickFreePoint(list, actor.on, actor.id, {
+        excludeOwner: owner,
+        allowSeat: !isSwingBusy(),
+      })
+      if (!target) continue
+      if (actor.kind === 'rabbit') {
+        const dist = Math.hypot((target.x ?? actor.x) - actor.x, (target.y ?? actor.y) - actor.y)
+        moveActor(actor, target, 0.55 + dist / 280, 26 * layout.k, Math.max(2, Math.round(dist / 70)))
+      } else {
+        moveActor(actor, target, actor.kind === 'bird' ? 1.15 : actor.kind === 'bee' ? 1.2 : 1.5, 58 * layout.k)
+      }
+    }
+  }
+
   function tapBird(actor) {
     if (!actor || actor.m) return
     if (isNight) {
@@ -259,7 +295,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       return
     }
     if (actor.on === 'seat') state.sw.v -= 0.6
-    const to = pickFreePoint(layout.birdAt, actor.on, actor.id)
+    const to = pickFreePoint(layout.birdAt, actor.on, actor.id, { allowSeat: !isSwingBusy() })
     if (to) moveActor(actor, to, 1.4, 82 * layout.k)
     ensureLoop()
   }
@@ -308,6 +344,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function shakeTree(el) {
     wobble(el, 2.2, 680)
     state.sw.v += 0.7
+    scareFrom('tree')
+    scareFrom('swing')
     ensureLoop()
     const { x: tx, y: ty, scale: ts } = layout.tree
     for (let i = 0; i < 8; i++) {
@@ -370,8 +408,9 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         1400,
       )
     }
-    for (const actor of Object.values(state.actors)) {
-      if (actor.kind === 'butterfly' && !isBusyInScene(actor) && !isNight) flit(actor)
+    const bushIdx = el.dataset.bushIndex
+    if (bushIdx !== undefined) {
+      scareFrom(`bush:${bushIdx}`)
     }
   }
 
@@ -507,6 +546,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   const onPointerDown = (event) => {
     if (!event.target.closest('[data-swing]') || isMotionReduced()) return
     event.stopPropagation()
+    scareFrom('swing')
     swingDrag = { t: performance.now(), pointerId: event.pointerId }
     state.sw.held = true
     svg.setPointerCapture?.(event.pointerId)
@@ -538,6 +578,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     wobble(el, 7, 420)
     if (isMotionReduced()) return
     const id = el.dataset.tuft
+    scareFrom(`tuft:${id}`)
     const nowMs = performance.now()
     if ((tuftRest[id] ?? 0) > nowMs) return
     tuftRest[id] = nowMs + 5000
@@ -844,6 +885,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   return {
     syncActors,
     updateSceneryPositions,
+    scareFrom,
     setActive,
     destroy() {
       destroyed = true

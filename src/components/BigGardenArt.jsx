@@ -216,6 +216,7 @@ export default function BigGardenArt({
     const beginDrag = () => {
       if (!drag || drag.active) return
       drag.active = true
+      motionRef.current?.scareFrom(drag.key)
       document.documentElement.setAttribute('data-dragging', '')
       drag.el.classList.add('mv-lift')
       navigator.vibrate?.(12)

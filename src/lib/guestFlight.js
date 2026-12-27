@@ -249,6 +249,7 @@ export function createFlock(area) {
   }
 
   function handleFlowerDrag(event) {
+    if (isMotionReduced()) return
     const guest = guests.find((item) => item.spot.key === event.target.dataset.day)
     if (!guest) return
     flyAway(guest)

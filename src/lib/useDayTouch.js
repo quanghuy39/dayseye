@@ -40,6 +40,8 @@ export function useDayTouch({ month, today, onOpen }) {
     }
 
     if (state === 'empty' || isMotionReduced()) return open()
+    // Đánh thức / đuổi khách đang đậu trên hoa, nụ, cây lá hoặc mầm này trước khi mở hộp của ngày.
+    button.dispatchEvent(new Event('flower-drag', { bubbles: true }))
     play(button, DAY_PLAY_TIME)
     timer.current = setTimeout(open, WAIT_TIME)
   }
