@@ -112,27 +112,31 @@ export default function LettersPage() {
             <ul className="flex flex-col gap-3">
               {opened.map((letter) => (
                 <li key={letter.id}>
-                  <Link
-                    to={`/thu/${letter.id}`}
-                    className="press-soft flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-3xl bg-card px-5 py-4 sm:flex-nowrap"
-                  >
-                    <OldEnvelopeIcon />
-                    <span className="min-w-0 flex-1">
-                      <strong className="line-clamp-2 font-semibold wrap-anywhere">{letter.title}</strong>
-                      <span className="block text-[13px] text-ink-soft">
-                        Viết {formatTimeDay(letter.created_at)}, mở {formatTimeDay(letter.opened_at)}
+                    <Link
+                      to={`/thu/${letter.id}`}
+                      className="press-soft flex flex-col gap-2.5 rounded-3xl bg-card px-5 py-4 sm:flex-row sm:items-center sm:gap-3.5"
+                    >
+                      <span className="flex min-w-0 items-center gap-3.5 sm:flex-1">
+                        <OldEnvelopeIcon />
+                        <span className="min-w-0 flex-1">
+                          <strong className="line-clamp-2 font-semibold wrap-anywhere">{letter.title}</strong>
+                          <span className="block text-[13px] text-ink-soft">
+                            Viết {formatTimeDay(letter.created_at)}, mở {formatTimeDay(letter.opened_at)}
+                          </span>
+                        </span>
                       </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-                      <Stamp mood={letter.mood} bordered className="h-12 w-10" />
-                      {letter.replied_at && <Stamp mood={letter.reply_mood} bordered className="h-12 w-10" />}
-                    </span>
-                    {letter.replied_at && (
-                      <span className="shrink-0 rounded-full bg-(--reply-tag) px-3 py-1 text-[13px] text-on-brand">
-                        Đã phản hồi
+                      <span className="flex shrink-0 items-center gap-2.5 pl-12.5 sm:pl-0">
+                        <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                          <Stamp mood={letter.mood} bordered className="h-12 w-10" />
+                          {letter.replied_at && <Stamp mood={letter.reply_mood} bordered className="h-12 w-10" />}
+                        </span>
+                        {letter.replied_at && (
+                          <span className="shrink-0 rounded-full bg-(--reply-tag) px-3 py-1 text-[13px] text-on-brand">
+                            Đã phản hồi
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </Link>
+                    </Link>
                 </li>
               ))}
             </ul>

@@ -175,6 +175,20 @@ export async function getMonthEntries(month) {
   return data
 }
 
+// Bài hoàn thành của một ngày cụ thể, dùng cho hộp báo sau khi hoàn thành bài (mục 2.28).
+export async function getDayEntries(day) {
+  const { data } = await run(
+    supabase
+      .from('entries')
+      .select('id, entry_date, published_at, text_length, mood:moods(id, name, flower, color, face, position)')
+      .eq('status', 'done')
+      .is('deleted_at', null)
+      .eq('entry_date', day)
+      .order('published_at'),
+  )
+  return data
+}
+
 // Mọi ngày đã viết (written) và mọi ngày đúng ngày (on_time), từ cũ đến mới, tính cả câu trả lời.
 export async function getWrittenDays() {
   const { data } = await run(supabase.rpc('get_written_days'))

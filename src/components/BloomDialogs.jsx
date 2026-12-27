@@ -2,8 +2,11 @@
 // có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { getBloomInfo } from '../lib/bloomInfo.js'
 import { CHARACTER_BY_KIND } from '../lib/characters.js'
 import { syncStreakAfterChange } from '../lib/dayUnlocks.js'
+import { getDayEntries } from '../lib/entries.js'
+import { getAnswers } from '../lib/questions.js'
 import { RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
 import { PERCHES } from '../lib/guests.js'
@@ -13,6 +16,7 @@ import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button, { LinkButton } from './Button.jsx'
+import DayCluster from './DayCluster.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import Flower, { Bud, Leaf } from './Flower.jsx'
 import Guest, { GUEST_NAMES } from './Guest.jsx'
@@ -29,28 +33,61 @@ function joinNames(kinds) {
 
 // Hiện ở lần hoàn thành đầu tiên. mood trống nghĩa là bài không chọn cảm xúc.
 export function BloomDialog({ day, publishedAt, mood, onClose }) {
-  const date = formatShortDay(day)
   const onTime = isOnTime(publishedAt, day)
-  let title, message, plant
-  if (!mood) {
-    title = `Ngày ${date} có thêm một cây lá xanh`
-    message = `Chọn cảm xúc cho bài thì cây sẽ ${onTime ? 'nở hoa' : 'thành nụ hoa'}.`
+  const [dayInfo, setDayInfo] = useState({ entries: null, hasAnswer: false })
+
+  useEffect(() => {
+    let ignore = false
+    Promise.all([
+      getDayEntries(day),
+      getAnswers([day]).catch(() => ({})),
+    ])
+      .then(([entries, answers]) => {
+        if (!ignore) setDayInfo({ entries, hasAnswer: day in (answers ?? {}) })
+      })
+      .catch(() => {
+        if (!ignore) setDayInfo({ entries: null, hasAnswer: false })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day])
+
+  const info = getBloomInfo({
+    day,
+    publishedAt,
+    mood,
+    dayEntries: dayInfo.entries,
+    hasAnswer: dayInfo.hasAnswer,
+  })
+
+  let plant
+  let plantViewBox = '-39 -98 78 103'
+  if (info.kind === 'cluster' && info.flowers.length > 0) {
+    plant = (
+      <DayCluster
+        state={info.flowers[0].state}
+        mood={info.flowers[0].mood}
+        flowers={info.flowers}
+        stem={STEM}
+      />
+    )
+    if (info.flowers.length >= 2) plantViewBox = '-62 -102 124 108'
+  } else if (info.kind === 'leaf') {
     plant = <Leaf stem={STEM} />
   } else if (onTime) {
-    title = `Bông hoa ngày ${date} đã nở`
-    message = `Bạn chọn cảm xúc ${mood.name}.`
     plant = <Flower {...mood} stem={STEM} />
   } else {
-    title = `Ngày ${date} có thêm một nụ hoa`
-    message = `Bạn chọn cảm xúc ${mood.name}. Bài viết bù thì mọc nụ hoa.`
     plant = <Bud color={mood.color} stem={STEM} />
   }
 
   return (
     <PlantDialog
-      title={title}
-      message={message}
+      title={info.title}
+      message={info.message}
       plant={plant}
+      plantViewBox={plantViewBox}
+      isLeaf={info.kind === 'leaf'}
       day={day}
       eventTime={publishedAt}
       onTime={onTime}
@@ -69,6 +106,7 @@ export function LeafDialog({ day, answeredAt, onClose }) {
       title={`Ngày ${formatShortDay(day)} có thêm một cây lá xanh`}
       message={`Viết nhật ký và chọn cảm xúc, cây sẽ ${onTime ? 'nở hoa' : 'thành nụ hoa'}.`}
       plant={<Leaf stem={STEM} />}
+      isLeaf
       day={day}
       eventTime={answeredAt}
       onTime={onTime}
@@ -78,7 +116,7 @@ export function LeafDialog({ day, answeredAt, onClose }) {
   )
 }
 
-function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
+function PlantDialog({ title, message, plant, plantViewBox = '-39 -98 78 103', isLeaf = false, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
   const { loading, isWatered, isSaved, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
   const guide = useGuide()
   const navigate = useNavigate()
@@ -103,17 +141,17 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason
 
   return (
     <Dialog title={title} onClose={handleFinish}>
-      <p className="text-ink-soft">{message}</p>
+      {message && <p className="text-ink-soft">{message}</p>}
       <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
         <svg
-          width="110"
+          width={plantViewBox === '-39 -98 78 103' ? 110 : 175}
           height="145"
-          viewBox="-39 -98 78 103"
+          viewBox={plantViewBox}
           className={firstNew ? 'mt-5 overflow-visible' : ''}
           aria-hidden="true"
         >
           <g className="sway">{plant}</g>
-          {firstNew && <ArrivingGuest kind={firstNew} plantState={plant.type === Leaf ? 'leaf' : 'flower'} />}
+          {firstNew && <ArrivingGuest kind={firstNew} plantState={isLeaf ? 'leaf' : 'flower'} />}
         </svg>
       </div>
       {isWatered && (

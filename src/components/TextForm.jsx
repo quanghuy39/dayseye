@@ -47,10 +47,10 @@ export default function TextForm({ slot, saved, savedMoodId = null, withMood = f
 
 function Editor({ slot, start, saved, savedMoodId, withMood, savedNote, save, justSaved, onSaved, onDiscarded, label, placeholder, saveLabel }) {
   const { saver, saveState, fields, change, applySaved } = useDraftSaver(slot, start)
-  const [known] = useState(() => (withMood ? { content: saved, mood_id: savedMoodId ?? null } : saved)) // bản đã lưu lúc mở ô này
+  const [known, setKnown] = useState(() => (withMood ? { content: saved, mood_id: savedMoodId ?? null } : saved)) // bản đã lưu lúc mở ô này
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [other, setOther] = useState(null) // bản khác đang có trên Supabase
+  const [other, setOther] = useState(null) // { content, mood_id } bản khác đang có trên Supabase
   const [discarding, setDiscarding] = useState(false)
 
   const isBlank = !fields.content.trim()
@@ -70,9 +70,11 @@ function Editor({ slot, start, saved, savedMoodId, withMood, savedNote, save, ju
       if (await saver.saveNow()) {
         const current = saver.getFields()
         const result = await save(current.content, known, force, withMood ? (current.mood_id ?? null) : null)
-        if (result.other !== undefined) setOther(result.other)
-        else {
+        if (result.other !== undefined) {
+          setOther({ content: result.other, mood_id: result.otherMoodId ?? null })
+        } else {
           await saver.complete()
+          setKnown(withMood ? { content: current.content, mood_id: current.mood_id ?? null } : current.content)
           onSaved(current.content, result, withMood ? (current.mood_id ?? null) : null)
         }
       }
@@ -84,9 +86,11 @@ function Editor({ slot, start, saved, savedMoodId, withMood, savedNote, save, ju
 
   // Bỏ chữ trên máy này, dùng bản đang có trên Supabase.
   async function handleUseOther() {
+    const chosen = other
     setOther(null)
     await saver.complete()
-    onSaved(other, { saved: true, isNew: false })
+    setKnown(withMood ? { content: chosen.content, mood_id: chosen.mood_id ?? null } : chosen.content)
+    onSaved(chosen.content, { saved: true, isNew: false }, withMood ? (chosen.mood_id ?? null) : undefined)
   }
 
   let status = getDraftStatus(saveState)
@@ -103,6 +107,7 @@ function Editor({ slot, start, saved, savedMoodId, withMood, savedNote, save, ju
       <DraftNotice
         state={saveState}
         saver={saver}
+        showMood={withMood}
         onUseSaved={applySaved}
         onDiscard={() => {
           saver.close()
@@ -166,7 +171,8 @@ function Editor({ slot, start, saved, savedMoodId, withMood, savedNote, save, ju
         <ChooseVersionDialog
           title="Ở nơi khác đã lưu một bản khác"
           mine={fields}
-          saved={{ title: '', content: other }}
+          saved={{ title: '', content: other.content, mood_id: other.mood_id }}
+          showMood={withMood}
           onKeepMine={() => handleSave(true)}
           onUseSaved={handleUseOther}
           onClose={() => setOther(null)}

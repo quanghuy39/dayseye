@@ -101,7 +101,7 @@ export default function MemoriesJar({ isOpen, isJigging, paperCount, remaining, 
             <path d="M-117 -14Q-122 -200 -111 -232H111Q122 -200 117 -14Q115 -4 100 -4H-100Q-115 -4 -117 -14z" />
           </clipPath>
           <g clipPath="url(#memo-jar-clip)">
-            <JarPaperBits count={paperCount} />
+            <JarPaperBits count={paperCount ?? 0} />
           </g>
           <path
             d="M-122 -14Q-128 -200 -116 -232Q-106 -258 -84 -268H84Q106 -258 116 -232Q128 -200 122 -14Q120 0 100 0H-100Q-120 0 -122 -14z"

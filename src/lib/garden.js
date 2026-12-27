@@ -23,7 +23,7 @@ export const CLUSTER_PLACE = {
 
 // Danh sách tối đa 3 bông của một ngày:
 // đúng ngày trước viết bù -> bài dài hơn trước (text_length thiếu coi là 0) -> hoàn thành sau trước.
-function getDayFlowers(day, entries) {
+export function getDayFlowers(day, entries) {
   return entries
     .filter((entry) => entry.mood)
     .map((entry) => ({

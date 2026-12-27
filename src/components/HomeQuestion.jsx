@@ -55,7 +55,7 @@ export default function HomeQuestion({ today, isNight, isNew, milestoneBar = nul
   if (isNew) {
     return (
       <Frame label="Chào mừng bạn" hideLabel={false}>
-        <p className={`${TITLE_CLASS} text-[27px] text-(--home-question) md:text-[40px]`}>
+        <p className={`${TITLE_CLASS} text-[28px] leading-[1.24] text-(--home-question) md:text-[42px] md:leading-[1.18]`}>
           Khu vườn của bạn đang chờ hạt giống đầu tiên
         </p>
         <p className="mt-2 text-[15px] md:text-[17px] md:leading-[1.6]">
@@ -78,7 +78,7 @@ export default function HomeQuestion({ today, isNight, isNew, milestoneBar = nul
       {question && (
         <p
           className={`${TITLE_CLASS} text-(--home-question) ${
-            isLong ? 'text-[22px] leading-[1.28] md:text-[32px] md:leading-[1.22]' : 'text-[27px] leading-[1.26] md:text-[40px] md:leading-[1.2]'
+            isLong ? 'text-[22px] leading-[1.28] md:text-[34px] md:leading-[1.22]' : 'text-[28px] leading-[1.24] md:text-[42px] md:leading-[1.18]'
           }`}
         >
           {question.text}
@@ -109,7 +109,7 @@ const TITLE_CLASS = 'mt-1 font-bold md:mt-2 md:tracking-[-0.01em] md:text-balanc
 
 function Frame({ label, hideLabel, children }) {
   return (
-    <section data-guide="ask" className="mt-4 md:mt-6 md:max-w-140 lg:mr-92 lg:max-w-none xl:mr-102">
+    <section data-guide="ask" className="mt-3.5 md:mt-5 md:max-w-140 lg:mr-92 lg:max-w-none xl:mr-102">
       <h2 className={hideLabel ? 'sr-only' : 'text-[13px] font-semibold md:text-[15px]'}>{label}</h2>
       {children}
     </section>

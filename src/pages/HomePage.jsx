@@ -10,7 +10,6 @@ import BigGarden from '../components/BigGarden.jsx'
 import BouquetInvite from '../components/BouquetInvite.jsx'
 import CharactersDialog from '../components/CharactersDialog.jsx'
 import DayDialog from '../components/DayDialog.jsx'
-import { LeafSprig } from '../components/GardenProps.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeSky from '../components/HomeSky.jsx'
@@ -20,7 +19,7 @@ import Icon from '../components/Icon.jsx'
 import MilestoneBar from '../components/MilestoneBar.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth } from '../lib/bouquet.js'
-import { formatLongDate, toDay } from '../lib/dates.js'
+import { toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { ANIMAL_SHOP } from '../lib/gardenInventory.js'
@@ -371,14 +370,17 @@ export default function HomePage({ now, greeting, scene }) {
             <div data-pan="text" className="relative z-10 flex-1 px-5 pt-[calc(22px+env(safe-area-inset-top))] md:pt-6 md:pr-7 md:pb-64 md:pl-[calc(276px+var(--safe-left))] lg:pb-3">
               <header className="relative z-10 flex items-center gap-2.5 md:items-start">
                 <div className="min-w-0 flex-1 pr-2">
-                  <h1 className="flex flex-wrap items-center gap-x-2 text-[24px] leading-[1.25] font-bold text-(--home-greeting) wrap-anywhere md:text-[34px] md:leading-[1.2]">
-                    <span>
-                      {greeting}
-                      {name && `, ${name}`}
-                    </span>
-                    <LeafSprig />
-                  </h1>
-                  <p className="mt-0.5 text-[13px] md:text-[15px]">{formatLongDate(now)}</p>
+                  <div className="relative inline-block origin-top-left -rotate-[1.5deg] pl-[18px]">
+                    <svg width="60" height="60" aria-hidden="true" className="pointer-events-none absolute -top-[26px] left-0">
+                      <path d="M24 48Q-4 34 10 0" fill="none" stroke="#c98a3c" strokeWidth="2.5" />
+                    </svg>
+                    <div className="home-greet-tag relative inline-flex max-w-full items-center bg-[#fff1cf] py-[9px] pr-[20px] pl-[38px]">
+                      <h1 className="text-[16px] leading-[1.25] font-semibold text-(--home-tag-text) wrap-anywhere md:text-[19px]">
+                        {greeting}
+                        {name && `, ${name}`}
+                      </h1>
+                    </div>
+                  </div>
                 </div>
                 {headerSpace}
               </header>

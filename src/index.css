@@ -97,6 +97,8 @@
   --stars-opacity: 0;
   --home-question: #2f5219;
   --home-greeting: #8a4a12;
+  --home-tag-text: #4a6b24;
+  --journal-day-group: #f6f0dd;
   --prop-stem: #3f6826;
   --prop-leaf-1: #5f8a35;
   --prop-leaf-2: #7fae45;
@@ -127,6 +129,7 @@
   --sun-top: 25dvh;
   --home-question: #2c4a12;
   --home-greeting: #7a3412;
+  --home-tag-text: #a34a0a;
   --lantern-pole: #4e3229;
 }
 :root[data-scene='hoang-hon'] {
@@ -147,6 +150,7 @@
   --sun-top: 42dvh;
   --home-question: #4a2413;
   --home-greeting: #1f3d10;
+  --home-tag-text: #8c3422;
   /* Đất hoàng hôn màu nâu đậm, nên cột đèn lồng sáng kem để nổi rõ ở cả lối đi và bãi cỏ. */
   --lantern-pole: #e8cfa8;
 }
@@ -169,6 +173,8 @@
   --stars-opacity: 1;
   --home-question: #fdbb2e;
   --home-greeting: #c9db6a;
+  --home-tag-text: #3d4c8c;
+  --journal-day-group: #2e4059;
   --prop-stem: #6e936c;
   --prop-leaf-1: #8fae45;
   --prop-leaf-2: #7fae45;
@@ -1154,7 +1160,21 @@ body:has(.calendar-scene) {
   pointer-events: none;
   transition: opacity 0.25s;
 }
-[data-open][data-ready] .mail-tag {
+.home-greet-tag {
+  clip-path: polygon(26px 0, 100% 0, 100% 100%, 26px 100%, 0 50%);
+}
+.home-greet-tag::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sky);
+  box-shadow: 0 0 0 3px #c98a3c;
+}
+.mailbox-wrap:has([data-play='mailbox'][data-open][data-ready]) .mail-tag {
   opacity: 1;
   transition-delay: 0.4s;
 }

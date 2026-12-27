@@ -19,6 +19,7 @@ function DayCell({ item, onClick }) {
   const { day, state } = item
   const isWritten = Boolean(item.answer) || item.entries.length > 0
   const isSaved = state === 'saved'
+  const isCluster = (item.flowers?.length ?? 0) >= 2
   const className = `day-button relative block h-19 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-260px)/5,160px)] ${STATE_CLASSES[state]}`
   const content = (
     <>
@@ -26,7 +27,7 @@ function DayCell({ item, onClick }) {
       {(isWritten || isSaved || state === 'empty') && (
         <span className="absolute inset-x-0 bottom-0 h-[16%] rounded-t-[50%_30%] bg-on-brand/18" />
       )}
-      <svg viewBox="-46 -110 92 120" className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
+      <svg viewBox={isCluster ? '-46 -110 92 120' : '-40 -114 80 124'} className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
         {state === 'empty' && item.canWater ? (
           <WateringCan transform="translate(-4 -18) scale(0.76)" />
         ) : (

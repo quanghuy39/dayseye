@@ -122,6 +122,7 @@ export default function LetterForm({ start, onReopen }) {
           <DraftNotice
             state={saveState}
             saver={saver}
+            showMood
             onUseSaved={applySaved}
             onDiscard={() => {
               saver.close()

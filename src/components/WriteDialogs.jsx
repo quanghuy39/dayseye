@@ -6,11 +6,12 @@ import Dialog, { DialogButtons } from './Dialog.jsx'
 import ErrorText from './ErrorText.jsx'
 
 // Vài dòng đầu của bài, để người dùng nhận ra bài nào.
-export function Preview({ title, text }) {
+export function Preview({ title, text, moodLabel = '' }) {
   return (
     <div className="max-h-40 overflow-hidden rounded-[18px] bg-page px-4.5 py-4 wrap-anywhere">
       {title && <p className="line-clamp-2 font-semibold">{title}</p>}
       <p className="line-clamp-3">{text || (title ? '' : 'Bản nháp chưa có chữ')}</p>
+      {moodLabel && <p className="mt-1.5 text-[13px] font-medium text-ink-soft">{moodLabel}</p>}
     </div>
   )
 }

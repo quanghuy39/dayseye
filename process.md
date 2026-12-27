@@ -4,7 +4,19 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa hoàn thành **mục 2.27 (27/12/2026)**: khóm hoa nhiều bông trong một ngày, cảm xúc của thư trên tem, hòm thư chỉ đếm thư đang chờ, giao diện góc vườn mùa thu cho "Đã xóa gần đây".
+- Đang làm **Giai đoạn 13 (phiên bản 30)** — đã xong **Chặng 1: Sửa nhanh (8 mục)**:
+  1. `LettersPage.jsx`: danh sách "Đã mở" dưới `640px` tách 2 hàng (phong bì + tiêu đề + ngày đủ chiều rộng ở trên, tem + nhãn "Đã phản hồi" ở dưới); từ `640px` giữ nguyên.
+  2. `Mailbox.jsx` + `src/index.css`: nhãn hòm thư đổi sang HTML luôn `13px`, một dòng, chỉ hiện khi hòm mở (`data-open` + `data-ready`), không tràn mép phải ở `390`, `820`, `1440`.
+  3. `TextForm.jsx`, `DraftNotice.jsx`, `ChooseVersionDialog.jsx`, `WriteDialogs.jsx`, `LetterForm.jsx`: giữ cả chữ và `otherMoodId` khi xung đột phản hồi, hiển thị `"Cảm xúc: ..."` / `"Chưa chọn cảm xúc"` trong hộp chọn bản cho thư và phản hồi, bấm "Dùng bản đã lưu" rồi lưu tiếp ngay không bị hỏi lại.
+  4. `CalendarGrid.jsx`: chỉ ngày từ 2 bông mới dùng `viewBox="-46 -110 92 120"`, còn lại giữ `"-40 -114 80 124"`.
+  5. `HomePage.jsx`, `HomeQuestion.jsx`, `src/index.css`: lời chào kiểu nhãn cây `#fff1cf` có dây treo (chỉ `"Chào buổi …, tên"`), thêm biến màu mới `--home-tag-text` ở 4 cảnh (không đổi `--home-greeting` của `BigGarden.jsx`). Tăng câu hỏi lên `42px` (`28px` mobile), vẫn không phải cuộn ở `1520x686` và `1440x900`.
+  6. `EntryList.jsx` + `src/index.css`: gom bài cùng ngày thành một khối nền `--journal-day-group` (`#f6f0dd` / `#2e4059`), có nhãn `"X bài"`, giữ nguyên câu lệnh tìm và phân trang.
+  7. `src/lib/jarMath.js` (+ `jarMath.test.js`), `MemoriesJar.jsx`, `MemoriesPage.jsx`, `ShopPage.jsx`: hũ Kỷ niệm và hũ hạt giống vẽ theo số thật (chưa tải được thì không vẽ).
+  8. `src/lib/bloomInfo.js` (+ `bloomInfo.test.js`), `garden.js` (export `getDayFlowers`), `entries.js` (`getDayEntries`), `BloomDialogs.jsx`: hộp báo sau khi hoàn thành bài đủ 5 trường hợp (dùng lại `getDayFlowers`, lỗi mạng dùng câu cũ).
+  - Kiểm tra Chặng 1: `npm test` (200/200), `npm run lint` (0 lỗi), `npm run build` sạch; Chrome CDP nối Docker `consoleErrors: []`, `1520x686` `scrollH=686=innerH`, `1440x900` `scrollH=900=innerH`, nhãn hòm thư `13px` ở 390/820/1440 (`overflow: false`), xung đột phản hồi hiện `"Cảm xúc:"` và lưu lại sau "Dùng bản đã lưu" không hỏi lại (`false`). Đã chụp và mở xem ảnh tại `docs/mau-giao-dien/giai-doan-13/chang-1/`.
+  - Còn lại: Chặng 2 (Hoa), Chặng 3 (Database & sao lưu), Chặng 4 (Đã xóa gần đây), Chặng 5 (Tháng mới, Cây nhắc nhở, Lời nhắc mỗi ngày), Chặng 6 (Chỉ dẫn mới).
+
+- Trước đó vừa hoàn thành **mục 2.27 (27/12/2026)**: khóm hoa nhiều bông trong một ngày, cảm xúc của thư trên tem, hòm thư chỉ đếm thư đang chờ, giao diện góc vườn mùa thu cho "Đã xóa gần đây".
   - Database: thêm `supabase/migrations/20261227180000_cluster_letter_moods.sql` (`letters.mood_id`, `letters.reply_mood_id`, `drafts.mood_id`, check `drafts_answer_no_mood`, cập nhật `seal_letter`/`save_reply` thêm `p_mood_id default null` và bỏ bản cũ, thêm computed field `text_length(public.entries)`). Không sửa `Code.gs`.
   - Khóm hoa: `src/lib/entries.js` (`text_length`), `src/lib/garden.js` (`CLUSTER_PLACE`, `getDayFlowers`, `flowers`, `getDayLabel` thêm số bông), `src/components/DayCluster.jsx`, `src/lib/guests.js` (`getClusterPerch`), gắn vào `HomeGarden.jsx`, `CalendarGrid.jsx`, `DayDialog.jsx`. Bó hoa, nhà kính, thống kê cảm xúc giữ `DayPlant` với bông chính.
   - Cảm xúc thư & tem: `src/lib/draftSaver.js`, `src/lib/textDrafts.js`, `src/lib/letters.js`, `src/lib/categoriesMoods.js` (`getMoods`), `src/components/LetterMoodPicker.jsx`, `src/components/Stamp.jsx` (vẽ theo `mood`, 8 màu hoa nổi rõ, không có thì cây lá), gắn vào `LetterForm.jsx`, `TextForm.jsx`, `OpenedLetter.jsx`, `LetterPage.jsx`, `SealedLetters.jsx`, `SealedLetter.jsx`, `LettersPage.jsx`, `exportData.js`, `exportFiles.js`.

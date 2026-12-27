@@ -17,6 +17,7 @@ import {
   MAX_PER_ANIMAL_KIND,
   MAX_SHOWN_GARDEN_ANIMALS,
 } from '../lib/gardenInventory.js'
+import { getSeedJarCount } from '../lib/jarMath.js'
 import { POND_OPEN_DAYS } from '../lib/pondCatalog.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import { buyShopItem } from '../lib/shopActions.js'
@@ -113,6 +114,7 @@ export default function ShopPage() {
 
   const totalDays = stats?.writtenDays?.length ?? 0
   const hasPond = totalDays >= POND_OPEN_DAYS
+  const visibleSeeds = getSeedJarCount(seeds)
   const stripeIndexes = useMemo(() => Array.from({ length: 15 }, (_, i) => i), [])
   const shopItems = useMemo(() => [...ANIMAL_SHOP, CAN_ITEM], [])
 
@@ -445,7 +447,7 @@ export default function ShopPage() {
           >
             <svg viewBox="-60 -112 120 118" className="row-span-2 h-[88px] w-[88px] md:row-span-1 md:h-[96px] md:w-[96px]" aria-hidden="true">
               <path d="M-46 0Q-52 -80 -36 -92H36Q52 -80 46 0z" fill="rgb(255 255 255 / 0.19)" />
-              {SEED_PILE.map((s) => (
+              {SEED_PILE.slice(0, visibleSeeds ?? 0).map((s) => (
                 <g key={s.i} transform={`translate(${s.x} ${s.y}) rotate(${s.rot}) scale(0.8)`}>
                   <path d="M0 -9C6 -4 8 1 6 5C4 9 -4 9 -6 5C-8 1 -6 -4 0 -9z" fill={s.fill} />
                 </g>

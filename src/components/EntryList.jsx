@@ -16,6 +16,17 @@ function groupByMonth(entries) {
   return groups
 }
 
+// Gộp các bài liền nhau cùng ngày thành một khối. Danh sách đã xếp sẵn theo entry_date DESC.
+function groupByDay(entries) {
+  const groups = []
+  for (const entry of entries) {
+    const day = entry.entry_date
+    if (groups.at(-1)?.day !== day) groups.push({ day, entries: [] })
+    groups.at(-1).entries.push(entry)
+  }
+  return groups
+}
+
 export function DayNumber({ day }) {
   return (
     <span className="w-8.5 shrink-0 text-center text-[22px] leading-[1.1] font-bold text-date md:w-14.5 md:text-[26px] md:leading-[1.15]">
@@ -25,12 +36,39 @@ export function DayNumber({ day }) {
   )
 }
 
-function EntryRow({ entry, listSearch }) {
+function EntryLinkContent({ entry }) {
   const { category, mood } = entry
   const isLate = !isOnTime(entry.published_at, entry.entry_date)
-
   return (
-    <li className="border-t border-line">
+    <>
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-5">
+        <span className="min-w-0 lg:flex-1">
+          <strong className="line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]">
+            {entry.title.trim() || 'Không có tiêu đề'}
+          </strong>
+          <span className="hidden truncate text-sm text-ink-soft md:block">{entry.content_text}</span>
+        </span>
+        <span className="flex min-w-0 flex-wrap gap-1.5 lg:shrink-0 lg:gap-3">
+          {isLate && <LateTag />}
+          <CategoryTag {...category} />
+        </span>
+      </span>
+      {/* Bài không chọn cảm xúc thì chừa trống đúng chỗ của bông hoa. */}
+      <span title={mood?.name} className="w-13 shrink-0 md:w-19">
+        {mood && (
+          <>
+            <PressedFlower id={entry.id} {...mood} />
+            <span className="sr-only">Cảm xúc {mood.name}</span>
+          </>
+        )}
+      </span>
+    </>
+  )
+}
+
+function EntryRow({ entry, listSearch, noTopBorder }) {
+  return (
+    <li className={noTopBorder ? '' : 'border-t border-line'}>
       {/* listSearch: từ khóa và bộ lọc đang dùng, để đọc bài xong quay lại vẫn còn. */}
       <Link
         to={`/nhat-ky/${entry.id}`}
@@ -38,45 +76,64 @@ function EntryRow({ entry, listSearch }) {
         className="flex min-h-23.5 items-center gap-3 py-2.5 md:gap-5.5 lg:py-0"
       >
         <DayNumber day={entry.entry_date} />
-        <span className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-5">
-          <span className="min-w-0 lg:flex-1">
-            <strong className="line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]">
-              {entry.title.trim() || 'Không có tiêu đề'}
-            </strong>
-            <span className="hidden truncate text-sm text-ink-soft md:block">{entry.content_text}</span>
-          </span>
-          <span className="flex min-w-0 flex-wrap gap-1.5 lg:shrink-0 lg:gap-3">
-            {isLate && <LateTag />}
-            <CategoryTag {...category} />
-          </span>
-        </span>
-        {/* Bài không chọn cảm xúc thì chừa trống đúng chỗ của bông hoa. */}
-        <span title={mood?.name} className="w-13 shrink-0 md:w-19">
-          {mood && (
-            <>
-              <PressedFlower id={entry.id} {...mood} />
-              <span className="sr-only">Cảm xúc {mood.name}</span>
-            </>
-          )}
-        </span>
+        <EntryLinkContent entry={entry} />
       </Link>
     </li>
   )
 }
 
-export default function EntryList({ entries, today, listSearch, links }) {
-  return groupByMonth(entries).map(({ month, entries: monthEntries }, index) => (
-    <Notebook
-      key={month}
-      // Tháng của năm nay thì không cần ghi năm.
-      title={month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month).split(',')[0] : formatMonth(month)}
-      aside={index === 0 && links}
-    >
-      <ul>
-        {monthEntries.map((entry) => (
-          <EntryRow key={entry.id} entry={entry} listSearch={listSearch} />
+function DayGroupRow({ day, entries, listSearch }) {
+  return (
+    <li data-guide="day-group" className="-mx-3 my-1.5 flex items-start gap-3 rounded-[18px] bg-(--journal-day-group) px-3 py-1.5 md:gap-5.5">
+      <div className="flex w-8.5 shrink-0 flex-col items-center pt-3 md:w-14.5">
+        <DayNumber day={day} />
+        <span className="mt-1.5 inline-block rounded-[10px] bg-[#dde3b5] px-1.75 text-[13px] leading-5 font-semibold whitespace-nowrap text-[#23211d]">
+          {entries.length} bài
+        </span>
+      </div>
+      <div className="min-w-0 flex-1">
+        {entries.map((entry, idx) => (
+          <Link
+            key={entry.id}
+            to={`/nhat-ky/${entry.id}`}
+            state={{ listSearch }}
+            className={`flex min-h-20 items-center gap-3 py-2 md:gap-5.5 ${
+              idx > 0 ? 'border-t border-dashed border-[#cdbf97] in-data-[scene=toi]:border-line' : ''
+            }`}
+          >
+            <EntryLinkContent entry={entry} />
+          </Link>
         ))}
-      </ul>
-    </Notebook>
-  ))
+      </div>
+    </li>
+  )
+}
+
+export default function EntryList({ entries, today, listSearch, links }) {
+  return groupByMonth(entries).map(({ month, entries: monthEntries }, index) => {
+    const dayGroups = groupByDay(monthEntries)
+    return (
+      <Notebook
+        key={month}
+        // Tháng của năm nay thì không cần ghi năm.
+        title={month.slice(0, 4) === today.slice(0, 4) ? formatMonth(month).split(',')[0] : formatMonth(month)}
+        aside={index === 0 && links}
+      >
+        <ul>
+          {dayGroups.map(({ day, entries: dayEntries }, groupIndex) =>
+            dayEntries.length > 1 ? (
+              <DayGroupRow key={day} day={day} entries={dayEntries} listSearch={listSearch} />
+            ) : (
+              <EntryRow
+                key={dayEntries[0].id}
+                entry={dayEntries[0]}
+                listSearch={listSearch}
+                noTopBorder={groupIndex > 0 && dayGroups[groupIndex - 1].entries.length > 1}
+              />
+            ),
+          )}
+        </ul>
+      </Notebook>
+    )
+  })
 }

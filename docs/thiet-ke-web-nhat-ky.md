@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 29, ngày 27/12/2026. Đã duyệt: khóm hoa, cảm xúc của thư, hòm thư đếm thư đang chờ, trang "Đã xóa gần đây" kiểu vườn mùa thu (mục 2.27), phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
+Phiên bản 30, ngày 27/12/2026. Đã duyệt: Cây nhắc nhở, rổ táo thành tựu, lòng đất (mục 2.29), kéo từng bông hoa, hoa dỗi, nhật ký gom theo ngày, lời chào kiểu nhãn cây, hộp chào tháng mới, Đã xóa gần đây bản mới (mục 2.28), khóm hoa, cảm xúc của thư, hòm thư đếm thư đang chờ, trang "Đã xóa gần đây" kiểu vườn mùa thu (mục 2.27), phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -14,6 +14,7 @@ Mẫu giai đoạn 9 phần B và giai đoạn 10: bản thử bấm được ht
 Mẫu giai đoạn 11, thay mẫu cũ của khu vườn lớn và cửa hàng: khu vườn https://claude.ai/artifact/WmENWPLvG4Ud38HDfx72QY, cửa hàng và kỷ niệm https://claude.ai/artifact/ATvGrbZWztqYj38vwX86vz, trên máy là `docs/mau-giao-dien/giai-doan-11/khu-vuon.html` và `cua-hang-ky-niem.html`
 Mẫu giai đoạn 12: bản thử bấm được https://claude.ai/artifact/WT9qGbY5TQhMLMv5poHYJM, trên máy là `docs/mau-giao-dien/giai-doan-12/chi-dan.html`. Hình khu vườn, ao, thư trong đó vẽ đơn giản, chỉ lấy lớp làm tối, khung sáng, thẻ chỉ dẫn, câu chữ và thứ tự bước
 Mẫu khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27): bản thử bấm được https://claude.ai/artifact/K8q9x4dG3XPT2QoUWH918d, trên máy là `docs/mau-giao-dien/khom-hoa-tem-thu-da-xoa.html`. Bài, thư và ngày trong đó là ví dụ
+Mẫu phiên bản 30 (trang chủ, nhật ký gom ngày, Đã xóa gần đây, Cây nhắc nhở): bản thử bấm được https://claude.ai/artifact/4A25TYCJ1axJh7X6hPMeuU, trên máy là `docs/mau-giao-dien/cay-nhac-nho-da-xoa-trang-chu.html`. Thay phần Đã xóa gần đây của mẫu 2.27 và lời chào của mẫu giai đoạn 7. Số liệu, tên, lời nhắc trong đó là ví dụ, các nút "Xem thử" chỉ để thử mẫu
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -164,7 +165,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài và thư đã xóa gần đây, thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
 
-**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời và thư đã mở kèm phản hồi. Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu hoặc mất mạng giữa chừng thì báo lỗi, không cho tải file thiếu.
+**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời, thư đã mở kèm phản hồi, lời nhắc và thành tựu (mục 2.29). Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu hoặc mất mạng giữa chừng thì báo lỗi, không cho tải file thiếu.
 
 ### 2.10 Khách ghé vườn
 
@@ -195,10 +196,11 @@ Khách là các nhân vật đã mở khóa (mục 2.14), sống trong khu vư�
 - Hết tháng (00:00 ngày 1 tháng sau, giờ Hà Nội) mới thấy hoa. Trong tháng, hộp có tên "Bó hoa đang được gom", chỉ có bóng hoa một màu, số cành và ngày mở, không chạm được vào cành.
 - Đã hết tháng: chạm một cành thì mở hộp của ngày đó, đóng hộp thì quay lại bó hoa. Dùng được bằng bàn phím.
 - Từ ngày 1 đến hết ngày 3, trang chủ có thẻ nhỏ mời xem bó hoa của tháng vừa rồi. Tháng đó không viết gì thì không có thẻ.
+- **Hộp chào tháng mới:** lần đầu mở web trong ngày 1 đến ngày 3, trang chủ hiện hộp "Chào tháng 1, Huy" có hình bó hoa thật của tháng trước, câu "Bó hoa tháng 12 đã gói xong từ 27 ngày bạn viết. Bạn có muốn xem không?", nút "Để sau" và "Xem bó hoa". Mỗi tháng một lần cho mỗi tài khoản, trên mọi máy. Web đang mở mà bước sang ngày 1 thì cũng hiện. Tháng trước không viết gì thì không hiện. Thẻ nhỏ vẫn giữ.
 
 ### 2.12 Hướng sau giai đoạn 12
 
-Chưa có phần nào được chốt.
+Phần thêm ở phiên bản 30: mục 2.28 và 2.29. Sau đó chưa có phần nào được chốt.
 
 ### 2.13 Tưới cây (khôi phục chuỗi)
 
@@ -475,6 +477,21 @@ Sau bước 3 hộp "hoa vừa nở" hiện như thường, đóng hộp thì v�
 | Màu hiếm | Có màu hiếm đầu tiên | Khu vườn lớn |
 | Cửa hàng | Đủ hạt mua con vật rẻ nhất đã mở, chưa mua lần nào | Menu, điện thoại thì ở khu vườn lớn |
 
+Thêm ở phiên bản 30:
+
+| Mã | Hiện khi | Chỗ sáng | Câu |
+|---|---|---|---|
+| `feat_reminder` | Đã viết đủ 5 ngày | Mục Cây nhắc nhở ở sidebar, điện thoại là ảnh đại diện | "Cây nhắc nhở đã lớn. Chạm vào đây để treo lời nhắc đầu tiên." Điện thoại: "Chạm ảnh của bạn, rồi chọn Cây nhắc nhở." |
+| `feat_flower_drag` | "Tháng này" có ngày từ 2 bông | Một khóm hoa | "Kéo được từng bông. Kéo thử một bông xem. Đừng kéo xa quá, bạn ấy dỗi đấy." Kéo một lần là xong |
+| `page_reminder` | Lần đầu mở trang Cây nhắc nhở đã mở khóa | 1. Nút "Viết lời nhắc" (chỉ sáng viền). 2. Một tờ giấy trên cây (chưa có thì bỏ). 3. Biển gỗ | 1. "Treo một lời lên cây. Lời động viên, lời cảm ơn, điều cần nhớ, gì cũng được." 2. "Giấy không ghi chữ. Chạm vào để đọc." 3. "Mọi thứ nằm dưới lòng đất. Chạm tấm biển để xuống xem danh sách." |
+| `feat_apple_basket` | Ở trang Cây nhắc nhở, rổ đã mở, đã xem `page_reminder` | Rổ táo | "Rổ táo đã mở. Mỗi quả là một điều bạn tự hào. Chạm để vào trong." |
+| `feat_daily_note` | Ở trang Cây nhắc nhở, vừa mở khóa Lời nhắc mỗi ngày | Nút bật tắt (chỉ sáng viền) | "Mỗi ngày một lời nhắc. Lần đầu mở web trong ngày, một lời sẽ hiện ra. Tắt hoặc bật ở đây." |
+| `page_trash` | Lần đầu mở Đã xóa gần đây mà có ít nhất một tờ | 1. Tờ đầu tiên. 2. Nút "Còn … bên dưới" (chưa có thì bỏ). 3. Giỏ | 1. "Chạm một tờ để mở to. Khôi phục hoặc xóa hẳn nằm trong đó." 2. "Lướt lên xuống, hoặc bấm đây, để xem các tờ khác." 3. "Kéo giỏ ra hứng lá. Đầy rồi thì chạm thử." |
+| `feat_day_group` | Ở Nhật ký của tôi có ngày từ 2 bài | Khối của ngày đó (chỉ sáng viền) | "Các bài cùng ngày nằm chung một khối." |
+
+- Các mã mới hiện cho cả tài khoản đang dùng. Tài khoản có `seen_guides` trống không được tự đánh dấu đã xem các mã này.
+- `feat_reminder`, `feat_flower_drag` theo luật một chỉ dẫn mỗi lần mở web. Các mã còn lại hiện khi vào trang, mỗi lần vào trang tối đa một phần.
+- "Xem lại chỉ dẫn" hiện lại cả `page_reminder` và `page_trash` ở lần mở tới.
 - Mỗi lần mở web chỉ hiện một chỉ dẫn chức năng mới. Lần nào đã có phần người mới hoặc phần bổ sung thì không hiện thêm.
 - Bấm "Để sau" cũng tính là đã xem.
 - Chức năng làm thêm sau này chỉ cần thêm một mục vào danh sách chỉ dẫn.
@@ -505,7 +522,7 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 - Độ dài là số ký tự của nội dung (`content_text`), không tính tiêu đề. Sửa hoặc xóa bài thì tính lại.
 - Ngày đã có hoa hoặc nụ thì bài không chọn cảm xúc và câu trả lời không mọc thêm cây. Không bài nào có cảm xúc thì vẫn là một cây lá.
 - Bó hoa của tháng, nhà kính, thống kê cảm xúc trong tháng chỉ dùng bông chính, mỗi ngày một bông. Bó hoa các tháng cũ có thể đổi màu theo quy tắc mới.
-- Chạm hoặc kéo thì cả khóm lắc hoặc đi theo như một cây, đếm một lần chạm hoa. Khách đậu ở bông chính. Hộp của ngày, chuỗi ngày, hạt giống không đổi.
+- Chạm thì cả khóm lắc, đếm một lần chạm hoa. Kéo thì chỉ bông được chạm đi theo tay (mục 2.28). Khách đậu ở bông chính. Hộp của ngày, chuỗi ngày, hạt giống không đổi.
 
 **Cảm xúc của thư**
 
@@ -516,11 +533,89 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 
 **Hòm thư:** chỉ đếm thư chưa xóa, chưa mở và chưa tới ngày mở. Nhãn "3 thư đang chờ", không có thì "Không có thư đang chờ". Vẽ tối đa 5 lá.
 
-**Đã xóa gần đây:** góc vườn mùa thu, có cây lá vàng mặt cười, lá rơi, giỏ mây. Nền ngày `#F3BF80`, đồi `#DD9A55` `#C07A40` `#8F5230`. Nền tối `#33263A`, đồi `#4A3346` `#3A2838` `#271B28`.
+**Đã xóa gần đây:** góc vườn mùa thu, có cây lá vàng mặt cười, lá rơi, giỏ mây. Nền ngày `#F3BF80`, đồi `#DD9A55` `#C07A40` `#8F5230`. Nền tối `#33263A`, đồi `#4A3346` `#3A2838` `#271B28`. Danh sách và tương tác theo mục 2.28.
 
-- Mỗi mục là một thẻ: hình, tiêu đề, ngày, thanh thời gian còn lại, "Còn 12 ngày", nút Khôi phục và Xóa hẳn. Nhật ký giữ dòng chữ đầu của bài. Từ 3 ngày trở xuống thì thanh và chữ màu đỏ.
-- Nhật ký: hoa của cảm xúc (không có thì cây lá) gục xuống, nhạt màu và rụng cánh dần theo số ngày đã qua. Thư: phong bì có tem, lá phủ nhiều dần. Không hiện nội dung thư.
-- Khôi phục thì thẻ bay lên rồi mất. Trống thì giỏ trống và có thẻ giải thích. Bật "Giảm chuyển động": lá đứng yên, thẻ mất ngay.
+### 2.28 Hoa, nhật ký gom ngày, thông báo, Đã xóa gần đây (phiên bản 30)
+
+**Hoa** (khu vườn "Tháng này", Lịch viết, bông hoa hỏi chuyện ở trang Câu hỏi)
+
+- Ngày có nhiều bông: chạm vào bông nào thì kéo đúng bông đó, các bông khác đứng yên. Chạm vào khoảng giữa các bông thì lấy bông gần nhất.
+- Kéo xa hơn 190px (điện thoại 120px) rồi thả: bông bay về chỗ cũ và **dỗi** khoảng 4 giây: mày cau, mắt liếc, má phồng, miệng mím, quay đi, có hai nét phụng phịu. Chạm vào lúc đang dỗi thì hết dỗi và cười, không mở hộp của ngày. Nụ, cây lá, mầm không có mặt nên chỉ quay đi.
+- Rê chuột lên bông nào thì bông đó lắc lư nhẹ liên tục, rời chuột thì thôi. Màn hình cảm ứng: giữ yên 0,3 giây thì bông lắc lư trong tay, di tay thì kéo đi. Giữ quá 0,6 giây rồi thả mà không kéo thì không mở hộp của ngày. Chạm nhanh vẫn mở như cũ.
+- Bật "Giảm chuyển động" thì không lắc, không kéo, không dỗi.
+
+**Nhật ký của tôi:** các bài cùng ngày nằm chung một khối nền `#F6F0DD` (tối `#2E4059`), ngày chỉ ghi một lần, có nhãn "3 bài". Ngày, tiêu đề, loại, bông hoa của khối thẳng hàng với ngày chỉ có một bài. Ngày có một bài giữ như cũ. Lọc, tìm, "Xem thêm" chạy như cũ: đang lọc thì chỉ gom các bài tìm thấy.
+
+**Hộp báo sau khi hoàn thành bài** (theo các bài đã hoàn thành của ngày đó)
+
+| Trường hợp | Tiêu đề | Hình |
+|---|---|---|
+| Bông đầu tiên của ngày | Giữ câu cũ ("Bông hoa ngày 27/12 đã nở", "Ngày 27/12 có thêm một nụ hoa") | Một cây |
+| Bông thứ hai, thứ ba | "Ngày 27/12 có thêm một bông hoa nữa" (viết bù: "một nụ hoa nữa"), dòng dưới "Khóm hoa ngày này giờ có 2 bông." | Cả khóm |
+| Từ bài có cảm xúc thứ tư | "Đã lưu thêm một bài cho ngày 27/12", "Khóm hoa đã đủ 3 bông, nên giữ 3 bài dài nhất trong ngày." | Cả khóm |
+| Bài không có cảm xúc, ngày đã có hoa hoặc nụ | "Đã lưu thêm một bài cho ngày 27/12", "Bài không chọn cảm xúc nên không mọc thêm hoa." | Cả khóm |
+| Bài không có cảm xúc, ngày đã có cây lá | "Đã lưu thêm một bài cho ngày 27/12" | Cây lá |
+
+Không đếm được số bông (lỗi mạng) thì dùng câu cũ.
+
+**Hũ:** hũ Kỷ niệm và hũ hạt giống ở Cửa hàng vẽ theo số thật. Kỷ niệm: tới 15 tờ thì vẽ đúng số, sau đó tăng dần, đầy 52 tờ khi có 365 tờ. Hũ chưa mở thì tính theo số ngày đã viết. Hạt giống: tới 10 hạt thì vẽ đúng số, đầy 34 hạt khi có 300. Bằng 0 thì hũ trống. Chưa tải được thì không vẽ, không báo sai là 0.
+
+**Đã xóa gần đây**
+
+- Mặc định Nhật ký bên trái, Thư bên phải. Đổi mục thì cả hàng trượt ngang (Nhật ký sang Thư: giấy đi sang trái, thư vào từ bên phải; ngược lại thì ngược lại), không mờ, không ngắt quãng, bấm liên tục vẫn mượt. Giấy và thư dưới đất trượt cùng lúc. Tải cả hai danh sách từ đầu nên đổi mục không hiện "Đang tải…".
+- Nhật ký là tờ giấy vở có hoa héo dần, thư là phong bì có tem, dấu niêm phong, lá phủ dần. Bản thu nhỏ chỉ có tiêu đề và "Còn 12 ngày" (từ 3 ngày trở xuống màu đỏ).
+- Mỗi lần hiện đúng một trang 2 hàng, không có tờ nào lộ nửa chừng hay mờ. Dưới danh sách: "Còn 5 tờ bên dưới", "Còn 10 tờ bên trên" (thư thì ghi "thư"), từ trang thứ ba có thêm "Lên đầu". Lăn chuột, vuốt dọc, phím mũi tên lên xuống sang đúng một trang, giống hệt bấm nút.
+- Chạm một tờ thì nó phóng to từ đúng chỗ đó: tiêu đề, ngày, nội dung đầy đủ (chỉ nhật ký, cuộn được), số ngày còn lại, nút Khôi phục, Xóa hẳn và nút đóng. Thư không hiện nội dung, ghi "Thư còn niêm phong nên không xem được nội dung. Khôi phục thì thư trở lại như trước khi xóa." hoặc với thư đã mở "Khôi phục để đọc lại thư." Xóa hẳn vẫn hỏi lại.
+- Không còn dòng "Đã khôi phục …" trên màn hình, chỉ giữ cho trình đọc màn hình. Không có bài hoặc thư thì để trống, không có thẻ giải thích.
+- **Mặt đất:** số tờ giấy (mục Nhật ký) hoặc lá thư (mục Thư) nằm dưới đất bằng số đã xóa, tối đa 10. Giỏ không chứa sẵn lá hay thư.
+- **Giỏ:** kéo được trong khung cảnh để hứng lá rơi, tối đa 12 lá. Chưa đầy mà chạm thì giỏ lắc. Đầy thì giỏ nhún, chạm vào thì lá bay tứ tung và con sóc nhỏ ló ra giữa tán cây, hoảng hốt khoảng 2,7 giây rồi thụt vào. Chùm lá che trước mặt sóc chỉ hiện lúc có sóc.
+- **Gió:** giữ chuột hoặc ngón tay rồi lướt sát mặt đất thì lá, giấy, thư gần tay bay nhẹ lên rồi rơi lại, không văng khỏi màn hình. **Cây:** chạm thì rung và rụng thêm vài lá.
+- Cảnh nằm phía sau, không chặn nút và danh sách. Chỉ chạy khi trang đang mở, ẩn tab thì dừng. Số lá trên đất có giới hạn. Bật "Giảm chuyển động": không có lá rơi, gió, sóc; đổi mục, đổi trang và mở tờ thì đổi ngay.
+- Điện thoại: tiêu đề, danh sách và mặt đất nằm trong một màn hình, giỏ nằm hẳn trên menu dưới, tính cả safe-area.
+
+### 2.29 Cây nhắc nhở (phiên bản 30)
+
+Trang `/nhac-nho`, có sidebar và menu dưới. Nơi treo lời nhắc cho mình và cất điều mình tự hào. Hai loại đều do người dùng tự viết, web không tự thêm.
+
+**Mở khóa**
+
+| Phần | Điều kiện | Khi chưa đủ |
+|---|---|---|
+| Trang Cây nhắc nhở | Đã viết đủ 5 ngày, không cần liên tiếp | Mục ở menu kèm "3/5", trang là cây non có biển "3/5 ngày" và "Viết thêm 2 ngày nữa để cây lớn" |
+| Rổ táo thành tựu | Chuỗi dài nhất từ 7 ngày | Rổ đậy, ghi "5/7 ngày" (chuỗi hiện tại), nút "Ghi thành tựu" bị khóa. Chạm rổ thì có hộp giải thích |
+| Lời nhắc mỗi ngày | Từng có đủ 5 lời nhắc | "Viết đủ 5 lời nhắc để mở khóa. Bạn có 3/5." |
+
+- Mở rồi thì giữ mãi: đã có lời nhắc hoặc thành tựu nào thì trang và rổ vẫn mở dù số ngày hay chuỗi tụt xuống; "Lời nhắc mỗi ngày" lưu cờ riêng, xóa bớt còn dưới 5 vẫn mở.
+- Sidebar: nằm dưới Kỷ niệm. Điện thoại: trong menu tài khoản, dưới Cửa hàng.
+
+**Trên cây**
+
+- Tối đa 12 tờ giấy treo, không có chữ, màu theo loại, xếp từ trên xuống dưới: mới nhất ở trên. Lấy 12 lời mới nhất, nhưng loại nào có lời nhắc cũng có ít nhất một tờ.
+- Chạm một tờ thì mở hộp đọc, có Sửa và Xóa (hỏi lại một lần, xóa hẳn, không vào Đã xóa gần đây). Khi có hơn 12 lời: chạm lại đúng tờ đó thì ra ngẫu nhiên một lời khác cùng loại, không lặp lại lời vừa xem.
+- Giấy đung đưa nhẹ, trỏ chuột vào thì gần đứng yên, kéo được rồi thả thì đung đưa tắt dần. Chạm gần tờ nào nhất (trong 26px) thì nhận tờ đó.
+- Hình phẳng như các trang khác: không đổ bóng, không chuyển màu, không giả 3D. Tán cây là các hình tròn. Cảnh có đồi, hàng rào, ghế gỗ, nấm, hoa, cỏ. Tỉ lệ ghế, biển, rổ so với cây theo bản mẫu. Có bản tối.
+- Điện thoại: cây lùi ra xa để giữ dáng rộng, giấy, biển, rổ nhỏ theo.
+- Loại lời nhắc: có sẵn "Nhắc mình", "Động viên", "Biết ơn". Thêm, đổi tên (tối đa 20 ký tự), chọn 1 trong 8 màu (`#FFE09A` `#F3B8C6` `#C9DDF5` `#DDE3B5` `#E3DAFF` `#F7C3A8` `#BFE3DA` `#FFFDF6`), xóa. Tối đa 12 loại, phải còn ít nhất một. Xóa loại thì lời nhắc của nó chuyển sang loại đầu tiên. Lời nhắc tối đa 200 ký tự.
+- Nút "Viết lời nhắc" màu vàng, "Ghi thành tựu" màu `#F0957F`.
+
+**Lòng đất** (`/nhac-nho?xem=duoi-dat`)
+
+- Biển gỗ có mái và hai tấm mũi tên: "Lời nhắc" (vàng), "Thành tựu" (cam). Chạm tấm nào thì cảnh trượt dọc xuống lòng đất trong khoảng 1,1 giây và mở đúng phần đó. Nút "Lên mặt đất" trượt ngược lại. Không xuống bằng vuốt dọc, để không lẫn với cuộn danh sách.
+- Có rễ cây, các lớp đất, sỏi, giun, kiến, bọ rùa, chuột chũi, củ mầm. Bảng ở giữa có hai phần Lời nhắc và Thành tựu, danh sách cuộn bên trong. Lời nhắc lọc theo loại, chọn được nhiều loại cùng lúc, có số lượng, "Bỏ lọc" và "Sửa các loại".
+
+**Bên trong rổ táo** (`/nhac-nho?xem=ro-tao`)
+
+- Chạm rổ thì cả cảnh phóng lại gần, mấy quả trên miệng chìm vào sau vành rổ, vách trước hạ xuống để lộ táo. "Về cây" thì chạy ngược lại. Táo không bao giờ lọt ra ngoài rổ. Ẩn sidebar và menu dưới khi đang ở trong rổ. Xung quanh rổ vẫn thấy trời, đồi, hàng rào, cỏ.
+- Mỗi thành tựu là một quả táo vàng có sao, chạm để đọc: tên (tối đa 100 ký tự), ngày (không chọn ngày tương lai), kể thêm (tối đa 500 ký tự, không bắt buộc), có Sửa và Xóa. Mới nhất nằm trên cùng, quả mới rơi từ trên xuống.
+- Nhiều táo thì quả nhỏ lại, nhỏ nhất 78px (điện thoại 54px), hết chỗ thì chia lớp: "Còn 9 quả bên dưới". Không có tiêu đề và khăn lót. Nút "Về cây" màu thẻ, không trùng màu rổ.
+
+**Lời nhắc mỗi ngày**
+
+- Lần đầu mở web trong ngày (giờ Hà Nội), khi tới trang chủ: xung quanh tối lại, tờ giấy thả dây xuống giữa màn hình với một lời nhắc ngẫu nhiên, nút "Ok". Bấm Ok thì về như thường. Cả ngày hôm đó không hiện lại, trên mọi máy.
+- Có nút bật tắt "Lời nhắc mỗi ngày" ở góc trên trang Cây nhắc nhở, chỉ thấy sau khi mở khóa. Mặc định bật.
+- Thứ tự khi trùng: lời nhắc mỗi ngày, hộp chào tháng mới, rồi mới tới chỉ dẫn. Đang gõ chữ hoặc đang có hộp khác thì đợi. Tải lỗi thì không hiện và không tính là đã xem.
+
+Bật "Giảm chuyển động": giấy đứng yên, đổi cảnh ngay, tờ lời nhắc hiện ngay. Mọi phần dùng được bằng bàn phím.
 
 ## 3. Các màn hình
 
@@ -528,13 +623,14 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 |---|---|---|
 | Đăng nhập | `/dang-nhap` | Email, mật khẩu, link đăng ký |
 | Đăng ký | `/dang-ky` | Tên, email, mật khẩu, nhập lại mật khẩu |
-| Trang chủ | `/` | Cảnh theo giờ, câu hỏi chính của hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn, thanh mốc, khách ghé vườn, thẻ bó hoa (ngày 1 đến 3). Cảnh thứ hai: khu vườn lớn (`/?xem=vuon`) |
+| Trang chủ | `/` | Cảnh theo giờ, câu hỏi chính của hôm nay, khu vườn tháng này, chuỗi ngày, thư đến hạn, thanh mốc, khách ghé vườn, thẻ bó hoa và hộp chào tháng mới (ngày 1 đến 3), lời nhắc mỗi ngày. Cảnh thứ hai: khu vườn lớn (`/?xem=vuon`) |
 | Nhà kính | `/nha-kinh` | Không có sidebar. Bó hoa của 12 tháng, chuyển năm, bó đặt trên bàn |
 | Ao sen | `/ao-sen` | Không có sidebar. Cảnh dưới nước, bảng "Đồ của ao" (mục 2.18) |
 | Cửa hàng | `/cua-hang` | Kệ 5 nhân vật, cách có hạt giống (mục 2.19) |
 | Kỷ niệm | `/ky-niem` | Hũ giấy, rút ngẫu nhiên, ngày này, đã ghim (mục 2.24) |
-| Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng |
-| Đã xóa gần đây | `/da-xoa` | Mở từ menu tài khoản, danh sách nhật ký và danh sách thư. Hai phần Nhật ký và Thư. Tên, ngày, số ngày còn lại, nút Khôi phục và Xóa hẳn. Thư không hiện nội dung. Đường dẫn cũ `/nhat-ky/da-xoa` chuyển sang trang này |
+| Cây nhắc nhở | `/nhac-nho` | Lời nhắc treo trên cây, rổ táo thành tựu (`?xem=ro-tao`), danh sách dưới lòng đất (`?xem=duoi-dat`) (mục 2.29) |
+| Danh sách nhật ký | `/nhat-ky` | Tìm, lọc, danh sách theo tháng, bài cùng ngày nằm chung một khối |
+| Đã xóa gần đây | `/da-xoa` | Mở từ menu tài khoản, danh sách nhật ký và danh sách thư. Hai phần Nhật ký và Thư, tờ thu nhỏ, chạm để mở to (mục 2.28). Thư không hiện nội dung. Đường dẫn cũ `/nhat-ky/da-xoa` chuyển sang trang này |
 | Bản cũ | `/nhat-ky/:id/ban-cu` | Mở từ trang đọc và trang viết. Danh sách theo giờ, xem trước, khôi phục |
 | Viết, sửa bài | `/nhat-ky/viet`, `/nhat-ky/:id/sua` | Không có sidebar. Thanh định dạng, ngày, loại, cảm xúc, tự lưu. Nền theo cảm xúc đang chọn |
 | Đọc bài | `/nhat-ky/:id` | Nội dung trên tờ giấy, nền theo cảm xúc của bài, nút bản cũ, sửa và xóa, bài trước, bài sau |
@@ -548,13 +644,13 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 | Tài khoản | `/tai-khoan` | Ảnh đại diện, tên, email (chỉ xem), đổi mật khẩu |
 | Cài đặt | `/cai-dat` | Dòng mở trang Tài khoản, loại nhật ký, cảm xúc, nhân vật của tôi, xem lại chỉ dẫn, sao lưu, đăng xuất. Đăng xuất luôn nằm cuối |
 
-Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Dưới 768px có thêm Lịch viết và Cửa hàng ở đầu. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
+Menu tài khoản: ở cuối sidebar chỉ hiện ảnh đại diện và tên, không có chữ "cài đặt" (khác ảnh mẫu). Bấm vào ảnh hoặc tên thì mở menu ngay phía trên, gồm Tài khoản, Cảm xúc của tôi, Đã xóa gần đây, Cài đặt, Đăng xuất. Dưới 768px có thêm Lịch viết, Cửa hàng và Cây nhắc nhở ở đầu. Trên điện thoại, bấm ảnh đại diện ở góc phải trang chủ thì mở cùng menu này, xổ xuống dưới. Các mục khai báo trong một danh sách để sau này thêm mục mới dễ dàng.
 
 Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ, xóa thư, xóa hẳn thư, bỏ nháp thư, xóa loại, ẩn cảm xúc, khôi phục nháp (Viết tiếp, Viết bài mới, Bỏ bản nháp), xác nhận niêm phong, thư chưa đến ngày, hoa vừa nở, vừa mọc cây lá (hai hộp này có chuỗi ngày và nút "Xem khu vườn"), hộp của ngày, lịch chọn ngày, xem câu trả lời cũ, bó hoa của tháng, khu vườn của tôi, cảnh vật vừa mở, bán lại, đủ số tài khoản. Mất mạng khi đang viết không dùng hộp thoại che trang, chỉ dùng dải thông báo nhỏ có nút "Thử lưu lại" (khác ảnh mẫu).
 
 ## 4. Giao diện
 
-- Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px. Trang chủ từ 768px: lời chào 34px, câu hỏi 40px; điện thoại: 24px và 27px. Câu dài trên 80 ký tự thì chữ nhỏ hơn.
+- Font: Plus Jakarta Sans (có tiếng Việt). Chữ thường 15px, nội dung bài 17–19px, tiêu đề trang 28px. Trang chủ từ 768px: lời chào 19px, câu hỏi 42px; điện thoại: 16px và 28px. Câu dài trên 80 ký tự thì chữ nhỏ hơn.
 - Bo góc: thẻ và sidebar 28px, nút bo tròn hoàn toàn, ô nhập 16px. Sidebar nổi, cách mép 16px.
 - Nút và vùng bấm cao tối thiểu 44px. Icon nét mảnh dạng SVG, không dùng emoji.
 - Danh sách chọn (lọc tháng, lọc cảm xúc, chọn loại) là danh sách tự vẽ, cùng kiểu với menu tài khoản, không dùng `<select>` của trình duyệt.
@@ -597,14 +693,14 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Hoàng hôn | `#F6A868` | `#FFE3A3` | `#D98A5B` `#A9643F` `#6E4634` `#472F2A` |
 | Tối | `#1D2A40` | `#FBEFC9` | `#35506A` `#2A4256` `#1F3342` `#15242F` |
 
-**Màu chữ ở trang chủ** (chỉ lời chào và câu hỏi chính, ngày tháng giữ màu chữ chính)
+**Màu chữ ở trang chủ.** Lời chào nằm trên nhãn cây màu `#FFF1CF` có dây treo, chữ nét vừa (600), chỉ có "Chào buổi …, tên", không có thứ và ngày tháng
 
 | Cảnh | Câu hỏi chính | Lời chào |
 |---|---|---|
-| Sáng | `#2F5219` | `#8A4A12` |
-| Trưa | `#2C4A12` | `#7A3412` |
-| Hoàng hôn | `#4A2413` | `#1F3D10` |
-| Tối | `#FDBB2E` | `#C9DB6A` |
+| Sáng | `#2F5219` | `#4A6B24` |
+| Trưa | `#2C4A12` | `#A34A0A` |
+| Hoàng hôn | `#4A2413` | `#8C3422` |
+| Tối | `#FDBB2E` | `#3D4C8C` |
 
 **Phụ kiện cây cỏ** (hình trong `giai-doan-7/hinh-ve.html`)
 
@@ -612,7 +708,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 |---|---|---|
 | Bụi cỏ, nấm, sỏi, hoa dại | Khoảng trống giữa hai ngày ở khu vườn trang chủ | Vị trí cố định, nhỏ hơn cây, không có mặt cười. Từ 768px khoảng 12 món, điện thoại 4 món |
 | Chậu cây mặt cười | Không dùng nữa | Bỏ từ giai đoạn 11 để sidebar gọn. Kỷ niệm nằm dưới Lịch viết, trên Cửa hàng |
-| Cành lá | Ngay sau lời chào | Chỉ từ 768px |
+| Cành lá | Không dùng nữa | Bỏ từ phiên bản 30, lời chào là nhãn cây |
 | Biển gỗ | Thay tiêu đề "Khu vườn tháng ..." ở Lịch viết | Chữ tên tháng là chữ thật, vẫn là tiêu đề của trang. Cột cắm xuống đất **phía sau hàng rào**: hàng rào che cột, chân cột không bao giờ lộ ra lơ lửng. Tấm biển nằm hẳn phía trên ngọn rào. Mũi tên chuyển tháng nằm hai bên biển, thẳng hàng với tấm biển, không chạm hàng rào và mặt trời |
 
 - Phụ kiện là hình trang trí: đứng yên, không nhận chạm, không nhận phím Tab, trình đọc màn hình bỏ qua, không che số ngày, cây, chữ và khách. Có màu cho bản tối.
@@ -665,14 +761,14 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 | Sao | Nhấp nháy. Cứ 3 lần chạm sao thì có một sao băng | Không |
 | Hoa trang trí | Lắc, nhắm mắt cười, rơi vài cánh | Bay theo tay, nghiêng theo tốc độ. Thả ra thì bay về chỗ cũ |
 | Bông hoa hỏi chuyện | Gật đầu hai lần, nhắm mắt cười | Như hoa trang trí |
-| Hoa của từng ngày (khu vườn, Lịch viết) | Lắc, cười, rơi cánh. Nụ thì phồng, cây lá thì lắc, mầm thì nhún. Sau 0,6 giây mới mở hộp của ngày | Như hoa trang trí. Chỉ là hiệu ứng, không đổi ngày của bài, không mở hộp |
+| Hoa của từng ngày (khu vườn, Lịch viết) | Lắc, cười, rơi cánh. Nụ thì phồng, cây lá thì lắc, mầm thì nhún. Sau 0,6 giây mới mở hộp của ngày | Kéo riêng từng bông, kéo xa quá thì dỗi (mục 2.28). Chỉ là hiệu ứng, không đổi ngày của bài, không mở hộp |
 | Lá chìm (Nhật ký) | Rụng, chao xuống phía trước trang sổ, chỗ cũ mọc lá mới | Lá ở quanh tay ngả theo hướng kéo |
 | Bong bóng chìm (Câu hỏi) | Phồng nhẹ | Không |
 | Hòm thư | Cửa mở xuống, thư ló ra, có nhãn số thư. Chạm lại hoặc sau 5 giây thì đóng | Không |
 | Thư kẹp trên dây | Mở hộp số ngày còn lại như cũ | Không |
 
 - Di chuột: mây phồng rất nhẹ, sao to hơn, hoa nghiêng, cờ hòm thư nhích, lá ngả theo hướng chuột, thư trên dây đung đưa một lần. Hình kéo được thì con trỏ thành bàn tay nắm.
-- Kéo bằng chuột: nhấn rồi di quá 6px. Kéo bằng ngón tay: giữ yên 0,3 giây rồi mới kéo. Vuốt ngay thì vẫn là cuộn trang. Giữ rồi thả mà không kéo thì vẫn tính là chạm.
+- Kéo bằng chuột: nhấn rồi di quá 6px. Kéo bằng ngón tay: giữ yên 0,3 giây rồi mới kéo. Vuốt ngay thì vẫn là cuộn trang. Giữ rồi thả mà không kéo thì vẫn tính là chạm, riêng hoa thì giữ quá 0,6 giây không mở hộp của ngày.
 - Hòm thư chỉ đếm thư đang chờ tới ngày mở (mục 2.27). Vẽ tối đa 5 lá, nhãn ghi số thật, không có thì ghi "Không có thư đang chờ". Chưa biết số thư (đang tải, mất mạng) thì không mở cửa, để không báo sai là trống.
 - Hình vẫn nằm phía sau. Không phủ lớp nào lên nút, ô chữ và nội dung. Có nút hoặc thẻ che ở trên thì hình không phản ứng.
 - Vuốt để cuộn không tính là chạm. Chỉ chặn cuộn khi đang thật sự kéo một hình.
@@ -713,7 +809,7 @@ Ba màu còn lại để chọn: `#C9DB6A` `#F3B8C6` `#7CC4B4`.
 
 - Từ 1024px (iPad ngang, laptop): sidebar trái và nội dung.
 - 768–1023px (iPad dọc): vẫn có sidebar, cột phụ xuống dưới nội dung chính.
-- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Kỷ niệm. Lịch viết, Cửa hàng, Tài khoản, Cảm xúc và Cài đặt mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
+- Dưới 768px: bỏ sidebar, dùng thanh menu dưới gồm Trang chủ, Nhật ký, nút +, Thư, Kỷ niệm. Lịch viết, Cửa hàng, Cây nhắc nhở, Tài khoản, Cảm xúc và Cài đặt mở từ menu tài khoản (bấm ảnh đại diện), Câu hỏi mở từ trang chủ.
 - Thêm web vào màn hình chính: có icon bông hoa, tên "Nhật ký", mở toàn màn hình (`public/manifest.webmanifest` và `apple-touch-icon`).
 
 ## 5. Công nghệ
@@ -750,7 +846,7 @@ process.md      nhật ký tiến độ
 | Bảng | Cột chính |
 |---|---|
 | `app_settings` | `id` (=1), `max_users`, `question_start_date` |
-| `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống), `show_characters` (mặc định `true`, trống coi như `true`), `table_bouquet` (tháng `YYYY-MM` của bó hoa trên bàn, có thể trống), `flower_taps`, `apple_drops` (số lần chạm hoa, số táo rụng, trống coi như 0), `pinned_notes` (các tờ đã ghim ở Kỷ niệm, có thể trống), `seen_guides` (các chỉ dẫn đã xem, có thể trống) |
+| `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống), `show_characters` (mặc định `true`, trống coi như `true`), `table_bouquet` (tháng `YYYY-MM` của bó hoa trên bàn, có thể trống), `flower_taps`, `apple_drops` (số lần chạm hoa, số táo rụng, trống coi như 0), `pinned_notes` (các tờ đã ghim ở Kỷ niệm, có thể trống), `seen_guides` (các chỉ dẫn đã xem, có thể trống), `daily_note_on` (trống coi như bật), `daily_note_unlocked` (trống coi như chưa mở), `daily_note_day` (ngày gần nhất đã hiện lời nhắc), `month_greeted` (tháng `YYYY-MM` gần nhất đã hiện hộp chào) |
 | `characters` | `id`, `user_id`, `kind` (`butterfly`/`bee`/`snail`/`bird`/`rabbit` và 8 cảnh vật ở mục 2.20), `unlocked_at`, `is_shown`, `rare_unlocked_at` (lúc mở màu hiếm, có thể trống), `uses_rare` (đang dùng màu hiếm, trống coi như không), `spot` (chỗ đặt của cảnh vật, trống là chỗ mặc định); mỗi người một dòng cho mỗi `kind` |
 | `shop_items` | `kind`, `place` (`garden`/`pond`), `role` (`animal`/`decor`/`tool`), `price`, `min_days`, `position`. Bảng giá chung, migration ghi sẵn |
 | `seed_log` | `id`, `user_id`, `reason` (`entry`/`answer`/`character`/`buy`/`sell`), `ref` (ngày, loại nhân vật hoặc mã món đồ), `amount` (cộng là số dương, trừ là số âm), `created_at`; không trùng (`user_id`, `reason`, `ref`) |
@@ -765,6 +861,9 @@ process.md      nhật ký tiến độ
 | `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at`, `deleted_at` (trống nghĩa là chưa xóa), `mood_id` (cảm xúc lúc viết), `reply_mood_id` (cảm xúc lúc trả lời), hai cột cảm xúc có thể trống |
 | `letter_contents` | `letter_id`, `user_id`, `content` |
 | `drafts` | `id` (do web đặt), `user_id`, `kind` (`answer`/`letter`/`reply`), `question_date` (cho `answer`), `letter_id` (cho `reply`), `title`, `content`, `open_date`, `mood_id` (cho `letter` và `reply`, có thể trống), `updated_at`; mỗi người một nháp thư, một nháp cho mỗi câu hỏi, một nháp phản hồi cho mỗi thư |
+| `note_kinds` | `id`, `user_id`, `name` (tối đa 20 ký tự), `color` (một trong 8 mã màu ở mục 2.29), `position`. Tài khoản mới có sẵn 3 loại |
+| `notes` | `id` (do web đặt), `user_id`, `kind_id`, `content` (1 đến 200 ký tự), `created_at`, `updated_at` |
+| `achievements` | `id` (do web đặt), `user_id`, `title` (1 đến 100 ký tự), `happened_on`, `detail` (tối đa 500 ký tự), `created_at`, `updated_at` |
 
 Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 
@@ -803,6 +902,10 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 
 31. `letters.mood_id`, `letters.reply_mood_id`, `drafts.mood_id` nối tới `moods` bằng cả `user_id` như `entries`, nên không gắn được cảm xúc của người khác. Chỉ ghi qua `seal_letter` và `save_reply` (thêm tham số `p_mood_id`, mặc định trống). Các cột này tự có trong bản sao lưu, không phải sửa `Code.gs`.
 32. Hàm `text_length(entries)` trả về số ký tự của `content_text`, để khu vườn chọn bông chính mà không phải tải nội dung bài. Không thêm cột vào `entries`.
+33. `note_kinds`, `notes`, `achievements`: người dùng đọc, thêm, sửa, xóa dòng của mình, không đụng được dòng của người khác. `notes.kind_id` nối tới `note_kinds` bằng cả `user_id`. `happened_on` không được là ngày tương lai (giờ Việt Nam).
+34. `delete_note_kind(p_id)`: trong một lần gọi, chuyển lời nhắc của loại đó sang loại đứng đầu còn lại rồi xóa loại. Từ chối khi chỉ còn một loại. Không ai xóa thẳng được `note_kinds`.
+35. Hiện lời nhắc mỗi ngày: web gọi `claim_daily_note()`, hàm so `daily_note_day` với ngày hôm nay (giờ Việt Nam), chưa có thì ghi và trả về đúng. Hai máy mở cùng lúc thì chỉ một máy được hiện. `claim_month_greeting()` làm tương tự với `month_greeted`.
+36. Ba bảng mới có trong `backup_rows`, `Code.gs`, `download.mjs`, `restore.mjs`, `restore.sql`. Khôi phục file cũ chưa có `note_kinds` thì giữ lại 3 loại mặc định của tài khoản mới.
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
@@ -834,6 +937,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 10 | Cảnh cặp (mục 2.21), màu hiếm (mục 2.22), nhìn lại ngày này (mục 2.23) | Đạt các dòng của giai đoạn 10 ở mục 9 |
 | 11 | Sửa lỗi 9B và 10; khu vườn lớn: bầu trời, xích đu, đèn, bụi cỏ, kéo cảnh vật (mục 2.15, 2.16, 2.20); cửa hàng mới (mục 2.19); Kỷ niệm (mục 2.24) | Đạt các dòng của giai đoạn 11 ở mục 9 |
 | 12 | Chỉ dẫn trong web: người mới, tài khoản đang dùng, từng trang, chức năng mới mở, xem lại (mục 2.25) | Đạt các dòng của giai đoạn 12 ở mục 9 |
+| 13 | Phiên bản 30: sửa phần còn lại của mục 2.27, mục 2.28, Cây nhắc nhở (mục 2.29), chỉ dẫn mới (mục 2.25) | Đạt các dòng của giai đoạn 13 ở mục 9 |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -1083,4 +1187,20 @@ Khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27):
 - [x] Tài khoản B không gắn được cảm xúc của A vào thư, nháp. Thư chưa tới ngày vẫn không lấy được nội dung. Khôi phục được file sao lưu cũ và mới. (`test:db` phần 18 & `test:restore`)
 - [x] Hòm thư đếm đúng thư đang chờ, không đếm thư đến hạn, đã mở, đã xóa. (Đã kiểm tra ở Docker với 3 thư đang chờ, 1 đến hạn, 2 đã mở)
 - [x] Đã xóa gần đây: hiển thị đúng ngày/tối, nhật ký và thư, hoa héo dần, lá phủ nhiều dần, 0 ngày ghi "Sắp bị xóa hẳn", không lộ nội dung thư. (Đã xem ảnh 1440x900 ngày/tối & 390x844 tối; chưa thử danh sách dài và tải lỗi trên UI)
+- [ ] Thử trên iPad, điện thoại thật.
+
+Giai đoạn 13 (phiên bản 30):
+
+- [ ] 6 việc còn lại của mục 2.27: danh sách "Đã mở" dưới 640px, nhãn hòm thư 13px, hai máy cùng sửa phản hồi, khôi phục file có cảm xúc của thư, giỏ trên menu dưới, Lịch viết ngày một bông to như trước.
+- [ ] Kéo từng bông ở ngày 2 và 3 bông, cả chuột và ngón tay, ở "Tháng này" và Lịch viết. Dỗi khi kéo xa, hết dỗi khi chạm. Khách đậu, quay cảnh, cuộn trang, đếm lần chạm hoa vẫn đúng.
+- [ ] Hộp báo đúng cả 5 trường hợp ở mục 2.28, cả đúng ngày và viết bù.
+- [ ] Hũ Kỷ niệm và hũ hạt giống với 0, 1, 10, 100, 365 và khi chưa tải được.
+- [ ] Nhật ký gom ngày: khối nằm vắt qua hai lần "Xem thêm", đang lọc, đang tìm.
+- [ ] Hộp chào tháng mới: ngày 1, ngày 3, ngày 4, tháng trước trống, đã xem ở máy khác, đang mở web lúc sang ngày 1.
+- [ ] Đã xóa gần đây với 0, 1, 10, 11, 40 tờ mỗi mục: đổi mục liên tục, lướt, mở to, khôi phục, xóa hẳn, giỏ, sóc, gió, buổi tối, giảm chuyển động.
+- [ ] Cây nhắc nhở: 4 và 5 ngày viết, chuỗi 6 và 7, lời nhắc 0, 4, 5, 12, 13, 60, xóa bớt sau khi mở, loại lâu không viết vẫn có trên cây, xóa loại đang có lời nhắc.
+- [ ] Rổ táo với 0, 1, 9, 50 quả. Vào và ra không có quả nào lọt ra ngoài rổ, đổi cỡ màn hình khi đang ở trong rổ.
+- [ ] Lời nhắc mỗi ngày hiện đúng một lần một ngày trên hai máy, không hiện khi tắt, khi đang gõ, khi mất mạng.
+- [ ] Hai tài khoản không đọc, sửa được lời nhắc, loại, thành tựu của nhau. Sao lưu và khôi phục có đủ ba bảng mới, file cũ vẫn khôi phục được.
+- [ ] Chỉ dẫn mới: tài khoản mới, tài khoản đang dùng, tài khoản có `seen_guides` trống, "Xem lại chỉ dẫn". Không hiện khi đang gõ hoặc đang có hộp thoại.
 - [ ] Thử trên iPad, điện thoại thật.

@@ -13,7 +13,7 @@ export function getDraftStatus({ kind, at }) {
   return 'Chưa lưu được nháp'
 }
 
-export default function DraftNotice({ state, saver, onUseSaved, onDiscard }) {
+export default function DraftNotice({ state, saver, showMood = false, onUseSaved, onDiscard }) {
   const { kind, isNetwork, copyKept, message, mine, saved } = state
   const [choosing, setChoosing] = useState(false)
   useEffect(() => setChoosing(state.kind === 'conflict'), [state])
@@ -51,6 +51,7 @@ export default function DraftNotice({ state, saver, onUseSaved, onDiscard }) {
           title="Nháp này đã được sửa ở nơi khác"
           mine={mine}
           saved={saved}
+          showMood={showMood}
           onKeepMine={() => {
             setChoosing(false)
             saver.keepMine()

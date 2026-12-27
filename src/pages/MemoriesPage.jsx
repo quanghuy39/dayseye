@@ -20,6 +20,7 @@ import {
   MEMORIES_OPEN_DAYS,
   pickNextMemory,
 } from '../lib/memories.js'
+import { getMemoryJarPaperCount } from '../lib/jarMath.js'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { isMotionReduced } from '../lib/scenePlay.js'
@@ -228,7 +229,7 @@ export default function MemoriesPage() {
   }, [guideJar, loading, error, writtenDays])
 
   const isOpen = writtenDays >= MEMORIES_OPEN_DAYS
-  const jarPaperCount = isOpen ? Math.min(52, Math.max(8, indexItems.length)) : 12
+  const jarPaperCount = loading || Boolean(error) ? null : isOpen ? getMemoryJarPaperCount(indexItems.length) : getMemoryJarPaperCount(writtenDays)
   const remaining = Math.max(0, MEMORIES_OPEN_DAYS - writtenDays)
   const percent = Math.min(100, Math.round((writtenDays / MEMORIES_OPEN_DAYS) * 100))
 
