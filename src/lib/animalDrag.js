@@ -5,6 +5,8 @@ import { isMotionReduced } from './scenePlay.js'
 
 const FLYING_KINDS = new Set(['butterfly', 'bee', 'bird'])
 const ORBIT_KINDS = new Set(['butterfly', 'bee'])
+const MOUSE_DISTANCE = 6
+const FINGER_DISTANCE = 10
 
 // Tìm con vật đang rảnh gần điểm (x, y) nhất trong bán kính 70 * k.
 export function findNearestPartner(draggedActor, actors, x, y, k = 1) {
@@ -343,7 +345,7 @@ export function attachAnimalDrag({ svg, view, layout, isNight, isPanning, viewpo
     const dx = event.clientX - drag.startX
     const dy = event.clientY - drag.startY
     if (!drag.active) {
-      if (Math.hypot(dx, dy) <= 6) return
+      if (Math.hypot(dx, dy) <= (drag.isMouse ? MOUSE_DISTANCE : FINGER_DISTANCE)) return
       if (drag.isMouse) {
         beginDrag()
       } else {

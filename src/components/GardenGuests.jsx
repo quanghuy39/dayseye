@@ -31,8 +31,8 @@ export default function GardenGuests({ animals, kinds, spots, isNight, isPhone, 
     flock.current?.setActive(active)
   }, [active])
   useLayoutEffect(() => {
-    flock.current.update(spots, isNight, newGuests)
-  }, [itemsKey, spots, isNight, newGuests])
+    flock.current.update(spots, isNight, newGuests, isPhone)
+  }, [itemsKey, spots, isNight, newGuests, isPhone])
 
   return (
     <div ref={area} aria-hidden="true">

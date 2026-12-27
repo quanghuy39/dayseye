@@ -1251,6 +1251,15 @@ body:has(.calendar-scene) {
   height: 0;
   pointer-events: none;
 }
+.guest[data-guest-dragging] {
+  z-index: 30;
+}
+.guest-pair-heart {
+  position: absolute;
+  pointer-events: none;
+  z-index: 25;
+  overflow: visible;
+}
 .guest > svg {
   position: absolute;
   bottom: 0;

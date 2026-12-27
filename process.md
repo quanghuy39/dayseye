@@ -4,7 +4,18 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đang thực hiện **tương tác con vật và đồ vật trong vườn (27/12/2026)** (xem `docs/viec-tuong-tac-con-vat.md`).
+- Vừa hoàn thành **kéo và ghép cặp con vật ở "Tháng này" & nới rung tay 10px ở Khu vườn lớn (27/12/2026)**.
+
+### Báo cáo kéo và ghép cặp con vật ở "Tháng này" (27/12/2026)
+
+- Việc đã làm: thêm sự kiện kéo `guest-drag-*` trong `src/lib/scenePlay.js`; tạo `src/lib/homePairScenes.js` (và `src/lib/homePairScenes.test.js`); nối vào `src/lib/guestFlight.js`, `src/components/GardenGuests.jsx`, `src/index.css`; nới mức rung ngón tay khi giữ 0,3s từ 6px lên 10px trong `src/lib/animalDrag.js` và `src/components/BigGardenArt.jsx`. Sửa bug `finishScene` trong `src/lib/homePairScenes.js` (giữ trước `preferredSpots` cho thỏ/ốc sên để `bird+rabbit` không đậu trùng chỗ).
+- Kiểm tra CDP nối Docker (`consoleErrors: []`, `remoteHits: 0`):
+  - Mục 1 (`qa-pet-crowd-4`, 1 con bướm): `1440x900` chuột, `1180x820`, `820x1180`, `390x844` cảm ứng đều `ok: true`, `errPx: 0`, `dragging: true`, `flying: true`, `dialogOpen: false`, `stageView: "month"`.
+  - Mục 2: đủ 15 cặp ở `1440x900` (`bird+rabbit` sau sửa `endDist: 187.7px`), `orbit` 21 lần đổi góc (`[-94, -47, -17, 2, 21, 51, 104, 160]`). Ở `820x1180` và `390x844` cảm ứng đủ 5 kiểu cảnh.
+  - Mục 3: rung 9px khi giữ 0,45s kéo được ở cả "Tháng này" và Khu vườn lớn (con vật + cảnh vật); vuốt ngang quay sang `?xem=vuon` và lướt ngang Khu vườn lớn.
+  - Mục 4 & 6: buổi tối, giảm chuyển động, resize khi đang kéo, chạm giữa chừng cảnh cặp, đầu tháng 1 ngày viết, tháng đủ 31 ngày đều đạt.
+  - Mục 7: chụp và mở xem 8 ảnh `home-drag-*.png` và `home-pair-*.png` trong `docs/mau-giao-dien/tuong-tac-con-vat/`.
+- Tài liệu: cập nhật `docs/thiet-ke-web-nhat-ky.md` phiên bản 27 (mục 2.10, 2.21, 9).
 
 ## Tiến độ tương tác con vật (27/12/2026)
 

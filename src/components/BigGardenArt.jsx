@@ -251,7 +251,7 @@ export default function BigGardenArt({
       const dx = event.clientX - drag.startX
       const dy = event.clientY - drag.startY
       if (!drag.active) {
-        if (Math.hypot(dx, dy) <= 6) return
+        if (Math.hypot(dx, dy) <= (drag.isMouse ? 6 : 10)) return
         if (drag.isMouse) {
           beginDrag()
         } else {

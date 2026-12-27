@@ -159,11 +159,22 @@ export function startScenePlay() {
   // Lần nhấn đang diễn ra: { shape, kind, x, y, isFinger, hasDragged, hasMoved, timer }.
   // kind là loại hình, hoặc 'day' khi nhấn vào cây của một ngày (đó là nút thật, không phải hình trong nền).
   let press = null
+  let guestDragging = false
   let skipClick = false // bỏ cú bấm mà trình duyệt tạo ra ngay sau lần kéo
   let mouse = null // vị trí chuột mới nhất
   let lastMouseX = 0
   let hovered = null // hình đang có chuột ở trên
   let frame = 0
+
+  const isAnyDragging = () => isDragging() || guestDragging
+
+  function canDragGuest(shape) {
+    return !shape.closest('[data-asleep]') && !shape.closest('[data-scene-paused="true"]')
+  }
+
+  function canDragShape(shape, kind) {
+    return kind === 'guest' ? canDragGuest(shape) : canDrag(kind)
+  }
 
   function endPress() {
     clearTimeout(press?.timer)
@@ -173,13 +184,26 @@ export function startScenePlay() {
   }
 
   function cancelPress() {
+    if (guestDragging && press?.shape) {
+      guestDragging = false
+      press.shape.dispatchEvent(new CustomEvent('guest-drag-cancel', { bubbles: true }))
+    }
     cancelDrag()
     endPress()
   }
 
   function beginDrag() {
     const { shape, kind } = press
-    if (isMotionReduced() || !canDrag(kind) || shape.closest('dialog')) return false
+    if (isMotionReduced() || !canDragShape(shape, kind) || shape.closest('dialog')) return false
+    if (kind === 'guest') {
+      const detail = { startX: press.x, startY: press.y, clientX: press.curX, clientY: press.curY, accepted: false }
+      shape.dispatchEvent(new CustomEvent('guest-drag-start', { bubbles: true, detail }))
+      if (!detail.accepted) return false
+      guestDragging = true
+      press.hasDragged = true
+      root.setAttribute('data-dragging', '')
+      return true
+    }
     const onReturn = () => play(shape, FLOWER_BACK_TIME)
     if (!startDrag(kind, shape, { onReturn, leanPlants })) return false
     press.hasDragged = true
@@ -199,21 +223,37 @@ export function startScenePlay() {
     if (!shape || (day && !day.querySelector('.stalk'))) return // không có hình, hoặc đất trống và ngày chưa tới
 
     const isFinger = event.pointerType !== 'mouse'
-    press = { shape, kind: day ? 'day' : shape.dataset.play, x: event.clientX, y: event.clientY, isFinger }
+    press = {
+      shape,
+      kind: day ? 'day' : shape.dataset.play,
+      x: event.clientX,
+      y: event.clientY,
+      curX: event.clientX,
+      curY: event.clientY,
+      isFinger,
+    }
     root.setAttribute('data-holding', '') // tạm tắt chọn chữ
     if (isFinger) press.timer = setTimeout(beginDrag, HOLD_TIME)
   }
 
   function handleMove(event) {
     if (event.isPrimary && press) movePress(event)
-    if (event.pointerType !== 'mouse' || isDragging()) return
+    if (event.pointerType !== 'mouse' || isAnyDragging()) return
     mouse = { x: event.clientX, y: event.clientY }
     if (!frame) frame = requestAnimationFrame(updateHover) // tối đa một lần mỗi khung hình
   }
 
   function movePress(event) {
-    // Nút chuột đã nhả ở ngoài cửa sổ, hoặc sceneDrag.js đã tự thôi kéo.
-    if ((!press.isFinger && event.buttons === 0) || (press.hasDragged && !isDragging())) return cancelPress()
+    press.curX = event.clientX
+    press.curY = event.clientY
+    // Nút chuột đã nhả ở ngoài cửa sổ, hoặc kéo đã tự kết thúc.
+    if (
+      (!press.isFinger && event.buttons === 0) ||
+      (press.hasDragged && !isAnyDragging()) ||
+      (guestDragging && (!press.shape.isConnected || !root.hasAttribute('data-dragging')))
+    ) {
+      return cancelPress()
+    }
 
     const dx = event.clientX - press.x
     const dy = event.clientY - press.y
@@ -225,16 +265,37 @@ export function startScenePlay() {
       // Hoa còn đang bay về thì chưa kéo được, nhưng vẫn là kéo, nên lúc thả không tính là bấm.
       beginDrag()
     }
-    if (press.hasDragged) moveDrag(dx, dy, event.clientX, event.clientY)
+    if (press.hasDragged) {
+      if (press.kind === 'guest') {
+        press.shape.dispatchEvent(
+          new CustomEvent('guest-drag-move', {
+            bubbles: true,
+            detail: { clientX: event.clientX, clientY: event.clientY },
+          }),
+        )
+      } else {
+        moveDrag(dx, dy, event.clientX, event.clientY)
+      }
+    }
   }
 
   function handleUp(event) {
     if (!event.isPrimary || !press) return
     const { shape, kind, hasDragged, hasMoved } = press
-    const wasStopped = hasDragged && !isDragging()
+    const wasStopped = hasDragged && !isAnyDragging()
 
     if (hasMoved) {
-      dropDrag()
+      if (kind === 'guest' && guestDragging) {
+        guestDragging = false
+        shape.dispatchEvent(
+          new CustomEvent('guest-drag-end', {
+            bubbles: true,
+            detail: { clientX: event.clientX, clientY: event.clientY },
+          }),
+        )
+      } else {
+        dropDrag()
+      }
       skipClick = true
       setTimeout(() => (skipClick = false), 60)
     }
@@ -263,14 +324,14 @@ export function startScenePlay() {
     if (shape === hovered) return
     hovered?.removeAttribute('data-hover')
     shape?.setAttribute('data-hover', '')
-    root.toggleAttribute('data-grab', Boolean(shape && canDrag(shape.dataset.play) && !shape.closest('dialog')))
+    root.toggleAttribute('data-grab', Boolean(shape && canDragShape(shape, shape.dataset.play) && !shape.closest('dialog')))
     hovered = shape
   }
 
   // BỐN CHỖ CHẶN TRÌNH DUYỆT
   // 1. Chặn cuộn trang, chỉ khi đang thật sự kéo một hình.
   function handleTouchMove(event) {
-    if (isDragging() && event.cancelable) event.preventDefault()
+    if (isAnyDragging() && event.cancelable) event.preventDefault()
   }
   // 2. Bỏ cú bấm ngay sau lần kéo, để không mở hộp của ngày hay sang trang viết.
   function handleClick(event) {
