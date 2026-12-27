@@ -4,17 +4,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đang làm **Giai đoạn 13 (phiên bản 30)** — đã xong **Chặng 1: Sửa nhanh (8 mục)**:
-  1. `LettersPage.jsx`: danh sách "Đã mở" dưới `640px` tách 2 hàng (phong bì + tiêu đề + ngày đủ chiều rộng ở trên, tem + nhãn "Đã phản hồi" ở dưới); từ `640px` giữ nguyên.
-  2. `Mailbox.jsx` + `src/index.css`: nhãn hòm thư đổi sang HTML luôn `13px`, một dòng, chỉ hiện khi hòm mở (`data-open` + `data-ready`), không tràn mép phải ở `390`, `820`, `1440`.
-  3. `TextForm.jsx`, `DraftNotice.jsx`, `ChooseVersionDialog.jsx`, `WriteDialogs.jsx`, `LetterForm.jsx`: giữ cả chữ và `otherMoodId` khi xung đột phản hồi, hiển thị `"Cảm xúc: ..."` / `"Chưa chọn cảm xúc"` trong hộp chọn bản cho thư và phản hồi, bấm "Dùng bản đã lưu" rồi lưu tiếp ngay không bị hỏi lại.
-  4. `CalendarGrid.jsx`: chỉ ngày từ 2 bông mới dùng `viewBox="-46 -110 92 120"`, còn lại giữ `"-40 -114 80 124"`.
-  5. `HomePage.jsx`, `HomeQuestion.jsx`, `src/index.css`: lời chào kiểu nhãn cây `#fff1cf` có dây treo (chỉ `"Chào buổi …, tên"`), thêm biến màu mới `--home-tag-text` ở 4 cảnh (không đổi `--home-greeting` của `BigGarden.jsx`). Tăng câu hỏi lên `42px` (`28px` mobile), vẫn không phải cuộn ở `1520x686` và `1440x900`.
-  6. `EntryList.jsx` + `src/index.css`: gom bài cùng ngày thành một khối nền `--journal-day-group` (`#f6f0dd` / `#2e4059`), có nhãn `"X bài"`, giữ nguyên câu lệnh tìm và phân trang.
-  7. `src/lib/jarMath.js` (+ `jarMath.test.js`), `MemoriesJar.jsx`, `MemoriesPage.jsx`, `ShopPage.jsx`: hũ Kỷ niệm và hũ hạt giống vẽ theo số thật (chưa tải được thì không vẽ).
-  8. `src/lib/bloomInfo.js` (+ `bloomInfo.test.js`), `garden.js` (export `getDayFlowers`), `entries.js` (`getDayEntries`), `BloomDialogs.jsx`: hộp báo sau khi hoàn thành bài đủ 5 trường hợp (dùng lại `getDayFlowers`, lỗi mạng dùng câu cũ).
-  - Kiểm tra Chặng 1: `npm test` (200/200), `npm run lint` (0 lỗi), `npm run build` sạch; Chrome CDP nối Docker `consoleErrors: []`, `1520x686` `scrollH=686=innerH`, `1440x900` `scrollH=900=innerH`, nhãn hòm thư `13px` ở 390/820/1440 (`overflow: false`), xung đột phản hồi hiện `"Cảm xúc:"` và lưu lại sau "Dùng bản đã lưu" không hỏi lại (`false`). Đã chụp và mở xem ảnh tại `docs/mau-giao-dien/giai-doan-13/chang-1/`.
-  - Còn lại: Chặng 2 (Hoa), Chặng 3 (Database & sao lưu), Chặng 4 (Đã xóa gần đây), Chặng 5 (Tháng mới, Cây nhắc nhở, Lời nhắc mỗi ngày), Chặng 6 (Chỉ dẫn mới).
+- Đang làm **Giai đoạn 13 (phiên bản 30)**:
+  - **Đã xong Chặng 1: Sửa nhanh (8 mục)** (`215a196`). Kiểm tra bổ sung mở thật hòm thư bằng click: `390x844` và `1440x900` nhãn `"3 thư đang chờ"` hiện rõ `opacity: 1`, `fontSize: 13px`, không đè "+ Viết thư" hay "Đã xóa gần đây" (`mailbox-open-390.png`, `mailbox-open-1440.png`).
+  - **Đã xong Chặng 2: Hoa (kéo từng bông, lắc lư, dỗi và dỗ)**:
+    - `Flower.jsx`, `DayPlant.jsx`: thêm mặt dỗi (`.sulk-face`), 2 nét phụng phịu (`.sulk-huff`) và vùng chạm trong suốt cho từng bông/nụ/lá/mầm.
+    - `sceneDrag.js`: kéo đúng bông được chọn, giữ góc nghiêng gốc trong khóm (`baseAngle`), trả về `{ maxDist, dx, plant }` khi bay về xong.
+    - `scenePlay.js`: `findTargetPlant` chọn đúng bông (hoặc bông gần nhất nếu chạm khoảng giữa); rê chuột lắc từng bông (`data-stalk-hover`); cảm ứng giữ 0,3s lắc trong tay (`data-hold`), giữ quá 0,6s rồi thả không mở hộp của ngày; kéo xa > 190px (điện thoại 120px) thì dỗi ~4s (`data-sulk`), chạm lúc đang dỗi thì hết dỗi và cười (không mở hộp); giữ nguyên ưu tiên cầm con vật trong 24px, khách bay đi khi kéo hoa, vuốt ngang quay cảnh.
+    - `src/index.css`: thay kiểu nghiêng cả cây bằng `stalk-sway` cho từng bông, thêm style dỗi/`grump`/`huff` (tắt khi `prefers-reduced-motion: reduce`).
+    - Kiểm tra Chặng 2: `npm test` (200/200), `npm run lint` (0 lỗi), `npm run build` sạch; Chrome CDP nối Docker `consoleErrors: []`, ngày 3 bông `hoverCount=1`, `awayDuringDrag=1`, `sulkAfterFar=1`, `sulkAfterSoothe=0`, `dialogAfterSoothe=false`, Lịch viết `calAway=1`, `calSulk=1`. Đã chụp và mở xem ảnh tại `docs/mau-giao-dien/giai-doan-13/chang-2/`.
+  - Còn lại: Chặng 3 (Database & sao lưu), Chặng 4 (Đã xóa gần đây), Chặng 5 (Tháng mới, Cây nhắc nhở, Lời nhắc mỗi ngày), Chặng 6 (Chỉ dẫn mới).
 
 - Trước đó vừa hoàn thành **mục 2.27 (27/12/2026)**: khóm hoa nhiều bông trong một ngày, cảm xúc của thư trên tem, hòm thư chỉ đếm thư đang chờ, giao diện góc vườn mùa thu cho "Đã xóa gần đây".
   - Database: thêm `supabase/migrations/20261227180000_cluster_letter_moods.sql` (`letters.mood_id`, `letters.reply_mood_id`, `drafts.mood_id`, check `drafts_answer_no_mood`, cập nhật `seal_letter`/`save_reply` thêm `p_mood_id default null` và bỏ bản cũ, thêm computed field `text_length(public.entries)`). Không sửa `Code.gs`.

@@ -61,6 +61,16 @@ export function Face({ face, color = '#23211d', playful = false }) {
         />
         <path d="M-4 2h8a4 4 0 0 1 -8 0z" fill="var(--color-seal)" />
       </g>
+      {/* Mặt lúc dỗi: mày cau, mắt liếc, má phồng, miệng mím. */}
+      <g className="sulk-face" transform="translate(-1.6 0.4) scale(1.18)">
+        <path d="M-6.8 -5.4L-2.4 -3.6M5.6 -5.4L1.6 -3.6" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M-6 -1h3.6M1.4 -1h3.6" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="-5" cy="0" r="1.2" fill={color} />
+        <circle cx="2.2" cy="0" r="1.2" fill={color} />
+        <circle cx="-7" cy="3.4" r="2.6" fill="#f0957f" opacity="0.75" />
+        <circle cx="6.4" cy="3.4" r="2.6" fill="#f0957f" opacity="0.75" />
+        <path d="M-2.6 5.4q2.2 -2.6 4.4 0" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+      </g>
     </>
   )
 }
@@ -110,12 +120,18 @@ export default function Flower({ flower, color, face, stem, playful = false }) {
   return (
     <>
       <g className={playful ? 'stalk' : undefined}>
+        {playful && <rect x="-22" y="-88" width="44" height="92" fill="transparent" />}
         <Stem color={stem} />
         <g transform="translate(0 -62)">
           <g className={playful ? 'flower-head' : undefined}>
             <FlowerHead {...{ flower, color, face, playful }} />
           </g>
         </g>
+        {playful && (
+          <g className="sulk-huff" fill="none" stroke="#fffdf6" strokeWidth="2.6" strokeLinecap="round">
+            <path d="M22 -84q5 -5 9 -2M25 -76q6 -3 10 1" />
+          </g>
+        )}
       </g>
       {playful &&
         FALLING_PETALS.map(([x, y, drift], index) => (
@@ -207,6 +223,11 @@ export function FlowerIcon({ flower, color, face, size = 40, isAsking = false })
           </g>
           <circle r={face ? 11.5 : 9} fill={face ? '#fff6dd' : 'var(--field)'} />
           {face && <Face face={face} playful={isAsking} />}
+          {isAsking && (
+            <g className="sulk-huff" fill="none" stroke="#fffdf6" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M18 -20q5 -5 9 -2M21 -12q6 -3 10 1" />
+            </g>
+          )}
         </g>
       </g>
     </svg>

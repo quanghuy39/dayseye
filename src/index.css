@@ -736,14 +736,21 @@ body:has(.calendar-scene) {
   opacity: 0;
   pointer-events: none;
 }
-.happy-face {
+.happy-face,
+.sulk-face,
+.sulk-huff {
   display: none;
 }
 [data-playing] .happy-face {
   display: inline;
 }
-[data-playing] .usual-face {
+[data-playing] .usual-face,
+[data-sulk] .usual-face {
   display: none;
+}
+[data-sulk] .sulk-face,
+[data-sulk] .sulk-huff {
+  display: inline;
 }
 /* Phóng to, thu nhỏ quanh giữa hình, không phải quanh điểm (0, 0). */
 .puff,
@@ -984,12 +991,55 @@ body:has(.calendar-scene) {
 .stalk {
   transition: transform 0.4s;
 }
-[data-play='flower'][data-hover] .stalk {
-  transform: rotate(5deg);
+/* Rê chuột hoặc giữ tay lên bông nào thì chỉ bông đó lắc lư nhẹ. */
+@keyframes stalk-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-7deg);
+  }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .day-button:hover .stalk {
-    transform: rotate(6deg);
+@media (prefers-reduced-motion: no-preference) {
+  .stalk[data-stalk-hover]:not([data-sulk]):not([data-playing]),
+  .stalk[data-hold]:not([data-sulk]):not([data-playing]),
+  .flower-head[data-stalk-hover]:not([data-sulk]):not([data-playing]),
+  .flower-head[data-hold]:not([data-sulk]):not([data-playing]) {
+    animation: stalk-sway 1.9s ease-in-out infinite;
+  }
+  .stalk[data-sulk],
+  .flower-head[data-sulk] {
+    animation: none;
+    transform: rotate(var(--away, -11deg));
+  }
+  .stalk[data-sulk] .flower-head {
+    animation: grump 0.5s ease-in-out 3;
+  }
+  .stalk[data-sulk] .sulk-huff,
+  .flower-head[data-sulk] .sulk-huff {
+    animation: huff 1.1s ease-out infinite;
+  }
+}
+@keyframes grump {
+  50% {
+    transform: rotate(calc(var(--away, -11deg) * -0.6)) translateY(1px);
+  }
+}
+@keyframes huff {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, -9px);
   }
 }
 /* Hoa ở dưới đám mây vừa chạm. Chờ cho các cục mây nhỏ tỏa ra. */
@@ -1011,7 +1061,8 @@ body:has(.calendar-scene) {
   transition: transform 0.5s;
 }
 [data-play='flower'][data-playing] .stalk,
-.day-button[data-playing] .stalk {
+.day-button[data-playing] .stalk,
+.stalk[data-playing] {
   animation: shake 1.3s ease-in-out;
 }
 @keyframes shake {
@@ -1076,9 +1127,6 @@ body:has(.calendar-scene) {
 }
 
 /* Bông hoa hỏi chuyện gật đầu hai lần, không rơi cánh. */
-[data-play='asker'][data-hover] .stalk {
-  transform: rotate(-3deg);
-}
 [data-play='asker'][data-playing] .stalk {
   animation: lean 1.5s ease-in-out;
 }
@@ -1237,7 +1285,9 @@ body:has(.calendar-scene) {
 .flying-flower .happy-face {
   display: inline;
 }
-.flying-flower .usual-face {
+.flying-flower .usual-face,
+.flying-flower .sulk-face,
+.flying-flower .sulk-huff {
   display: none;
 }
 [data-away] {

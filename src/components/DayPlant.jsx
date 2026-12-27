@@ -9,6 +9,7 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   if (state === 'bud') {
     return (
       <g className="stalk">
+        <rect x="-20" y="-76" width="40" height="78" fill="transparent" />
         <Bud color={mood.color} stem={stem} />
       </g>
     )
@@ -16,6 +17,7 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   if (state === 'leaf') {
     return (
       <g className="stalk">
+        <rect x="-20" y="-76" width="40" height="78" fill="transparent" />
         <Leaf stem={stem} color={leaf} />
       </g>
     )
@@ -23,6 +25,7 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   if (state === 'saved') {
     return (
       <g className="stalk">
+        <rect x="-20" y="-76" width="40" height="78" fill="transparent" />
         <SavedPot stem={stem} />
       </g>
     )
@@ -30,6 +33,7 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   if (state === 'sprout') {
     return (
       <g className="stalk sprout">
+        <rect x="-20" y="-46" width="40" height="48" fill="transparent" />
         <Sprout color={sprout} />
       </g>
     )

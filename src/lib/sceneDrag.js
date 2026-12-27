@@ -85,16 +85,20 @@ export function createOverlay(className, content) {
 
 // HOA: bản sao bay theo tay, nghiêng theo tốc độ, hoa thật tạm ẩn. Thả ra thì bản sao bay về rồi hoa thật hiện lại.
 // Bông hoa hỏi chuyện trên điện thoại chỉ có phần đầu hoa, không có thân (stalk).
-function dragFlower(shape, { onReturn }) {
-  const plant = shape.querySelector('.stalk') ?? shape.querySelector('.flower-head')
+function dragFlower(shape, { plant: targetPlant, onReturn }) {
+  const plant = targetPlant ?? shape.querySelector('.stalk') ?? shape.querySelector('.flower-head')
   if (!plant || plant.hasAttribute('data-away')) return null
 
   const start = plant.getScreenCTM() // e, f là gốc cây trên màn hình
   const size = Math.hypot(start.a, start.b)
+  const baseAngle = (Math.atan2(start.b, start.a) * 180) / Math.PI
   const copy = cloneWithColors(plant)
   const overlay = createOverlay('flying-flower', copy)
   document.body.append(overlay)
   plant.setAttribute('data-away', '')
+
+  let maxDist = 0
+  let lastDx = 0
 
   const spring = createSpring({
     shape,
@@ -109,12 +113,12 @@ function dragFlower(shape, { onReturn }) {
       }
       const tilt = Math.max(-38, Math.min(38, speedX * 1.6))
       const scale = size * (isReturning ? 1 : 1.12)
-      copy.setAttribute('transform', `translate(${start.e + x} ${start.f + y}) rotate(${tilt}) scale(${scale})`)
+      copy.setAttribute('transform', `translate(${start.e + x} ${start.f + y}) rotate(${baseAngle + tilt}) scale(${scale})`)
     },
     end() {
       overlay.remove()
       plant.removeAttribute('data-away')
-      if (spring.isReturning && shape.isConnected) onReturn()
+      if (spring.isReturning && shape.isConnected) onReturn({ maxDist, dx: lastDx, plant })
     },
   })
   spring.show(spring)
@@ -122,6 +126,8 @@ function dragFlower(shape, { onReturn }) {
 
   return {
     move(dx, dy) {
+      maxDist = Math.max(maxDist, Math.hypot(dx, dy))
+      lastDx = dx
       spring.targetX = dx
       spring.targetY = dy
     },
