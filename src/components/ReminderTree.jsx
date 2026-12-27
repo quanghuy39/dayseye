@@ -1,6 +1,7 @@
 // Cảnh trên mặt đất của trang Cây nhắc nhở (mục 2.29): hình phẳng, tối đa 12 tờ giấy đung đưa,
 // rê chuột gần đứng yên, kéo thả tắt dần, chạm trong 26px nhận tờ gần nhất.
 import { useEffect, useRef, useState } from 'react'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { pickTreeNotes, shadeHex } from '../lib/remindersMath.js'
 import { isMotionReduced } from '../lib/scenePlay.js'
 import Button from './Button.jsx'
@@ -131,6 +132,9 @@ export default function ReminderTree({
   const overRef = useRef(null)
   const pmRef = useRef(null)
   const [isPhone, setIsPhone] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 640 : false))
+  const guide = useGuide()
+  const freezeNoteRef = useRef(false)
+  freezeNoteRef.current = guide?.guideState?.active?.target === 'reminder-note'
 
   useEffect(() => {
     const onResize = () => setIsPhone(window.innerWidth < 640)
@@ -175,6 +179,12 @@ export default function ReminderTree({
       physRef.current.forEach((o, idx) => {
         const el = noteRefs.current[idx]
         if (!el) return
+        if (idx === 0 && freezeNoteRef.current) {
+          o.th = 0
+          o.om = 0
+          el.setAttribute('transform', `translate(${o.x} ${o.y}) scale(${o.z}) rotate(0)`)
+          return
+        }
         if (grabRef.current?.idx !== idx) {
           const isOver = overRef.current === idx
           const calm = isOver ? 0.8 : 0.975

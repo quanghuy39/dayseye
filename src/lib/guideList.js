@@ -24,7 +24,26 @@ export const GUIDE_KEYS = {
   FEAT_SCENERY: 'feat_scenery',
   FEAT_RARE: 'feat_rare',
   FEAT_SHOP: 'feat_shop',
+  // Thêm ở phiên bản 30 (mục 2.25)
+  FEAT_REMINDER: 'feat_reminder',
+  FEAT_FLOWER_DRAG: 'feat_flower_drag',
+  PAGE_REMINDER: 'page_reminder',
+  FEAT_APPLE_BASKET: 'feat_apple_basket',
+  FEAT_DAILY_NOTE: 'feat_daily_note',
+  PAGE_TRASH: 'page_trash',
+  FEAT_DAY_GROUP: 'feat_day_group',
 }
+
+// Các mã thêm ở phiên bản 30: tài khoản đang dùng KHÔNG được tự đánh dấu đã xem.
+export const V30_GUIDE_IDS = new Set([
+  GUIDE_KEYS.FEAT_REMINDER,
+  GUIDE_KEYS.FEAT_FLOWER_DRAG,
+  GUIDE_KEYS.PAGE_REMINDER,
+  GUIDE_KEYS.FEAT_APPLE_BASKET,
+  GUIDE_KEYS.FEAT_DAILY_NOTE,
+  GUIDE_KEYS.PAGE_TRASH,
+  GUIDE_KEYS.FEAT_DAY_GROUP,
+])
 
 // 5 bước cho người mới (đăng nhập lần đầu sau khi đăng ký)
 export const NEW_USER_STEPS = {
@@ -330,7 +349,124 @@ export const FEATURE_GUIDES = [
     pad: 6,
     when: (ctx) => Boolean(ctx.canAffordFirstAnimal && !ctx.hasBoughtAnimal),
   },
+  {
+    id: GUIDE_KEYS.FEAT_REMINDER,
+    where: 'menu',
+    target: (ctx) => (ctx.isPhone ? 'mobile-account' : 'nav-reminder'),
+    title: 'Cây nhắc nhở đã lớn',
+    text: (ctx) =>
+      ctx.isPhone
+        ? 'Chạm ảnh của bạn, rồi chọn Cây nhắc nhở.'
+        : 'Cây nhắc nhở đã lớn. Chạm vào đây để treo lời nhắc đầu tiên.',
+    isNew: true,
+    round: 22,
+    pad: 6,
+    when: (ctx) => (ctx.totalDays ?? 0) >= 5,
+  },
+  {
+    id: GUIDE_KEYS.FEAT_FLOWER_DRAG,
+    where: 'home',
+    target: 'flower-cluster',
+    title: 'Kéo được từng bông',
+    text: 'Kéo thử một bông xem. Đừng kéo xa quá, bạn ấy dỗi đấy.',
+    isNew: true,
+    on: 'drag',
+    round: 28,
+    pad: 10,
+    when: (ctx) => Boolean(ctx.hasClusterDay),
+  },
 ]
+
+// Chỉ dẫn lần đầu mở trang Cây nhắc nhở đã mở khóa (mục 2.25, v30)
+export const REMINDER_PAGE_STEPS = [
+  {
+    key: 'add',
+    target: 'reminder-add',
+    title: 'Treo một lời lên cây',
+    text: 'Lời động viên, lời cảm ơn, điều cần nhớ, gì cũng được.',
+    soft: true,
+    laterLabel: 'Đã hiểu',
+    round: 24,
+    pad: 6,
+  },
+  {
+    key: 'note',
+    target: 'reminder-note',
+    title: 'Giấy không ghi chữ',
+    text: 'Chạm vào để đọc.',
+    round: 22,
+    pad: 8,
+  },
+  {
+    key: 'sign',
+    target: 'reminder-sign',
+    title: 'Mọi thứ nằm dưới lòng đất',
+    text: 'Chạm tấm biển để xuống xem danh sách.',
+    round: 22,
+    pad: 8,
+  },
+]
+
+export const APPLE_BASKET_GUIDE = {
+  id: GUIDE_KEYS.FEAT_APPLE_BASKET,
+  target: 'reminder-basket',
+  title: 'Rổ táo đã mở',
+  text: 'Mỗi quả là một điều bạn tự hào. Chạm để vào trong.',
+  isNew: true,
+  round: 28,
+  pad: 8,
+}
+
+export const DAILY_NOTE_GUIDE = {
+  id: GUIDE_KEYS.FEAT_DAILY_NOTE,
+  target: 'reminder-daily-toggle',
+  title: 'Mỗi ngày một lời nhắc',
+  text: 'Lần đầu mở web trong ngày, một lời sẽ hiện ra. Tắt hoặc bật ở đây.',
+  isNew: true,
+  soft: true,
+  laterLabel: 'Đã hiểu',
+  round: 26,
+  pad: 6,
+}
+
+// Chỉ dẫn lần đầu mở trang Đã xóa gần đây khi có ít nhất 1 tờ (mục 2.25, v30)
+export const TRASH_PAGE_STEPS = [
+  {
+    key: 'first',
+    target: 'trash-first',
+    title: 'Chạm một tờ để mở to',
+    text: 'Khôi phục hoặc xóa hẳn nằm trong đó.',
+    round: 20,
+    pad: 6,
+  },
+  {
+    key: 'more',
+    target: 'trash-more',
+    title: 'Xem các tờ khác',
+    text: 'Lướt lên xuống, hoặc bấm đây, để xem các tờ khác.',
+    round: 22,
+    pad: 6,
+  },
+  {
+    key: 'basket',
+    target: 'trash-basket',
+    title: 'Kéo giỏ ra hứng lá',
+    text: 'Đầy rồi thì chạm thử.',
+    round: 26,
+    pad: 8,
+  },
+]
+
+export const DAY_GROUP_GUIDE = {
+  id: GUIDE_KEYS.FEAT_DAY_GROUP,
+  target: 'day-group',
+  title: 'Gom theo ngày',
+  text: 'Các bài cùng ngày nằm chung một khối.',
+  soft: true,
+  laterLabel: 'Đã hiểu',
+  round: 20,
+  pad: 6,
+}
 
 // Chỉ dẫn phụ khi lần đầu vào trang Kỷ niệm sau khi mở khóa hũ
 export const MEMORIES_JAR_GUIDE = {
@@ -363,11 +499,13 @@ export function getExistingIntroCopy(stepCount) {
 }
 
 // Tính danh sách các mã đã xem sẵn cho tài khoản cũ (seen_guides === null) để không báo "Mới mở" sai.
+// Các mã thêm ở phiên bản 30 (V30_GUIDE_IDS) KHÔNG tự đánh dấu đã xem để tài khoản đang dùng vẫn thấy.
 export function getExistingUserAutoSeen(ctx = {}) {
   const ids = [GUIDE_KEYS.WELCOME, GUIDE_KEYS.EXISTING_INTRO]
   if (ctx.hasAnsweredAny) ids.push(GUIDE_KEYS.PAGE_QUESTION)
   if (ctx.hasSentAnyLetter) ids.push(GUIDE_KEYS.PAGE_LETTERS)
   for (const guide of FEATURE_GUIDES) {
+    if (V30_GUIDE_IDS.has(guide.id)) continue
     if (guide.when(ctx)) ids.push(guide.id)
   }
   if ((ctx.totalDays ?? 0) >= 30) ids.push(GUIDE_KEYS.FEAT_MEMORIES_JAR)

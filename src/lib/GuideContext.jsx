@@ -4,6 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from './AuthContext.jsx'
 import {
+  APPLE_BASKET_GUIDE,
+  DAILY_NOTE_GUIDE,
+  DAY_GROUP_GUIDE,
   getExistingIntroCopy,
   getExistingUserAutoSeen,
   getIntroSteps,
@@ -14,6 +17,8 @@ import {
   NEW_USER_STEPS,
   pickNextFeatureGuide,
   QUESTION_PAGE_STEPS,
+  REMINDER_PAGE_STEPS,
+  TRASH_PAGE_STEPS,
 } from './guideList.js'
 import { supabase } from './supabase.js'
 
@@ -60,6 +65,11 @@ function removeReplayPage(pageKey) {
   const current = readReplayPages()
   if (!current.includes(pageKey)) return
   writeReplayPages(current.filter((key) => key !== pageKey))
+}
+
+function isUserTyping() {
+  const el = document.activeElement
+  return Boolean(el && (el.matches?.('input, textarea') || el.isContentEditable))
 }
 
 export function useGuide() {
@@ -267,7 +277,9 @@ export function GuideProvider({ children }) {
     if (mode === 'question-tour' && p !== '/cau-hoi') clearGuide()
     else if (mode === 'letter-tour' && p !== '/thu' && p !== '/thu/viet') clearGuide()
     else if (mode === 'intro-tour' && p !== '/') clearGuide()
-    else if (mode === 'feature' && p !== '/' && p !== '/ky-niem') clearGuide()
+    else if (mode === 'reminder-tour' && p !== '/nhac-nho') clearGuide()
+    else if (mode === 'trash-tour' && p !== '/da-xoa') clearGuide()
+    else if (mode === 'feature' && p !== '/' && p !== '/ky-niem' && p !== '/nhac-nho' && p !== '/nhat-ky') clearGuide()
     else if (mode === 'new-tour' && p !== '/' && p !== '/nhat-ky/viet' && !p.endsWith('/sua')) clearGuide()
     else if (mode === 'new-tour' && p === '/nhat-ky/viet' && active?.target === 'today-sprout') {
       advanceNewTour('moods')
@@ -326,9 +338,9 @@ export function GuideProvider({ children }) {
     showAt(0)
   }, [markSeen, clearGuide])
 
-  // Nút "Xem lại chỉ dẫn" ở Cài đặt: đi lại 3 chỗ ở trang chủ, và bật lại trang Câu hỏi & Thư một lần.
+  // Nút "Xem lại chỉ dẫn" ở Cài đặt: đi lại 3 chỗ ở trang chủ, và bật lại Câu hỏi, Thư, Cây nhắc nhở, Đã xóa gần đây một lần.
   const startReplay = useCallback(() => {
-    writeReplayPages(['question', 'letters'])
+    writeReplayPages(['question', 'letters', 'reminder', 'trash'])
     navigate('/')
     setTimeout(() => {
       runStepTour('intro-tour', getIntroSteps({ includeUsed: true }))
@@ -391,8 +403,8 @@ export function GuideProvider({ children }) {
       return
     }
 
-    // Mỗi lần mở web chỉ hiện 1 chỉ dẫn chức năng mới.
-    if (sessionFeatureShownRef.current) return
+    // Mỗi lần mở web chỉ hiện 1 chỉ dẫn chức năng mới. Không làm tối khi đang gõ.
+    if (sessionFeatureShownRef.current || isUserTyping()) return
     const nextFeature = pickNextFeatureGuide(localSeen, { ...ctx, isExistingUser: false })
     if (!nextFeature) return
     writeSessionFlag()
@@ -525,6 +537,102 @@ export function GuideProvider({ children }) {
     })
   }, [user, userId, profileState, localSeen, guideState.mode, markSeen, clearGuide])
 
+  // Chỉ dẫn trang Cây nhắc nhở (mục 2.25, v30): tối đa 1 phần mỗi lần vào trang.
+  // Ưu tiên: page_reminder -> feat_daily_note (khi mới mở khóa) -> feat_apple_basket (khi rổ đã mở và đã xem page_reminder).
+  const reminderShownThisVisitRef = useRef(false)
+  useEffect(() => {
+    if (location.pathname !== '/nhac-nho') reminderShownThisVisitRef.current = false
+  }, [location.pathname])
+
+  const evaluateReminderGuide = useCallback(({ treeOpen, hasNotes, basketOpen, dailyOpen }) => {
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null || !treeOpen) return
+    if (guideState.mode || isUserTyping() || reminderShownThisVisitRef.current) return
+    const replaying = readReplayPages().includes('reminder')
+    if (replaying || !localSeen.includes(GUIDE_KEYS.PAGE_REMINDER)) {
+      reminderShownThisVisitRef.current = true
+      const steps = hasNotes ? REMINDER_PAGE_STEPS : [REMINDER_PAGE_STEPS[0], REMINDER_PAGE_STEPS[2]]
+      runStepTour('reminder-tour', steps, GUIDE_KEYS.PAGE_REMINDER, {
+        onDone: () => removeReplayPage('reminder'),
+      })
+      return
+    }
+    const showSingle = (item) => {
+      reminderShownThisVisitRef.current = true
+      setGuideState({
+        mode: 'feature',
+        stepIndex: 0,
+        steps: [item],
+        dialog: null,
+        active: {
+          ...item,
+          mode: 'feature',
+          laterLabel: item.laterLabel ?? 'Để sau',
+          onLater: () => {
+            markSeen([item.id])
+            clearGuide()
+          },
+          onQuit: () => {
+            markSeen([item.id])
+            clearGuide()
+          },
+          onTimeout: clearGuide,
+          onAction: item.soft
+            ? undefined
+            : () => {
+                markSeen([item.id])
+                clearGuide()
+              },
+        },
+      })
+    }
+    if (dailyOpen && !localSeen.includes(GUIDE_KEYS.FEAT_DAILY_NOTE)) {
+      showSingle(DAILY_NOTE_GUIDE)
+      return
+    }
+    if (basketOpen && !localSeen.includes(GUIDE_KEYS.FEAT_APPLE_BASKET)) {
+      showSingle(APPLE_BASKET_GUIDE)
+    }
+  }, [user, userId, profileState, localSeen, guideState.mode, markSeen, clearGuide, runStepTour])
+
+  // Chỉ dẫn lần đầu mở trang Đã xóa gần đây khi có ít nhất 1 tờ (mục 2.25, v30).
+  const evaluateTrashGuide = useCallback(({ hasItems, hasMore }) => {
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null || !hasItems) return
+    if (guideState.mode || isUserTyping()) return
+    const replaying = readReplayPages().includes('trash')
+    if (!replaying && localSeen.includes(GUIDE_KEYS.PAGE_TRASH)) return
+    const steps = hasMore ? TRASH_PAGE_STEPS : [TRASH_PAGE_STEPS[0], TRASH_PAGE_STEPS[2]]
+    runStepTour('trash-tour', steps, GUIDE_KEYS.PAGE_TRASH, {
+      onDone: () => removeReplayPage('trash'),
+    })
+  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
+
+  // Chỉ dẫn khối gom bài cùng ngày ở Nhật ký của tôi (mục 2.25, v30).
+  const evaluateJournalGuide = useCallback(({ hasDayGroup }) => {
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null || !hasDayGroup) return
+    if (guideState.mode || isUserTyping() || localSeen.includes(GUIDE_KEYS.FEAT_DAY_GROUP)) return
+    setGuideState({
+      mode: 'feature',
+      stepIndex: 0,
+      steps: [DAY_GROUP_GUIDE],
+      dialog: null,
+      active: {
+        ...DAY_GROUP_GUIDE,
+        mode: 'feature',
+        laterLabel: 'Đã hiểu',
+        onLater: () => {
+          markSeen([GUIDE_KEYS.FEAT_DAY_GROUP])
+          clearGuide()
+        },
+        onQuit: () => {
+          markSeen([GUIDE_KEYS.FEAT_DAY_GROUP])
+          clearGuide()
+        },
+        onTimeout: clearGuide,
+        onAction: undefined,
+      },
+    })
+  }, [user, userId, profileState, localSeen, guideState.mode, markSeen, clearGuide])
+
   const value = useMemo(() => ({
     guideState,
     isNewUserTourActive,
@@ -541,6 +649,9 @@ export function GuideProvider({ children }) {
     evaluateLettersGuide,
     evaluateWriteLetterGuide,
     evaluateMemoriesJarGuide,
+    evaluateReminderGuide,
+    evaluateTrashGuide,
+    evaluateJournalGuide,
   }), [
     guideState,
     isNewUserTourActive,
@@ -557,6 +668,9 @@ export function GuideProvider({ children }) {
     evaluateLettersGuide,
     evaluateWriteLetterGuide,
     evaluateMemoriesJarGuide,
+    evaluateReminderGuide,
+    evaluateTrashGuide,
+    evaluateJournalGuide,
   ])
 
   return <GuideContext value={value}>{children}</GuideContext>

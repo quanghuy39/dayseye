@@ -22,6 +22,7 @@ import { toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { getWrittenDays } from '../lib/entries.js'
 import { getLongestStreak, getStreak, getStreakDays } from '../lib/garden.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import {
   createNoteKind,
   deleteAchievement,
@@ -38,6 +39,7 @@ import { getReminderUnlockState, pickNextSameKindNote } from '../lib/remindersMa
 
 export default function ReminderPage({ now, scene }) {
   const { profile, saveProfile } = useAuth()
+  const guide = useGuide()
   const navigate = useNavigate()
   const today = toDay(now)
   const isNight = scene === 'toi'
@@ -102,6 +104,18 @@ export default function ReminderPage({ now, scene }) {
       setParams({}, { replace: true })
     }
   }, [loading, error, view, unlock.basketOpen, unlock.treeOpen, setParams])
+
+  // Chỉ dẫn trang Cây nhắc nhở (tối đa 1 phần mỗi lần vào trang, mục 2.25).
+  const evaluateReminderGuide = guide?.evaluateReminderGuide
+  useEffect(() => {
+    if (loading || error || view !== 'tree' || dialog || !evaluateReminderGuide) return
+    evaluateReminderGuide({
+      treeOpen: Boolean(unlock.treeOpen),
+      hasNotes: notes.length > 0,
+      basketOpen: Boolean(unlock.basketOpen),
+      dailyOpen: Boolean(unlock.dailyOpen),
+    })
+  }, [loading, error, view, dialog, evaluateReminderGuide, unlock.treeOpen, unlock.basketOpen, unlock.dailyOpen, notes.length])
 
   const kindMap = new Map(kinds.map((k) => [k.id, k]))
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { getDayLabel } from '../lib/garden.js'
 import { pickPhoneHomeAnimals } from '../lib/gardenInventory.js'
 import { placeDays } from '../lib/gardenLayout.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
 import DayCluster from './DayCluster.jsx'
@@ -18,6 +19,12 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
+  const guide = useGuide()
+  const freezeCluster = guide?.guideState?.active?.target === 'flower-cluster'
+  const firstClusterDay = useMemo(
+    () => (days ? days.find((d) => (d.flowers?.length ?? 0) >= 2)?.day ?? null : null),
+    [days],
+  )
 
   // Đo khung mỗi khi cỡ màn hình đổi, vì độ cao của đồi tại một chỗ phụ thuộc chiều rộng.
   useLayoutEffect(() => {
@@ -95,6 +102,8 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
           key={days[index].day}
           item={days[index]}
           isToday={days[index].day === today}
+          isFirstCluster={days[index].day === firstClusterDay}
+          freezeSway={freezeCluster && days[index].day === firstClusterDay}
           place={place}
           onClick={onDayClick}
         />
@@ -106,14 +115,14 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
   )
 }
 
-function GardenDay({ item, isToday, place, onClick }) {
+function GardenDay({ item, isToday, isFirstCluster, freezeSway, place, onClick }) {
   const { day, state } = item
   const { x, y, scale, space, tone, isFront } = place
 
   const props = {
     'data-day': day, // guestFlight.js dựa vào đây để biết hoa nào đang bị kéo
     'data-flower-tap': state === 'flower' ? '1' : undefined,
-    'data-guide': isToday && state === 'sprout' ? 'today-sprout' : state === 'empty' && item.canWater ? 'water-can' : undefined,
+    'data-guide': isToday && state === 'sprout' ? 'today-sprout' : state === 'empty' && item.canWater ? 'water-can' : isFirstCluster ? 'flower-cluster' : undefined,
     // Khung vẽ cao 103 (từ -97 đến 6), gốc cây ở 0, nên mép trên cách gốc cây 97.
     style: { left: x, top: y - 97 * scale, width: Math.min(space, 72) },
     className: `day-button garden-row-${tone} absolute flex -translate-x-1/2 flex-col items-center rounded-2xl`,
@@ -129,8 +138,8 @@ function GardenDay({ item, isToday, place, onClick }) {
         {state === 'future' && (
           <ellipse rx="18" ry="5" fill="none" stroke="var(--garden-text)" strokeWidth="1.6" strokeDasharray="4 3.4" />
         )}
-        {/* Độ trễ khác nhau để các cây không đung đưa cùng nhịp. */}
-        <g className={isFront ? 'sway' : ''} style={{ animationDelay: `${Number(day.slice(8)) * -0.9}s` }}>
+        {/* Độ trễ khác nhau để các cây không đung đưa cùng nhịp. Tạm đứng yên khi chỉ dẫn đang chiếu. */}
+        <g className={isFront && !freezeSway ? 'sway' : ''} style={{ animationDelay: `${Number(day.slice(8)) * -0.9}s` }}>
           <DayCluster {...item} stem="var(--garden-stem)" leaf="var(--garden-leaf)" sprout="var(--garden-leaf)" />
         </g>
       </svg>

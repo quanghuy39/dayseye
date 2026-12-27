@@ -16,12 +16,14 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { isMonth, listMonths, toDay } from '../lib/dates.js'
 import { getAllDrafts } from '../lib/drafts.js'
 import { getOldestDay, isId } from '../lib/entries.js'
+import { useGuide } from '../lib/GuideContext.jsx'
 import { useEntrySearch } from '../lib/useEntrySearch.js'
 import { useLists } from '../lib/useLists.js'
 import { useNow } from '../lib/useNow.js'
 
 export default function JournalPage() {
   const { user } = useAuth()
+  const guide = useGuide()
   const today = toDay(useNow())
   const [params, setParams] = useSearchParams()
   const { lists, error: listsError, reload: reloadLists } = useLists()
@@ -47,6 +49,23 @@ export default function JournalPage() {
     getOldestDay().then(setOldestDay, () => {})
   }, [user.id])
   useEffect(loadExtras, [loadExtras])
+
+  // Chỉ dẫn khối gom bài cùng ngày khi trang Nhật ký có ít nhất 1 ngày từ 2 bài.
+  const evaluateJournalGuide = guide?.evaluateJournalGuide
+  useEffect(() => {
+    if (!evaluateJournalGuide || !entries || showDrafts) return
+    const counts = new Map()
+    let hasDayGroup = false
+    for (const entry of entries) {
+      const next = (counts.get(entry.entry_date) ?? 0) + 1
+      counts.set(entry.entry_date, next)
+      if (next >= 2) {
+        hasDayGroup = true
+        break
+      }
+    }
+    if (hasDayGroup) evaluateJournalGuide({ hasDayGroup: true })
+  }, [evaluateJournalGuide, entries, showDrafts])
 
   function changeFilter(name, value) {
     setParams(
