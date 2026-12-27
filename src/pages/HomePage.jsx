@@ -93,8 +93,28 @@ export default function HomePage({ now, greeting, scene }) {
   const [dailyNoteChecked, setDailyNoteChecked] = useState(false)
   const [monthGreetingOpen, setMonthGreetingOpen] = useState(false)
   const [monthGreetingChecked, setMonthGreetingChecked] = useState(false)
+  const [retryTick, setRetryTick] = useState(0)
+  const claimMountedRef = useRef(true)
   const dailyClaimRef = useRef(false)
   const monthClaimRef = useRef(false)
+
+  useEffect(() => {
+    claimMountedRef.current = true
+    return () => {
+      claimMountedRef.current = false
+    }
+  }, [])
+
+  // Khi bước sang ngày mới trong lúc web vẫn đang mở, kiểm tra lại lời nhắc mỗi ngày và hộp chào tháng mới.
+  useEffect(() => {
+    setDailyNoteChecked(false)
+    dailyClaimRef.current = false
+    setMonthGreetingChecked(false)
+    monthClaimRef.current = false
+  }, [today])
+
+  const prevMonthReady = Boolean(prevMonthGarden.days)
+  const prevMonthHasStems = prevMonthReady && getStems(prevMonthGarden.days).length > 0
 
   // Thứ tự ưu tiên: 1. Lời nhắc mỗi ngày -> 2. Hộp chào tháng mới -> 3. Chỉ dẫn.
   const isUserTyping = () => {
@@ -104,6 +124,7 @@ export default function HomePage({ now, greeting, scene }) {
   const hasOpenDialog = () => Boolean(document.querySelector('dialog[open]'))
 
   // 1. Lời nhắc mỗi ngày: chọn được lời nhắc rồi MỚI gọi claim_daily_note.
+  // Chỉ hủy khi rời trang chủ (mountedRef), không hủy khi các biến phụ thuộc đổi giữa chừng.
   useEffect(() => {
     if (profileState !== 'ready' || dailyNoteChecked || dailyClaimRef.current) return undefined
     const eligible =
@@ -114,19 +135,20 @@ export default function HomePage({ now, greeting, scene }) {
       setDailyNoteChecked(true)
       return undefined
     }
-    if (isUserTyping() || hasOpenDialog()) return undefined
+    if (isUserTyping() || hasOpenDialog()) {
+      const timer = setTimeout(() => setRetryTick((t) => t + 1), 600)
+      return () => clearTimeout(timer)
+    }
     dailyClaimRef.current = true
-    let ignore = false
     Promise.all([getNotes(), getNoteKinds()])
       .then(async ([notes, kinds]) => {
-        if (ignore) return
         const picked = pickDailyNote(notes)
         if (!picked) {
-          setDailyNoteChecked(true)
+          if (claimMountedRef.current) setDailyNoteChecked(true)
           return
         }
         const ok = await claimDailyNote()
-        if (ignore) return
+        if (!claimMountedRef.current) return
         if (ok) {
           const kind = kinds.find((k) => k.id === picked.kind_id) ?? kinds[0] ?? null
           setDailyNotePopup({ note: picked, kind })
@@ -134,17 +156,14 @@ export default function HomePage({ now, greeting, scene }) {
         setDailyNoteChecked(true)
       })
       .catch(() => {
-        if (!ignore) {
-          dailyClaimRef.current = false
-          setDailyNoteChecked(true)
-        }
+        dailyClaimRef.current = false
+        if (claimMountedRef.current) setDailyNoteChecked(true)
       })
-    return () => {
-      ignore = true
-    }
-  }, [profileState, profile?.daily_note_unlocked, profile?.daily_note_on, profile?.daily_note_day, today, dailyNoteChecked])
+    return undefined
+  }, [profileState, profile?.daily_note_unlocked, profile?.daily_note_on, profile?.daily_note_day, today, dailyNoteChecked, retryTick])
 
   // 2. Hộp chào tháng mới (ngày 1 đến ngày 3, kể cả lúc web đang mở mà bước sang ngày 1).
+  // Chỉ phụ thuộc boolean prevMonthReady/prevMonthHasStems, không phụ thuộc mảng prevMonthGarden.days.
   useEffect(() => {
     if (profileState !== 'ready' || !dailyNoteChecked || dailyNotePopup || monthGreetingChecked || monthClaimRef.current) return undefined
     const currentYm = today.slice(0, 7)
@@ -152,30 +171,28 @@ export default function HomePage({ now, greeting, scene }) {
       setMonthGreetingChecked(true)
       return undefined
     }
-    if (!prevMonthGarden.days) return undefined
-    if (getStems(prevMonthGarden.days).length === 0) {
+    if (!prevMonthReady) return undefined
+    if (!prevMonthHasStems) {
       setMonthGreetingChecked(true)
       return undefined
     }
-    if (isUserTyping() || hasOpenDialog()) return undefined
+    if (isUserTyping() || hasOpenDialog()) {
+      const timer = setTimeout(() => setRetryTick((t) => t + 1), 600)
+      return () => clearTimeout(timer)
+    }
     monthClaimRef.current = true
-    let ignore = false
     claimMonthGreeting()
       .then((ok) => {
-        if (ignore) return
+        if (!claimMountedRef.current) return
         if (ok) setMonthGreetingOpen(true)
         setMonthGreetingChecked(true)
       })
       .catch(() => {
-        if (!ignore) {
-          monthClaimRef.current = false
-          setMonthGreetingChecked(true)
-        }
+        monthClaimRef.current = false
+        if (claimMountedRef.current) setMonthGreetingChecked(true)
       })
-    return () => {
-      ignore = true
-    }
-  }, [profileState, dailyNoteChecked, dailyNotePopup, monthGreetingChecked, invitedMonth, today, profile?.month_greeted, prevMonthGarden.days])
+    return undefined
+  }, [profileState, dailyNoteChecked, dailyNotePopup, monthGreetingChecked, invitedMonth, today, profile?.month_greeted, prevMonthReady, prevMonthHasStems, retryTick])
 
   const overlaysBusy = !dailyNoteChecked || Boolean(dailyNotePopup) || !monthGreetingChecked || monthGreetingOpen
 
