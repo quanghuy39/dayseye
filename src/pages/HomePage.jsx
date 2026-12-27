@@ -406,7 +406,7 @@ export default function HomePage({ now, greeting, scene }) {
           ref={gardenRef}
           aria-hidden={!gardenActive}
           data-scene-paused={!gardenActive ? 'true' : undefined}
-          className={`absolute inset-0 overflow-hidden ${gardenActive ? '' : 'pointer-events-none'}`}
+          className={`garden-view absolute inset-0 overflow-hidden ${gardenActive ? '' : 'pointer-events-none'}`}
         >
           {gardenMounted && (
             <BigGarden

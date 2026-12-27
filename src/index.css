@@ -1843,6 +1843,10 @@ body:has(.calendar-scene) {
 .home-stage:not([data-view='garden']) .garden-thumb {
   visibility: hidden;
 }
+/* Đang xem "Tháng này" thì giấu hẳn khu vườn lớn. Nó được dựng sau, và có một khung hình chưa kịp dời ra ngoài. */
+.home-stage:not([data-view='moving'], [data-view='garden']) .garden-view {
+  visibility: hidden;
+}
 /* Nước chảy suốt lúc đang ở quãng giữa. Lúc cảnh tự trôi nhanh thì tạm dừng cho nhẹ máy, rồi chảy tiếp từ chỗ cũ. */
 .home-stage[data-view='moving'] .stream-flow {
   animation: bg-flow 1.4s linear infinite;

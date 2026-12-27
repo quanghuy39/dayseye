@@ -4,7 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới (Phần B)** ngày 27/12/2026:
+- Đã hoàn thành **sửa lỗi lóe Khu vườn lớn khi mở web hoặc quay về trang chủ** ngày 27/12/2026: thêm lớp `garden-view` ở `src/pages/HomePage.jsx` và quy tắc ẩn `.home-stage:not([data-view='moving'], [data-view='garden']) .garden-view { visibility: hidden; }` ở `src/index.css`. Đã kiểm tra bằng script `requestAnimationFrame` trên Supabase Docker (`REMOTE_HITS=0`): trước khi sửa **20–21** khung hình lỗi ở cả 3 cỡ (`390x844`, `820x1180`, `1440x900`) với CPU 1x và 4x; sau khi sửa **0** khung hình lỗi; đạt cả mục c (dấu chấm, vuốt dừng quãng suối, mở thẳng `/?xem=vuon`), mục d (lỗi tải dữ liệu không đè lời chào), mục e (bật Giảm chuyển động).
+- Trước đó đã hoàn thành **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới (Phần B, commit `06db313`)** ngày 27/12/2026:
   - **Phần A**: thêm `src/lib/pageCache.js` (Map trong RAM theo `user.id`, không ghi `localStorage`/`sessionStorage`) kèm test; xóa cache khi đăng xuất ở `AuthContext.jsx`; khởi tạo từ cache và trả thêm `isFresh` ở `useGarden.js`, `useCharacters.js` (2 effect mở khóa chỉ chạy khi `isFresh`, đồng bộ cache sau mọi thao tác khi `isFresh`); cache ở `HomeQuestion.jsx` (giữ kiểm tra `data.day === today`); `HomePage.jsx` chỉ chạy chỉ dẫn khi cả `useGarden` và `useCharacters` đều `isFresh`. Đã kiểm tra trên Docker + mạng trễ 150ms ở `390x844`, `820x1180`, `1440x900` (4 trang quay về `/`, khu vườn lớn, mất mạng, viết bài mới, đổi tài khoản, chỉ dẫn người mới & "Xem lại chỉ dẫn"). Đã push `85a68bc`, Vercel `Ready`.
   - **Phần B**: kiểm tra `docs/cau-hoi-365.csv` (365 dòng, không trùng, không ô trống, `muc_do` khớp bản cũ trong git, 358 câu thay đổi từ câu 8–365). Đọc DB thật (`question_start_date = 2026-12-21`, hôm nay `27/12/2026` là câu 7, `answers` có câu 4 & 5, `drafts` trống), giữ nguyên câu **1–7**. Tạo migration `supabase/migrations/20261227100000_update_questions.sql` chỉ `UPDATE` câu 8–365. Đã thử trên Docker (`test:db`, `npm test` 166/166, `test:restore` file mới nhất `dayseye-2026-12-27_001724.json.gz`), chụp và mở xem 12 ảnh câu hỏi dài nhất (câu 152 và câu 1) ở `390x844`, `820x1180`, `1520x686` ngày/tối (không tràn, `1520x686` không cuộn). Đã chạy `npm run backup` (`dayseye-2026-12-27_092232.json.gz`), sao lưu bảng `questions` ra `backups/questions-before-2026-12-27.json`, đẩy migration lên Supabase thật và kiểm tra sau đẩy khớp 100% (365 dòng, giữ nguyên 1–7, `answers=3, entries=6, letters=2, drafts=0`).
 - Trước đó đã hoàn thành **sửa lỗi giai đoạn 12** (`c323f80`) và ghi nhận kết quả kiểm tra sao lưu Google Drive (`38c02d1`). Việc còn lại là thử trên điện thoại thật.
@@ -202,6 +203,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 27/12/2026: Sửa lỗi lóe Khu vườn lớn khi mở web và quay về trang chủ
+
+- **Thay đổi:** thêm lớp `garden-view` vào thẻ có `ref={gardenRef}` trong `src/pages/HomePage.jsx` và thêm quy tắc `.home-stage:not([data-view='moving'], [data-view='garden']) .garden-view { visibility: hidden; }` trong `src/index.css`. Giữ nguyên `pageCache.js` và cách dựng sẵn khu vườn lúc máy rảnh.
+- **Kiểm tra trên Supabase Docker (`REMOTE_HITS=0`, `requestAnimationFrame` ghi từng khung hình, mở web + từ `/thu`, `/cai-dat`, `/nhat-ky`, `/cau-hoi` về `/`, mỗi trang 5 lần):**
+  - Trước khi sửa: `390x844` (CPU 1x: 21/853, 4x: 21/1245), `820x1180` (CPU 1x: 20/864, 4x: 21/1326), `1440x900` (CPU 1x: 20/888, 4x: 21/1559).
+  - Sau khi sửa: **0** khung hình lỗi ở cả 3 cỡ, CPU 1x (953/963/981 khung hình) và CPU 4x (1664/1726/1754 khung hình).
+  - Mục c (dấu chấm, vuốt dừng ở quãng suối, quay về, mở thẳng `/?xem=vuon`): ĐẠT.
+  - Mục d (giả lập lỗi REST 500, `"Khu vườn của bạn"` không đè lên lời chào): ĐẠT.
+  - Mục e (bật `prefers-reduced-motion: reduce`, đổi cảnh vẫn chạy): ĐẠT.
+- **Lệnh kiểm tra:** `npm run lint` sạch, `npm test` **166/166 ĐẠT**, `npm run build` sạch.
 
 ### 27/12/2026: Giai đoạn 12 — Chỉ dẫn trong web và sửa bông hoa ở Cửa hàng
 
