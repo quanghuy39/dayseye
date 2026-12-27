@@ -34,8 +34,15 @@ if (!backup.tables.characters) {
   backup.tables.characters = []
   backup.counts.characters = 0
 }
-// Bảng seed_log và garden_items có từ giai đoạn 9, phần A. File cũ hơn không có hai bảng này.
-for (const [table, label] of [['seed_log', 'dòng sổ hạt giống'], ['garden_items', 'đồ vườn và ao']]) {
+// Bảng seed_log, garden_items (giai đoạn 9A) và note_kinds, notes, achievements (giai đoạn 13).
+// File cũ hơn không có các bảng này.
+for (const [table, label] of [
+  ['seed_log', 'dòng sổ hạt giống'],
+  ['garden_items', 'đồ vườn và ao'],
+  ['note_kinds', 'loại lời nhắc'],
+  ['notes', 'lời nhắc'],
+  ['achievements', 'thành tựu'],
+]) {
   if (!backup.tables[table]) {
     if (backup.counts[table] > 0) {
       console.log(`CHÚ Ý: file này thiếu ${backup.counts[table]} ${label}, vì được tạo bằng bản Code.gs cũ.`)
@@ -115,6 +122,9 @@ try {
     'Nhân vật': countOf('characters', old_id),
     'Sổ hạt': countOf('seed_log', old_id),
     'Đồ vườn/ao': countOf('garden_items', old_id),
+    'Loại nhắc': countOf('note_kinds', old_id),
+    'Lời nhắc': countOf('notes', old_id),
+    'Thành tựu': countOf('achievements', old_id),
   })))
   const skipped = people.filter((person) => person.result !== 'đã khôi phục')
   if (skipped.length > 0) {

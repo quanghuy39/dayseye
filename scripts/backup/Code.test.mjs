@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
 const code = readFileSync(new URL('Code.gs', import.meta.url), 'utf8')
-const NAMES = ['profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts', 'app_settings']
+const NAMES = ['profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts', 'note_kinds', 'notes', 'achievements', 'app_settings']
 const GB = 1024 ** 3
 
 let db, properties, files, folders, triggers, emails, fetchCount, sleeps, onFetch, now, freeBytes, breakFile

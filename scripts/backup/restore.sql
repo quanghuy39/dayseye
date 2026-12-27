@@ -20,8 +20,11 @@ begin
         or exists (select 1 from public.answers where user_id = u.id)
         or exists (select 1 from public.letters where user_id = u.id)
         or exists (select 1 from public.drafts where user_id = u.id)
+        or exists (select 1 from public.notes where user_id = u.id)
+        or exists (select 1 from public.achievements where user_id = u.id)
         or (select count(*) from public.categories where user_id = u.id) > 1
         or (select count(*) from public.moods where user_id = u.id) > 5
+        or (select count(*) from public.note_kinds where user_id = u.id) > 3
         then 'tài khoản đã có dữ liệu'
       else 'đã khôi phục'
     end as result
@@ -39,11 +42,22 @@ begin
 
   -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at
   --    và chặn câu trả lời quá 3 ngày. Khóa ngoại vẫn được kiểm tra.
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts'] loop
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts', 'note_kinds', 'notes', 'achievements'] loop
     execute format('alter table public.%I disable trigger user', t);
   end loop;
 
   -- 4. Tài khoản mới có sẵn loại, cảm xúc mặc định (và có thể đã tự sinh characters, seed_log, garden_items). Bỏ đi để lấy đúng bản trong file, không bị trùng.
+  delete from public.notes where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
+  delete from public.achievements where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
+  -- File cũ chưa có note_kinds thì KHÔNG xóa 3 loại mặc định của tài khoản mới.
+  delete from public.note_kinds where user_id in (
+    select p.new_id from restore_tmp.people p
+    where p.result = 'đã khôi phục'
+      and exists (
+        select 1 from restore_tmp.data d
+        where d.table_name = 'note_kinds' and d.item ->> 'user_id' = p.new_id::text
+      )
+  );
   delete from public.seed_log where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.garden_items where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.characters where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
@@ -54,7 +68,9 @@ begin
 
   -- 5. Ghi từng bảng, bảng được tham chiếu đứng trước. Ghi xong so lại từng dòng với file.
   foreach t in array array[
-    'app_settings', 'profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods', 'entries', 'answers', 'letters', 'letter_contents', 'drafts'
+    'app_settings', 'profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods',
+    'entries', 'answers', 'letters', 'letter_contents', 'drafts',
+    'note_kinds', 'notes', 'achievements'
   ] loop
     execute format(
       'insert into public.%1$I select r.* from restore_tmp.data d,
@@ -69,7 +85,7 @@ begin
     end if;
   end loop;
 
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts'] loop
+  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts', 'note_kinds', 'notes', 'achievements'] loop
     execute format('alter table public.%I enable trigger user', t);
   end loop;
 end $$;

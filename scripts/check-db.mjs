@@ -318,7 +318,7 @@ async function run(A, B) {
   await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
   await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'entries' }),
-    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 12)
+    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 15)
   await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
     guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
 
@@ -1037,6 +1037,80 @@ async function checkClusterAndLetterMoods(A, B, guest) {
     delete from public.letters where id in ('${legacyId}', '${dupId}');
     delete from public.entries where id = '${entryA.id}';
   end $$`)
+
+  console.log('\n19. Cây nhắc nhở, thành tựu và lời nhắc/tháng mới (mục 2.29, Giai đoạn 13)')
+  const kindsA = await must(a.from('note_kinds').select('id, name, color, position').order('position'))
+  const kindsB = await must(b.from('note_kinds').select('id, name, color, position').order('position'))
+  report(kindsA.length === 3 && kindsB.length === 3, 'Tài khoản mới có sẵn 3 loại lời nhắc mặc định')
+
+  // B không đọc, thêm, sửa, xóa được loại của A.
+  const bReadKindsA = await must(b.from('note_kinds').select('id').eq('id', kindsA[0].id))
+  const bUpdateKindsA = await must(b.from('note_kinds').update({ name: 'Hack' }).eq('id', kindsA[0].id).select())
+  report(bReadKindsA.length === 0 && bUpdateKindsA.length === 0, 'B không đọc/sửa được loại lời nhắc của A')
+
+  // Không xóa thẳng được note_kinds.
+  const directDeleteKind = await a.from('note_kinds').delete().eq('id', kindsA[0].id)
+  report(directDeleteKind.error?.code === '42501', 'Không xóa thẳng được note_kinds', directDeleteKind.error?.code)
+
+  // Loại của A không gắn được vào lời nhắc của B.
+  const badNoteKind = await b.from('notes').insert({ id: crypto.randomUUID(), kind_id: kindsA[0].id, content: `${MARK} bad` })
+  report(badNoteKind.error?.code === '23503', 'Loại của A không gắn được vào lời nhắc của B', badNoteKind.error?.code)
+
+  // Giới hạn độ dài lời nhắc > 200 ký tự.
+  const tooLongNote = await a.from('notes').insert({ id: crypto.randomUUID(), kind_id: kindsA[0].id, content: 'x'.repeat(201) })
+  report(tooLongNote.error?.code === '23514', 'Lời nhắc quá 200 ký tự bị chặn', tooLongNote.error?.code)
+
+  // Tạo lời nhắc của A, kiểm tra B không đọc/sửa/xóa được.
+  const noteAId = crypto.randomUUID()
+  await must(a.from('notes').insert({ id: noteAId, kind_id: kindsA[1].id, content: `${MARK} nhắc A` }))
+  const bReadNotes = await must(b.from('notes').select('id').eq('id', noteAId))
+  const bDelNotes = await must(b.from('notes').delete().eq('id', noteAId).select())
+  report(bReadNotes.length === 0 && bDelNotes.length === 0, 'B không đọc/xóa được lời nhắc của A')
+
+  // Tạo thêm loại cho A, kiểm tra delete_note_kind chuyển lời nhắc sang loại đầu còn lại.
+  const [newKindA] = await must(a.from('note_kinds').insert({ name: `${MARK} Tự tạo`, color: '#DDE3B5', position: 4 }).select('id'))
+  await must(a.from('notes').update({ kind_id: newKindA.id }).eq('id', noteAId))
+  await must(a.rpc('delete_note_kind', { p_id: newKindA.id }))
+  const [movedNote] = await must(a.from('notes').select('kind_id').eq('id', noteAId))
+  report(movedNote?.kind_id === kindsA[0].id, 'delete_note_kind chuyển lời nhắc sang loại đầu còn lại và xóa loại')
+
+  // Không xóa được loại cuối cùng.
+  await must(b.rpc('delete_note_kind', { p_id: kindsB[2].id }))
+  await must(b.rpc('delete_note_kind', { p_id: kindsB[1].id }))
+  const delLast = await b.rpc('delete_note_kind', { p_id: kindsB[0].id })
+  report(Boolean(delLast.error), 'Không xóa được loại lời nhắc cuối cùng')
+
+  // Khôi phục 2 loại mặc định đã xóa thử của B để cuối script sạch.
+  runSql(`insert into public.note_kinds (user_id, name, color, position) values
+    ('${B.id}', 'Động viên', '#F3B8C6', 2),
+    ('${B.id}', 'Biết ơn', '#C9DDF5', 3)`)
+
+  // Thành tựu: chặn ngày tương lai, B không đọc/sửa/xóa được của A.
+  const futureAch = await a.from('achievements').insert({ id: crypto.randomUUID(), title: `${MARK} future`, happened_on: day(1), detail: '' })
+  report(Boolean(futureAch.error), 'Thành tựu ngày tương lai bị chặn')
+  const achAId = crypto.randomUUID()
+  await must(a.from('achievements').insert({ id: achAId, title: `${MARK} thành tựu`, happened_on: day(0), detail: 'chi tiết' }))
+  const bReadAch = await must(b.from('achievements').select('id').eq('id', achAId))
+  const bDelAch = await must(b.from('achievements').delete().eq('id', achAId).select())
+  report(bReadAch.length === 0 && bDelAch.length === 0, 'B không đọc/xóa được thành tựu của A')
+
+  // Không ghi thẳng được daily_note_day và month_greeted.
+  const directDay = await a.from('profiles').update({ daily_note_day: day(0) }).eq('id', A.id)
+  const directMonth = await a.from('profiles').update({ month_greeted: '2026-12' }).eq('id', A.id)
+  report(directDay.error?.code === '42501' && directMonth.error?.code === '42501', 'Không ghi thẳng được daily_note_day/month_greeted')
+
+  // Gọi claim_daily_note và claim_month_greeting 2 lần cùng lúc -> chỉ 1 lần true.
+  const [dn1, dn2] = await Promise.all([a.rpc('claim_daily_note'), a.rpc('claim_daily_note')])
+  const [mg1, mg2] = await Promise.all([a.rpc('claim_month_greeting'), a.rpc('claim_month_greeting')])
+  const trueCount = (r1, r2) => [r1.data, r2.data].filter((v) => v === true).length
+  report(trueCount(dn1, dn2) === 1 && trueCount(mg1, mg2) === 1, 'Gọi claim hai lần cùng lúc chỉ một lần được')
+
+  // Dọn dữ liệu thử của phần 19.
+  runSql(`do $$ begin
+    delete from public.notes where id = '${noteAId}';
+    delete from public.achievements where id = '${achAId}';
+    update public.profiles set daily_note_day = null, month_greeted = null where id = '${A.id}';
+  end $$`)
 }
 
 const docker = readDocker()
@@ -1051,7 +1125,7 @@ try {
   const B = await signUp(EMAIL_B, 'Thử B')
 
   const [startA, startB] = await Promise.all([snapshot(A), snapshot(B)])
-  const { id, flower_taps: _ft, apple_drops: _ad, ...profileA } = await must(A.client.from('profiles').select().single())
+  const { id, flower_taps: _ft, apple_drops: _ad, daily_note_day: _dnd, month_greeted: _mg, ...profileA } = await must(A.client.from('profiles').select().single())
   await run(A, B)
   await must(A.client.from('profiles').update(profileA).eq('id', id)) // trả lại tên và ảnh đại diện
   await Promise.all([cleanUp(A), cleanUp(B)])

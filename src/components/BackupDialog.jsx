@@ -143,6 +143,8 @@ function Summary({ data }) {
     [counts.answers, 'câu trả lời'],
     [counts.letters, 'thư đã mở'],
     [counts.drafts, 'bản nháp'],
+    [counts.notes, 'lời nhắc'],
+    [counts.achievements, 'thành tựu'],
   ]
   return (
     <ul className="grid grid-cols-2 gap-2">

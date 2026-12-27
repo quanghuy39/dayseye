@@ -9,12 +9,14 @@ export function getFileName(date, extension) {
   return `nhat-ky-${toDay(date)}.${extension}`
 }
 
-export function countItems({ entries, answers, letters, entryDrafts, textDrafts }) {
+export function countItems({ entries, answers, letters, entryDrafts, textDrafts, notes = [], achievements = [] }) {
   return {
     entries: entries.length,
     answers: answers.length,
     letters: letters.length,
     drafts: entryDrafts.length + textDrafts.length,
+    notes: notes.length,
+    achievements: achievements.length,
   }
 }
 
@@ -36,6 +38,8 @@ const sortEntries = (entries) => sortOldFirst(entries, (entry) => `${entry.entry
 const sortAnswers = (answers) => sortOldFirst(answers, (answer) => answer.question_date)
 const sortLetters = (letters) => sortOldFirst(letters, (letter) => letter.created_at)
 const sortDrafts = (drafts) => sortOldFirst(drafts, (draft) => draft.updated_at)
+const sortNotes = (notes = []) => sortOldFirst(notes, (note) => note.created_at)
+const sortAchievements = (achievements = []) => sortOldFirst(achievements, (item) => `${item.happened_on} ${item.created_at} `)
 
 // FILE .JSON
 export function buildJson(data, { name, date }) {
@@ -47,9 +51,12 @@ export function buildJson(data, { name, date }) {
     unopened_letters: data.unopenedCount, // chỉ có số thư chưa mở, không có tiêu đề và nội dung
     categories: data.categories,
     moods: data.moods,
+    note_kinds: data.noteKinds ?? [],
     entries: sortEntries(data.entries),
     answers: sortAnswers(data.answers),
     letters: sortLetters(data.letters),
+    notes: sortNotes(data.notes),
+    achievements: sortAchievements(data.achievements),
     drafts: { entries: sortDrafts(data.entryDrafts), texts: sortDrafts(data.textDrafts) },
   }
   return JSON.stringify(file, null, 2)
@@ -141,6 +148,16 @@ export function buildHtml(data, { name, date, toHtml }) {
     return buildItem(title, detail, buildText(draft.content), 'draft')
   }
 
+  function buildNote(note) {
+    const details = [note.kind?.name, formatDayOf(note.created_at)].filter(Boolean).join(', ')
+    return buildItem(note.kind?.name || 'Lời nhắc', details, buildText(note.content))
+  }
+
+  function buildAchievement(item) {
+    const detail = formatDayWithName(item.happened_on)
+    return buildItem(item.title, detail, item.detail ? buildText(item.detail) : '')
+  }
+
   // Nhật ký chia theo tháng, mỗi tháng một tiêu đề.
   let month = ''
   const entries = sortEntries(data.entries).map((entry) => {
@@ -155,11 +172,19 @@ export function buildHtml(data, { name, date, toHtml }) {
     { id: 'nhat-ky', label: 'Nhật ký', items: entries },
     { id: 'cau-tra-loi', label: 'Câu trả lời', items: ['<h2>Câu trả lời</h2>', ...sortAnswers(data.answers).map(buildAnswer)] },
     { id: 'thu', label: 'Thư', items: ['<h2>Thư đã mở</h2>', ...sortLetters(data.letters).map(buildLetter)] },
+    { id: 'loi-nhac', label: 'Lời nhắc', items: ['<h2>Lời nhắc</h2>', ...sortNotes(data.notes).map(buildNote)] },
+    { id: 'thanh-tuu', label: 'Thành tựu', items: ['<h2>Thành tựu</h2>', ...sortAchievements(data.achievements).map(buildAchievement)] },
     { id: 'ban-nhap', label: 'Bản nháp', items: ['<h2>Bản nháp</h2>', ...drafts] },
   ].filter(({ id, items }) => items.length > (id === 'nhat-ky' ? 0 : 1)) // bỏ phần không có gì
 
   const counts = countItems(data)
   const title = escapeHtml(name ? `Nhật ký của ${name}` : 'Nhật ký')
+  const extraCounts = [
+    counts.notes > 0 ? `${counts.notes} lời nhắc` : '',
+    counts.achievements > 0 ? `${counts.achievements} thành tựu` : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
   return `<!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -168,7 +193,7 @@ ${HEAD}
 </head>
 <body>
 <h1>${title}</h1>
-<small>Tải ngày ${formatFullDay(toDay(date))}. ${counts.entries} bài, ${counts.answers} câu trả lời, ${counts.letters} thư đã mở, ${counts.drafts} bản nháp.</small>
+<small>Tải ngày ${formatFullDay(toDay(date))}. ${counts.entries} bài, ${counts.answers} câu trả lời, ${counts.letters} thư đã mở, ${counts.drafts} bản nháp${extraCounts ? `, ${extraCounts}` : ''}.</small>
 <nav>${sections.map(({ id, label }) => `<a href="#${id}">${label}</a>`).join(' ')}</nav>
 ${sections.map(({ id, items }) => `<section id="${id}">\n${items.join('\n')}\n</section>`).join('\n')}
 </body>

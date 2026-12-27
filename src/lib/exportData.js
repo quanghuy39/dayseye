@@ -13,6 +13,8 @@ const SOURCES = {
   // Thư đã đến ngày mà chưa mở thì database vẫn cho đọc nội dung, nên phải lọc theo opened_at.
   letters: (columns, options) =>
     supabase.from('letters').select(columns, options).is('deleted_at', null).not('opened_at', 'is', null),
+  notes: (columns, options) => supabase.from('notes').select(columns, options),
+  achievements: (columns, options) => supabase.from('achievements').select(columns, options),
 }
 
 const COLUMNS = {
@@ -22,6 +24,8 @@ const COLUMNS = {
   drafts: 'id, kind, question_date, letter_id, title, content, open_date, mood_id, updated_at',
   letters:
     'id, title, created_at, open_date, opened_at, reply, replied_at, mood_id, reply_mood_id, mood:moods!letters_mood_id_user_id_fkey(name), reply_mood:moods!letters_reply_mood_id_user_id_fkey(name), content:letter_contents(content)',
+  notes: 'id, kind_id, content, created_at, updated_at, kind:note_kinds(name, color)',
+  achievements: 'id, title, happened_on, detail, created_at, updated_at',
 }
 
 // signal bị hủy (bấm Hủy, đóng hộp) thì dừng. onProgress({ done, total }) để vẽ thanh tiến độ.
@@ -66,10 +70,13 @@ export async function gatherData({ signal, onProgress }) {
   )
   const questions = await loadQuestions(drafts.filter((draft) => draft.kind === 'answer'))
 
-  const [categories, moods] = await Promise.all([
+  const [categories, moods, noteKinds] = await Promise.all([
     run(supabase.from('categories').select('id, name, color, is_default').order('id')),
     run(supabase.from('moods').select('id, name, flower, color, face, position, is_hidden').order('position').order('id')),
+    run(supabase.from('note_kinds').select('id, name, color, position').order('position').order('id')),
   ])
+  const notes = await load('notes')
+  const achievements = await load('achievements')
 
   return {
     entries: allEntries.filter((entry) => entry.status === 'done'),
@@ -84,6 +91,9 @@ export async function gatherData({ signal, onProgress }) {
     unopenedCount: unopened.length,
     categories: categories.data,
     moods: moods.data,
+    noteKinds: noteKinds.data,
+    notes,
+    achievements,
   }
 }
 

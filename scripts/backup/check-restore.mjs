@@ -23,8 +23,11 @@ const ALL_TABLES = [
   'letters',
   'letter_contents',
   'drafts',
+  'note_kinds',
+  'notes',
+  'achievements',
 ]
-const OPTIONAL_OLD_TABLES = new Set(['drafts', 'characters', 'seed_log', 'garden_items'])
+const OPTIONAL_OLD_TABLES = new Set(['drafts', 'characters', 'seed_log', 'garden_items', 'note_kinds', 'notes', 'achievements'])
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/
 
 const files = process.argv.slice(2)
@@ -244,7 +247,10 @@ async function checkFile(file, savedSettings) {
       const fileRows = backup.tables[table]
       const dbRows = allDbRows[table] ?? []
       if (!fileRows) {
-        if (OPTIONAL_OLD_TABLES.has(table) && dbRows.length === 0) {
+        // File cũ chưa có note_kinds thì giữ lại 3 loại mặc định cho mỗi tài khoản mới.
+        if (table === 'note_kinds' && dbRows.length === users.length * 3) {
+          console.log(`ĐẠT  3. Bảng note_kinds (file cũ chưa có): giữ ${dbRows.length} loại mặc định`)
+        } else if (OPTIONAL_OLD_TABLES.has(table) && dbRows.length === 0) {
           console.log(`ĐẠT  3. Bảng ${table} (file cũ chưa có): 0 dòng trong DB`)
         } else {
           console.log(`LỖI  3. Bảng ${table} (file cũ chưa có) nhưng DB có ${dbRows.length} dòng`)

@@ -63,7 +63,7 @@ test('tên file lấy ngày theo giờ Hà Nội', () => {
 })
 
 test('đếm số mục, bản nháp gồm cả hai nơi', () => {
-  assert.deepEqual(countItems(data), { entries: 3, answers: 2, letters: 1, drafts: 4 })
+  assert.deepEqual(countItems(data), { entries: 3, answers: 2, letters: 1, drafts: 4, notes: 0, achievements: 0 })
 })
 
 test('.html có đủ các phần, từ cũ đến mới, nháp ở cuối', () => {
