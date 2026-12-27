@@ -399,7 +399,18 @@ export default function HomePage({ now, greeting, scene }) {
               newGuests={newGuests}
               active={monthActive}
             />
-            {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+            {openItem && (
+              <DayDialog
+                item={openItem}
+                today={today}
+                stats={stats}
+                onClose={() => setOpenDay(null)}
+                onRescued={() => {
+                  reload()
+                  charactersState.reload()
+                }}
+              />
+            )}
           </main>
         </div>
 

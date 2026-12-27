@@ -2,13 +2,12 @@
 // có báo tưới cây (nếu ngày viết/trả lời bù được tưới), chuỗi ngày và các nhân vật vừa mở khóa.
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CHARACTER_BY_KIND, getEligibleKinds, unlockCharacters, unlockRareColors } from '../lib/characters.js'
-import { getEligibleRareKinds, RARE_COLORS } from '../lib/rareColors.js'
+import { CHARACTER_BY_KIND } from '../lib/characters.js'
+import { syncStreakAfterChange } from '../lib/dayUnlocks.js'
+import { RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
-import { getWrittenDays } from '../lib/entries.js'
-import { getLongestStreak, getStreak, getStreakDays, getWateredDays } from '../lib/garden.js'
 import { PERCHES } from '../lib/guests.js'
-import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
+import { formatBackfillNotice } from '../lib/seeds.js'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
@@ -80,10 +79,10 @@ export function LeafDialog({ day, answeredAt, onClose }) {
 }
 
 function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason, onClose, replaceAddress }) {
-  const { loading, isWatered, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
+  const { loading, isWatered, isSaved, streak, newGuests, newRares = [], seedReward, failed } = useSavedDay(day, eventTime, onTime, seedReason)
   const guide = useGuide()
   const navigate = useNavigate()
-  const showStreak = onTime || isWatered
+  const showStreak = onTime || isWatered || isSaved
   // Trong lúc đang đi 5 bước người mới thì đóng hộp hoặc bấm "Xem khu vườn" đều về trang chủ, không gọi onClose (tránh mở trang đọc bài).
   const inNewTour = Boolean(guide?.isNewUserTourActive)
   const garden = inNewTour
@@ -119,6 +118,9 @@ function PlantDialog({ title, message, plant, day, eventTime, onTime, seedReason
       </div>
       {isWatered && (
         <p className="font-semibold">Đã tưới cây cho ngày {formatShortDay(day)}.</p>
+      )}
+      {isSaved && !onTime && (
+        <p className="font-semibold">Ngày này đã được bình tưới cứu, chuỗi của bạn giữ nguyên.</p>
       )}
       {!loading && !failed && !showStreak && <p>Viết bù hoặc trả lời bù không cộng vào chuỗi ngày.</p>}
       {showStreak && !failed && <StreakLine streak={streak} />}
@@ -185,6 +187,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
   const [result, setResult] = useState({
     loading: true,
     isWatered: false,
+    isSaved: false,
     streak: null,
     newGuests: [],
     newRares: [],
@@ -197,56 +200,34 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
     const today = toDay(new Date(eventTime || Date.now()))
     const cacheKey = `${day}:${eventTime ?? ''}`
 
-    getWrittenDays()
-      .then(async ({ on_time: onTimeDays, late: lateDays = [] }) => {
-        const wateredDays = getWateredDays(onTimeDays, lateDays)
-        const streakDays = getStreakDays(onTimeDays, lateDays)
-        const isWatered = !onTime && wateredDays.includes(day)
-        const streak = getStreak(streakDays, today)
-        const longest = getLongestStreak(streakDays)
-
-        let newGuests = []
-        let newRares = []
-        if (onTime || isWatered) {
-          const eligible = getEligibleKinds(longest)
-          if (eligible.length > 0) {
-            try {
-              const added = await unlockCharacters(eligible, cacheKey)
-              newGuests = added.map((row) => row.kind)
-            } catch {
-              newGuests = []
-            }
-          }
-          const rareEligible = getEligibleRareKinds(longest, eligible)
-          if (rareEligible.length > 0) {
-            try {
-              newRares = await unlockRareColors(rareEligible, cacheKey)
-            } catch {
-              newRares = []
-            }
-          }
-        }
-
-        // Gọi collectSeeds sau unlockCharacters. Lỗi hạt không bao giờ chặn hộp báo hay chuỗi ngày.
-        let seedReward = null
-        try {
-          const seedResult = await collectSeeds(cacheKey)
-          if (typeof seedResult?.total === 'number') setSeeds?.(seedResult.total)
-          seedReward = summarizeSeedReward(seedResult, { day, reason: seedReason, newGuests })
-        } catch {
-          seedReward = null
-        }
-
-        // Kiểm tra mở khóa cảnh vật (lỗi không chặn hộp báo hay lưu bài).
-        checkSceneryUnlock?.()
-        refreshMemories?.()
-
+    syncStreakAfterChange({
+      day,
+      today,
+      cacheKey,
+      onTime,
+      seedReason,
+      setSeeds,
+      checkSceneryUnlock,
+      refreshMemories,
+    })
+      .then((res) => {
         if (!ignore) {
-          setResult({ loading: false, isWatered, streak, newGuests, newRares, seedReward, failed: false })
+          setResult({ loading: false, ...res, failed: false })
         }
       })
       .catch(() => {
-        if (!ignore) setResult({ loading: false, isWatered: false, streak: null, newGuests: [], newRares: [], seedReward: null, failed: true })
+        if (!ignore) {
+          setResult({
+            loading: false,
+            isWatered: false,
+            isSaved: false,
+            streak: null,
+            newGuests: [],
+            newRares: [],
+            seedReward: null,
+            failed: true,
+          })
+        }
       })
 
     return () => {

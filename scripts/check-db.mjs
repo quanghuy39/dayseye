@@ -325,6 +325,7 @@ async function run(A, B) {
   await checkCharactersAndWatering(A, B)
   await checkSeedsAndPond(A, B, guest)
   await checkSceneryAndRareColors(A, B, guest)
+  await checkStreakCan(A, B, guest)
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -591,9 +592,9 @@ async function checkSeedsAndPond(A, B, guest) {
     report(res.error?.code === '42501', `Người chưa đăng nhập không gọi được ${fn}`)
   }
 
-  // shop_items: đọc được 17 món, không ai sửa/thêm/xóa được.
+  // shop_items: đọc được 18 món (5 nhân vật + 1 bình tưới hòa hôi + 12 đồ ao), không ai sửa/thêm/xóa được.
   const shopRows = await must(a.from('shop_items').select())
-  report(shopRows.length === 17, 'shop_items có đủ 17 món (5 nhân vật + 12 đồ ao)', shopRows.length)
+  report(shopRows.length === 18, 'shop_items có đủ 18 món (5 nhân vật + 1 bình tưới + 12 đồ ao)', shopRows.length)
   await checkBlocked('Không thêm được vào shop_items', a.from('shop_items').insert({ kind: 'x', place: 'pond', role: 'decor', price: 1, min_days: 0, position: 99 }), '42501', [A])
   await checkBlocked('Không sửa được shop_items', a.from('shop_items').update({ price: 1 }).eq('kind', 'goldfish'), '42501', [A])
   await checkBlocked('Không xóa được shop_items', a.from('shop_items').delete().eq('kind', 'goldfish'), '42501', [A])
@@ -836,6 +837,114 @@ async function checkSceneryAndRareColors(A, B, guest) {
     delete from public.seed_log where user_id = '${A.id}';
     delete from public.garden_items where user_id = '${A.id}';
     delete from public.characters where user_id = '${A.id}';
+  end $$`)
+}
+
+// Kiểm tra Bình tưới hòa hôi (mục 2.26): mua, dùng, mua và dùng, giới hạn ngày, đồng thời, phân quyền.
+async function checkStreakCan(A, B, guest) {
+  const a = A.client
+  const b = B.client
+
+  console.log('\n17. Bình tưới hòa hôi (streak_can & rescue_day)')
+  await checkBlocked('Người chưa đăng nhập không gọi được rescue_day', guest.rpc('rescue_day', { p_day: day(-2), p_allow_buy: true }), '42501', [])
+
+  // Dọn sạch A và tạo bài đúng ngày cách đây 35 ngày (ngày đúng ngày đầu tiên), cộng 100 hạt.
+  const [catA] = await must(a.from('categories').select().eq('is_default', true))
+  const firstDay = day(-35)
+  const onTimeMid = day(-10)
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    delete from public.garden_items where user_id = '${A.id}';
+    delete from public.answers where user_id = '${A.id}';
+    delete from public.entries where user_id = '${A.id}';
+    insert into public.entries (user_id, category_id, entry_date, title, status) values
+      ('${A.id}', '${catA.id}', '${firstDay}', '${MARK} first', 'done'),
+      ('${A.id}', '${catA.id}', '${onTimeMid}', '${MARK} mid', 'done');
+    alter table public.entries disable trigger user;
+    update public.entries set published_at = (entry_date || 'T08:00:00+07:00')::timestamptz
+      where user_id = '${A.id}' and entry_date in ('${firstDay}', '${onTimeMid}');
+    alter table public.entries enable trigger user;
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 100);
+  end $$`)
+
+  // Mua 1 bình: trừ 20 hạt, is_shown = false, x = null, không bán lại được.
+  const canId = crypto.randomUUID()
+  const boughtCan = await must(a.rpc('buy_item', { p_id: canId, p_kind: 'streak_can', p_is_shown: true, p_x: 0.5 }))
+  report(
+    boughtCan.total === 80 && boughtCan.item.is_shown === false && boughtCan.item.x === null && boughtCan.item.used_day === null,
+    'Mua bình tưới trừ đúng 20 hạt, is_shown = false, x = null',
+    JSON.stringify(boughtCan),
+  )
+  const sellCan = await a.rpc('sell_item', { p_id: canId })
+  report(Boolean(sellCan.error) && sellCan.error.message.includes('Không bán lại được bình tưới'), 'Không bán lại được bình tưới', sellCan.error?.message)
+
+  // Không ghi thẳng được used_day.
+  const directUpdate = await a.from('garden_items').update({ used_day: day(-2) }).eq('id', canId).select()
+  report(directUpdate.error?.code === '42501', 'Không ai ghi thẳng được used_day', directUpdate.error?.code)
+
+  // B không đọc và không dùng được bình của A.
+  const bReadCan = await must(b.from('garden_items').select('id').eq('id', canId))
+  const bRescue = await b.rpc('rescue_day', { p_day: day(-2), p_allow_buy: false })
+  report(bReadCan.length === 0 && Boolean(bRescue.error), 'B không đọc và không dùng được bình của A')
+
+  // Chặn ngày sai: thứ 31, hôm nay, ngày mai, ngày đúng ngày, trước/bằng ngày đúng ngày đầu tiên.
+  for (const [label, target] of [
+    ['ngày thứ 31', day(-31)],
+    ['hôm nay', day(0)],
+    ['ngày mai', day(1)],
+    ['ngày đúng ngày', onTimeMid],
+    ['ngày đúng ngày đầu tiên', firstDay],
+    ['trước ngày đúng ngày đầu tiên', day(-36)],
+  ]) {
+    const res = await a.rpc('rescue_day', { p_day: target, p_allow_buy: true })
+    report(Boolean(res.error), `rescue_day chặn ${label}`, res.error?.message ?? 'không chặn')
+  }
+
+  // Ngày thứ 30 được cứu (dùng bình vừa mua -> còn 0 bình, hạt vẫn 80).
+  const day30 = day(-30)
+  const r30 = await must(a.rpc('rescue_day', { p_day: day30, p_allow_buy: false }))
+  report(r30.already === false && r30.cans_left === 0 && r30.total === 80 && r30.used_day === day30, 'Cứu được ngày thứ 30 bằng bình có sẵn', JSON.stringify(r30))
+
+  // Gọi lại cùng ngày thứ 30: trả already = true, không trừ hạt/bình.
+  const r30Dup = await must(a.rpc('rescue_day', { p_day: day30, p_allow_buy: true }))
+  report(r30Dup.already === true && r30Dup.total === 80 && r30Dup.cans_left === 0, 'Gọi rescue_day 2 lần cùng ngày chỉ trừ 1 lần', JSON.stringify(r30Dup))
+
+  // get_written_days có saved chứa day30.
+  const written = await must(a.rpc('get_written_days'))
+  report(Array.isArray(written.saved) && written.saved.includes(day30), 'get_written_days trả về danh sách saved', JSON.stringify(written.saved))
+
+  // Hết bình và p_allow_buy = false thì không trừ hạt.
+  const rNoAllow = await a.rpc('rescue_day', { p_day: day(-5), p_allow_buy: false })
+  const balAfterNoAllow = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
+  report(Boolean(rNoAllow.error) && balAfterNoAllow === 80, 'Hết bình với p_allow_buy = false thì không trừ hạt')
+
+  // Hai lệnh rescue_day cùng lúc cho cùng ngày (p_allow_buy = true): chỉ trừ 20 hạt (80 -> 60).
+  const sameDay = day(-5)
+  const [p1, p2] = await Promise.all([
+    a.rpc('rescue_day', { p_day: sameDay, p_allow_buy: true }),
+    a.rpc('rescue_day', { p_day: sameDay, p_allow_buy: true }),
+  ])
+  const okBoth = !p1.error && !p2.error
+  const alreadyCount = [p1.data?.already, p2.data?.already].filter(Boolean).length
+  const balAfterRace = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
+  report(okBoth && alreadyCount === 1 && balAfterRace === 60, 'Hai lệnh rescue_day cùng lúc cho 1 ngày: chỉ trừ 1 lần (20 hạt)', JSON.stringify({ alreadyCount, balAfterRace }))
+
+  // Hạt không âm: đặt 19 hạt, mua và dùng phải bị từ chối.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 19);
+  end $$`)
+  const rPoor = await a.rpc('rescue_day', { p_day: day(-4), p_allow_buy: true })
+  const balPoor = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
+  report(Boolean(rPoor.error) && balPoor === 19, 'Thiếu hạt (19 < 20) khi mua và dùng thì bị chặn, hạt không âm')
+
+  // Dọn sạch A để snapshot cuối khớp ban đầu.
+  runSql(`do $$ begin
+    delete from public.seed_log where user_id = '${A.id}';
+    delete from public.garden_items where user_id = '${A.id}';
+    delete from public.characters where user_id = '${A.id}';
+    delete from public.answers where user_id = '${A.id}';
+    delete from public.entries where user_id = '${A.id}';
   end $$`)
 }
 

@@ -64,19 +64,21 @@ export function useGarden(month, today) {
   // useMemo: chỉ tính lại khi dữ liệu, tháng hoặc ngày đổi, không tính lại mỗi phút.
   const streakData = useMemo(() => {
     if (!activeData) return null
-    const wateredDays = getWateredDays(activeData.on_time, activeData.late ?? [])
-    const streakDays = getStreakDays(activeData.on_time, activeData.late ?? [])
+    const savedDays = activeData.saved ?? []
+    const wateredDays = getWateredDays(activeData.on_time, activeData.late ?? [], savedDays)
+    const streakDays = getStreakDays(activeData.on_time, activeData.late ?? [], savedDays)
     return {
       writtenDays: activeData.written,
       onTimeDays: activeData.on_time,
       wateredDays,
+      savedDays,
       streakDays,
     }
   }, [activeData])
 
   const days = useMemo(() => {
     if (activeData?.month !== month || !streakData) return null
-    return getMonthDays(month, today, activeData.entries, activeData.answers).map((item) => ({
+    return getMonthDays(month, today, activeData.entries, activeData.answers, streakData.savedDays).map((item) => ({
       ...item,
       canWater: item.state === 'empty' && getWaterInfo(item.day, today, streakData).canWater,
     }))

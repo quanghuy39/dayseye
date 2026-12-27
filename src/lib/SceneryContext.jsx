@@ -54,7 +54,7 @@ export function SceneryProvider({ children }) {
         getSpecialProgress(),
         getWrittenDays(),
       ])
-      const wateredDays = getWateredDays(written.on_time ?? [], written.late ?? [])
+      const wateredDays = getWateredDays(written.on_time ?? [], written.late ?? [], written.saved ?? [])
       setProgress(prog)
       setWateredCount(wateredDays.length)
 

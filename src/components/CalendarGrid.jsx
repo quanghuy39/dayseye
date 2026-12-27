@@ -8,6 +8,7 @@ const STATE_CLASSES = {
   flower: 'press-cell bg-(--calendar-plot)',
   bud: 'press-cell bg-(--calendar-plot)',
   leaf: 'press-cell bg-(--calendar-plot)',
+  saved: 'press-cell bg-(--calendar-plot)',
   empty: 'press-cell bg-(--calendar-soil)',
   sprout: 'press-main bg-brand text-on-brand',
   future: 'border-[1.5px] border-dashed border-(--calendar-dash)',
@@ -16,11 +17,12 @@ const STATE_CLASSES = {
 function DayCell({ item, onClick }) {
   const { day, state } = item
   const isWritten = Boolean(item.answer) || item.entries.length > 0
+  const isSaved = state === 'saved'
   const className = `day-button relative block h-19 overflow-hidden rounded-xl md:h-25.5 md:rounded-[18px] lg:h-[clamp(102px,(100dvh-260px)/5,160px)] ${STATE_CLASSES[state]}`
   const content = (
     <>
       {/* Lớp đất ở đáy ô. */}
-      {(isWritten || state === 'empty') && (
+      {(isWritten || isSaved || state === 'empty') && (
         <span className="absolute inset-x-0 bottom-0 h-[16%] rounded-t-[50%_30%] bg-on-brand/18" />
       )}
       <svg viewBox="-40 -114 80 124" className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
@@ -30,10 +32,10 @@ function DayCell({ item, onClick }) {
           <DayPlant {...item} stem={state === 'sprout' ? 'var(--plant-stem)' : 'var(--calendar-stem)'} />
         )}
       </svg>
-      {/* Ô có cây: số nằm trên nền sẫm hơn cho dễ đọc. */}
+      {/* Ô có cây hoặc chậu đã cứu: số nằm trên nền sẫm hơn cho dễ đọc. */}
       <span
         className={`absolute top-1 left-1 rounded-full px-1 text-[11px] leading-4 font-bold md:top-1.5 md:left-1.5 md:px-1.5 md:text-sm md:leading-5 ${
-          isWritten ? 'bg-(--calendar-back)' : ''
+          isWritten || isSaved ? 'bg-(--calendar-back)' : ''
         }`}
       >
         {Number(day.slice(8))}

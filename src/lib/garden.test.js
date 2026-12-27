@@ -9,6 +9,7 @@ import {
   getLongestStreak,
   getMonthDays,
   getRemainingWaters,
+  getRescueInfo,
   getStreak,
   getStreakDays,
   getWateredDays,
@@ -211,4 +212,89 @@ test('getWaterInfo: biết khi nào nối được chuỗi và khi nào còn ng�
   })
   assert.equal(infoGap.canWater, true)
   assert.equal(infoGap.connectsStreak, false)
+})
+
+test('bình tưới hòa hôi: cứu 1 ngày, cứu 2 ngày rời nhau, trước ngày đúng ngày đầu tiên', () => {
+  // Cứu 1 ngày để nối chuỗi tới hôm nay
+  const onTime1 = ['2026-12-20', '2026-12-21', '2026-12-23', '2026-12-24', TODAY]
+  const saved1 = ['2026-12-22']
+  assert.equal(getStreak(getStreakDays(onTime1, [], saved1), TODAY), 6)
+  assert.equal(getLongestStreak(getStreakDays(onTime1, [], saved1)), 6)
+
+  // Cứu 2 ngày rời nhau
+  const onTime2 = ['2026-12-18', '2026-12-20', '2026-12-21', '2026-12-23', '2026-12-24']
+  const saved2 = ['2026-12-19', '2026-12-22']
+  assert.equal(getStreak(getStreakDays(onTime2, [], saved2), TODAY), 7) // hôm nay chưa viết vẫn giữ chuỗi 7
+  assert.equal(getLongestStreak(getStreakDays(onTime2, [], saved2)), 7)
+
+  // Ngày cứu nằm trước ngày đúng ngày đầu tiên không được cộng vào chuỗi
+  assert.deepEqual(getStreakDays(['2026-12-20'], [], ['2026-12-19']), ['2026-12-20'])
+  assert.deepEqual(getStreakDays([], [], ['2026-12-19']), [])
+})
+
+test('bình tưới hòa hôi: ngày cứu rồi viết bù không chiếm lượt tưới miễn phí', () => {
+  const onTime = ['2026-12-01', '2026-12-10']
+  const lateDays = [
+    late('2026-12-02', '2026-12-03'),
+    late('2026-12-05', '2026-12-06'),
+    late('2026-12-08', '2026-12-09'),
+  ]
+  const saved = ['2026-12-02']
+  const watered = getWateredDays(onTime, lateDays, saved)
+  assert.deepEqual(watered, ['2026-12-05', '2026-12-08'])
+  assert.equal(getRemainingWaters('2026-12', watered), 0)
+  // Cả 3 ngày đều có mặt trong streakDays (1 rescued + 2 watered)
+  assert.deepEqual(getStreakDays(onTime, lateDays, saved), [
+    '2026-12-01',
+    '2026-12-02',
+    '2026-12-05',
+    '2026-12-08',
+    '2026-12-10',
+  ])
+})
+
+test('bình tưới hòa hôi: getRescueInfo qua tháng, qua năm và hôm nay chưa viết', () => {
+  // Hôm nay chưa viết không bị tính là missingDays
+  const onTime = ['2026-12-22', '2026-12-24']
+  const infoTodayBlank = getRescueInfo('2026-12-23', TODAY, { onTimeDays: onTime, streakDays: onTime, savedDays: [] })
+  assert.equal(infoTodayBlank.canRescue, true)
+  assert.equal(infoTodayBlank.missingDays, 0)
+  assert.equal(infoTodayBlank.nextStreak, 3)
+
+  // Qua năm: hôm nay là 2027-01-02, lỡ 2026-12-30 và 2026-12-31
+  const crossYearOnTime = ['2026-12-29', '2027-01-01']
+  const infoCrossYear = getRescueInfo('2026-12-30', '2027-01-02', {
+    onTimeDays: crossYearOnTime,
+    streakDays: crossYearOnTime,
+    savedDays: [],
+  })
+  assert.equal(infoCrossYear.canRescue, true)
+  assert.equal(infoCrossYear.missingDays, 1) // chỉ 2026-12-31, không tính 2027-01-02
+  const infoCrossYear2 = getRescueInfo('2026-12-31', '2027-01-02', {
+    onTimeDays: crossYearOnTime,
+    streakDays: ['2026-12-29', '2026-12-30', '2027-01-01'],
+    savedDays: ['2026-12-30'],
+  })
+  assert.equal(infoCrossYear2.missingDays, 0)
+  assert.equal(infoCrossYear2.nextStreak, 4)
+
+  // Ngoài 30 ngày thì không cứu được; đúng ngày thứ 30 thì cứu được
+  assert.equal(getRescueInfo('2026-11-25', TODAY, { onTimeDays: ['2026-11-01'], streakDays: ['2026-11-01'] }).canRescue, true)
+  assert.equal(getRescueInfo('2026-11-24', TODAY, { onTimeDays: ['2026-11-01'], streakDays: ['2026-11-01'] }).canRescue, false)
+  // Hôm nay không cứu được
+  assert.equal(getRescueInfo(TODAY, TODAY, { onTimeDays: ['2026-12-01'], streakDays: ['2026-12-01'] }).canRescue, false)
+})
+
+test('bình tưới hòa hôi: trạng thái saved và nhãn trình đọc màn hình', () => {
+  const day = '2026-12-20'
+  assert.equal(getMonthDays('2026-12', TODAY, [], [], [day]).find((d) => d.day === day).state, 'saved')
+  assert.equal(
+    getMonthDays('2026-12', TODAY, [entry(day, '09:00', VUI, TODAY)], [], [day]).find((d) => d.day === day).state,
+    'bud',
+  )
+  assert.equal(
+    getMonthDays('2026-12', TODAY, [], [answer(day)], [day]).find((d) => d.day === day).state,
+    'leaf',
+  )
+  assert.equal(getDayLabel({ day, state: 'saved' }), '20 tháng 12, đã cứu bằng bình tưới')
 })

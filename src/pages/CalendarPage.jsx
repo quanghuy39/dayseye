@@ -122,7 +122,18 @@ export default function CalendarPage() {
         <MonthMoods moods={days && countMoods(days)} className="md:flex-1" />
       </div>
 
-      {openItem && <DayDialog item={openItem} today={today} stats={stats} onClose={() => setOpenDay(null)} />}
+      {openItem && (
+        <DayDialog
+          item={openItem}
+          today={today}
+          stats={stats}
+          onClose={() => setOpenDay(null)}
+          onRescued={() => {
+            reload()
+            charactersState.reload()
+          }}
+        />
+      )}
       {isBouquetShown && days && (
         <BouquetDialog month={month} days={days} today={today} onClose={() => setIsBouquetShown(false)} />
       )}

@@ -2,6 +2,7 @@
 // state do garden.js tính. Đất trống và ngày chưa tới thì không có cây.
 // Lớp stalk là phần lắc hoặc nhún khi chạm (Flower tự có lớp này), xem mục 12 của index.css.
 import Flower, { Bud, Leaf, Sprout } from './Flower.jsx'
+import { SavedPot } from './StreakCan.jsx'
 
 export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
   if (state === 'flower') return <Flower {...mood} stem={stem} playful />
@@ -16,6 +17,13 @@ export default function DayPlant({ state, mood, stem, leaf, sprout = stem }) {
     return (
       <g className="stalk">
         <Leaf stem={stem} color={leaf} />
+      </g>
+    )
+  }
+  if (state === 'saved') {
+    return (
+      <g className="stalk">
+        <SavedPot stem={stem} />
       </g>
     )
   }

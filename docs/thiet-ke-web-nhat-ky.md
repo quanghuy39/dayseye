@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 27, ngày 27/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026).
+Phiên bản 28, ngày 27/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -89,6 +89,7 @@ Mỗi ngày trong tháng là một ô đất. Trạng thái của ngày quyết 
 | Có bài nhật ký hoàn thành sau ngày đó (viết bù), có chọn cảm xúc | Nụ hoa, theo màu của cảm xúc |
 | Chỉ trả lời câu hỏi, hoặc có bài nhưng không chọn cảm xúc | Cây lá xanh |
 | Ngày đã qua, không viết gì | Đất trống |
+| Ngày đã qua, chưa viết gì, đã cứu bằng Bình tưới hòa hôi (mục 2.26) | Chậu nhỏ có mầm (không tính là đã viết, không có dấu tick) |
 | Hôm nay, chưa viết | Mầm cây, bấm vào để viết |
 | Ngày chưa tới | Ô trống viền đứt |
 
@@ -97,7 +98,7 @@ Quy tắc:
 - Ngày có nhiều bài: ưu tiên bài đúng ngày hơn bài viết bù, trong nhóm đó lấy cảm xúc của bài hoàn thành sau cùng có chọn cảm xúc.
 - Ngày được tính là **đã viết** khi có ít nhất một bài hoàn thành hoặc một câu trả lời. Có dấu tick trên lịch.
 - Ngày được tính là **đúng ngày** khi có bài hoặc câu trả lời hoàn thành trong chính ngày đó.
-- Chuỗi liên tiếp đếm ngày đúng ngày và ngày được tưới (mục 2.13). Ngày chỉ có viết bù mà không được tưới thì không được cộng và làm ngắt chuỗi.
+- Chuỗi liên tiếp đếm ngày đúng ngày, ngày được tưới (mục 2.13) và ngày đã cứu bằng Bình tưới hòa hôi (mục 2.26). Ngày chỉ có viết bù mà không được tưới và không được cứu thì không được cộng và làm ngắt chuỗi.
 - Hôm nay chưa viết thì chuỗi chưa bị ngắt, chỉ ngắt khi hết ngày.
 - Xóa bài thì tính lại trạng thái của ngày đó.
 - Trang chủ hiện khu vườn của tháng hiện tại, chia 3 hàng (điện thoại 4 hàng), số ngày liên tiếp nằm trong mặt trời hoặc mặt trăng.
@@ -111,9 +112,10 @@ Chạm vào một ngày, ở khu vườn trang chủ và ở Lịch viết đề
 
 | Ngày | Chạm vào |
 |---|---|
-| Đã viết | Mở "hộp của ngày": hình cây, cảm xúc, các bài nhật ký và câu trả lời của ngày để bấm đọc, nút "Viết thêm" |
-| Đất trống, còn tưới được (mục 2.13) | Mở hộp có phần "Tưới cây để nối lại chuỗi", nút "Viết bù" và "Trả lời câu hỏi" |
-| Đất trống, không tưới được | Mở hộp báo ngày này chưa viết gì, viết bù thì mọc nụ nhưng không nối lại chuỗi, nút "Viết bù" |
+| Đã viết | Mở "hộp của ngày": hình cây, cảm xúc, các bài nhật ký và câu trả lời của ngày để bấm đọc, nút "Viết thêm". Nếu là ngày viết bù chưa được tính vào chuỗi và còn cứu được (mục 2.26) thì hiện thêm khung "Bình tưới hòa hôi" ở phía dưới |
+| Đã cứu bằng Bình tưới hòa hôi, chưa viết | Mở hộp hình chậu mầm báo ngày này đã được cứu và cộng vào chuỗi, nút "Viết bù" và "Đóng" |
+| Đất trống, còn tưới được (mục 2.13) | Mở hộp có phần "Tưới cây để nối lại chuỗi" đứng trước, rồi khung "Bình tưới hòa hôi" nếu còn cứu được (mục 2.26), nút "Viết bù", "Trả lời câu hỏi" và "Đóng" |
+| Đất trống, không tưới được | Mở hộp báo ngày này chưa viết gì, viết bù thì mọc nụ nhưng không nối lại chuỗi; có khung "Bình tưới hòa hôi" nếu còn cứu được (mục 2.26), nút "Viết bù" |
 | Hôm nay, chưa viết | Mở thẳng trang viết |
 | Ngày chưa tới | Không bấm được |
 
@@ -478,6 +480,20 @@ Sau bước 3 hộp "hoa vừa nở" hiện như thường, đóng hộp thì v�
 - **Xem lại:** Cài đặt có dòng "Xem lại chỉ dẫn". Bấm thì về trang chủ, đi lại 3 chỗ của phần bổ sung, và chỉ dẫn của trang Câu hỏi, trang Thư hiện lại ở lần mở tới.
 - Đã xem thì nhớ trên Supabase, máy khác không hiện lại. Chưa tải được hồ sơ thì không hiện chỉ dẫn nào. Lỗi của phần chỉ dẫn không được chặn việc viết, lưu và mở trang.
 
+### 2.26 Bình tưới hòa hôi (27/12/2026)
+
+Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối lại chuỗi. Khác với tưới cây miễn phí (mục 2.13).
+
+- Giá 20 hạt. Mua và dùng không giới hạn, không có trong kho "Khu vườn của tôi", không bán lại được, không cần mở khóa.
+- Mỗi bình cứu một ngày, không cần viết bù. Ngày được cứu cộng vào chuỗi hiện tại và chuỗi dài nhất, nên có tính để mở con vật và màu hiếm.
+- Cứu được ngày trong 30 ngày trước hôm nay (giờ Hà Nội), nằm sau ngày đúng ngày đầu tiên và chưa được tính vào chuỗi. Gồm cả ngày đã viết bù mà không được tưới. Không cứu được hôm nay. Đã dùng thì không hoàn lại.
+- Ngày được cứu mà không viết gì thì không tính là đã viết: không có dấu tick, không cộng vào số ngày đã viết, không có trong bó hoa. Hình là chậu nhỏ có mầm. Sau đó vẫn viết bù được, viết xong thì mọc nụ hoặc cây lá như thường.
+- Ngày được cứu không tính vào điều kiện mở Chum nước và không chiếm lượt tưới miễn phí của tháng, kể cả khi viết bù sau đó.
+- Cửa hàng: ô vòm thứ 6 màu `#bfe3ea`, bình đất nung có mặt cười, nhãn "Có 2 bình", bảng giá 20, dòng "Cứu một ngày bị lỡ". Từ 1024px là 6 ô một hàng, 768–1023px là 2 hàng 3 ô, điện thoại 2 cột. Ở 1536x695 không phải cuộn.
+- Hộp của ngày: khung "Bình tưới hòa hôi". Ngày còn tưới miễn phí được thì khung tưới miễn phí đứng trước. Cứu xong nối tới hôm nay thì ghi chuỗi sẽ thành bao nhiêu ngày, còn ngày lỡ khác ở phía sau thì ghi còn mấy ngày. Nút: "Dùng 1 bình" khi có bình, "Mua và dùng, 20 hạt" khi chưa có, thiếu hạt thì khóa nút và ghi thiếu bao nhiêu. Bấm là dùng ngay.
+- Dùng xong: bình nghiêng rót nước, chậu mầm mọc lên, báo số ngày liên tiếp mới, con vật và màu hiếm vừa mở nếu có. Bật "Giảm chuyển động" thì hiện ngay kết quả.
+- Mất mạng thì báo lỗi, bấm lại không bị trừ hai lần.
+
 ## 3. Các màn hình
 
 | Màn hình | Đường dẫn | Nội dung chính |
@@ -708,9 +724,9 @@ process.md      nhật ký tiến độ
 | `app_settings` | `id` (=1), `max_users`, `question_start_date` |
 | `profiles` | `id` (= id tài khoản), `display_name`, `avatar_kind` (`initial`/`flower`/`photo`), `avatar_flower`, `avatar_color`, `avatar_background`, `avatar_photo` (chuỗi `data:image/jpeg;base64,`, tối đa 100.000 ký tự, có thể trống), `show_characters` (mặc định `true`, trống coi như `true`), `table_bouquet` (tháng `YYYY-MM` của bó hoa trên bàn, có thể trống), `flower_taps`, `apple_drops` (số lần chạm hoa, số táo rụng, trống coi như 0), `pinned_notes` (các tờ đã ghim ở Kỷ niệm, có thể trống), `seen_guides` (các chỉ dẫn đã xem, có thể trống) |
 | `characters` | `id`, `user_id`, `kind` (`butterfly`/`bee`/`snail`/`bird`/`rabbit` và 8 cảnh vật ở mục 2.20), `unlocked_at`, `is_shown`, `rare_unlocked_at` (lúc mở màu hiếm, có thể trống), `uses_rare` (đang dùng màu hiếm, trống coi như không), `spot` (chỗ đặt của cảnh vật, trống là chỗ mặc định); mỗi người một dòng cho mỗi `kind` |
-| `shop_items` | `kind`, `place` (`garden`/`pond`), `role` (`animal`/`decor`), `price`, `min_days`, `position`. Bảng giá chung, migration ghi sẵn |
+| `shop_items` | `kind`, `place` (`garden`/`pond`), `role` (`animal`/`decor`/`tool`), `price`, `min_days`, `position`. Bảng giá chung, migration ghi sẵn |
 | `seed_log` | `id`, `user_id`, `reason` (`entry`/`answer`/`character`/`buy`/`sell`), `ref` (ngày, loại nhân vật hoặc mã món đồ), `amount` (cộng là số dương, trừ là số âm), `created_at`; không trùng (`user_id`, `reason`, `ref`) |
-| `garden_items` | `id` (do web đặt), `user_id`, `kind`, `is_gift`, `is_shown`, `x` (0 đến 1, chỉ cho phụ kiện của ao), `created_at`. Nhân vật mua thêm và mọi đồ dưới ao. Con được tặng theo mốc vẫn nằm ở `characters` |
+| `garden_items` | `id` (do web đặt), `user_id`, `kind`, `is_gift`, `is_shown`, `x` (0 đến 1, chỉ cho phụ kiện của ao), `used_day` (ngày đã cứu bằng Bình tưới hòa hôi, có thể trống), `created_at`. Nhân vật mua thêm, bình tưới hòa hôi và mọi đồ dưới ao. Con được tặng theo mốc vẫn nằm ở `characters` |
 | `categories` | `id`, `user_id`, `name`, `color`, `is_default` |
 | `moods` | `id`, `user_id`, `name`, `flower`, `color`, `face`, `position`, `is_hidden` |
 | `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at`, `deleted_at` (trống nghĩa là chưa xóa) |
@@ -754,6 +770,8 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 27. `profiles.pinned_notes`: danh sách dạng `entry:<id>` hoặc `answer:<id>`, mới nhất đứng đầu, database giới hạn 12. Không ghim bằng cách sửa `entries` hay `answers`, để không đụng tới việc tự lưu và bản cũ.
 
 28. `profiles.seen_guides`: danh sách mã chỉ dẫn đã xem. Trống (null) nghĩa là tài khoản có từ trước giai đoạn 12, danh sách rỗng `{}` nghĩa là tài khoản mới. Cột không bắt buộc có giá trị, để khôi phục được file sao lưu cũ. Người dùng chỉ đổi được ở dòng của mình, database giới hạn 60 mục. Cột này tự có trong bản sao lưu, không phải sửa `Code.gs`.
+29. `rescue_day(p_day, p_allow_buy)`: hàm `security definer` khóa dòng `profiles` trước khi kiểm tra. Nếu ngày `p_day` đã được cứu rồi thì trả về `already = true`, không trừ gì. Từ chối khi thiếu ngày, ngoài 30 ngày trước hôm nay (giờ Hà Nội), là ngày đúng ngày, hoặc không nằm sau ngày đúng ngày đầu tiên. Có bình chưa dùng thì ghi `used_day` cho bình cũ nhất; hết bình và `p_allow_buy = true` thì lấy giá từ `shop_items`, trừ hạt vào `seed_log` và thêm `garden_items` có sẵn `used_day` trong cùng một lần. Không ai ghi thẳng được `used_day`, không bán lại được món `role = 'tool'`. Unique index `(user_id, used_day)` khi `used_day` khác null.
+30. `get_written_days`: giữ `written`, `on_time`, `late`, thêm `saved` là danh sách `used_day` của người đang đăng nhập xếp tăng dần.
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
@@ -1012,3 +1030,12 @@ Dễ cầm con vật bằng ngón tay & con vật đợi khi sắp được ghé
   - Giữ đợi 12 giây ở cả hai cảnh: `homeStayed: true`, `homeHeartAfterWait: true`, `homeResumed: true`, `bigStayed: true`, `bigHeartAfterWait: true`.
   - Khu vườn lớn: 15/15 cặp đều hiện trái tim, `swingMoved: true`, `sceneryLifted: true`.
 - [x] `npm run lint`, `npm test` (183/183), `npm run build` đều đạt.
+
+Bình tưới hòa hôi (27/12/2026):
+
+- [x] `npm test`: cứu 1 ngày, cứu 2 ngày rời nhau, ngày cứu trước ngày đúng ngày đầu tiên, ngày cứu rồi viết bù không chiếm lượt tưới, hôm nay chưa viết, qua tháng và qua năm (187/187 đạt).
+- [x] `npm run test:db`: `shop_items` đủ 18 món; mua, dùng, "mua và dùng" trừ đúng 20 hạt; gọi `rescue_day` 2 lần cùng ngày và 2 lần cùng lúc chỉ trừ 1 lần; hạt không âm; ngày thứ 30 được, ngày thứ 31/hôm nay/ngày mai/ngày đúng ngày/trước ngày đúng ngày đầu tiên bị chặn; hết bình với `p_allow_buy = false` không trừ hạt; không bán được bình; người chưa đăng nhập không gọi được; B không đọc/dùng được bình của A; không ai ghi thẳng được `used_day`.
+- [x] `npm run test:restore` cho file cũ (`dayseye-2026-12-25_130143.json.gz`), file mới (`dayseye-2026-12-27_104350.json.gz`) và file tạo từ Docker có bình đã dùng và chưa dùng (`total: 2, unused: 1, used: 1`): đạt tất cả 12/12 bảng.
+- [x] Trình duyệt thật (Chrome CDP nối Docker): mua ở cửa hàng (nhãn "Có 1 bình", "Có 2 bình", link về trang chủ, không nằm trong "Khu vườn của tôi"); dùng ở "Tháng này" và Lịch viết; mua và dùng thẳng trong hộp; thiếu hạt (13/20 khóa nút, báo thiếu 7 hạt); ngày viết bù chưa được tính (giữ cây nụ, tưới lên cây); cứu để chuỗi chạm mốc 7 (mở ong +10 hạt) và mốc 90 (mở màu hiếm Bướm xanh biển); viết bù vào ngày đã cứu (hiện đúng câu giữ nguyên chuỗi, không ghi "không cộng vào chuỗi ngày"); tháng trước ở Lịch viết (2026-11); "Giảm chuyển động" (ẩn hoạt cảnh bình rót, hiện ngay kết quả). (Chưa giả lập ngắt mạng trực tiếp trên UI trình duyệt; đã kiểm tra idempotency gọi trùng & đồng thời ở `test:db`).
+- [x] Chụp và mở xem ảnh cửa hàng, hộp của ngày (đủ các trường hợp), khu vườn, Lịch viết ở 1440x900, 1180x820, 820x1180, 390x844, 1920x1080 ngày và tối. Riêng cửa hàng thêm 1536x695 không phải cuộn (`scrollH=695=innerH`, `minBtnH=46`), không chữ bị cắt, không cuộn ngang. Ảnh lưu ở `docs/mau-giao-dien/binh-tuoi/`.
+- [x] `npm run lint`, `npm run build` không lỗi. Console trình duyệt 0 lỗi.

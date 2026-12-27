@@ -1835,6 +1835,61 @@ body:has(.calendar-scene) {
   }
 }
 
+/* Hoạt cảnh cứu ngày bằng Bình tưới hòa hôi: bình nghiêng ~26° rót nước rồi chậu mầm mọc lên (~2 giây). */
+@keyframes rescue-can-pour {
+  0% { transform: translate(38px, -16px) rotate(0deg); opacity: 0; }
+  12% { transform: translate(38px, -16px) rotate(0deg); opacity: 1; }
+  30% { transform: translate(24px, -12px) rotate(-26deg); opacity: 1; }
+  66% { transform: translate(24px, -12px) rotate(-26deg); opacity: 1; }
+  88% { transform: translate(42px, -18px) rotate(0deg); opacity: 0; }
+  100% { transform: translate(42px, -18px) rotate(0deg); opacity: 0; }
+}
+@keyframes rescue-drop-fall {
+  0%, 24% { transform: translate(0, -10px) scale(0.5); opacity: 0; }
+  34% { opacity: 1; }
+  62% { transform: translate(-8px, 46px) scale(1); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes rescue-pot-grow {
+  0%, 38% { transform: scale(0.2); opacity: 0; }
+  68% { transform: scale(1.08); opacity: 1; }
+  84% { transform: scale(0.96); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.rescue-can-anim {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: rescue-can-pour 2s ease-in-out both;
+}
+.rescue-drop-1 {
+  animation: rescue-drop-fall 1.4s ease-in 0.1s both;
+}
+.rescue-drop-2 {
+  animation: rescue-drop-fall 1.4s ease-in 0.3s both;
+}
+.rescue-drop-3 {
+  animation: rescue-drop-fall 1.4s ease-in 0.5s both;
+}
+.rescue-pot-anim {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rescue-pot-grow 2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rescue-can-anim,
+  .rescue-drop-1,
+  .rescue-drop-2,
+  .rescue-drop-3 {
+    display: none !important;
+    animation: none !important;
+  }
+  .rescue-pot-anim {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
 /* Tạm dừng mọi chuyển động CSS ở cảnh trang chủ đang ẩn để nhẹ máy khi trượt và khi đứng yên. */
 [data-scene-paused="true"],
 [data-scene-paused="true"] * {

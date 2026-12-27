@@ -4,6 +4,7 @@ import { addDays, countDays, formatDayMonth, isOnTime, listDays, toDay } from '.
 
 export const MAX_WATERS_PER_MONTH = 2
 export const WATER_WINDOW = 3
+export const RESCUE_WINDOW = 30
 
 // Bài hoàn thành sau cùng có chọn cảm xúc. Không có bài nào thì trả về undefined.
 function findLatestWithMood(entries) {
@@ -13,8 +14,8 @@ function findLatestWithMood(entries) {
 }
 
 // Trạng thái của một ngày. entries là các bài hoàn thành của ngày đó.
-//   flower hoa, bud nụ, leaf cây lá, empty đất trống, sprout mầm của hôm nay, future ngày chưa tới
-function getDayState(day, today, entries, hasAnswer) {
+//   flower hoa, bud nụ, leaf cây lá, saved đã cứu bằng bình tưới, empty đất trống, sprout mầm của hôm nay, future ngày chưa tới
+function getDayState(day, today, entries, hasAnswer, isSaved = false) {
   if (day > today) return { state: 'future' }
 
   // Bài đúng ngày được ưu tiên hơn bài viết bù, kể cả khi bài viết bù hoàn thành sau.
@@ -24,16 +25,24 @@ function getDayState(day, today, entries, hasAnswer) {
   if (late) return { state: 'bud', mood: late.mood }
 
   if (entries.length > 0 || hasAnswer) return { state: 'leaf' }
-  return { state: day === today ? 'sprout' : 'empty' }
+  if (day === today) return { state: 'sprout' }
+  return { state: isSaved ? 'saved' : 'empty' }
 }
 
 // Mọi ngày trong tháng: [{ day, state, mood, entries, answer }, ...].
 // entries và answers là các bài hoàn thành và câu trả lời của tháng đó.
-export function getMonthDays(month, today, entries, answers) {
+// savedDays là danh sách ngày đã cứu bằng Bình tưới hòa hôi.
+export function getMonthDays(month, today, entries, answers, savedDays = []) {
+  const savedSet = new Set(savedDays ?? [])
   return listDays(month).map((day) => {
     const dayEntries = entries.filter((entry) => entry.entry_date === day)
     const answer = answers.find((item) => item.question_date === day)
-    return { day, entries: dayEntries, answer, ...getDayState(day, today, dayEntries, Boolean(answer)) }
+    return {
+      day,
+      entries: dayEntries,
+      answer,
+      ...getDayState(day, today, dayEntries, Boolean(answer), savedSet.has(day)),
+    }
   })
 }
 
@@ -79,16 +88,18 @@ export function countMoods(monthDays) {
 
 // Các ngày bị lỡ được tưới (mục 2.13):
 //   - Nằm sau ngày đúng ngày đầu tiên (chưa có ngày đúng ngày nào thì không tưới được).
-//   - Không phải ngày đúng ngày, có bài/câu trả lời hoàn thành từ D+1 đến hết D+3 theo giờ Hà Nội.
+//   - Không phải ngày đúng ngày, không phải ngày đã cứu bằng bình tưới.
+//   - Có bài/câu trả lời hoàn thành từ D+1 đến hết D+3 theo giờ Hà Nội.
 //   - Mỗi tháng (theo tháng của ngày bị lỡ) tối đa 2 ngày, ngày có done_at sớm hơn được chọn trước.
-export function getWateredDays(onTimeDays, lateDays = []) {
+export function getWateredDays(onTimeDays, lateDays = [], savedDays = []) {
   if (onTimeDays.length === 0 || lateDays.length === 0) return []
   const firstOnTime = [...onTimeDays].sort()[0]
   const onTimeSet = new Set(onTimeDays)
+  const savedSet = new Set(savedDays ?? [])
 
   const candidates = lateDays
     .filter((item) => {
-      if (item.day <= firstOnTime || onTimeSet.has(item.day) || !item.done_at) return false
+      if (item.day <= firstOnTime || onTimeSet.has(item.day) || savedSet.has(item.day) || !item.done_at) return false
       const diff = countDays(item.day, toDay(new Date(item.done_at)))
       return diff >= 1 && diff <= WATER_WINDOW
     })
@@ -106,10 +117,13 @@ export function getWateredDays(onTimeDays, lateDays = []) {
   return watered.sort()
 }
 
-// Tập hợp mọi ngày được tính vào chuỗi: ngày đúng ngày cộng các ngày được tưới, không trùng và xếp tăng dần.
-export function getStreakDays(onTimeDays, lateDays = []) {
-  const watered = getWateredDays(onTimeDays, lateDays)
-  return [...new Set([...onTimeDays, ...watered])].sort()
+// Tập hợp mọi ngày được tính vào chuỗi: ngày đúng ngày, ngày được tưới miễn phí
+// và ngày đã cứu bằng bình tưới (chỉ lấy ngày sau ngày đúng ngày đầu tiên).
+export function getStreakDays(onTimeDays, lateDays = [], savedDays = []) {
+  const watered = getWateredDays(onTimeDays, lateDays, savedDays)
+  const firstOnTime = onTimeDays.length > 0 ? [...onTimeDays].sort()[0] : null
+  const validSaved = firstOnTime ? (savedDays ?? []).filter((day) => day > firstOnTime) : []
+  return [...new Set([...onTimeDays, ...watered, ...validSaved])].sort()
 }
 
 // Số lượt tưới còn lại trong một tháng (theo tháng của ngày bị lỡ).
@@ -118,12 +132,16 @@ export function getRemainingWaters(month, wateredDays) {
   return Math.max(0, MAX_WATERS_PER_MONTH - used)
 }
 
-// Thông tin tưới cây cho một ngày chưa viết.
-export function getWaterInfo(day, today, { writtenDays = [], onTimeDays = [], wateredDays = [], streakDays = [] }) {
+// Thông tin tưới cây miễn phí cho một ngày chưa viết.
+export function getWaterInfo(
+  day,
+  today,
+  { writtenDays = [], onTimeDays = [], wateredDays = [], streakDays = [], savedDays = [] },
+) {
   const diff = countDays(day, today)
   const inWindow = diff >= 1 && diff <= WATER_WINDOW
   const afterFirst = onTimeDays.length > 0 && day > [...onTimeDays].sort()[0]
-  const isEmpty = !writtenDays.includes(day)
+  const isEmpty = !writtenDays.includes(day) && !(savedDays ?? []).includes(day)
   const remaining = getRemainingWaters(day.slice(0, 7), wateredDays)
   const canWater = isEmpty && inWindow && afterFirst && remaining > 0
   const isOutOfWaters = isEmpty && inWindow && afterFirst && remaining === 0
@@ -142,6 +160,28 @@ export function getWaterInfo(day, today, { writtenDays = [], onTimeDays = [], wa
   }
 }
 
+// Thông tin cứu ngày bằng Bình tưới hòa hôi (mục 2.26).
+// missingDays là số ngày sau day và trước today chưa có trong chuỗi (hôm nay chưa viết không bị coi là ngày lỡ).
+export function getRescueInfo(day, today, { onTimeDays = [], streakDays = [], savedDays = [] } = {}) {
+  const diff = countDays(day, today)
+  const inWindow = diff >= 1 && diff <= RESCUE_WINDOW
+  const afterFirst = onTimeDays.length > 0 && day > [...onTimeDays].sort()[0]
+  const streakSet = new Set(streakDays)
+  const alreadyInStreak = streakSet.has(day) || (savedDays ?? []).includes(day)
+  const canRescue = inWindow && afterFirst && !alreadyInStreak
+
+  if (!canRescue) return { canRescue: false, nextStreak: getStreak(streakDays, today), missingDays: 0 }
+
+  let missingDays = 0
+  for (let offset = 1; offset < diff; offset++) {
+    const checkDay = addDays(day, offset)
+    if (!streakSet.has(checkDay)) missingDays++
+  }
+
+  const nextStreak = getStreak([...new Set([...streakDays, day])].sort(), today)
+  return { canRescue: true, nextStreak, missingDays }
+}
+
 // Câu cho trình đọc màn hình, ví dụ "21 tháng 12, đã viết, Vui".
 export function getDayLabel({ day, state, mood, canWater }) {
   if (state === 'empty' && canWater) return `${formatDayMonth(day)}, chưa viết gì, còn tưới được để nối lại chuỗi`
@@ -149,6 +189,7 @@ export function getDayLabel({ day, state, mood, canWater }) {
     flower: `đã viết, ${mood?.name}`,
     bud: `đã viết bù, ${mood?.name}`,
     leaf: 'đã viết, cây lá',
+    saved: 'đã cứu bằng bình tưới',
     empty: 'chưa viết gì',
     sprout: 'hôm nay chưa viết, mở trang viết',
     future: 'chưa tới',

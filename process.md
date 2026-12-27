@@ -4,7 +4,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa hoàn thành **dễ cầm con vật bằng ngón tay ở "Tháng này" (bán kính 24px) & con vật đợi khi sắp được ghép ở cả hai cảnh (27/12/2026)**.
+- Vừa hoàn thành **Bình tưới hòa hôi (mục 2.26, 27/12/2026)**: thêm món dùng một lần giá 20 hạt ở Cửa hàng để cứu ngày bị lỡ và nối lại chuỗi. Đã đẩy migration `20261227160000_streak_can.sql` lên Supabase thật (`shop_items`: `17 → 18`, mọi bảng người dùng giữ nguyên số dòng).
+
+### Báo cáo Bình tưới hòa hôi (27/12/2026)
+
+- Tài liệu: cập nhật `docs/thiet-ke-web-nhat-ky.md` phiên bản 28 (mục 2.26, 2.5, 6 quy tắc 29–30, mục 9).
+- Database: `supabase/migrations/20261227160000_streak_can.sql` (`shop_items` role `'tool'` + `streak_can`, `garden_items.used_day` + unique index, `buy_item`, `sell_item`, `rescue_day`, `get_written_days` có `saved`). Không sửa `Code.gs`, không thêm bảng, không gắn trigger vào `entries`/`answers`.
+- Cách tính & UI: `src/lib/garden.js` (+ test), `useGarden.js`, `SceneryContext.jsx`, `streakCan.js`, `dayUnlocks.js`, `components/StreakCan.jsx`, `DayPlant.jsx`, `CalendarGrid.jsx`, `ShopShelfItem.jsx`, `DayDialog.jsx`, `BloomDialogs.jsx`, `pages/ShopPage.jsx`, `HomePage.jsx`, `CalendarPage.jsx`, `src/index.css`.
+- Kiểm tra trên Docker: `npm test` (187/187), `npm run lint` (0 lỗi), `npm run build`, `npm run test:db` (18 món + phần 17), `npm run test:restore` (file cũ, file mới, file Docker có bình đã dùng & chưa dùng), Chrome CDP 0 lỗi console, chụp & mở xem ảnh ở `docs/mau-giao-dien/binh-tuoi/` (đủ 5 cỡ ngày/tối + `1536x695` Cửa hàng `scrollH=695=innerH`, `minBtnH=46`).
+- Đưa lên thật: đã `npm run backup` (`backups/dayseye-2026-12-27_160736.json.gz`), đếm dòng trước & sau đẩy khớp (`shop_items`: 17 → 18), `db advisors --remote` không có cảnh báo mới nghiêm trọng.
+
+- Trước đó đã hoàn thành **dễ cầm con vật bằng ngón tay ở "Tháng này" (bán kính 24px) & con vật đợi khi sắp được ghép ở cả hai cảnh (27/12/2026)**.
 
 ### Báo cáo dễ cầm cảm ứng & con vật đợi ghép cặp (27/12/2026)
 
