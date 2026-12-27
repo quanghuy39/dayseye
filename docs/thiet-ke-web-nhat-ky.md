@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 25, ngày 26/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12).
+Phiên bản 26, ngày 27/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -178,7 +178,7 @@ Khách là các nhân vật đã mở khóa (mục 2.14), sống trong khu vư�
 - Từ 768px: có đủ các con đang bật, từ giai đoạn 9 phần B thì tối đa 8 con. Điện thoại tối đa 3 con: con mới mở khóa nhất, thêm 2 con đổi theo ngày. Trong một ngày thì không đổi.
 - Bướm và ong đậu ở mép trên bên phải bông hoa, không che mặt hoa. Không đủ hoa (như đầu tháng) thì đậu ở nụ, cây lá, mầm, hết chỗ thì đậu ở khoảng trống trên đất. Hai khách không đậu cùng một chỗ. Ốc sên và thỏ nhỏ hơn cây, không che số ngày và cây.
 - Chạm vào khách ban ngày: bướm, ong, chim bay sang chỗ khác; thỏ nhảy sang chỗ khác; ốc sên rụt vào vỏ khoảng 2 giây. Buổi tối thì cựa mình rồi ngủ tiếp. Khách không kéo được. Chỉ phần có màu của khách nhận chạm, chạm bông hoa vẫn mở hộp của ngày.
-- Kéo bông hoa đang có khách đậu thì khách bay sang chỗ khác.
+- Kéo hoặc chạm vào hoa, nụ, cây lá, mầm đang có khách đậu thì khách bay sang chỗ khác ngay (chạm thì 0,6 giây sau hộp của ngày vẫn mở như cũ).
 - Đom đóm nằm sau hoa, không nhận chạm.
 - Con vật không có viền đậm quanh thân.
 - Từ giai đoạn 9 phần B có thể có nhiều con cùng loài. Điện thoại vượt 3 con thì mỗi loài một con trước, con mới nhất luôn có mặt, các con còn lại đổi theo ngày. Cảnh vật (mục 2.20) không có ở khu vườn này.
@@ -255,6 +255,9 @@ Cảnh thứ hai ở trang chủ, lớn dần theo **tổng số ngày đã vi�
 - **Bầu trời (giai đoạn 11):** mặt trời, mặt trăng, mây, sao phản ứng khi chạm và kéo y như trang chủ (bảng "Nền tương tác" ở mục 4).
 - **Xích đu:** hai đầu dây trên cành đứng yên, mỗi dây quay quanh điểm buộc của nó, ghế gần như luôn nằm ngang.
 - **Bụi cỏ:** chạm vào thì bụi lắc và một con côn trùng ngẫu nhiên nhảy hoặc bay ra rồi biến mất sau khoảng 3 giây: dế, châu chấu, chuồn chuồn, ếch nhỏ, bọ rùa. Buổi tối chỉ có dế và ếch nhỏ. Mỗi bụi nghỉ 5 giây, trong lúc đó chạm thì chỉ lắc. Không ra liên tiếp hai con cùng loại. Bụi hoa giữ như cũ. Bật "Giảm chuyển động" thì không có côn trùng.
+- **Táo:** quả táo rơi trên cỏ (cả từ cây lẫn từ giỏ) nằm 20 giây mà chưa con nào ăn thì mờ dần rồi biến mất. Con thỏ đang tới ăn thì chưa xóa; thỏ đang bận khi táo rụng thì khi rảnh sẽ tới ăn. Cách đếm số táo rụng giữ nguyên.
+- **Chạm đồ vật (27/12/2026):** chạm xích đu, cây lớn, bụi hoa (chỉ bướm/ong ở đúng bụi đó), bụi cỏ, hoặc bắt đầu kéo cảnh vật đang có con vật ở trên thì con đó bay hoặc chạy sang chỗ trống khác không thuộc đồ vật ấy. Buổi tối con vật sang chỗ khác rồi ngủ tiếp; chạm thẳng vào con đang ngủ thì vẫn chỉ cựa mình. Xích đu đang giữ hoặc còn đu mạnh thì không chim nào đáp xuống.
+- **Không đậu chồng nhau và chỉ đậu đồ vật đang có:** chưa có bụi hoa (dưới 14 ngày) thì bướm và ong đậu lên hoa dại, nấm và bụi cỏ đang vẽ. Nhà kính đang xây không phải chỗ đậu. Hết chỗ trống thì con vật ở yên chỗ cũ, không chọn đè lên chỗ của con khác.
 - Chạm chuột phản ứng trong 0,1 giây. Chỉ cảnh đang xem được chạy chuyển động, tab bị ẩn thì dừng. Bật "Giảm chuyển động" thì mọi thứ đứng yên, vẫn vào được Nhà kính.
 - Ao, nhà kính, nút và dấu chấm dùng được bằng bàn phím và có tên cho trình đọc màn hình. Các hình khác là trang trí, phím Tab bỏ qua.
 
@@ -319,7 +322,7 @@ Trang riêng `/ao-sen`, không có sidebar, có nút về Khu vườn. Mở khi 
 - **Bảng "Đồ của ao"** (laptop: cột bên phải, điện thoại: nửa dưới màn hình, không che hết ao) có hai tab:
   - "Mua": hình, tên, số đang có, nút giá. Món chưa mở chỉ có hình xám, "???", "Viết đủ 200 ngày". Không đủ hạt thì khóa nút và ghi "Thiếu 12 hạt".
   - "Của tôi": số trong kho, nút − / + để cất và thả, nút "Bán 1, +5 hạt". Bán phải hỏi lại, ghi số hạt nhận được và giá mua lại. Bán thì ưu tiên món trong kho.
-- **Chuyển động theo bản thử:** cá, nòng nọc, rùa bơi; vịt nổi theo sóng; cua bò trên cát. Chạm nước thì thả thức ăn, cá bơi tới ăn rồi hiện trái tim. Vuốt mặt nước có sóng, vuốt cát thì cát bay. Chạm con vật thì phản ứng, rùa rụt vào mai.
+- **Chuyển động theo bản thử:** cá, nòng nọc, rùa bơi; vịt nổi theo sóng; cua bò trên cát. Chạm nước thì thả thức ăn, cá bơi tới ăn rồi hiện trái tim. Thức ăn nằm trên cát 15 giây mà chưa con nào ăn thì mờ dần rồi biến mất, để luôn thả thêm được. Vuốt mặt nước có sóng, vuốt cát thì cát bay. Chạm con vật thì phản ứng, rùa rụt vào mai.
 - **Kéo phụ kiện:** cát bay, nước gợn sóng, đồ nhấp nhô, thả ra thì rơi xuống cát. Chỗ đặt lưu trên Supabase theo tỉ lệ chiều ngang nên giống nhau ở mọi thiết bị, lưu sau khi thả tay. Dùng bàn phím thì Tab tới phụ kiện, mũi tên trái phải để dời. Lưu lỗi thì báo và trả về chỗ cũ. Vị trí con vật không lưu.
 - Buổi tối dùng màu tối. Bật "Giảm chuyển động": mọi thứ đứng yên, không có hạt cát, sóng, thức ăn, vẫn mua, cất và dời phụ kiện được.
 - Rời trang hoặc ẩn tab thì dừng mọi vòng lặp.
@@ -353,7 +356,7 @@ Khu vườn chỉ có 5 loài vật để không rối mắt. Các điều kiệ
 | Khinh khí cầu trên trời | `balloon` | Viết xong bài từ 5:00 đến 6:59 trong 3 ngày khác nhau | Ẩn | Bay lên một đoạn rồi về |
 
 - Mỗi món được 10 hạt khi mở, không mua và không bán được, có công tắc bật tắt. Mở rồi thì giữ luôn, kể cả khi xóa bài. Lưu trong bảng `characters` như 5 loài vật.
-- Ghế gỗ và giỏ táo vẫn hiện khi chưa có cây lớn. Không có thỏ đang hiện hoặc thỏ đang ngủ thì ghế và quả táo chỉ rung nhẹ.
+- Ghế gỗ và giỏ táo vẫn hiện khi chưa có cây lớn. Không có thỏ đang hiện hoặc thỏ đang ngủ thì ghế và quả táo chỉ rung nhẹ. Chạm ghế trống gọi con thỏ rảnh gần ghế nhất tới ngồi khoảng 8 giây rồi tự nhảy xuống chỗ trống; chạm ghế khi đang có thỏ thì thỏ xuống ngay. Ghế đang hiện thì thỏ khác không chọn điểm đứng sát ghế, kể cả sau khi ghế đã được kéo đi chỗ khác.
 - Tính cả những gì đã làm trước đây, trừ chạm hoa và táo rụng chỉ đếm từ khi có tính năng. Đủ điều kiện từ trước thì mở ngay lần đầu vào web.
 - Giờ viết lấy theo `published_at`, giờ Hà Nội. Từ 0:00 đến 4:59 tính vào đêm của ngày hôm trước. Bài viết bù cũng tính, vì chỉ xét lúc viết.
 - Hoa được đếm: hoa của từng ngày, hoa trang trí, bông hoa hỏi chuyện, bụi hoa, hoa trong bó hoa, hoa súng. Nụ, cây lá, mầm không đếm. Kéo hoa không đếm. Bật "Giảm chuyển động" thì vẫn đếm.
@@ -375,9 +378,10 @@ Khu vườn chỉ có 5 loài vật để không rối mắt. Các điều kiệ
 | Bướm và ốc sên | Bướm đậu trên vỏ, ốc sên bò đi khoảng 7 giây |
 | Chim nhỏ và thỏ | Chim đậu trên lưng thỏ, thỏ nhảy một đoạn |
 
-- Chỉ ở khu vườn lớn, ban ngày, khi đủ hai con đang hiện. Cách nhau 60 đến 120 giây, mỗi lần một cảnh, không lặp lại cảnh vừa diễn nếu còn cảnh khác. Xong thì hiện trái tim.
-- Con khác đang đứng ở chỗ diễn thì tránh ra trước. Chạm vào con đang diễn thì cảnh dừng, con đó phản ứng như bình thường, con kia trở lại bình thường. Rời cảnh, ẩn tab hoặc sang buổi tối thì dừng hẳn.
-- Quả táo của cảnh hai con thỏ không tính vào số táo rụng. Bật "Giảm chuyển động" thì không có cảnh cặp.
+- Chỉ ở khu vườn lớn, ban ngày, khi đủ hai con đang hiện. Cảnh tự diễn đầu tiên sau mỗi lần vào khu vườn lớn đợi 10 đến 20 giây; các cảnh sau cách nhau 60 đến 120 giây, mỗi lần một cảnh, không lặp lại cảnh vừa diễn nếu còn cảnh khác. Có nhiều con cùng loài thì chọn ngẫu nhiên. Chưa có cây lớn (dưới 120 ngày) thì cảnh hai con thỏ không có táo rơi mà chạm mũi, hiện trái tim; các cảnh khác diễn ở bãi cỏ trống. Xong thì hiện trái tim.
+- **Kéo con vật lại gần nhau (27/12/2026):** chỉ ở khu vườn lớn, ban ngày. Chuột nhấn kéo quá 6px, ngón tay giữ yên 0,3 giây rồi kéo (vuốt ngay vẫn lướt cảnh). Kéo tới mép màn hình điện thoại thì cảnh tự trôi. Đang kéo con vật đi theo tay, bướm/ong/chim vỗ cánh; con rảnh ở gần quay mặt về phía nó và nhún nhẹ. Thả gần một con đang rảnh (bán kính `70 * k`) thì diễn cảnh ngay: bướm/ong (cả cùng loài) bay vòng 5 giây; bướm+ốc sên đậu vỏ bò đi; chim+thỏ đậu lưng nhảy không vào ao/không ra ngoài màn hình; thỏ+thỏ chạm mũi hiện tim; cặp khác đứng cạnh nhau quay mặt nhún hiện tim. Thả chỗ trống thì bướm/ong/chim bay về chỗ đậu trống gần nhất, thỏ dịch tới chỗ hợp lệ gần nhất, ốc sên về đường bò ở vị trí ngang gần nhất. Không lưu vị trí con vật.
+- Con khác đang đứng ở chỗ diễn thì tránh ra trước. Chạm vào con đang diễn thì cảnh dừng, con đó phản ứng như bình thường, con kia trở lại bình thường (bướm/ong bay về chỗ đậu ngay). Rời cảnh, ẩn tab hoặc sang buổi tối thì dừng hẳn, đặt thẳng về chỗ đậu.
+- Quả táo của cảnh hai con thỏ không tính vào số táo rụng. Bật "Giảm chuyển động" thì không kéo được con vật và không có cảnh cặp.
 
 ### 2.22 Màu hiếm (giai đoạn 10)
 
@@ -439,6 +443,9 @@ Chỉ dẫn ngắn, chiếu sáng một chỗ và làm tối xung quanh. Ngườ
 | 5 | Hai dấu chấm | Bên kia đồi còn một khu vườn. Lướt ngang, hoặc chạm vào dấu chấm này. |
 
 Sau bước 3 hộp "hoa vừa nở" hiện như thường, đóng hộp thì về trang chủ để thấy hoa. Cuối cùng có hộp "Vậy là đủ để bắt đầu rồi".
+
+- Thêm chỉ dẫn `feat_animal_drag` (hiện khi khu vườn lớn có từ 2 con vật đang hiện vào ban ngày, xếp sau `feat_animal`, chỗ sáng là một con vật: "Kéo con này lại gần con khác để chúng chơi với nhau.", kéo được một lần là xong bước).
+- Mỗi lần mở web vẫn chỉ hiện một chỉ dẫn mới.
 
 **Tài khoản đang dùng** (có từ trước giai đoạn 12): không có phần chào. Lần mở web đầu tiên có hộp "Có vài chỗ có thể bạn chưa để ý", nút "Không cần", "Xem nhanh", chỉ hiện một lần. 3 chỗ: câu hỏi, mục Thư ở menu, hai dấu chấm. Đã từng trả lời hoặc đã từng gửi thư thì bỏ chỗ đó. Chức năng đã mở từ trước thì không chỉ lại là "Mới mở".
 
@@ -897,7 +904,7 @@ Giai đoạn 9, phần B:
 
 Giai đoạn 10:
 
-- [x] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ. (Đã sửa bướm-ong vỗ cánh & thả cả 2 con, thử ban ngày 10:00 giờ Hà Nội với `window.__pairGapMs` ngắn: `maxFlying=2`, chim đậu lưng thỏ, chạm/rời cảnh/ẩn tab/tối không kẹt)
+- [x] 4 cảnh cặp chạy đúng, con khác tránh ra, chạm vào thì dừng. Rời cảnh, ẩn tab, sang tối: không còn vòng lặp hay con vật kẹt chỗ. (Ghi chú 27/12/2026: cảnh bướm và ong khi đó chưa chạy do lỗi thiếu dấu chấm phẩy sau `let ended = 0` ở `src/lib/pairScenes.js:204`, nay mới sửa và bật rule ESLint `no-unexpected-multiline`.)
 - [x] Thiếu một con hoặc bật "Giảm chuyển động": không có cảnh cặp.
 - [x] Chuỗi dài nhất 89 và 90: chưa có và có màu xanh biển. Đứt chuỗi hoặc xóa bài thì màu vẫn còn. Đổi màu ở máy này, máy khác thấy đúng. (Đã thử tài khoản `qa-89` trên Docker: 89 chưa có, viết ngày 90 mở xanh biển, xóa bài vẫn còn, đồng bộ 2 cửa sổ)
 - [x] Không đổi được sang màu hiếm chưa mở, kể cả gọi thẳng API.
@@ -946,3 +953,16 @@ Sửa giật khu vườn & thay bộ câu hỏi (27/12/2026):
 - [x] Viết bài mới rồi về trang chủ: hoa mới hiện ngay. Đăng xuất rồi đăng nhập người khác: không thấy hoa, câu hỏi, con vật của người trước. Mất mạng về trang chủ: vẫn thấy khu vườn, không báo lỗi. Chỉ dẫn người mới và "Xem lại chỉ dẫn" vẫn chạy.
 - [x] Thay câu hỏi 8–365 bằng migration `20261227100000_update_questions.sql` và đổi câu hỏi số 7 (27/12/2026) bằng migration `20261227104500_update_question_7.sql` (nay chỉ giữ nguyên câu 1–6). `questions` đủ 365 dòng khớp hoàn toàn `docs/cau-hoi-365.csv`, giữ nguyên `topic = 'Cảm xúc'` và `level = 'Sâu'` ở câu 7, số dòng `answers`/`entries`/`letters`/`drafts` không đổi (`3/6/2/0`). Đã xem ảnh câu dài nhất (152 và 1) ở `390x844`, `820x1180`, `1520x686` ngày/tối: không tràn, `1520x686` không phải cuộn.
 - [x] Hết lóe Khu vườn lớn khi mở web hoặc quay về trang chủ (`.garden-view` ẩn khi `data-view` không phải `moving`/`garden`): kiểm tra `requestAnimationFrame` trên Docker (mở `/` và từ `/thu`, `/cai-dat`, `/nhat-ky`, `/cau-hoi` về `/`, mỗi trang 5 lần) ở `390x844`, `820x1180`, `1440x900` (CPU 1x và 4x) giảm từ 20–21 khung hình lỗi xuống **0** khung hình lỗi; bấm dấu chấm, vuốt dừng quãng suối, mở thẳng `/?xem=vuon`, giả lập lỗi tải dữ liệu và bật "Giảm chuyển động" đều đạt.
+
+Tương tác con vật (27/12/2026):
+
+- [x] Cảnh bướm và ong đã sửa lỗi thiếu dấu chấm phẩy sau `let ended = 0` (`src/lib/pairScenes.js`), bật rule ESLint `no-unexpected-multiline`. Đo trực tiếp qua Chrome headless CDP mỗi 0,2s trong 5s: 25 mẫu, 24/24 bước đổi góc, tổng độ quét **713,3°**, ốc sên vẫn bò (+47px), **0** lỗi console.
+- [x] Điểm đậu chỉ bám vào đồ vật thật đang mở (hoa dại, nấm, bụi cỏ khi < 14 ngày; không đậu nhà kính đang xây < 60 ngày; không táo khi < 120 ngày). Đã chụp và mở xem 5 mốc `moc-4.png`, `moc-14.png`, `moc-30.png`, `moc-60.png`, `moc-120.png`.
+- [x] `pickFreePoint` trả `null` khi hết chỗ trống, thêm `findNonOverlappingFallback`. Đo 3 bướm, 3 ong, 1 chim, 1 thỏ ở `390x844`, `820x1180`, `1536x695` (mốc 4, 14, 60 ngày): khoảng cách nhỏ nhất từ **61,3px đến 117,6px** (luôn ≥ 20px).
+- [x] `scareFrom(owner)` đuổi con vật khi chạm xích đu, cây lớn, đúng bụi hoa, bụi cỏ, kéo cảnh vật; `flower-drag` ở trang chủ khi chạm hoa/nụ/cây lá/mầm. Xích đu đang giữ/đu mạnh không có chim đáp.
+- [x] Ghế gỗ gọi thỏ rảnh gần nhất, ngồi 8s tự xuống, chạm lúc đang ngồi xuống ngay (đo CDP: từ `[357, 677]` xuống `[972, 671]`, di chuyển `616px`), thỏ khác tránh điểm sát ghế.
+- [x] Táo trên cỏ (kể cả giỏ) tự mờ sau 20s (đo CDP: 3 → 0 sau 21,5s, rung lại ra 1 quả); thức ăn ao sen tự mờ sau 15s (đo CDP: 12 → 0 sau 22s, thả thêm được 3 miếng).
+- [x] Kéo con vật lại gần nhau (`src/lib/animalDrag.js`), bỏ qua `[data-big-guest]` ở `panoramaInput.js` và mouse pan trong `BigGardenArt.jsx`. Unit test đủ 15 cặp (cả cùng loài), `findNearestPartner`, `getValidDropPoint`, `getBirdRabbitHopTarget`.
+- [x] Hộp của ngày mọc nụ chỉ còn `Cảm xúc: <Tên>.` (`hop-ngay-moc-nu.png`). Chỉ dẫn `feat_animal_drag` hiện đúng khi ≥ 2 con ban ngày (`chi-dan-keo-con-vat.png`).
+- [x] Bật "Giảm chuyển động", rời cảnh, ẩn tab: 0 lỗi console.
+- [x] `npm run lint`, `npm test` (173/173), `npm run build` đều đạt.
