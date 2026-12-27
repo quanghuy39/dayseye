@@ -10,7 +10,7 @@ import Icon from './Icon.jsx'
 
 function getMessage({ day, state, mood, entries }, today) {
   if (state === 'flower') return `Cảm xúc: ${mood.name}.`
-  if (state === 'bud') return `Cảm xúc: ${mood.name}. Bài viết bù nên mọc nụ hoa.`
+  if (state === 'bud') return `Cảm xúc: ${mood.name}.`
   if (entries.length > 0) return 'Chưa có bài nào chọn cảm xúc nên mọc cây lá.'
   const plant = day === today ? 'cây sẽ nở hoa' : 'cây sẽ thành nụ hoa'
   return `Chỉ trả lời câu hỏi nên mọc cây lá. Viết nhật ký và chọn cảm xúc, ${plant}.`
