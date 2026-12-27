@@ -110,7 +110,7 @@ export function getBirdRabbitHopTarget(x0, y0, layout) {
   const { sidebarWidth = 0, V = layout.width - sidebarWidth, k = 1, pond, progress } = layout
   const minX = sidebarWidth + 40 * k
   const maxX = sidebarWidth + V - 40 * k
-  const distances = [150 * k, 115 * k, 80 * k]
+  const distances = [150 * k, 115 * k, 80 * k, 48 * k, 28 * k]
   const dirs = x0 > sidebarWidth + V * 0.5 ? [-1, 1] : [1, -1]
 
   for (const dist of distances) {
@@ -121,8 +121,8 @@ export function getBirdRabbitHopTarget(x0, y0, layout) {
       return { x: x1, y: y0, dir }
     }
   }
-  const dir = x0 > sidebarWidth + V * 0.5 ? -1 : 1
-  return { x: Math.max(minX, Math.min(maxX, x0 + dir * 48 * k)), y: y0, dir }
+  // Nếu cả hai hướng ngang đều sát ao thì đứng nhún tại chỗ chứ không nhảy xuống nước.
+  return { x: Math.max(minX, Math.min(maxX, x0)), y: y0, dir: x0 > sidebarWidth + V * 0.5 ? -1 : 1 }
 }
 
 // Gắn tương tác kéo thả con vật lên SVG Khu vườn lớn.
