@@ -1,6 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
+import { getValidDropPoint } from './animalDrag.js'
 import { filterRabbitPointsNearBench, getAppleRollTarget, getRabbitPath, isInsidePondWater } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
@@ -467,7 +468,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function hasSmoothWork() {
     if (bladesEl) return true
     if (swingEl && (state.sw.held || Math.abs(state.sw.a) > 0.008 || Math.abs(state.sw.v) > 0.02)) return true
-    return Object.values(state.actors).some((actor) => Boolean(actor.m) || Boolean(actor.scr))
+    return Object.values(state.actors).some((actor) => Boolean(actor.m) || Boolean(actor.scr) || Boolean(actor.dragging))
   }
 
   function stopLoop() {
@@ -494,7 +495,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function updateActors(dt, now) {
     pairScenes?.tick(dt)
     for (const actor of Object.values(state.actors)) {
-      if (actor.scr) continue
+      if (actor.dragging || actor.scr) continue
       if (actor.m) {
         const m = actor.m
         m.t = Math.min(1, m.t + dt / m.dur)
@@ -983,10 +984,77 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     ensureLoop()
   }
 
+  function interruptForDrag(actorId) {
+    const actor = state.actors[actorId]
+    if (!actor) return
+    releaseApple(actor)
+    if (actor.benchTimer) {
+      clearTimeout(actor.benchTimer)
+      actor.benchTimer = 0
+    }
+    actor.m = null
+    actor.scr = null
+    if (pairScenes?.isActorInScene(actorId)) {
+      pairScenes.stop({ skipReturnId: actorId })
+      pairScenes.start()
+    }
+  }
+
+  function dropActorAlone(actor, x, y, { snap = false } = {}) {
+    if (!actor) return
+    const occupied = Object.values(state.actors)
+      .filter((other) => other.id !== actor.id)
+      .map((other) => (other.on === 'seat' ? 'seat' : { x: other.x, y: other.y }))
+    const target = getValidDropPoint(actor.kind, x, y, layout, {
+      occupied,
+      allowSeat: !isSwingBusy(),
+      benchPt: state.scenery?.bench ?? null,
+    })
+    if (actor.kind === 'snail') {
+      actor.x = target.x
+      actor.y = target.y
+      actor.on = target
+      place(actor)
+      ensureLoop()
+      return
+    }
+    if (actor.kind === 'rabbit') {
+      if (snap || Math.hypot(target.x - actor.x, target.y - actor.y) < 10) {
+        actor.x = target.x
+        actor.y = target.y
+        actor.on = target
+        place(actor)
+      } else {
+        const dist = Math.hypot(target.x - actor.x, target.y - actor.y)
+        moveActor(actor, target, 0.3 + dist / 300, 20 * layout.k, Math.max(1, Math.round(dist / 60)))
+      }
+      ensureLoop()
+      return
+    }
+    if (snap || isMotionReduced()) {
+      const pt = target === 'seat' ? getSeat() : target
+      actor.x = pt.x
+      actor.y = pt.y
+      actor.on = target
+      place(actor)
+    } else {
+      const end = target === 'seat' ? getSeat() : target
+      const dist = Math.hypot(end.x - actor.x, end.y - actor.y)
+      moveActor(actor, target, Math.max(0.45, Math.min(1.4, dist / 260)), 44 * layout.k, 0)
+    }
+    ensureLoop()
+  }
+
   return {
     syncActors,
     updateSceneryPositions,
     scareFrom,
+    getActor: (id) => state.actors[id] ?? null,
+    getActors: () => Object.values(state.actors),
+    placeActor: place,
+    interruptForDrag,
+    dropActorAlone,
+    startDraggedPair: (a, b, x, y) => pairScenes?.runManualPair(a, b, x, y),
     setActive,
     destroy() {
       destroyed = true

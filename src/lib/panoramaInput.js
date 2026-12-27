@@ -148,10 +148,10 @@ export function attachPanoramaInput({ stage, p, target, sizes, moving, frame, ap
     end(event.timeStamp)
   }
 
-  // Chuột: giữ nền rồi kéo ngang. Đang nhấn vào mặt trời, mây, hoa, cảnh vật thì là kéo hình đó, không quay cảnh.
+  // Chuột: giữ nền rồi kéo ngang. Đang nhấn vào mặt trời, mây, hoa, cảnh vật hoặc con vật thì không quay cảnh.
   const onMouseDown = (event) => {
     if (event.pointerType !== 'mouse' || event.button !== 0 || !stage.contains(event.target)) return
-    if (document.documentElement.hasAttribute('data-holding') || event.target.closest('[data-mv]')) return
+    if (document.documentElement.hasAttribute('data-holding') || event.target.closest('[data-mv],[data-big-guest]')) return
     start(event.target, event.clientX, event.clientY)
   }
   const onMouseMove = (event) => {

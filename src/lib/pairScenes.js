@@ -4,6 +4,7 @@
 //   3. Bướm đậu trên vỏ ốc sên đang bò khoảng 7 giây.
 //   4. Chim nhỏ đậu trên lưng thỏ đang nhảy một đoạn.
 // Có hàm stop() / destroy() để khi bị dừng giữa chừng hai con trở về bình thường, không kẹt chỗ.
+import { getBirdRabbitHopTarget, getValidDropPoint, pickDragSceneType } from './animalDrag.js'
 import { isMotionReduced } from './scenePlay.js'
 
 const MIN_GAP_MS = 60_000
@@ -459,8 +460,216 @@ export function createPairScenes({
     }
   }
 
+  // Diễn cảnh cặp ngay tại chỗ người dùng vừa kéo thả hai con vật lại gần nhau.
+  function runManualPair(a, b, dropX, dropY) {
+    if (stopped || isNight || isMotionReduced() || !a || !b) return
+    stopCurrent()
+    clearTimeout(scheduleTimer)
+    scheduleTimer = 0
+    const sceneType = pickDragSceneType(a.kind, b.kind)
+    active = { id: `drag:${sceneType}`, actors: [a, b], timers: new Set(), tempEl: null }
+    a.m = null
+    b.m = null
+    a.scr = waitState()
+    b.scr = waitState()
+    const k = layout.k
+    const clampX = (x) => Math.max(layout.sidebarWidth + 44 * k, Math.min(layout.sidebarWidth + layout.V - 44 * k, x))
+    const clampSkyY = (y) => Math.max(layout.horizon - 30 * k, Math.min(layout.groundHeight * 0.82, y))
+
+    const bothDone = (fn) => {
+      let c = 0
+      return (actor) => {
+        if (!active) return
+        if (actor && !actor.m) actor.scr = waitState()
+        if (++c === 2) fn()
+      }
+    }
+
+    if (sceneType === 'orbit') {
+      const cx = clampX(dropX)
+      const cy = clampSkyY(dropY)
+      const R = 36 * k
+      clearStage([[cx, cy]], [a, b])
+      const start = bothDone(() => {
+        let ended = 0
+        const dancers = [[a, 0], [b, Math.PI]]
+        dancers.forEach(([actor, phase]) => {
+          actor.el.setAttribute('data-flying', '')
+          script(
+            actor,
+            5,
+            (q, t) => {
+              const w = phase + t * 2.7
+              const r = R * (1 + 0.22 * Math.sin(t * 1.7))
+              const nx = cx + Math.cos(w) * r * 1.35
+              q.dir = nx > q.x ? 1 : -1
+              q.x = nx
+              q.y = cy - t * 6 * k + Math.sin(w) * r * 0.8
+            },
+            () => {
+              if (!active) return
+              if (++ended === 2) {
+                love(cx, cy - 58 * k)
+                active = null
+                releaseActor(a)
+                releaseActor(b)
+                scheduleNext()
+              }
+            },
+            { flying: true },
+          )
+        })
+      })
+      goTo(a, cx + R * 1.35, cy, () => start(a))
+      goTo(b, cx - R * 1.35, cy, () => start(b))
+      return
+    }
+
+    if (sceneType === 'bf-snail') {
+      const bf = a.kind === 'butterfly' ? a : b
+      const snail = a.kind === 'snail' ? a : b
+      snail.y = layout.snailBounds.y
+      snail.x = clampX(snail.x)
+      snail.hide = 0
+      snail.el?.removeAttribute('data-hiding')
+      clearStage([[snail.x, snail.y]], [bf, snail])
+      goTo(bf, snail.x, snail.y - 26 * k, () => {
+        if (!active) return
+        actorsLayer?.append(snail.el, bf.el)
+        script(
+          snail,
+          6,
+          (q, _t, dt) => {
+            q.x += q.dir * 9 * dt
+            if (q.x > layout.snailBounds.maxX) q.dir = -1
+            if (q.x < layout.snailBounds.minX) q.dir = 1
+          },
+          () => releaseActor(snail),
+        )
+        script(
+          bf,
+          6,
+          (q) => {
+            q.x = snail.x - 1 * k * snail.dir
+            q.y = snail.y - 27 * k
+          },
+          () => {
+            if (!active) return
+            love(bf.x, bf.y - 26 * k)
+            active = null
+            releaseActor(bf)
+            scheduleNext()
+          },
+        )
+      })
+      return
+    }
+
+    if (sceneType === 'bird-rabbit') {
+      const bird = a.kind === 'bird' ? a : b
+      const rabbit = a.kind === 'rabbit' ? a : b
+      const startPt = getValidDropPoint('rabbit', dropX, dropY, layout)
+      const hopTarget = getBirdRabbitHopTarget(startPt.x, startPt.y, layout)
+      clearStage([[startPt.x, startPt.y], [hopTarget.x, hopTarget.y]], [bird, rabbit])
+      goTo(rabbit, startPt.x, startPt.y, () => {
+        if (!active) return
+        rabbit.dir = hopTarget.dir
+        place(rabbit)
+        rabbit.scr = waitState()
+        goTo(bird, startPt.x - 9 * k * hopTarget.dir, startPt.y - 27 * k, () => {
+          if (!active) return
+          bird.dir = hopTarget.dir
+          actorsLayer?.append(rabbit.el, bird.el)
+          love(startPt.x, startPt.y - 68 * k)
+          const dx = hopTarget.x - startPt.x
+          script(
+            rabbit,
+            4.2,
+            (q, t) => {
+              const h = Math.min(1, t / 4.0)
+              const hops = 5
+              q.x = startPt.x + dx * h
+              q.y = startPt.y - (h < 1 ? Math.abs(Math.sin(h * Math.PI * hops)) * 16 * k : 0)
+            },
+            () => {
+              rabbit.y = startPt.y
+              releaseActor(rabbit)
+            },
+          )
+          script(
+            bird,
+            4.2,
+            (q) => {
+              q.x = rabbit.x - 9 * k * rabbit.dir
+              q.y = rabbit.y - 27 * k
+            },
+            () => {
+              if (!active) return
+              active = null
+              releaseActor(bird)
+              scheduleNext()
+            },
+          )
+        })
+      })
+      return
+    }
+
+    if (sceneType === 'rabbit-nose') {
+      const spot = getValidDropPoint('rabbit', dropX, dropY, layout)
+      clearStage([[spot.x, spot.y]], [a, b])
+      const touch = bothDone(() => {
+        a.dir = 1
+        b.dir = -1
+        place(a)
+        place(b)
+        for (const actor of [a, b]) {
+          actor.el.querySelector('.guest-in')?.animate(
+            [{ transform: 'none' }, { transform: 'rotate(9deg) translateX(3px)' }, { transform: 'none' }],
+            { duration: 360, iterations: 3 },
+          )
+        }
+        later(() => {
+          love((a.x + b.x) / 2, Math.min(a.y, b.y) - 56 * k)
+          stopCurrent()
+          scheduleNext()
+        }, 1200)
+      })
+      goTo(a, spot.x - 20 * k, spot.y, () => touch(a))
+      goTo(b, spot.x + 20 * k, spot.y, () => touch(b))
+      return
+    }
+
+    // Mọi cặp khác: đứng cạnh nhau, quay mặt vào nhau, nhún nhẹ, hiện trái tim.
+    const anchor = a.kind === 'snail' ? a : b.kind === 'snail' ? b : null
+    const baseY = anchor ? layout.snailBounds.y : Math.max(layout.horizon + 48 * k, Math.min(layout.groundHeight * 0.9, dropY))
+    const baseX = anchor ? clampX(anchor.x) : clampX(dropX)
+    const gap = 28 * k
+    clearStage([[baseX, baseY]], [a, b])
+    const greet = bothDone(() => {
+      a.dir = a.x <= b.x ? 1 : -1
+      b.dir = -a.dir
+      place(a)
+      place(b)
+      for (const actor of [a, b]) {
+        actor.el.querySelector('.guest-in')?.animate(
+          [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }],
+          { duration: 360, iterations: 3 },
+        )
+      }
+      later(() => {
+        love((a.x + b.x) / 2, Math.min(a.y, b.y) - 50 * k)
+        stopCurrent()
+        scheduleNext()
+      }, 1600)
+    })
+    goTo(a, clampX(baseX - gap), baseY, () => greet(a))
+    goTo(b, clampX(baseX + gap), baseY, () => greet(b))
+  }
+
   return {
     start: scheduleNext,
+    runManualPair,
     stop(opts) {
       clearTimeout(scheduleTimer)
       scheduleTimer = 0

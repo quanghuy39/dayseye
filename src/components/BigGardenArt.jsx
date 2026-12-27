@@ -2,6 +2,7 @@
 // Dùng khung cuộn ngang có sẵn của trình duyệt khi cảnh rộng hơn màn hình (điện thoại, iPad dọc).
 // Lưu đoạn đang xem vào sessionStorage khi rời sang /ao-sen hoặc /nha-kinh rồi quay lại.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { attachAnimalDrag } from '../lib/animalDrag.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { createBigGardenMotion } from '../lib/bigGardenMotion.js'
 import { getGreenhouseLamp } from '../lib/greenhouseLamp.js'
@@ -174,7 +175,7 @@ export default function BigGardenArt({
     const onDown = (event) => {
       panned = false
       if (event.pointerType !== 'mouse') return
-      if (event.target.closest?.('[data-swing],[data-mv],[data-play="sun"],[data-play="cloud"]')) return
+      if (event.target.closest?.('[data-swing],[data-mv],[data-big-guest],[data-play="sun"],[data-play="cloud"]')) return
       pan = { x: event.clientX, s: el.scrollLeft }
     }
     const onMove = (event) => {
@@ -343,6 +344,20 @@ export default function BigGardenArt({
       svg.removeEventListener('click', onClickCapture, true)
     }
   }, [layout, isPanning, viewportWidth, onSaveSpot, active])
+
+  // Kéo con vật lại gần nhau để diễn cảnh cặp ngay lập tức (chỉ ban ngày).
+  useEffect(() => {
+    if (!active || isNight || !svgRef.current || !scrollRef.current || !motionRef.current) return undefined
+    return attachAnimalDrag({
+      svg: svgRef.current,
+      view: scrollRef.current,
+      layout,
+      isNight,
+      isPanning,
+      viewportWidth,
+      motion: motionRef.current,
+    })
+  }, [layout, isNight, isPanning, viewportWidth, active])
 
   const { width, height, groundHeight = height, horizon: b, P, sun, house, pond, tree, mill, bushes, props = [], progress, k } = layout
   const isPhone = viewportWidth < 768
