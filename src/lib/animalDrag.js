@@ -8,6 +8,13 @@ const ORBIT_KINDS = new Set(['butterfly', 'bee'])
 const MOUSE_DISTANCE = 6
 const FINGER_DISTANCE = 10
 
+// Kiểm tra con vật đang rảnh có đang đứng đợi con đang bị kéo trong khoảng gấp đôi bán kính ghép (140 * k) không.
+export function isWaitingForDraggedActor(actor, dragged, k = 1) {
+  if (!actor || !dragged || actor.id === dragged.id) return false
+  if (actor.m || actor.scr || actor.dragging) return false
+  return Math.hypot(actor.x - dragged.x, actor.y - dragged.y) <= 140 * k
+}
+
 // Tìm con vật đang rảnh gần điểm (x, y) nhất trong bán kính 70 * k.
 export function findNearestPartner(draggedActor, actors, x, y, k = 1) {
   if (!draggedActor || !actors) return null

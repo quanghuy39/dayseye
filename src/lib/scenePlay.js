@@ -37,6 +37,7 @@ const MAILBOX_OPEN_TIME = 5000
 const HOLD_TIME = 300 // ngón tay phải giữ yên bấy lâu mới kéo được, vuốt sớm hơn là cuộn trang
 const MOUSE_DISTANCE = 6 // di xa hơn (px) thì là kéo, không phải chạm
 const FINGER_DISTANCE = 10
+const GUEST_HOLD_RADIUS = 24 // ngón tay giữ gần tâm con vật trong bán kính này thì cầm được con vật
 
 const root = typeof document !== 'undefined' ? document.documentElement : null
 
@@ -176,6 +177,39 @@ export function startScenePlay() {
     return kind === 'guest' ? canDragGuest(shape) : canDrag(kind)
   }
 
+  function isBlockedForGuestHold(x, y) {
+    if (document.querySelector('dialog[open]')) return true
+    for (const element of document.elementsFromPoint(x, y)) {
+      if (element === document.body || element === root) continue
+      // Đã đi qua lớp trên cùng và chạm tới chính con vật, hoa hoặc lớp nền trời (.scene): không có nút/hộp nào che.
+      if (element.closest('[data-play="guest"], .day-button, .scene')) return false
+      if (element.closest('a, button, input, textarea, label, dialog, [contenteditable="true"], nav, aside, .guide-portal')) {
+        return true
+      }
+      if (!(element instanceof SVGElement) && !/(, 0\)|\/ 0\)|transparent)$/.test(getComputedStyle(element).backgroundColor)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  function findNearGuest(x, y) {
+    if (isBlockedForGuestHold(x, y)) return null
+    let best = null
+    let bestDist = GUEST_HOLD_RADIUS
+    for (const shape of document.querySelectorAll('[data-play="guest"]')) {
+      if (!canDragGuest(shape) || isHidden(shape)) continue
+      const rect = shape.getBoundingClientRect()
+      if (rect.width === 0 && rect.height === 0) continue
+      const dist = Math.hypot(rect.left + rect.width / 2 - x, rect.top + rect.height / 2 - y)
+      if (dist <= bestDist) {
+        bestDist = dist
+        best = shape
+      }
+    }
+    return best
+  }
+
   function endPress() {
     clearTimeout(press?.timer)
     press = null
@@ -193,8 +227,15 @@ export function startScenePlay() {
   }
 
   function beginDrag() {
+    if (press.isFinger) {
+      const nearGuest = findNearGuest(press.curX, press.curY)
+      if (nearGuest) {
+        press.shape = nearGuest
+        press.kind = 'guest'
+      }
+    }
     const { shape, kind } = press
-    if (isMotionReduced() || !canDragShape(shape, kind) || shape.closest('dialog')) return false
+    if (!shape || !kind || isMotionReduced() || !canDragShape(shape, kind) || shape.closest('dialog')) return false
     if (kind === 'guest') {
       const detail = { startX: press.x, startY: press.y, clientX: press.curX, clientY: press.curY, accepted: false }
       shape.dispatchEvent(new CustomEvent('guest-drag-start', { bubbles: true, detail }))
@@ -218,14 +259,15 @@ export function startScenePlay() {
     skipClick = false
     if (event.button !== 0 || isTyping()) return
 
-    const day = event.target.closest('.day-button')
-    const shape = day ?? findShape(event.clientX, event.clientY)
-    if (!shape || (day && !day.querySelector('.stalk'))) return // không có hình, hoặc đất trống và ngày chưa tới
-
     const isFinger = event.pointerType !== 'mouse'
+    const day = event.target.closest('.day-button')
+    const hitDay = day && day.querySelector('.stalk') ? day : null
+    const shape = hitDay ?? findShape(event.clientX, event.clientY)
+    if (!shape && (!isFinger || !findNearGuest(event.clientX, event.clientY))) return // không có hình, hoặc đất trống và ngày chưa tới
+
     press = {
       shape,
-      kind: day ? 'day' : shape.dataset.play,
+      kind: hitDay ? 'day' : (shape?.dataset.play ?? null),
       x: event.clientX,
       y: event.clientY,
       curX: event.clientX,
@@ -302,9 +344,9 @@ export function startScenePlay() {
     cancelPress()
     if (wasStopped || hasMoved) return
 
-    if (kind !== 'day') touchShape(shape)
+    if (kind && kind !== 'day') touchShape(shape)
     // Giữ lâu rồi thả thì có trình duyệt không tạo cú bấm, nên tự bấm. Có tạo thêm thì useDayTouch.js bỏ qua.
-    else if (hasDragged) shape.click()
+    else if (kind === 'day' && hasDragged) shape.click()
   }
 
   // Trình duyệt báo hủy khi người dùng đang vuốt để cuộn trang.

@@ -16,6 +16,13 @@ export function getHomePairRadius(isPhone = false) {
   return isPhone ? HOME_PAIR_RADIUS * PHONE_GUEST_SCALE : HOME_PAIR_RADIUS
 }
 
+// Kiểm tra con vật đang rảnh có đang đứng đợi con đang bị kéo trong khoảng gấp đôi bán kính ghép không.
+export function isWaitingForDragged(guest, dragged, isPhone = false) {
+  if (!guest || !dragged || guest === dragged) return false
+  if (guest.path || guest.dragging || guest.inScene) return false
+  return Math.hypot(guest.x - dragged.x, guest.y - dragged.y) <= getHomePairRadius(isPhone) * 2
+}
+
 // Tìm con vật đang rảnh gần điểm (x, y) nhất trong bán kính ghép cặp.
 export function findNearestHomePartner(dragged, guests, x, y, isPhone = false) {
   if (!dragged || !guests) return null

@@ -8,11 +8,22 @@ import {
   getValidDropPoint,
   isValidGroundSpot,
   isValidRabbitSpot,
+  isWaitingForDraggedActor,
   pickDragSceneType,
 } from './animalDrag.js'
 import { getBigGardenLayout, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
 
 const layout1440 = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, totalDays: 120 })
+
+test('isWaitingForDraggedActor kiểm tra khoảng gấp đôi bán kính ghép (140 * k)', () => {
+  const dragged = { id: 'bf1', kind: 'butterfly', x: 500, y: 500 }
+  assert.equal(isWaitingForDraggedActor({ id: 'bee1', x: 630, y: 500 }, dragged, 1), true)
+  assert.equal(isWaitingForDraggedActor({ id: 'bee2', x: 650, y: 500 }, dragged, 1), false)
+  assert.equal(isWaitingForDraggedActor({ id: 'bee3', x: 580, y: 500 }, dragged, 0.5), false)
+  assert.equal(isWaitingForDraggedActor({ id: 'bee4', x: 560, y: 500 }, dragged, 0.5), true)
+  assert.equal(isWaitingForDraggedActor({ id: 'bee5', x: 510, y: 500, m: { t: 0.2 } }, dragged, 1), false)
+  assert.equal(isWaitingForDraggedActor(dragged, dragged, 1), false)
+})
 
 test('findNearestPartner chọn con rảnh gần nhất trong bán kính 70 * k', () => {
   const dragged = { id: 'bf1', kind: 'butterfly', x: 500, y: 500 }

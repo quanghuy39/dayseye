@@ -4,7 +4,21 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa hoàn thành **kéo và ghép cặp con vật ở "Tháng này" & nới rung tay 10px ở Khu vườn lớn (27/12/2026)**.
+- Vừa hoàn thành **dễ cầm con vật bằng ngón tay ở "Tháng này" (bán kính 24px) & con vật đợi khi sắp được ghép ở cả hai cảnh (27/12/2026)**.
+
+### Báo cáo dễ cầm cảm ứng & con vật đợi ghép cặp (27/12/2026)
+
+- Việc đã làm:
+  - `src/lib/scenePlay.js`: với ngón tay giữ đủ 0,3s, tìm con vật có tâm gần nhất trong bán kính `24px` (chặn khi có nút/ô chữ/hộp thoại che; sửa lỗi `isBlockedForGuestHold` duyệt xuyên xuống `.scene` có nền trời).
+  - `src/lib/homePairScenes.js`, `src/lib/guestFlight.js`: thêm `isWaitingForDragged`, con rảnh trong khoảng gấp đôi bán kính ghép đứng đợi không tự bay/nhảy/bò đi, kéo ra xa hoặc thả thì sinh hoạt lại.
+  - `src/lib/animalDrag.js`, `src/lib/bigGardenMotion.js`, `src/lib/pairScenes.js`: thêm `isWaitingForDraggedActor` (140 * k), đánh dấu `actor.waiting`, bỏ qua trong `flit`/bò ốc sên/táo rụng/ghế gỗ/cảnh tự diễn.
+  - Thêm unit test trong `src/lib/homePairScenes.test.js` và `src/lib/animalDrag.test.js`.
+- Kiểm tra CDP nối Docker (`consoleErrors: []`):
+  - Cầm cảm ứng 20px (`390x844` và `820x1180`): `46/50` (40/40 cho bướm, ong, ốc sên, chim; 6/6 thỏ đứng yên, 4 lượt trượt do thỏ nhảy xa 47–53px).
+  - Chạm nhanh hoa mở hộp (`true`), kéo hoa xa (`true`), vuốt ngang quay cảnh (`true`).
+  - Giữ đợi 12s cả hai cảnh: `homeStayed=true`, `homeHeartAfterWait=true`, `homeResumed=true`, `bigStayed=true`, `bigHeartAfterWait=true`.
+  - Khu vườn lớn: `15/15` cặp hiện tim, `swingMoved=true`, `sceneryLifted=true`.
+- Tài liệu: cập nhật mục 2.10, 2.21 và 9 của `docs/thiet-ke-web-nhat-ky.md`.
 
 ### Báo cáo kéo và ghép cặp con vật ở "Tháng này" (27/12/2026)
 

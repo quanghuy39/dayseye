@@ -1,7 +1,7 @@
 // Chuyển động và tương tác cho Khu vườn lớn: xích đu, cối xay gió, bụi hoa, cây lớn rụng táo,
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
-import { getValidDropPoint } from './animalDrag.js'
+import { getValidDropPoint, isWaitingForDraggedActor } from './animalDrag.js'
 import { filterRabbitPointsNearBench, getAppleRollTarget, getRabbitPath, isInsidePondWater, isPerchOccluded } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
@@ -267,7 +267,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   function isBusyInScene(actor) {
-    return Boolean(actor?.dragging || actor?.m || actor?.scr || pairScenes?.isActorInScene(actor?.id))
+    return Boolean(actor?.dragging || actor?.waiting || actor?.m || actor?.scr || pairScenes?.isActorInScene(actor?.id))
   }
 
   function flit(actorOrId) {
@@ -508,7 +508,10 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function updateActors(dt, now) {
     pairScenes?.tick(dt)
+    const dragged = Object.values(state.actors).find((actor) => actor.dragging) ?? null
     for (const actor of Object.values(state.actors)) {
+      const waiting = isWaitingForDraggedActor(actor, dragged, layout.k)
+      actor.waiting = waiting
       if (actor.dragging || actor.scr) continue
       if (actor.m) {
         const m = actor.m
@@ -555,7 +558,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
           if (actor.hide > 0) {
             actor.hide -= dt
             if (actor.hide <= 0) actor.el.removeAttribute('data-hiding')
-          } else {
+          } else if (!waiting) {
             // Đảm bảo ốc sên luôn nằm sát đường bò khi đã thả xong.
             actor.y = layout.snailBounds.y
             actor.x += actor.dir * 6 * dt
@@ -564,8 +567,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
             place(actor)
           }
         } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
-          actor.rest -= dt
-          if (actor.rest <= 0) {
+          actor.rest = Math.max(0, actor.rest - dt)
+          if (actor.rest <= 0 && !waiting) {
             actor.rest = 5 + Math.random() * 4
             flit(actor)
           }

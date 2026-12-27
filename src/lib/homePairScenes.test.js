@@ -6,6 +6,7 @@ import {
   PHONE_GUEST_SCALE,
   findNearestHomePartner,
   getHomePairRadius,
+  isWaitingForDragged,
   pickHomePairStage,
   pickNearestDropSpot,
 } from './homePairScenes.js'
@@ -23,6 +24,20 @@ const sampleSpots = [
 test('getHomePairRadius thu nhỏ theo cỡ con vật trên điện thoại', () => {
   assert.equal(getHomePairRadius(false), HOME_PAIR_RADIUS)
   assert.ok(Math.abs(getHomePairRadius(true) - HOME_PAIR_RADIUS * PHONE_GUEST_SCALE) < 0.001)
+})
+
+test('isWaitingForDragged kiểm tra bán kính đợi bằng gấp đôi bán kính ghép', () => {
+  const dragged = { kind: 'butterfly', x: 400, y: 120 }
+  const nearDesktop = { kind: 'bee', x: 530, y: 120 } // cách 130px <= 140px
+  const farDesktop = { kind: 'bee', x: 550, y: 120 } // cách 150px > 140px
+  assert.equal(isWaitingForDragged(nearDesktop, dragged, false), true)
+  assert.equal(isWaitingForDragged(farDesktop, dragged, false), false)
+  // Trên điện thoại: bán kính đợi = 70 * 0.68 * 2 = 95.2px
+  assert.equal(isWaitingForDragged({ kind: 'bee', x: 490, y: 120 }, dragged, true), true)
+  assert.equal(isWaitingForDragged({ kind: 'bee', x: 500, y: 120 }, dragged, true), false)
+  // Bỏ qua con đang bay, đang kéo hoặc đang diễn cảnh
+  assert.equal(isWaitingForDragged({ kind: 'bee', x: 410, y: 120, path: {} }, dragged, false), false)
+  assert.equal(isWaitingForDragged(dragged, dragged, false), false)
 })
 
 test('findNearestHomePartner bỏ qua con đang bay, kéo hoặc diễn cảnh', () => {

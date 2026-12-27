@@ -15,7 +15,7 @@ const MAX_GAP_MS = 120_000
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
 
 function findAvailablePairs(actors) {
-  const list = Object.values(actors).filter((a) => !a.m && !a.scr && !a.dragging)
+  const list = Object.values(actors).filter((a) => !a.m && !a.scr && !a.dragging && !a.waiting)
   const byKind = (k) => list.filter((a) => a.kind === k)
   const butterflies = byKind('butterfly')
   const bees = byKind('bee')

@@ -1,7 +1,12 @@
 // Khách bay, bò và nhảy trong khu vườn ở trang chủ. File này chỉ lo khách đang ở đâu, vị trí tính theo khung khu vườn.
 // Cánh vỗ, nét mặt, lúc nhảy, lúc ngủ và ốc sên rụt vỏ do index.css lo, dựa vào data-flying, data-asleep, data-hopping, data-hiding.
 import { getFreeSpots } from './guests.js'
-import { createHomePairScenes, findNearestHomePartner, pickNearestDropSpot } from './homePairScenes.js'
+import {
+  createHomePairScenes,
+  findNearestHomePartner,
+  isWaitingForDragged,
+  pickNearestDropSpot,
+} from './homePairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 
 // pace: số mili giây cho mỗi px đường đi. waveX, waveY, waves: độ lượn.
@@ -198,6 +203,20 @@ export function createFlock(area) {
     clearTimeout(timer)
   }
 
+  function syncWaiting() {
+    if (!dragState) return
+    const nextWaiting = new Set()
+    let leftWaiting = false
+    for (const guest of guests) {
+      if (isWaitingForDragged(guest, dragState.guest, isPhone)) nextWaiting.add(guest)
+    }
+    for (const prev of dragState.waitingSet ?? []) {
+      if (!nextWaiting.has(prev)) leftWaiting = true
+    }
+    dragState.waitingSet = nextWaiting
+    if (leftWaiting) run()
+  }
+
   let lastTime = 0
   function run() {
     stop()
@@ -210,6 +229,7 @@ export function createFlock(area) {
     let hasCrawlingSnail = false
     for (const guest of guests) {
       if (guest.dragging || guest.inScene) continue
+      if (isWaitingForDragged(guest, dragState?.guest, isPhone)) continue
       if (guest.path) {
         moveAlong(guest, now)
         if (guest.path) hasActiveFlight = true
@@ -238,7 +258,7 @@ export function createFlock(area) {
     } else if (!isNight && guests.length > 0) {
       lastTime = 0
       const wakeTimes = guests
-        .filter((guest) => !guest.dragging && !guest.inScene)
+        .filter((guest) => !guest.dragging && !guest.inScene && !isWaitingForDragged(guest, dragState?.guest, isPhone))
         .map((guest) => (guest.kind === 'snail' && guest.hideUntil > now ? guest.hideUntil : guest.restUntil))
       if (wakeTimes.length > 0) timer = setTimeout(run, Math.max(50, Math.min(...wakeTimes) - now))
     } else {
@@ -373,6 +393,7 @@ export function createFlock(area) {
       offsetY: guest.y - startY,
       origSpot: guest.spot,
       lastPartner: null,
+      waitingSet: new Set(),
     }
     guest.dragging = true
     guest.path = null
@@ -385,6 +406,7 @@ export function createFlock(area) {
     guest.y = ny
     area.append(guest.element)
     show(guest)
+    syncWaiting()
   }
 
   function handleDragMove(event) {
@@ -397,6 +419,7 @@ export function createFlock(area) {
     guest.x = nx
     guest.y = ny
     show(guest)
+    syncWaiting()
 
     const partner = findNearestHomePartner(guest, guests, guest.x, guest.y, isPhone)
     if (partner && partner !== dragState.lastPartner) {
