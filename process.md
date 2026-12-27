@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **sửa lỗi lóe Khu vườn lớn khi mở web hoặc quay về trang chủ** ngày 27/12/2026: thêm lớp `garden-view` ở `src/pages/HomePage.jsx` và quy tắc ẩn `.home-stage:not([data-view='moving'], [data-view='garden']) .garden-view { visibility: hidden; }` ở `src/index.css`. Đã kiểm tra bằng script `requestAnimationFrame` trên Supabase Docker (`REMOTE_HITS=0`): trước khi sửa **20–21** khung hình lỗi ở cả 3 cỡ (`390x844`, `820x1180`, `1440x900`) với CPU 1x và 4x; sau khi sửa **0** khung hình lỗi; đạt cả mục c (dấu chấm, vuốt dừng quãng suối, mở thẳng `/?xem=vuon`), mục d (lỗi tải dữ liệu không đè lời chào), mục e (bật Giảm chuyển động).
-- Trước đó đã hoàn thành **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới (Phần B, commit `06db313`)** ngày 27/12/2026:
+- Đã hoàn thành **đổi nội dung câu hỏi số 7 (27/12/2026)** ngày 27/12/2026: giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`, sửa dòng 7 trong `docs/cau-hoi-365.csv` và tạo migration `supabase/migrations/20261227104500_update_question_7.sql` (chặn `raise exception` nếu đã có câu trả lời cho câu 7 hoặc nháp ngày `2026-12-27`). Nay chỉ giữ nguyên câu **1–6**. Đã thử trên Docker (`test:db` và `npm test` 166/166 đạt), sao lưu (`backups/dayseye-2026-12-27_104350.json.gz`, `backups/questions-before-q7-2026-12-27.json`), kiểm tra lại điều kiện trước khi đẩy (`answers_pos7=0, drafts_20261227=0`), `--dry-run` đúng 1 migration, đẩy lên Supabase thật và xác nhận 365 dòng khớp 100% CSV, chỉ khác câu 7 (`text`, `follow_up`), số dòng `answers/entries/letters/drafts` giữ nguyên (`3/6/2/0`).
+- Trước đó đã hoàn thành **sửa lỗi lóe Khu vườn lớn** (`be023a8`), **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới 8–365 (Phần B, commit `06db313`)** ngày 27/12/2026:
   - **Phần A**: thêm `src/lib/pageCache.js` (Map trong RAM theo `user.id`, không ghi `localStorage`/`sessionStorage`) kèm test; xóa cache khi đăng xuất ở `AuthContext.jsx`; khởi tạo từ cache và trả thêm `isFresh` ở `useGarden.js`, `useCharacters.js` (2 effect mở khóa chỉ chạy khi `isFresh`, đồng bộ cache sau mọi thao tác khi `isFresh`); cache ở `HomeQuestion.jsx` (giữ kiểm tra `data.day === today`); `HomePage.jsx` chỉ chạy chỉ dẫn khi cả `useGarden` và `useCharacters` đều `isFresh`. Đã kiểm tra trên Docker + mạng trễ 150ms ở `390x844`, `820x1180`, `1440x900` (4 trang quay về `/`, khu vườn lớn, mất mạng, viết bài mới, đổi tài khoản, chỉ dẫn người mới & "Xem lại chỉ dẫn"). Đã push `85a68bc`, Vercel `Ready`.
   - **Phần B**: kiểm tra `docs/cau-hoi-365.csv` (365 dòng, không trùng, không ô trống, `muc_do` khớp bản cũ trong git, 358 câu thay đổi từ câu 8–365). Đọc DB thật (`question_start_date = 2026-12-21`, hôm nay `27/12/2026` là câu 7, `answers` có câu 4 & 5, `drafts` trống), giữ nguyên câu **1–7**. Tạo migration `supabase/migrations/20261227100000_update_questions.sql` chỉ `UPDATE` câu 8–365. Đã thử trên Docker (`test:db`, `npm test` 166/166, `test:restore` file mới nhất `dayseye-2026-12-27_001724.json.gz`), chụp và mở xem 12 ảnh câu hỏi dài nhất (câu 152 và câu 1) ở `390x844`, `820x1180`, `1520x686` ngày/tối (không tràn, `1520x686` không cuộn). Đã chạy `npm run backup` (`dayseye-2026-12-27_092232.json.gz`), sao lưu bảng `questions` ra `backups/questions-before-2026-12-27.json`, đẩy migration lên Supabase thật và kiểm tra sau đẩy khớp 100% (365 dòng, giữ nguyên 1–7, `answers=3, entries=6, letters=2, drafts=0`).
 - Trước đó đã hoàn thành **sửa lỗi giai đoạn 12** (`c323f80`) và ghi nhận kết quả kiểm tra sao lưu Google Drive (`38c02d1`). Việc còn lại là thử trên điện thoại thật.
@@ -203,6 +203,16 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 27/12/2026: Đổi nội dung câu hỏi số 7 (câu hôm nay, 27/12/2026)
+
+- **Thay đổi:** sửa dòng 7 trong `docs/cau-hoi-365.csv` (giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`); thêm migration `supabase/migrations/20261227104500_update_question_7.sql` (kiểm tra nếu có câu trả lời cho câu 7 hoặc nháp câu trả lời cho ngày `2026-12-27` thì `raise exception`, còn lại thì `UPDATE text, follow_up where position = 7`). Nay chỉ giữ nguyên câu **1–6**.
+- **Kiểm tra:**
+  - DB thật trước khi đẩy (đọc 2 lần, gồm ngay trước khi đẩy): `vn_today = 2026-12-27`, `question_start_date = 2026-12-21`, `today_position = 7`, `answers_pos7 = 0`, `drafts_20261227 = 0`.
+  - Docker: đã dọn 1 dòng `answers` thử cho câu 7 (chỉ ở Docker), đẩy migration thành công, `npm run test:db` **Tất cả đều ĐẠT**, `npm test` **166/166 ĐẠT**.
+  - Sao lưu: `backups/dayseye-2026-12-27_104350.json.gz` và `backups/questions-before-q7-2026-12-27.json`.
+  - `--dry-run` đúng 1 migration mới rồi đẩy lên Supabase thật.
+  - Sau khi đẩy: `questions` đủ 365 dòng khớp hoàn toàn `docs/cau-hoi-365.csv`, so với bản sao lưu chỉ khác đúng câu 7 (`text`, `follow_up`). Số dòng giữ nguyên: `answers = 3`, `entries = 6`, `letters = 2`, `drafts = 0`.
 
 ### 27/12/2026: Sửa lỗi lóe Khu vườn lớn khi mở web và quay về trang chủ
 
