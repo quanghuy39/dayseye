@@ -7,19 +7,15 @@
 import { getBirdRabbitHopTarget, getValidDropPoint, pickDragSceneType } from './animalDrag.js'
 import { isMotionReduced } from './scenePlay.js'
 
+const FIRST_MIN_GAP_MS = 10_000
+const FIRST_MAX_GAP_MS = 20_000
 const MIN_GAP_MS = 60_000
 const MAX_GAP_MS = 120_000
 
-function getNextGapMs() {
-  // Chỉ cho phép đổi khoảng cách khi chạy dev trên máy để thử nhanh; web thật luôn là 60–120 giây.
-  if (import.meta.env?.DEV && typeof window !== 'undefined' && typeof window.__pairGapMs === 'number') {
-    return Math.max(500, window.__pairGapMs)
-  }
-  return MIN_GAP_MS + Math.random() * (MAX_GAP_MS - MIN_GAP_MS)
-}
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
 
 function findAvailablePairs(actors) {
-  const list = Object.values(actors).filter((a) => !a.m && !a.scr)
+  const list = Object.values(actors).filter((a) => !a.m && !a.scr && !a.dragging)
   const byKind = (k) => list.filter((a) => a.kind === k)
   const butterflies = byKind('butterfly')
   const bees = byKind('bee')
@@ -28,10 +24,19 @@ function findAvailablePairs(actors) {
   const birds = byKind('bird')
 
   const available = []
-  if (butterflies.length >= 1 && bees.length >= 1) available.push({ id: 'bf-bee', a: butterflies[0], b: bees[0] })
-  if (rabbits.length >= 2) available.push({ id: 'two-rabbits', a: rabbits[0], b: rabbits[1] })
-  if (butterflies.length >= 1 && snails.length >= 1) available.push({ id: 'bf-snail', a: butterflies[0], b: snails[0] })
-  if (birds.length >= 1 && rabbits.length >= 1) available.push({ id: 'bird-rabbit', a: birds[0], b: rabbits[0] })
+  if (butterflies.length >= 1 && bees.length >= 1) {
+    available.push({ id: 'bf-bee', a: pickRandom(butterflies), b: pickRandom(bees) })
+  }
+  if (rabbits.length >= 2) {
+    const shuffled = [...rabbits].sort(() => Math.random() - 0.5)
+    available.push({ id: 'two-rabbits', a: shuffled[0], b: shuffled[1] })
+  }
+  if (butterflies.length >= 1 && snails.length >= 1) {
+    available.push({ id: 'bf-snail', a: pickRandom(butterflies), b: pickRandom(snails) })
+  }
+  if (birds.length >= 1 && rabbits.length >= 1) {
+    available.push({ id: 'bird-rabbit', a: pickRandom(birds), b: pickRandom(rabbits) })
+  }
   return available
 }
 
@@ -52,6 +57,20 @@ export function createPairScenes({
   let lastPairId = ''
   let active = null // { id, actors: [a, b], timers: Set, tempEl }
   let stopped = false
+  let isFirstScene = true
+
+  function getNextGapMs() {
+    // Chỉ cho phép đổi khoảng cách khi chạy dev trên máy để thử nhanh; web thật cảnh đầu 10–20s, sau đó 60–120s.
+    if (import.meta.env?.DEV && typeof window !== 'undefined' && typeof window.__pairGapMs === 'number') {
+      isFirstScene = false
+      return Math.max(500, window.__pairGapMs)
+    }
+    if (isFirstScene) {
+      isFirstScene = false
+      return FIRST_MIN_GAP_MS + Math.random() * (FIRST_MAX_GAP_MS - FIRST_MIN_GAP_MS)
+    }
+    return MIN_GAP_MS + Math.random() * (MAX_GAP_MS - MIN_GAP_MS)
+  }
 
   function love(x, y) {
     addFx(
@@ -668,7 +687,10 @@ export function createPairScenes({
   }
 
   return {
-    start: scheduleNext,
+    start() {
+      isFirstScene = true
+      scheduleNext()
+    },
     runManualPair,
     stop(opts) {
       clearTimeout(scheduleTimer)

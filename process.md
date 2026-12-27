@@ -16,7 +16,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Việc 5: Ghế gỗ (gọi thỏ gần nhất, ngồi 8s tự xuống, chạm xuống ngay, tránh điểm sát ghế)
 - [x] Việc 6: Táo và thức ăn dưới ao tự mờ rồi biến mất (20s / 15s)
 - [x] Việc 7: Kéo con vật lại gần nhau (`src/lib/animalDrag.js`, `src/lib/pairScenes.js`, `src/lib/panoramaInput.js`, `src/components/BigGardenArt.jsx`)
-- [ ] Việc 8: Đỡ phải đợi và dễ biết (10–20s cảnh đầu, chọn ngẫu nhiên, dòng gợi ý, `guideList.js`)
+- [x] Việc 8: Đỡ phải đợi và dễ biết (10–20s cảnh đầu, chọn ngẫu nhiên, dòng gợi ý, `guideList.js`)
 - [ ] Việc 9: Hộp của ngày mọc nụ bỏ câu "Bài viết bù nên mọc nụ hoa."
 - [ ] Việc 10: Cập nhật tài liệu (`docs/thiet-ke-web-nhat-ky.md` phiên bản 26, `process.md`)
 - [ ] Kiểm tra 1–14: unit test, lint, build, trình duyệt nối Docker (ảnh ở `docs/mau-giao-dien/tuong-tac-con-vat/`), push `main`, kiểm tra Vercel & web thật

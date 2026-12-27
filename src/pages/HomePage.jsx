@@ -282,6 +282,8 @@ export default function HomePage({ now, greeting, scene }) {
       hasAnsweredAny: extraGuideFlags.hasAnsweredAny,
       hasSentAnyLetter: extraGuideFlags.hasSentAnyLetter,
       hasShownAnimal,
+      hasTwoShownAnimals: shownAnimals.length >= 2,
+      isNight,
       hasDraggableScenery,
       hasRareColor,
       canAffordFirstAnimal,

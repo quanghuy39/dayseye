@@ -185,6 +185,12 @@ export default function CharactersDialog({
           </div>
 
           {tab === 'animals' && (
+          <>
+          {shownCount >= 2 && (
+            <p className="rounded-xl bg-(--answer-field) px-3.5 py-2 text-sm text-ink-soft">
+              Ban ngày, kéo một con lại gần con khác ở khu vườn để chúng chơi với nhau.
+            </p>
+          )}
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
             {ANIMAL_SHOP.map((item) => {
               const charRow = charByKind.get(item.kind)
@@ -298,6 +304,7 @@ export default function CharactersDialog({
               )
             })}
           </ul>
+          </>
           )}
 
           {tab === 'scenery' && (scenerySection ?? (

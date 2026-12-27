@@ -1054,7 +1054,16 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     placeActor: place,
     interruptForDrag,
     dropActorAlone,
-    startDraggedPair: (a, b, x, y) => pairScenes?.runManualPair(a, b, x, y),
+    startDraggedPair: (a, b, x, y) => {
+      for (const actor of [a, b]) {
+        releaseApple(actor)
+        if (actor?.benchTimer) {
+          clearTimeout(actor.benchTimer)
+          actor.benchTimer = 0
+        }
+      }
+      pairScenes?.runManualPair(a, b, x, y)
+    },
     setActive,
     destroy() {
       destroyed = true
