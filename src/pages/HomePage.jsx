@@ -9,21 +9,25 @@ import Avatar from '../components/Avatar.jsx'
 import BigGarden from '../components/BigGarden.jsx'
 import BouquetInvite from '../components/BouquetInvite.jsx'
 import CharactersDialog from '../components/CharactersDialog.jsx'
+import DailyNoteOverlay from '../components/DailyNoteOverlay.jsx'
 import DayDialog from '../components/DayDialog.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeSky from '../components/HomeSky.jsx'
+import MonthGreetingDialog from '../components/MonthGreetingDialog.jsx'
 import PanoramaHills from '../components/PanoramaHills.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
 import MilestoneBar from '../components/MilestoneBar.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { getInvitedMonth } from '../lib/bouquet.js'
+import { getInvitedMonth, getStems } from '../lib/bouquet.js'
 import { toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { ANIMAL_SHOP } from '../lib/gardenInventory.js'
 import { pickDraggableSceneryKey } from '../lib/guideList.js'
+import { claimDailyNote, claimMonthGreeting, getNoteKinds, getNotes } from '../lib/remindersApi.js'
+import { pickDailyNote } from '../lib/remindersMath.js'
 import { SCENERY_KINDS } from '../lib/scenery.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { formatBackfillNotice } from '../lib/seeds.js'
@@ -66,7 +70,7 @@ function ViewDots({ view, onChange, className }) {
 }
 
 export default function HomePage({ now, greeting, scene }) {
-  const { profile, saveProfile } = useAuth()
+  const { profile, profileState, saveProfile } = useAuth()
   const { dueIds } = useDueLetters()
   const guide = useGuide()
   const name = profile.display_name
@@ -84,6 +88,96 @@ export default function HomePage({ now, greeting, scene }) {
   const handleDayClick = useDayTouch({ month, today, onOpen: setOpenDay })
   const openItem = days?.find((item) => item.day === openDay)
   const invitedMonth = getInvitedMonth(today)
+  const prevMonthGarden = useGarden(invitedMonth ?? month, today)
+  const [dailyNotePopup, setDailyNotePopup] = useState(null) // { note, kind }
+  const [dailyNoteChecked, setDailyNoteChecked] = useState(false)
+  const [monthGreetingOpen, setMonthGreetingOpen] = useState(false)
+  const [monthGreetingChecked, setMonthGreetingChecked] = useState(false)
+  const dailyClaimRef = useRef(false)
+  const monthClaimRef = useRef(false)
+
+  // Thứ tự ưu tiên: 1. Lời nhắc mỗi ngày -> 2. Hộp chào tháng mới -> 3. Chỉ dẫn.
+  const isUserTyping = () => {
+    const el = document.activeElement
+    return Boolean(el && (el.matches?.('input, textarea') || el.isContentEditable))
+  }
+  const hasOpenDialog = () => Boolean(document.querySelector('dialog[open]'))
+
+  // 1. Lời nhắc mỗi ngày: chọn được lời nhắc rồi MỚI gọi claim_daily_note.
+  useEffect(() => {
+    if (profileState !== 'ready' || dailyNoteChecked || dailyClaimRef.current) return undefined
+    const eligible =
+      profile?.daily_note_unlocked &&
+      profile?.daily_note_on !== false &&
+      profile?.daily_note_day !== today
+    if (!eligible) {
+      setDailyNoteChecked(true)
+      return undefined
+    }
+    if (isUserTyping() || hasOpenDialog()) return undefined
+    dailyClaimRef.current = true
+    let ignore = false
+    Promise.all([getNotes(), getNoteKinds()])
+      .then(async ([notes, kinds]) => {
+        if (ignore) return
+        const picked = pickDailyNote(notes)
+        if (!picked) {
+          setDailyNoteChecked(true)
+          return
+        }
+        const ok = await claimDailyNote()
+        if (ignore) return
+        if (ok) {
+          const kind = kinds.find((k) => k.id === picked.kind_id) ?? kinds[0] ?? null
+          setDailyNotePopup({ note: picked, kind })
+        }
+        setDailyNoteChecked(true)
+      })
+      .catch(() => {
+        if (!ignore) {
+          dailyClaimRef.current = false
+          setDailyNoteChecked(true)
+        }
+      })
+    return () => {
+      ignore = true
+    }
+  }, [profileState, profile?.daily_note_unlocked, profile?.daily_note_on, profile?.daily_note_day, today, dailyNoteChecked])
+
+  // 2. Hộp chào tháng mới (ngày 1 đến ngày 3, kể cả lúc web đang mở mà bước sang ngày 1).
+  useEffect(() => {
+    if (profileState !== 'ready' || !dailyNoteChecked || dailyNotePopup || monthGreetingChecked || monthClaimRef.current) return undefined
+    const currentYm = today.slice(0, 7)
+    if (!invitedMonth || profile?.month_greeted === currentYm) {
+      setMonthGreetingChecked(true)
+      return undefined
+    }
+    if (!prevMonthGarden.days) return undefined
+    if (getStems(prevMonthGarden.days).length === 0) {
+      setMonthGreetingChecked(true)
+      return undefined
+    }
+    if (isUserTyping() || hasOpenDialog()) return undefined
+    monthClaimRef.current = true
+    let ignore = false
+    claimMonthGreeting()
+      .then((ok) => {
+        if (ignore) return
+        if (ok) setMonthGreetingOpen(true)
+        setMonthGreetingChecked(true)
+      })
+      .catch(() => {
+        if (!ignore) {
+          monthClaimRef.current = false
+          setMonthGreetingChecked(true)
+        }
+      })
+    return () => {
+      ignore = true
+    }
+  }, [profileState, dailyNoteChecked, dailyNotePopup, monthGreetingChecked, invitedMonth, today, profile?.month_greeted, prevMonthGarden.days])
+
+  const overlaysBusy = !dailyNoteChecked || Boolean(dailyNotePopup) || !monthGreetingChecked || monthGreetingOpen
 
   const [searchParams, setSearchParams] = useSearchParams()
   const view = searchParams.get('xem') === 'vuon' ? 'garden' : 'month'
@@ -253,7 +347,7 @@ export default function HomePage({ now, greeting, scene }) {
   }, [guideCheck, gardenFresh, charactersState.isFresh])
 
   useEffect(() => {
-    if (!guideCheck || !gardenFresh || !charactersState.isFresh || !stats || charactersState.status !== 'ready' || !extraGuideFlags) return
+    if (overlaysBusy || !guideCheck || !gardenFresh || !charactersState.isFresh || !stats || charactersState.status !== 'ready' || !extraGuideFlags) return
     const totalDays = stats.writtenDays?.length ?? 0
     const isPhone = typeof window !== 'undefined' && window.innerWidth < 768
     const isNight = scene === 'toi'
@@ -280,15 +374,17 @@ export default function HomePage({ now, greeting, scene }) {
       hasAnyLetter: extraGuideFlags.hasSentAnyLetter,
       hasAnsweredAny: extraGuideFlags.hasAnsweredAny,
       hasSentAnyLetter: extraGuideFlags.hasSentAnyLetter,
-      hasShownAnimal,
-      hasTwoShownAnimals: shownAnimals.length >= 2,
-      isNight,
-      hasDraggableScenery,
-      hasRareColor,
-      canAffordFirstAnimal,
-      hasBoughtAnimal,
-    })
+    hasShownAnimal: shownAnimals.length > 0,
+    hasTwoShownAnimals: shownAnimals.length >= 2,
+    hasClusterDay: Boolean(days?.some((item) => (item.flowers?.length ?? 0) >= 2)),
+    isNight,
+    hasDraggableScenery,
+    hasRareColor,
+    canAffordFirstAnimal,
+    hasBoughtAnimal,
+  })
   }, [
+    overlaysBusy,
     guideCheck,
     gardenFresh,
     charactersState.isFresh,
@@ -330,6 +426,7 @@ export default function HomePage({ now, greeting, scene }) {
         className="shrink-0 md:hidden"
         buttonClassName="block rounded-full"
         buttonLabel="Menu tài khoản"
+        buttonGuide="mobile-account"
       >
         <Avatar profile={profile} className="size-11.5" />
       </AccountMenu>
@@ -462,6 +559,24 @@ export default function HomePage({ now, greeting, scene }) {
         >
           {seedNotice}
         </div>
+      )}
+
+      {dailyNotePopup && (
+        <DailyNoteOverlay
+          note={dailyNotePopup.note}
+          kind={dailyNotePopup.kind}
+          onClose={() => setDailyNotePopup(null)}
+        />
+      )}
+
+      {monthGreetingOpen && invitedMonth && prevMonthGarden.days && (
+        <MonthGreetingDialog
+          month={invitedMonth}
+          days={prevMonthGarden.days}
+          today={today}
+          name={name}
+          onClose={() => setMonthGreetingOpen(false)}
+        />
       )}
 
       {isCharactersOpen && (

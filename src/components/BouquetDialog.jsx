@@ -39,7 +39,7 @@ function getTip({ length, angle }) {
   return { x: Math.sin(radians) * length, y: -Math.cos(radians) * length }
 }
 
-function Bouquet({ month, stems, isOpen, onStemClick }) {
+export function Bouquet({ month, stems, isOpen, onStemClick }) {
   const places = arrangeStems(stems.length)
   const top = Math.max(...places.map(({ length }) => length)) + 45
 

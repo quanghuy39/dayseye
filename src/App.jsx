@@ -30,6 +30,7 @@ import NotificationsPage from './pages/NotificationsPage.jsx'
 import PondPage from './pages/PondPage.jsx'
 import QuestionPage from './pages/QuestionPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import ReminderPage from './pages/ReminderPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ShopPage from './pages/ShopPage.jsx'
 import TrashPage from './pages/TrashPage.jsx'
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/thu" element={<LettersPage />} />
             <Route path="/lich" element={<CalendarPage />} />
             <Route path="/ky-niem" element={<MemoriesPage />} />
+            <Route path="/nhac-nho" element={<ReminderPage now={now} scene={scene} />} />
             <Route path="/cua-hang" element={<ShopPage />} />
             <Route path="/thong-bao" element={<NotificationsPage />} />
             <Route path="/tai-khoan" element={<AccountPage />} />

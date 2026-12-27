@@ -4,6 +4,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { MEMORIES_OPEN_DAYS } from '../lib/memories.js'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
+import { REMINDER_OPEN_DAYS } from '../lib/remindersMath.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
@@ -18,13 +19,14 @@ const ITEMS = [
   { to: '/thu', icon: 'letter', label: 'Thư tương lai' },
   { to: '/lich', icon: 'calendar', label: 'Lịch viết' },
   { to: '/ky-niem', icon: 'memory', label: 'Kỷ niệm' },
+  { to: '/nhac-nho', icon: 'tree', label: 'Cây nhắc nhở' },
   { to: '/cua-hang', icon: 'shop', label: 'Cửa hàng' },
 ]
 
 // NavLink tự cho biết mục nào đang mở (isActive), mục đó được tô nổi.
 function itemClass({ isActive }) {
   const state = isActive ? 'bg-selected font-bold' : 'press-soft font-medium'
-  return `flex h-11.5 shrink-0 items-center gap-3 rounded-2xl px-3.5 ${state}`
+  return `flex h-10.5 shrink-0 items-center gap-3 rounded-2xl px-3.5 ${state}`
 }
 
 export default function Sidebar() {
@@ -60,11 +62,13 @@ export default function Sidebar() {
             data-guide={
               item.to === '/thu'
                 ? 'nav-letter'
-                : item.to === '/ky-niem'
-                  ? 'nav-memory'
-                  : item.to === '/cua-hang'
-                    ? 'nav-shop'
-                    : undefined
+                  : item.to === '/ky-niem'
+                    ? 'nav-memory'
+                    : item.to === '/nhac-nho'
+                      ? 'nav-reminder'
+                      : item.to === '/cua-hang'
+                        ? 'nav-shop'
+                        : undefined
             }
             className={itemClass}
           >
@@ -79,6 +83,11 @@ export default function Sidebar() {
               ) : hasUnseenLookback ? (
                 <span className="ml-auto size-2.25 rounded-full bg-seal" aria-label="có bài của ngày này" />
               ) : null
+            )}
+            {item.to === '/nhac-nho' && writtenCount !== null && writtenCount < REMINDER_OPEN_DAYS && (
+              <span className="ml-auto text-[13px] font-bold text-ink-soft">
+                {writtenCount}/{REMINDER_OPEN_DAYS}
+              </span>
             )}
             {item.to === '/cua-hang' && (
               <span
