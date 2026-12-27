@@ -926,7 +926,7 @@ Giai đoạn 11:
 - [x] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` và `npm run test:restore` cho 6/6 file trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng)
 - [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.
 - [x] Bông hoa ở nút "Khu vườn của tôi" trong Cửa hàng: hoa liền với thân, không bị cắt cánh, ở 5 cỡ, ngày và tối. (Đã thay `FlowerIcon` bằng `FlowerHead` trong `<g transform="translate(0 -46) scale(0.62)">`, chụp và mở xem ảnh ở 5 cỡ ngày/tối)
-- [ ] Khôi phục được file sao lưu do Google Apps Script tạo (tải từ Drive về `backups/tu-drive/`), có đủ `seed_log` và `garden_items`.
+- [x] Khôi phục được file sao lưu do Google Apps Script tạo (tải từ Drive về `backups/tu-drive/`), có đủ `seed_log` và `garden_items`. (Đã kiểm tra ngoài máy này bằng `scripts/backup/check-restore.mjs` trên Postgres riêng chạy đủ migration, phần đăng nhập mô phỏng: file `dayseye-2026-12-27_034125.json.gz` do Google Apps Script tạo đạt 7/7 bước, đủ 12/12 bảng, có `seed_log`, `garden_items` (0 dòng) và cột `seen_guides`)
 
 Giai đoạn 12:
 

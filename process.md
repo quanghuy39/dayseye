@@ -4,8 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đã hoàn thành **sửa lỗi giai đoạn 12** ngày 27/12/2026: sửa đủ 7 lỗi chỉ dẫn (kẹt trang Thư, kẹt bước 2 người mới, mất bước 4–5 sau hộp hoa nở, vuốt sang khu vườn ở bước 2 dấu chấm, thẻ bước Niêm phong nằm góc trái trên, "Xem lại chỉ dẫn" hiện lại `/cau-hoi` và `/thu`, cùng 5 việc nhỏ). Đã tự kiểm tra trên Docker đủ `a–g` và 12 chức năng mới ở `390x844`, `820x1180`, `1440x900` (38/38 đạt, 0 yêu cầu tới `*.supabase.co`), `lint`/`test` (161/161)/`build` đều đạt.
-- Đang bật sẵn bản thử local Vite (`http://localhost:5173`, nối Supabase Docker).
+- Đã hoàn thành **sửa lỗi giai đoạn 12** ngày 27/12/2026: sửa đủ 7 lỗi chỉ dẫn (kẹt trang Thư, kẹt bước 2 người mới, mất bước 4–5 sau hộp hoa nở, vuốt sang khu vườn ở bước 2 dấu chấm, thẻ bước Niêm phong nằm góc trái trên, "Xem lại chỉ dẫn" hiện lại `/cau-hoi` và `/thu`, cùng 5 việc nhỏ). Đã tự kiểm tra trên Docker đủ `a–g` và 12 chức năng mới ở `390x844`, `820x1180`, `1440x900` (38/38 đạt, 0 yêu cầu tới `*.supabase.co`), `lint`/`test` (161/161)/`build` đều đạt. Đã commit (`c323f80`) và push lên `main`.
+- Đã tắt bản Vite thử, xóa 17 file `.mjs` tạm trong `scratch/`. Đã ghi nhận kết quả kiểm tra khôi phục file sao lưu Google Drive `dayseye-2026-12-27_034125.json.gz` (kiểm tra ngoài máy này bằng `scripts/backup/check-restore.mjs` trên Postgres riêng chạy đủ migration, phần đăng nhập mô phỏng): đạt 7/7 bước, đủ 12/12 bảng, có `seed_log`, `garden_items` (0 dòng) và cột `seen_guides`. Việc còn lại là thử trên điện thoại thật.
 
 ## Tiến độ giai đoạn 12
 
