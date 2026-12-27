@@ -314,7 +314,7 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
       e.setAttribute('r', 4.5)
       e.setAttribute('fill', '#c98a3c')
       fdLayer.append(e)
-      food.push({ x: x + (i - 1) * 16, y: sy + 6 + i * 5, s: i, el: e })
+      food.push({ x: x + (i - 1) * 16, y: sy + 6 + i * 5, s: i, age: 0, el: e })
     }
   }
 
@@ -441,8 +441,24 @@ export function createPondMotion(svg, { width: W, height: H, isNight, onMoveDeco
     physics(dt, t)
 
     for (const f of food) {
-      f.y = Math.min(sand(f.x) - 2, f.y + 42 * dt)
+      const bottomY = sand(f.x) - 2
+      f.y = Math.min(bottomY, f.y + 42 * dt)
       f.el.setAttribute('transform', `translate(${f.x + Math.sin(t / 300 + f.s) * 4} ${f.y})`)
+      // Thức ăn nằm trên cát 15 giây mà chưa con nào ăn thì mờ dần rồi biến mất.
+      if (f.y >= bottomY - 0.5) {
+        f.age = (f.age ?? 0) + dt
+        if (f.age >= 15) {
+          const fade = Math.max(0, 1 - (f.age - 15) / 0.6)
+          f.el.setAttribute('opacity', fade.toFixed(2))
+          if (f.age >= 15.6) {
+            f.el.remove()
+            f.dead = true
+          }
+        }
+      }
+    }
+    if (food.some((f) => f.dead)) {
+      food = food.filter((f) => !f.dead)
     }
 
     for (const p of pets) {

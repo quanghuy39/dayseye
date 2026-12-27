@@ -306,13 +306,48 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     ensureLoop()
   }
 
+  function releaseApple(rabbit) {
+    if (!rabbit?.eatingApple) return
+    const apple = rabbit.eatingApple
+    rabbit.eatingApple = null
+    if (state.apples.includes(apple)) {
+      apple.eating = false
+      scheduleAppleExpire(apple)
+    }
+  }
+
+  function expireApple(apple) {
+    if (!state.apples.includes(apple) || apple.eating) return
+    if (!apple.el?.isConnected) {
+      state.apples = state.apples.filter((item) => item !== apple)
+      return
+    }
+    const fade = apple.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: 'forwards' })
+    const remove = () => {
+      if (apple.eating) return
+      apple.el.remove()
+      state.apples = state.apples.filter((item) => item !== apple)
+    }
+    fade.onfinish = remove
+    later(remove, 550)
+  }
+
+  function scheduleAppleExpire(apple) {
+    clearTimeout(apple.expireTimer)
+    apple.expireTimer = later(() => expireApple(apple), 20_000)
+  }
+
   function eatApple() {
-    const apple = state.apples[0]
-    if (!apple || !apple.el?.isConnected || isNight) return
+    const apple = state.apples.find((item) => item.ready && !item.eating && item.el?.isConnected)
+    if (!apple || isNight) return
     const rabbit = Object.values(state.actors)
       .filter((a) => a.kind === 'rabbit' && !isBusyInScene(a))
       .sort((a, b) => Math.abs(a.x - apple.x) - Math.abs(b.x - apple.x))[0]
     if (!rabbit) return
+    apple.eating = true
+    clearTimeout(apple.expireTimer)
+    apple.expireTimer = 0
+    rabbit.eatingApple = apple
     const side = rabbit.x < apple.x ? -1 : 1
     const dist = Math.abs(rabbit.x - apple.x)
     moveActor(
@@ -330,6 +365,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
           iterations: 3,
         })
         const finish = () => {
+          rabbit.eatingApple = null
+          clearTimeout(apple.expireTimer)
           apple.el.remove()
           state.apples = state.apples.filter((item) => item !== apple)
           addFx(
@@ -387,10 +424,17 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         true,
       )
       if (apple.el) {
+        apple.ready = false
+        apple.eating = false
+        apple.expireTimer = 0
         state.apples.push(apple)
         onAppleDrop?.()
         recordAppleDrop()
-        later(eatApple, 1300)
+        later(() => {
+          apple.ready = true
+          scheduleAppleExpire(apple)
+          eatApple()
+        }, 1250)
       }
     }
   }
@@ -510,6 +554,9 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
           }
         }
       }
+    }
+    if (!isNight && state.apples.some((a) => a.ready && !a.eating)) {
+      eatApple()
     }
   }
 
@@ -655,6 +702,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         wobble(actor.el.querySelector('.guest-in'), 7, 380)
         ensureLoop()
       } else if (actor.kind === 'rabbit' && !actor.m) {
+        releaseApple(actor)
         if (actor.benchTimer) {
           clearTimeout(actor.benchTimer)
           actor.benchTimer = 0
@@ -813,8 +861,15 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         true,
       )
       if (apple.el) {
+        apple.ready = false
+        apple.eating = false
+        apple.expireTimer = 0
         state.apples.push(apple)
-        later(eatApple, 1000)
+        later(() => {
+          apple.ready = true
+          scheduleAppleExpire(apple)
+          eatApple()
+        }, 950)
       }
     } else if (toy === 'balloon') {
       if (toyEl.dataset.up) return
