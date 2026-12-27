@@ -19,7 +19,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Việc 8: Đỡ phải đợi và dễ biết (10–20s cảnh đầu, chọn ngẫu nhiên, dòng gợi ý, `guideList.js`)
 - [x] Việc 9: Hộp của ngày mọc nụ bỏ câu "Bài viết bù nên mọc nụ hoa."
 - [x] Việc 10: Cập nhật tài liệu (`docs/thiet-ke-web-nhat-ky.md` phiên bản 26, `process.md`)
-- [x] Kiểm tra 1–14: unit test (173/173), lint, build, Chrome headless CDP nối Docker (ảnh ở `docs/mau-giao-dien/tuong-tac-con-vat/`), đã mở xem tất cả 9 ảnh chụp. Chuẩn bị push `main` và kiểm tra Vercel.
+- [x] Kiểm tra 1–14: unit test (173/173), lint, build, Chrome headless CDP nối Docker (ảnh ở `docs/mau-giao-dien/tuong-tac-con-vat/`), đã mở xem tất cả 9 ảnh chụp. Đã push `main` (`3e0065f..ab1c499`), kiểm tra web thật `https://dayseye.vercel.app` 0 lỗi console.
+
+### Báo cáo tương tác con vật (27/12/2026)
+
+- Việc đã làm: Hoàn thành Việc 1–10 (`4b54b1e` → `ab1c499`), bổ sung unit test (`src/lib/animalDrag.test.js`, `src/lib/bigGarden.test.js`, `src/lib/guideList.test.js`), cập nhật `docs/thiet-ke-web-nhat-ky.md` phiên bản 26, chụp và mở xem 9 ảnh kiểm tra trong `docs/mau-giao-dien/tuong-tac-con-vat/`.
+- Số đo Mục 1 (bướm & ong quay quanh tâm, mỗi 0,2s trong 5s): 25 mẫu, 24/24 bước đổi góc, tổng độ quét 713,3°, mẫu góc `[-17.2, 62.5, -178.2, -25, 87.4, -147.9, -23.9]`, ốc sên vẫn bò (+47px), 0 lỗi console.
+- Số đo Mục 6 (3 bướm, 3 ong, 1 chim, 1 thỏ, khoảng cách nhỏ nhất khi đậu): mốc 4 ngày (`390x844`: 62,7px, `820x1180`: 108,7px, `1536x695`: 107px), mốc 14 ngày (`390x844`: 78,2px, `820x1180`: 108,7px, `1536x695`: 117,6px), mốc 60 ngày (`390x844`: 61,3px, `820x1180`: 113,4px, `1536x695`: 73,7px). Luôn ≥ 20px.
+- Ghế gỗ: từ `[357, 677]` xuống `[972, 671]` (616px).
+- Táo: `3 → 0` sau 21,5s, rung lại ra `1`. Ao sen: `12 → 0` sau 22s, thả thêm ra `3`.
+- Hộp ngày mọc nụ: `hasOldText=false`, `hasMoodLine=true`. Chỉ dẫn `feat_animal_drag`: `shown=true`.
+- Web thật `https://dayseye.vercel.app`: tải sạch, 0 lỗi console.
 
 - Đã hoàn thành **đổi nội dung câu hỏi số 7 (27/12/2026)** ngày 27/12/2026: giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`, sửa dòng 7 trong `docs/cau-hoi-365.csv` và tạo migration `supabase/migrations/20261227104500_update_question_7.sql` (chặn `raise exception` nếu đã có câu trả lời cho câu 7 hoặc nháp ngày `2026-12-27`). Nay chỉ giữ nguyên câu **1–6**. Đã thử trên Docker (`test:db` và `npm test` 166/166 đạt), sao lưu (`backups/dayseye-2026-12-27_104350.json.gz`, `backups/questions-before-q7-2026-12-27.json`), kiểm tra lại điều kiện trước khi đẩy (`answers_pos7=0, drafts_20261227=0`), `--dry-run` đúng 1 migration, đẩy lên Supabase thật và xác nhận 365 dòng khớp 100% CSV, chỉ khác câu 7 (`text`, `follow_up`), số dòng `answers/entries/letters/drafts` giữ nguyên (`3/6/2/0`).
 - Trước đó đã hoàn thành **sửa lỗi lóe Khu vườn lớn** (`be023a8`), **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới 8–365 (Phần B, commit `06db313`)** ngày 27/12/2026:
