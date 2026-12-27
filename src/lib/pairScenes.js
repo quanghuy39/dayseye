@@ -223,8 +223,9 @@ export function createPairScenes({
     }
 
     if (id === 'bf-bee') {
-      const cx = tx + 190 * ts
-      const cy = ty - 60 * ts
+      const hasTree = Boolean(layout.progress?.hasTree)
+      const cx = hasTree ? tx + 190 * ts : layout.P(0.32)
+      const cy = hasTree ? ty - 60 * ts : layout.groundHeight * 0.68
       const R = 36 * k
       clearStage([[cx, cy]], [a, b])
       const start = bothDone(() => {
@@ -268,6 +269,36 @@ export function createPairScenes({
     }
 
     if (id === 'two-rabbits') {
+      const hasTree = Boolean(layout.progress?.hasTree)
+      // Chưa có cây lớn thì không có táo rơi: hai con thỏ chụm lại chạm mũi trên bãi cỏ trống.
+      if (!hasTree) {
+        const ax = layout.P(0.3)
+        const ay = layout.groundHeight * 0.84
+        clearStage([[ax, ay]], [a, b])
+        const touchNoses = bothDone(() => {
+          a.dir = 1
+          b.dir = -1
+          place(a)
+          place(b)
+          for (const actor of [a, b]) {
+            actor.el.querySelector('.guest-in')?.animate(
+              [{ transform: 'none' }, { transform: 'rotate(9deg) translateX(3px)' }, { transform: 'none' }],
+              { duration: 360, iterations: 3 },
+            )
+          }
+          later(() => {
+            love((a.x + b.x) / 2, Math.min(a.y, b.y) - 56 * k)
+            stopCurrent()
+            scheduleNext()
+          }, 1200)
+        })
+        later(() => {
+          goTo(a, ax - 20 * k, ay, () => touchNoses(a))
+          goTo(b, ax + 20 * k, ay, () => touchNoses(b))
+        }, 450)
+        return
+      }
+
       const ax = tx + 110 * ts
       const ay = ty + 40 * ts
       clearStage([[ax, ay]], [a, b])

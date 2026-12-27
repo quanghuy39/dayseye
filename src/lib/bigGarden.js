@@ -204,49 +204,8 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     { x: P(0.95), y: groundHeight * 0.66, scale: 0.8 * k },
   ]
 
-  // Điểm đứng của chim, lọc chắc chắn không rơi vào mặt nước ao.
-  const rawBirdAt = [
-    { x: P(0.21), y: groundHeight * 0.89 },
-    { x: P(0.3), y: groundHeight * 0.79 },
-    { x: P(0.42), y: groundHeight * 0.78 },
-    ...(progress.hasHouse ? [{ x: house.x - 102 * house.scale, y: house.y - 134 * house.scale }, { x: house.x + 100 * house.scale, y: house.y - 134 * house.scale }] : []),
-    ...(progress.hasTree ? [{ x: tree.x - 10 * tree.scale, y: tree.y - 262 * tree.scale }, 'seat'] : []),
-    ...(progress.hasPond ? [{ x: pond.x - 94 * pond.scale, y: pond.y - 122 * pond.scale }] : []),
-  ]
-  const birdAt = rawBirdAt.filter((pt) => pt === 'seat' || !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
-
-  const butterflyAt = [
-    ...(progress.hasBush ? bushes.map((bush) => ({ x: bush.x - 4 * bush.scale, y: bush.y - 46 * bush.scale })) : [{ x: P(0.335), y: groundHeight * 0.6 }]),
-    ...(progress.hasHouse ? [{ x: house.x - 124 * k, y: house.y - 86 * k }, { x: house.x + 121 * k, y: house.y - 92 * k }] : []),
-    ...(progress.hasPond ? [{ x: pond.x + 124 * pond.scale, y: pond.y - 60 * pond.scale }] : []),
-  ]
-
-  const beeAt = [
-    ...(progress.hasBush ? bushes.map((bush) => ({ x: bush.x + 22 * bush.scale, y: bush.y - 30 * bush.scale })) : [{ x: P(0.45), y: groundHeight * 0.62 }]),
-    ...(progress.hasHouse ? [{ x: house.x + 92 * k, y: house.y - 68 * k }] : []),
-  ]
-
-  // Thỏ chỉ đứng bên trái và phía trên ao, để đường nhảy giữa 2 điểm bất kỳ không băng qua mặt ao.
-  const rawRabbitAt = [
-    { x: P(0.14), y: groundHeight * 0.84 },
-    { x: P(0.27), y: groundHeight * 0.86 },
-    { x: P(0.4), y: groundHeight * 0.87 },
-    { x: P(0.08), y: groundHeight * 0.8 },
-    { x: P(0.5), y: groundHeight * 0.78 },
-    { x: P(0.605), y: groundHeight * 0.745 },
-  ]
-  const rabbitAt = rawRabbitAt.filter((pt) => !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
-
-  // Giới hạn bò của ốc sên nằm trên bãi cỏ phía trước, cách xa ao sen và nằm trên menu dưới.
-  const snailMinX = P(0.22)
-  const snailMaxX = Math.min(P(0.54), pond.x - pond.rx - 22)
-  const snailBounds = {
-    y: groundHeight * 0.925,
-    minX: snailMinX,
-    maxX: Math.max(snailMinX + 40, snailMaxX),
-  }
-
   // Phụ kiện cỏ, nấm, sỏi, hoa dại (có từ 0 ngày). Tránh ao sen và lối đi ở giữa.
+  // Tính trước điểm đậu để bướm và ong đậu đúng lên hình đang thật sự được vẽ.
   const rawProps = [
     { kind: 'grass', x: P(0.04), y: groundHeight * 0.56, scale: 0.9 * k },
     { kind: 'flower', x: P(0.16), y: groundHeight * 0.64, scale: 0.95 * k },
@@ -264,6 +223,84 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
     const onPath = Math.abs(prop.x - P(0.39)) < 38 * k && prop.y > house.y
     return !onPath
   })
+
+  // Điểm đậu trên đỉnh các hình đang vẽ trong mảng props (khớp GardenProps.jsx và BigGardenArt.jsx).
+  const propPerches = props.flatMap((prop, i) => {
+    if (prop.kind === 'flower') {
+      // Wildflower: bông cao nhất ở (3, -20), mép trên ~ -22.
+      return [{ x: prop.x + 3 * prop.scale, y: prop.y - 22 * prop.scale, owner: `prop:${i}` }]
+    }
+    if (prop.kind === 'mushroom') {
+      // Mushroom: đỉnh mũ nấm ở (0, -27).
+      return [{ x: prop.x, y: prop.y - 27 * prop.scale, owner: `prop:${i}` }]
+    }
+    if (prop.kind === 'grass') {
+      // InteractiveGrassTuft: ngọn cỏ cao nhất ở (-5, -28), khớp data-tuft="t{i}".
+      return [{ x: prop.x - 4 * prop.scale, y: prop.y - 28 * prop.scale, owner: `tuft:t${i}` }]
+    }
+    return []
+  })
+
+  // Điểm đứng của chim, lọc chắc chắn không rơi vào mặt nước ao.
+  const rawBirdAt = [
+    { x: P(0.21), y: groundHeight * 0.89, owner: 'ground' },
+    { x: P(0.3), y: groundHeight * 0.79, owner: 'ground' },
+    { x: P(0.42), y: groundHeight * 0.78, owner: 'ground' },
+    ...(progress.hasHouse
+      ? [
+          { x: house.x - 102 * house.scale, y: house.y - 134 * house.scale, owner: 'house' },
+          { x: house.x + 100 * house.scale, y: house.y - 134 * house.scale, owner: 'house' },
+        ]
+      : []),
+    ...(progress.hasTree ? [{ x: tree.x - 10 * tree.scale, y: tree.y - 262 * tree.scale, owner: 'tree' }, 'seat'] : []),
+    ...(progress.hasPond ? [{ x: pond.x - 94 * pond.scale, y: pond.y - 122 * pond.scale, owner: 'pond' }] : []),
+  ]
+  const birdAt = rawBirdAt.filter((pt) => pt === 'seat' || !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
+
+  // Điểm đậu bướm và ong: luôn có đủ chỗ từ props đang vẽ, cộng thêm các đồ vật đã mở khóa.
+  const butterflyAt = [
+    ...propPerches,
+    ...(progress.hasBush ? bushes.map((bush, i) => ({ x: bush.x - 14 * bush.scale, y: bush.y - 46 * bush.scale, owner: `bush:${i}` })) : []),
+    ...(progress.hasHouse
+      ? [
+          { x: house.x - 124 * k, y: house.y - 86 * k, owner: 'house' },
+          { x: house.x + 121 * k, y: house.y - 92 * k, owner: 'house' },
+        ]
+      : []),
+    ...(progress.hasPond ? [{ x: pond.x + 124 * pond.scale, y: pond.y - 60 * pond.scale, owner: 'pond' }] : []),
+  ]
+
+  const beeAt = [
+    ...propPerches,
+    ...(progress.hasBush ? bushes.map((bush, i) => ({ x: bush.x + 22 * bush.scale, y: bush.y - 30 * bush.scale, owner: `bush:${i}` })) : []),
+    ...(progress.hasHouse
+      ? [
+          { x: house.x + 92 * k, y: house.y - 68 * k, owner: 'house' },
+          { x: house.x - 96 * k, y: house.y - 64 * k, owner: 'house' },
+        ]
+      : []),
+    ...(progress.hasPond ? [{ x: pond.x - 138 * pond.scale, y: pond.y - 42 * pond.scale, owner: 'pond' }] : []),
+  ]
+
+  // Thỏ chỉ đứng bên trái và phía trên ao, để đường nhảy giữa 2 điểm bất kỳ không băng qua mặt ao.
+  const rawRabbitAt = [
+    { x: P(0.14), y: groundHeight * 0.84, owner: 'ground' },
+    { x: P(0.27), y: groundHeight * 0.86, owner: 'ground' },
+    { x: P(0.4), y: groundHeight * 0.87, owner: 'ground' },
+    { x: P(0.08), y: groundHeight * 0.8, owner: 'ground' },
+    { x: P(0.5), y: groundHeight * 0.78, owner: 'ground' },
+    { x: P(0.605), y: groundHeight * 0.745, owner: 'ground' },
+  ]
+  const rabbitAt = rawRabbitAt.filter((pt) => !progress.hasPond || !isInsidePondWater(pt.x, pt.y, pond))
+
+  // Giới hạn bò của ốc sên nằm trên bãi cỏ phía trước, cách xa ao sen và nằm trên menu dưới.
+  const snailMinX = P(0.22)
+  const snailMaxX = Math.min(P(0.54), pond.x - pond.rx - 22)
+  const snailBounds = {
+    y: groundHeight * 0.925,
+    minX: snailMinX,
+    maxX: Math.max(snailMinX + 40, snailMaxX),
+  }
 
   // Vị trí 8 cảnh vật (mục 2.20), khớp tỉ lệ bản thử giai đoạn 10.
   const scenery = {

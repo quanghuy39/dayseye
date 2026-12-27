@@ -10,7 +10,7 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 - [x] Bước 0: Lưu prompt vào `docs/viec-tuong-tac-con-vat.md`, bật Docker Supabase, xác nhận ESLint `no-unexpected-multiline` bắt đúng lỗi `pairScenes.js:205` (ghi chú: tái hiện trên trình duyệt sẽ thực hiện khi có Chrome/Playwright)
 - [x] Việc 1: Sửa cảnh bướm và ong (`src/lib/pairScenes.js`, `src/lib/bigGardenMotion.js`, `eslint.config.js`)
-- [ ] Việc 2: Không tương tác với đồ vật chưa có (`src/lib/bigGarden.js`, `src/lib/pairScenes.js`, `src/components/BigGardenArt.jsx`)
+- [x] Việc 2: Không tương tác với đồ vật chưa có (`src/lib/bigGarden.js`, `src/lib/pairScenes.js`, `src/components/BigGardenArt.jsx`)
 - [ ] Việc 3: Ngăn con vật đậu chồng nhau (`src/lib/bigGardenMotion.js`, `src/lib/bigGarden.js`)
 - [ ] Việc 4: Chạm đồ vật thì con đang ở đó bay hoặc chạy đi
 - [ ] Việc 5: Ghế gỗ (gọi thỏ gần nhất, ngồi 8s tự xuống, chạm xuống ngay, tránh điểm sát ghế)

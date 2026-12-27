@@ -502,7 +502,7 @@ export default function BigGardenArt({
           {progress.hasBush &&
             bushes.map((bush, i) => (
               <g key={i} transform={`translate(${bush.x} ${bush.y}) scale(${bush.scale})`}>
-                <g data-toy="bush" className="cursor-pointer" aria-hidden="true">
+                <g data-toy="bush" data-bush-index={i} className="cursor-pointer" aria-hidden="true">
                   <BushArt />
                 </g>
               </g>
