@@ -3,8 +3,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   findNearestPartner,
+  findValidPairStage,
   getBirdRabbitHopTarget,
   getValidDropPoint,
+  isValidGroundSpot,
   isValidRabbitSpot,
   pickDragSceneType,
 } from './animalDrag.js'
@@ -65,6 +67,36 @@ test('getValidDropPoint đưa thỏ ra khỏi ao, nhà kính, ngoài bãi cỏ v
   const snailRight = getValidDropPoint('snail', 9999, 100, layout1440)
   assert.equal(snailRight.x, layout1440.snailBounds.maxX)
   assert.equal(snailRight.y, layout1440.snailBounds.y)
+})
+
+test('findValidPairStage bảo đảm cả hai con đều không nằm trên ao hoặc trong nhà kính', () => {
+  const gap = 28 * layout1440.k
+  const aroundPond = [
+    { x: layout1440.pond.x, y: layout1440.pond.y },
+    { x: layout1440.pond.x - layout1440.pond.rx, y: layout1440.pond.y },
+    { x: layout1440.pond.x + layout1440.pond.rx, y: layout1440.pond.y },
+    { x: layout1440.house.x, y: layout1440.house.y - 40 },
+  ]
+  for (const p of aroundPond) {
+    const stage = findValidPairStage(p.x, p.y, gap, layout1440)
+    assert.equal(isValidGroundSpot(stage.a.x, stage.a.y, layout1440), true)
+    assert.equal(isValidGroundSpot(stage.b.x, stage.b.y, layout1440), true)
+  }
+
+  // Khi có ốc sên, giữ ốc sên ở đường bò và bạn đứng bên cạnh hợp lệ.
+  const snailStage = findValidPairStage(500, 600, gap, layout1440, {
+    anchorSnail: { x: layout1440.snailBounds.maxX, y: layout1440.snailBounds.y },
+  })
+  assert.equal(snailStage.a.y, layout1440.snailBounds.y)
+  assert.equal(snailStage.b.y, layout1440.snailBounds.y)
+})
+
+test('getValidDropPoint cho chim chọn ghế xích đu khi thả gần ghế trống', () => {
+  const seatPt = { x: layout1440.swingPivot.x, y: layout1440.swingPivot.y + layout1440.swingPivot.length - 2 }
+  const picked = getValidDropPoint('bird', seatPt.x + 15, seatPt.y, layout1440, { allowSeat: true, seatPt })
+  assert.equal(picked, 'seat')
+  const busySeat = getValidDropPoint('bird', seatPt.x + 15, seatPt.y, layout1440, { allowSeat: false, seatPt })
+  assert.notEqual(busySeat, 'seat')
 })
 
 test('getBirdRabbitHopTarget chọn đường nhảy không vào ao và không ra ngoài màn hình', () => {

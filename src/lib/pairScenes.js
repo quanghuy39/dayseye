@@ -4,7 +4,7 @@
 //   3. Bướm đậu trên vỏ ốc sên đang bò khoảng 7 giây.
 //   4. Chim nhỏ đậu trên lưng thỏ đang nhảy một đoạn.
 // Có hàm stop() / destroy() để khi bị dừng giữa chừng hai con trở về bình thường, không kẹt chỗ.
-import { getBirdRabbitHopTarget, getValidDropPoint, pickDragSceneType } from './animalDrag.js'
+import { findValidPairStage, getBirdRabbitHopTarget, getValidDropPoint, pickDragSceneType } from './animalDrag.js'
 import { isMotionReduced } from './scenePlay.js'
 
 const FIRST_MIN_GAP_MS = 10_000
@@ -200,7 +200,7 @@ export function createPairScenes({
   function clearStage(zones, skip) {
     const far = (x, y, dist) => zones.every(([zx, zy]) => Math.hypot(x - zx, (y - zy) * 1.3) > dist * layout.k)
     for (const actor of Object.values(state.actors)) {
-      if (skip.includes(actor) || actor.kind === 'snail' || actor.m || actor.scr || actor.on === 'seat') continue
+      if (skip.includes(actor) || actor.kind === 'snail' || actor.dragging || actor.m || actor.scr || actor.on === 'seat') continue
       if (far(actor.x, actor.y, 110)) continue
       const list = actor.kind === 'bird' ? layout.birdAt : actor.kind === 'rabbit' ? layout.rabbitAt : actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
       const candidates = (list ?? []).filter((pt) => pt !== 'seat' && far(pt.x, pt.y, 120))
@@ -215,7 +215,10 @@ export function createPairScenes({
     if (!actor || !active) return
     actor.scr = null
     const dist = Math.hypot(x - actor.x, y - actor.y)
-    if (actor.kind === 'rabbit' || actor.kind === 'snail') {
+    if (actor.kind === 'snail') {
+      // Ốc sên luôn trườn sát đất, không nhảy lên.
+      moveActor(actor, { x, y: layout.snailBounds.y }, 0.6 + dist / 40, 0, 0, then)
+    } else if (actor.kind === 'rabbit') {
       moveActor(actor, { x, y }, 0.5 + dist / 300, 26 * layout.k, Math.max(2, Math.round(dist / 70)), then)
     } else {
       moveActor(actor, { x, y }, 0.8 + dist / 420, 50 * layout.k, 0, then)
@@ -635,8 +638,8 @@ export function createPairScenes({
     }
 
     if (sceneType === 'rabbit-nose') {
-      const spot = getValidDropPoint('rabbit', dropX, dropY, layout)
-      clearStage([[spot.x, spot.y]], [a, b])
+      const stage = findValidPairStage(dropX, dropY, 20 * k, layout)
+      clearStage([[stage.cx, stage.cy]], [a, b])
       const touch = bothDone(() => {
         a.dir = 1
         b.dir = -1
@@ -654,17 +657,16 @@ export function createPairScenes({
           scheduleNext()
         }, 1200)
       })
-      goTo(a, spot.x - 20 * k, spot.y, () => touch(a))
-      goTo(b, spot.x + 20 * k, spot.y, () => touch(b))
+      goTo(a, stage.a.x, stage.a.y, () => touch(a))
+      goTo(b, stage.b.x, stage.b.y, () => touch(b))
       return
     }
 
-    // Mọi cặp khác: đứng cạnh nhau, quay mặt vào nhau, nhún nhẹ, hiện trái tim.
-    const anchor = a.kind === 'snail' ? a : b.kind === 'snail' ? b : null
-    const baseY = anchor ? layout.snailBounds.y : Math.max(layout.horizon + 48 * k, Math.min(layout.groundHeight * 0.9, dropY))
-    const baseX = anchor ? clampX(anchor.x) : clampX(dropX)
+    // Mọi cặp khác: tìm chỗ hợp lệ mà CẢ HAI vị trí đều không nằm trên mặt ao/nhà kính/ngoài bãi cỏ.
+    const anchorSnail = a.kind === 'snail' ? a : b.kind === 'snail' ? b : null
     const gap = 28 * k
-    clearStage([[baseX, baseY]], [a, b])
+    const stage = findValidPairStage(dropX, dropY, gap, layout, { anchorSnail })
+    clearStage([[stage.cx, stage.cy]], [a, b])
     const greet = bothDone(() => {
       a.dir = a.x <= b.x ? 1 : -1
       b.dir = -a.dir
@@ -682,8 +684,15 @@ export function createPairScenes({
         scheduleNext()
       }, 1600)
     })
-    goTo(a, clampX(baseX - gap), baseY, () => greet(a))
-    goTo(b, clampX(baseX + gap), baseY, () => greet(b))
+    if (anchorSnail) {
+      const other = anchorSnail === a ? b : a
+      // Giữ ốc sên sát đường bò tại chỗ hiện tại, chỉ con kia đi tới bên cạnh.
+      goTo(anchorSnail, stage.a.x, stage.a.y, () => greet(anchorSnail))
+      goTo(other, stage.b.x, stage.b.y, () => greet(other))
+    } else {
+      goTo(a, stage.a.x, stage.a.y, () => greet(a))
+      goTo(b, stage.b.x, stage.b.y, () => greet(b))
+    }
   }
 
   return {

@@ -1,7 +1,7 @@
 // Kiểm tra bigGarden.js. Chạy bằng lệnh: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { filterRabbitPointsNearBench, getAppleRollTarget, getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, getRabbitPath, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
+import { filterRabbitPointsNearBench, getAppleRollTarget, getBigGardenLayout, getBigGardenProgress, getBigGardenWorldWidth, getRabbitPath, isInsidePondWater, isPerchOccluded, segmentHitsPond } from './bigGarden.js'
 import { okAt } from './sceneryLayout.js'
 
 test('chiều rộng cảnh khu vườn lớn lướt ngang trên màn hình hẹp hoặc dọc', () => {
@@ -190,4 +190,21 @@ test('filterRabbitPointsNearBench loại điểm sát ghế cả ở chỗ mặc
   const filtered = filterRabbitPointsNearBench(layout.rabbitAt, { x: target.x + 10, y: target.y + 5 }, layout.k)
   assert.ok(!filtered.includes(target))
   assert.ok(filtered.length > 0)
+})
+
+test('isPerchOccluded loại điểm đậu bị nhà kính, cây lớn, ao hoặc ghế gỗ che và vẫn đủ chỗ cho 3 bướm + 3 ong', () => {
+  const full = getBigGardenLayout({ width: 1440, height: 900, sidebarWidth: 256, totalDays: 365 })
+  assert.ok(full.butterflyAt.length >= 6)
+  assert.ok(full.beeAt.length >= 6)
+  for (const pt of [...full.butterflyAt, ...full.beeAt]) {
+    if (pt.owner?.startsWith('prop:') || pt.owner?.startsWith('tuft:')) {
+      assert.equal(isPerchOccluded(pt, full), false, `điểm ${pt.owner} đang bị che ở mốc 365`)
+    }
+  }
+  const behindHouse = { x: full.house.x + 100 * full.house.scale, y: full.house.y - 60 * full.house.scale }
+  assert.equal(isPerchOccluded(behindHouse, full), true)
+  const behindTree = { x: full.tree.x - 10, y: full.tree.y - 100 }
+  assert.equal(isPerchOccluded(behindTree, full), true)
+  const underBench = { x: 500, y: 700 }
+  assert.equal(isPerchOccluded(underBench, full, { x: 500, y: 716 }), true)
 })

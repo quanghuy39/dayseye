@@ -2,7 +2,7 @@
 // ao sen gợn sóng và 5 nhân vật (chim đậu xích đu, thỏ ăn táo, bướm bay đi khi rung bụi, ốc sên rụt vỏ).
 // Có hàm destroy() để dừng toàn bộ requestAnimationFrame / setTimeout khi rời cảnh hoặc ẩn tab.
 import { getValidDropPoint } from './animalDrag.js'
-import { filterRabbitPointsNearBench, getAppleRollTarget, getRabbitPath, isInsidePondWater } from './bigGarden.js'
+import { filterRabbitPointsNearBench, getAppleRollTarget, getRabbitPath, isInsidePondWater, isPerchOccluded } from './bigGarden.js'
 import { createPairScenes } from './pairScenes.js'
 import { isMotionReduced } from './scenePlay.js'
 import { recordAppleDrop } from './tapCounter.js'
@@ -81,7 +81,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function place(actor, up = 0, rot = 0) {
     actor.el.setAttribute('transform', `translate(${actor.x} ${actor.y - up}) rotate(${rot}) scale(${actor.dir} 1)`)
-    actor.el.toggleAttribute('data-flying', Boolean((actor.m && !actor.m.hops) || actor.scr?.flying))
+    const canFly = actor.kind === 'butterfly' || actor.kind === 'bee' || actor.kind === 'bird'
+    actor.el.toggleAttribute('data-flying', canFly && Boolean((actor.m && !actor.m.hops) || actor.scr?.flying))
     actor.el.toggleAttribute('data-asleep', isNight && !actor.m)
   }
 
@@ -242,7 +243,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   }
 
   function isBusyInScene(actor) {
-    return Boolean(actor?.m || actor?.scr || pairScenes?.isActorInScene(actor?.id))
+    return Boolean(actor?.dragging || actor?.m || actor?.scr || pairScenes?.isActorInScene(actor?.id))
   }
 
   function flit(actorOrId) {
@@ -259,10 +260,21 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   const getRabbitSpots = () => filterRabbitPointsNearBench(layout.rabbitAt, state.scenery?.bench ?? null, layout.k)
 
+  const filterBenchOccluded = (list) => {
+    const benchPt = state.scenery?.bench ?? null
+    if (!benchPt) return list
+    const filtered = list.filter((pt) => {
+      const own = getPointOwner(pt)
+      if (!own || (!own.startsWith('prop:') && !own.startsWith('tuft:'))) return true
+      return !isPerchOccluded(pt, layout, benchPt)
+    })
+    return filtered.length > 0 ? filtered : list
+  }
+
   const getPointList = (kind) => {
     if (kind === 'bird') return layout.birdAt
-    if (kind === 'bee') return layout.beeAt
-    if (kind === 'butterfly') return layout.butterflyAt
+    if (kind === 'bee') return filterBenchOccluded(layout.beeAt)
+    if (kind === 'butterfly') return filterBenchOccluded(layout.butterflyAt)
     if (kind === 'rabbit') return getRabbitSpots()
     return []
   }
@@ -272,7 +284,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function scareFrom(owner) {
     if (!owner || isMotionReduced()) return
     for (const actor of Object.values(state.actors)) {
-      if (actor.kind === 'snail' || pairScenes?.isActorInScene(actor.id)) continue
+      if (actor.kind === 'snail' || actor.dragging || pairScenes?.isActorInScene(actor.id)) continue
       const onOwner = getPointOwner(actor.on)
       const toOwner = actor.m ? getPointOwner(actor.m.to) : null
       if (onOwner !== owner && toOwner !== owner) continue
@@ -994,6 +1006,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     }
     actor.m = null
     actor.scr = null
+    actor.on = null
     if (pairScenes?.isActorInScene(actorId)) {
       pairScenes.stop({ skipReturnId: actorId })
       pairScenes.start()
@@ -1002,6 +1015,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
 
   function dropActorAlone(actor, x, y, { snap = false } = {}) {
     if (!actor) return
+    actor.m = null
+    actor.scr = null
     const occupied = Object.values(state.actors)
       .filter((other) => other.id !== actor.id)
       .map((other) => (other.on === 'seat' ? 'seat' : { x: other.x, y: other.y }))
@@ -1009,12 +1024,19 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
       occupied,
       allowSeat: !isSwingBusy(),
       benchPt: state.scenery?.bench ?? null,
+      seatPt: getSeat(),
     })
     if (actor.kind === 'snail') {
-      actor.x = target.x
-      actor.y = target.y
-      actor.on = target
-      place(actor)
+      const dist = Math.hypot(target.x - actor.x, target.y - actor.y)
+      if (snap || isMotionReduced() || dist <= 4) {
+        actor.x = target.x
+        actor.y = target.y
+        actor.on = target
+        place(actor)
+      } else {
+        // Kéo ốc sên lên cao rồi thả thì rơi nhẹ xuống đường bò, không hiện đột ngột.
+        moveActor(actor, target, Math.max(0.22, Math.min(0.5, dist / 450)), 0, 0)
+      }
       ensureLoop()
       return
     }
@@ -1056,8 +1078,11 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     dropActorAlone,
     startDraggedPair: (a, b, x, y) => {
       for (const actor of [a, b]) {
+        if (!actor) continue
+        actor.m = null
+        actor.scr = null
         releaseApple(actor)
-        if (actor?.benchTimer) {
+        if (actor.benchTimer) {
           clearTimeout(actor.benchTimer)
           actor.benchTimer = 0
         }

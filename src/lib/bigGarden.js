@@ -65,6 +65,33 @@ export function segmentHitsPond(a, b, pond, padding = 1.06) {
   return cx * cx + cy * cy < 1
 }
 
+// Kiểm tra một điểm đậu trên hoa dại, nấm, bụi cỏ có bị nhà kính, cây lớn, ao/thác hoặc ghế gỗ che mất hay không.
+export function isPerchOccluded(pt, { progress, house, tree, pond, k = 1 }, benchPt = null) {
+  if (!pt || pt === 'seat') return false
+  if (progress?.hasHouse && house) {
+    if (Math.abs(pt.x - house.x) < 165 * house.scale && pt.y > house.y - 165 * house.scale && pt.y < house.y + 12 * house.scale) {
+      return true
+    }
+  }
+  if (progress?.hasTree && tree) {
+    if (Math.abs(pt.x - tree.x) < 110 * tree.scale && pt.y > tree.y - 255 * tree.scale && pt.y < tree.y + 14 * tree.scale) {
+      return true
+    }
+  }
+  if (progress?.hasPond && pond) {
+    if (isInsidePondWater(pt.x, pt.y, pond, 1.16)) return true
+    if (pt.x > pond.x - 150 * pond.scale && pt.x < pond.x - 10 * pond.scale && pt.y > pond.y - 135 * pond.scale && pt.y < pond.y) {
+      return true
+    }
+  }
+  if (benchPt) {
+    if (Math.abs(pt.x - benchPt.x) < 52 * k && Math.abs(pt.y - (benchPt.y - 16 * k)) < 34 * k) {
+      return true
+    }
+  }
+  return false
+}
+
 // Lọc bỏ các điểm đứng sát ghế gỗ để thỏ khác không tụ tập quanh ghế (kể cả sau khi kéo ghế).
 export function filterRabbitPointsNearBench(rabbitAt, benchPt, k = 1) {
   if (!benchPt || !rabbitAt?.length) return rabbitAt ?? []
@@ -234,21 +261,24 @@ export function getBigGardenLayout({ width, height, sidebarWidth = 0, bottomInse
   })
 
   // Điểm đậu trên đỉnh các hình đang vẽ trong mảng props (khớp GardenProps.jsx và BigGardenArt.jsx).
-  const propPerches = props.flatMap((prop, i) => {
-    if (prop.kind === 'flower') {
-      // Wildflower: bông cao nhất ở (3, -20), mép trên ~ -22.
-      return [{ x: prop.x + 3 * prop.scale, y: prop.y - 22 * prop.scale, owner: `prop:${i}` }]
-    }
-    if (prop.kind === 'mushroom') {
-      // Mushroom: đỉnh mũ nấm ở (0, -27).
-      return [{ x: prop.x, y: prop.y - 27 * prop.scale, owner: `prop:${i}` }]
-    }
-    if (prop.kind === 'grass') {
-      // InteractiveGrassTuft: ngọn cỏ cao nhất ở (-5, -28), khớp data-tuft="t{i}".
-      return [{ x: prop.x - 4 * prop.scale, y: prop.y - 28 * prop.scale, owner: `tuft:t${i}` }]
-    }
-    return []
-  })
+  // Bỏ các điểm bị nhà kính, cây lớn hoặc ao/thác che khi các món đó đã mở.
+  const propPerches = props
+    .flatMap((prop, i) => {
+      if (prop.kind === 'flower') {
+        // Wildflower: bông cao nhất ở (3, -20), mép trên ~ -22.
+        return [{ x: prop.x + 3 * prop.scale, y: prop.y - 22 * prop.scale, owner: `prop:${i}` }]
+      }
+      if (prop.kind === 'mushroom') {
+        // Mushroom: đỉnh mũ nấm ở (0, -27).
+        return [{ x: prop.x, y: prop.y - 27 * prop.scale, owner: `prop:${i}` }]
+      }
+      if (prop.kind === 'grass') {
+        // InteractiveGrassTuft: ngọn cỏ cao nhất ở (-5, -28), khớp data-tuft="t{i}".
+        return [{ x: prop.x - 4 * prop.scale, y: prop.y - 28 * prop.scale, owner: `tuft:t${i}` }]
+      }
+      return []
+    })
+    .filter((pt) => !isPerchOccluded(pt, { progress, house, tree, pond, k }))
 
   // Điểm đứng của chim, lọc chắc chắn không rơi vào mặt nước ao.
   const rawBirdAt = [

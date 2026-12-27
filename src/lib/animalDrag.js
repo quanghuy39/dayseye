@@ -41,21 +41,68 @@ export function pickDragSceneType(kindA, kindB) {
   return 'friendly'
 }
 
-// Kiểm tra tọa độ trên bãi cỏ có hợp lệ cho thỏ hay không (trong màn hình, tránh ao, tránh nhà kính).
-export function isValidRabbitSpot(x, y, layout, occupied = [], minDist = 24) {
+// Kiểm tra tọa độ trên bãi cỏ có hợp lệ (trong màn hình, tránh ao, tránh nhà kính).
+export function isValidGroundSpot(x, y, layout) {
   const { sidebarWidth = 0, V = layout.width - sidebarWidth, horizon = 0, groundHeight = layout.height, k = 1, house, pond, progress } = layout
   const minX = sidebarWidth + 28 * k
   const maxX = sidebarWidth + V - 28 * k
   const minY = horizon + 64 * k
   const maxY = groundHeight * 0.955
   if (x < minX || x > maxX || y < minY || y > maxY) return false
-  if (progress?.hasPond && pond && isInsidePondWater(x, y, pond, 1.08)) return false
-  if (house && Math.abs(x - house.x) < 185 * k && y < house.y + 14 * k) return false
+  if (progress?.hasPond && pond && isInsidePondWater(x, y, pond, 1.12)) return false
+  if (house && Math.abs(x - house.x) < 190 * k && y < house.y + 16 * k) return false
+  return true
+}
+
+// Kiểm tra tọa độ trên bãi cỏ có hợp lệ cho thỏ hay không (thêm tránh đè lên con khác).
+export function isValidRabbitSpot(x, y, layout, occupied = [], minDist = 24) {
+  if (!isValidGroundSpot(x, y, layout)) return false
   return occupied.every((pt) => Math.hypot(pt.x - x, pt.y - y) >= minDist)
 }
 
+// Tìm chỗ diễn cảnh cặp gần (x, y) nhất mà CẢ HAI vị trí đứng (cx - gap, cy) và (cx + gap, cy) đều hợp lệ.
+// Nếu có ốc sên thì giữ ốc sên trên đường bò và chọn chỗ cho con kia đứng bên cạnh không rơi vào ao/nhà kính.
+export function findValidPairStage(x, y, gap, layout, { anchorSnail = null } = {}) {
+  const { sidebarWidth = 0, V = layout.width - sidebarWidth, k = 1, snailBounds } = layout
+  const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val))
+
+  if (anchorSnail && snailBounds) {
+    const sx = clamp(anchorSnail.x, snailBounds.minX, snailBounds.maxX)
+    const sy = snailBounds.y
+    const rightX = sx + gap * 2
+    const leftX = sx - gap * 2
+    if (isValidGroundSpot(rightX, sy, layout)) {
+      return { cx: sx + gap, cy: sy, a: { x: sx, y: sy }, b: { x: rightX, y: sy } }
+    }
+    if (isValidGroundSpot(leftX, sy, layout)) {
+      return { cx: sx - gap, cy: sy, a: { x: sx, y: sy }, b: { x: leftX, y: sy } }
+    }
+    const safeX = clamp(sx + gap, sidebarWidth + 28 * k, sidebarWidth + V - 28 * k)
+    return { cx: sx, cy: sy, a: { x: sx, y: sy }, b: { x: safeX, y: sy } }
+  }
+
+  const cx0 = clamp(x, sidebarWidth + 28 * k + gap, sidebarWidth + V - 28 * k - gap)
+  const cy0 = clamp(y, layout.horizon + 64 * k, layout.groundHeight * 0.955)
+  const bothOk = (cx, cy) => isValidGroundSpot(cx - gap, cy, layout) && isValidGroundSpot(cx + gap, cy, layout)
+  if (bothOk(cx0, cy0)) {
+    return { cx: cx0, cy: cy0, a: { x: cx0 - gap, y: cy0 }, b: { x: cx0 + gap, y: cy0 } }
+  }
+  for (let d = 12; d <= 560; d += 12) {
+    for (let i = 0; i < 24; i++) {
+      const ang = (i * Math.PI) / 12
+      const qx = cx0 + Math.cos(ang) * d
+      const qy = cy0 + Math.sin(ang) * d
+      if (bothOk(qx, qy)) {
+        return { cx: qx, cy: qy, a: { x: qx - gap, y: qy }, b: { x: qx + gap, y: qy } }
+      }
+    }
+  }
+  const fb = layout.rabbitAt?.[0] ?? { x: layout.P(0.2), y: layout.groundHeight * 0.84 }
+  return { cx: fb.x, cy: fb.y, a: { x: fb.x - gap * 0.5, y: fb.y }, b: { x: fb.x + gap * 0.5, y: fb.y } }
+}
+
 // Tính vị trí hợp lệ gần nhất khi thả con vật ở chỗ không có bạn chơi.
-export function getValidDropPoint(kind, x, y, layout, { occupied = [], allowSeat = true, benchPt = null } = {}) {
+export function getValidDropPoint(kind, x, y, layout, { occupied = [], allowSeat = true, benchPt = null, seatPt = null } = {}) {
   const { sidebarWidth = 0, V = layout.width - sidebarWidth, horizon = 0, groundHeight = layout.height, k = 1, snailBounds } = layout
   const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val))
 
@@ -88,24 +135,30 @@ export function getValidDropPoint(kind, x, y, layout, { occupied = [], allowSeat
     return fallbackList[0] ?? { x: cx, y: groundHeight * 0.85, owner: 'ground' }
   }
 
-  // Bướm, ong, chim: tìm điểm đậu trống gần chỗ thả nhất.
+  // Bướm, ong, chim: tìm điểm đậu trống gần chỗ thả nhất (ghế xích đu 'seat' cũng so khoảng cách ngang hàng).
+  const currentSeat = seatPt ?? (layout.swingPivot ? { x: layout.swingPivot.x, y: layout.swingPivot.y + layout.swingPivot.length - 2 } : null)
   const source = kind === 'bird' ? layout.birdAt : kind === 'bee' ? layout.beeAt : layout.butterflyAt
   const minDist = Math.max(26, 52 * k)
   const candidates = (source ?? []).filter((pt) => {
-    if (pt === 'seat') return allowSeat && !occupied.some((o) => o === 'seat')
+    if (pt === 'seat') return Boolean(currentSeat) && allowSeat && !occupied.some((o) => o === 'seat')
     return occupied.every((o) => o === 'seat' || Math.hypot(pt.x - o.x, pt.y - o.y) >= minDist)
   })
-  const realPts = candidates.filter((pt) => pt !== 'seat')
-  if (realPts.length > 0) {
-    realPts.sort((p1, p2) => Math.hypot(p1.x - x, p1.y - y) - Math.hypot(p2.x - x, p2.y - y))
-    return realPts[0]
+  if (candidates.length > 0) {
+    const coordsOf = (pt) => (pt === 'seat' ? currentSeat : pt)
+    candidates.sort((p1, p2) => {
+      const c1 = coordsOf(p1)
+      const c2 = coordsOf(p2)
+      return Math.hypot(c1.x - x, c1.y - y) - Math.hypot(c2.x - x, c2.y - y)
+    })
+    return candidates[0]
   }
-  if (candidates.includes('seat')) return 'seat'
   const first = (source ?? []).find((pt) => pt !== 'seat')
-  return first ?? { x: clamp(x, sidebarWidth + 28 * k, sidebarWidth + V - 28 * k), y: clamp(y, horizon + 40 * k, groundHeight * 0.85), owner: 'ground' }
+  if (first) return first
+  const safe = layout.rabbitAt?.[0]
+  return safe ?? { x: clamp(x, sidebarWidth + 28 * k, sidebarWidth + V - 28 * k), y: clamp(y, horizon + 40 * k, groundHeight * 0.85), owner: 'ground' }
 }
 
-// Chọn hướng và độ dài bước nhảy cho cảnh chim đậu trên lưng thỏ sao cho không vào ao, không ra ngoài màn hình.
+// Chọn hướng và độ dài bước nhảy cho cảnh chim đậu trên lưng thỏ sao cho không vào ao, không vào nhà kính, không ra ngoài màn hình.
 export function getBirdRabbitHopTarget(x0, y0, layout) {
   const { sidebarWidth = 0, V = layout.width - sidebarWidth, k = 1, pond, progress } = layout
   const minX = sidebarWidth + 40 * k
@@ -117,11 +170,12 @@ export function getBirdRabbitHopTarget(x0, y0, layout) {
     for (const dir of dirs) {
       const x1 = x0 + dir * dist
       if (x1 < minX || x1 > maxX) continue
-      if (progress?.hasPond && pond && segmentHitsPond({ x: x0, y: y0 }, { x: x1, y: y0 }, pond, 1.08)) continue
+      if (!isValidGroundSpot(x1, y0, layout)) continue
+      if (progress?.hasPond && pond && segmentHitsPond({ x: x0, y: y0 }, { x: x1, y: y0 }, pond, 1.12)) continue
       return { x: x1, y: y0, dir }
     }
   }
-  // Nếu cả hai hướng ngang đều sát ao thì đứng nhún tại chỗ chứ không nhảy xuống nước.
+  // Nếu cả hai hướng ngang đều sát ao/nhà kính thì đứng nhún tại chỗ chứ không nhảy xuống nước.
   return { x: Math.max(minX, Math.min(maxX, x0)), y: y0, dir: x0 > sidebarWidth + V * 0.5 ? -1 : 1 }
 }
 
@@ -133,10 +187,55 @@ export function attachAnimalDrag({ svg, view, layout, isNight, isPanning, viewpo
   let drag = null
   let suppressClick = false
   let lastPartnerId = null
+  let edgeRaf = 0
+
+  const stopEdgeScroll = () => {
+    if (edgeRaf) {
+      cancelAnimationFrame(edgeRaf)
+      edgeRaf = 0
+    }
+  }
 
   const getSvgCoords = (clientX, clientY) => {
     const rect = svg.getBoundingClientRect()
     return { x: clientX - rect.left, y: clientY - rect.top }
+  }
+
+  const applyDragPosition = (actor) => {
+    if (!drag || !actor) return
+    const pt = getSvgCoords(drag.clientX, drag.clientY)
+    const nx = pt.x + drag.offsetX
+    const ny = pt.y + drag.offsetY
+    if (Math.abs(nx - actor.x) > 0.5) actor.dir = nx >= actor.x ? 1 : -1
+    actor.x = nx
+    actor.y = ny
+    motion.placeActor?.(actor)
+    if (FLYING_KINDS.has(actor.kind)) actor.el?.setAttribute('data-flying', '')
+
+    const partner = findNearestPartner(actor, motion.getActors(), actor.x, actor.y, layout.k)
+    if (partner && partner.id !== lastPartnerId) {
+      lastPartnerId = partner.id
+      nudgePartner(partner, actor.x)
+    } else if (!partner) {
+      lastPartnerId = null
+    }
+  }
+
+  const tickEdgeScroll = () => {
+    edgeRaf = 0
+    if (!drag?.active || !isPanning || document.hidden) return
+    let step = 0
+    if (drag.clientX > viewportWidth - 46) step = 7
+    else if (drag.clientX < 46) step = -7
+    if (step === 0) return
+
+    const prev = view.scrollLeft
+    view.scrollLeft += step
+    const actor = motion.getActor(drag.id)
+    if (actor) applyDragPosition(actor)
+    if (view.scrollLeft !== prev) {
+      edgeRaf = requestAnimationFrame(tickEdgeScroll)
+    }
   }
 
   const nudgePartner = (partner, draggedX) => {
@@ -172,6 +271,7 @@ export function attachAnimalDrag({ svg, view, layout, isNight, isPanning, viewpo
   }
 
   const finishDrag = (cancelled = false) => {
+    stopEdgeScroll()
     if (!drag) return
     clearTimeout(drag.timer)
     const current = drag
@@ -206,23 +306,31 @@ export function attachAnimalDrag({ svg, view, layout, isNight, isPanning, viewpo
     const el = event.target.closest?.('[data-big-guest]')
     if (!el) return
     const id = el.dataset.bigGuest
-    if (!motion.getActor(id)) return
+    const actor = motion.getActor(id)
+    if (!actor) return
+    const downPt = getSvgCoords(event.clientX, event.clientY)
     drag = {
       id,
       pointerId: event.pointerId,
       isMouse: event.pointerType === 'mouse',
       startX: event.clientX,
       startY: event.clientY,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      offsetX: actor.x - downPt.x,
+      offsetY: actor.y - downPt.y,
       active: false,
       timer: 0,
-      origX: 0,
-      origY: 0,
+      origX: actor.x,
+      origY: actor.y,
     }
     if (!drag.isMouse) drag.timer = setTimeout(beginDrag, 300)
   }
 
   const onMove = (event) => {
     if (!drag || event.pointerId !== drag.pointerId) return
+    drag.clientX = event.clientX
+    drag.clientY = event.clientY
     const dx = event.clientX - drag.startX
     const dy = event.clientY - drag.startY
     if (!drag.active) {
@@ -236,25 +344,13 @@ export function attachAnimalDrag({ svg, view, layout, isNight, isPanning, viewpo
       }
     }
     if (!drag) return
-    if (isPanning) {
-      if (event.clientX > viewportWidth - 46) view.scrollLeft += 9
-      else if (event.clientX < 46) view.scrollLeft -= 9
-    }
     const actor = motion.getActor(drag.id)
     if (!actor) return
-    const pt = getSvgCoords(event.clientX, event.clientY)
-    actor.dir = pt.x >= actor.x ? 1 : -1
-    actor.x = pt.x
-    actor.y = pt.y
-    motion.placeActor?.(actor)
-    if (FLYING_KINDS.has(actor.kind)) actor.el?.setAttribute('data-flying', '')
-
-    const partner = findNearestPartner(actor, motion.getActors(), actor.x, actor.y, layout.k)
-    if (partner && partner.id !== lastPartnerId) {
-      lastPartnerId = partner.id
-      nudgePartner(partner, actor.x)
-    } else if (!partner) {
-      lastPartnerId = null
+    applyDragPosition(actor)
+    if (isPanning && (drag.clientX > viewportWidth - 46 || drag.clientX < 46)) {
+      if (!edgeRaf) edgeRaf = requestAnimationFrame(tickEdgeScroll)
+    } else {
+      stopEdgeScroll()
     }
   }
 
