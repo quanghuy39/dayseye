@@ -308,3 +308,137 @@ test('getFirstOnTimeDay: tìm ngày đúng ngày đầu tiên', () => {
   assert.equal(getFirstOnTimeDay(['2026-12-27', '2026-12-25', '2026-12-26']), '2026-12-25')
   assert.equal(getFirstOnTimeDay(['2027-01-02', '2026-12-30', '2027-01-01']), '2026-12-30')
 })
+
+const makeEntry = (day, time, mood, textLength, writtenDay = day) => ({
+  entry_date: day,
+  published_at: `${writtenDay}T${time}:00+07:00`,
+  mood,
+  ...(textLength !== undefined ? { text_length: textLength } : {}),
+})
+
+test('khóm hoa: 0, 1, 2, 3, 5 bài; bằng độ dài ưu tiên hoàn thành sau; tối đa 3 bông', () => {
+  const day = '2026-12-21'
+  const LO = { id: '3', name: 'Lo lắng', position: 3 }
+  const YEN = { id: '4', name: 'Bình yên', position: 4 }
+  const THUONG = { id: '5', name: 'Bình thường', position: 5 }
+
+  // 0 bài
+  assert.deepEqual(getMonthDays('2026-12', TODAY, [], []).find((d) => d.day === day).flowers, [])
+
+  // 1 bài
+  const d1 = getMonthDays('2026-12', TODAY, [makeEntry(day, '09:00', VUI, 100)], []).find((d) => d.day === day)
+  assert.equal(d1.flowers.length, 1)
+  assert.equal(d1.state, 'flower')
+  assert.equal(d1.mood.id, VUI.id)
+
+  // 2 bài (bài sau dài hơn)
+  const d2 = getMonthDays('2026-12', TODAY, [makeEntry(day, '09:00', VUI, 100), makeEntry(day, '10:00', BUON, 500)], []).find(
+    (d) => d.day === day,
+  )
+  assert.deepEqual(
+    d2.flowers.map((f) => f.mood.id),
+    [BUON.id, VUI.id],
+  )
+  assert.equal(d2.mood.id, BUON.id)
+
+  // 3 bài bằng độ dài: ưu tiên hoàn thành sau
+  const d3 = getMonthDays(
+    '2026-12',
+    TODAY,
+    [makeEntry(day, '08:00', VUI, 200), makeEntry(day, '12:00', BUON, 200), makeEntry(day, '10:00', LO, 200)],
+    [],
+  ).find((d) => d.day === day)
+  assert.deepEqual(
+    d3.flowers.map((f) => f.mood.id),
+    [BUON.id, LO.id, VUI.id],
+  )
+
+  // 5 bài: lấy đúng 3 bài dài nhất
+  const d5 = getMonthDays(
+    '2026-12',
+    TODAY,
+    [
+      makeEntry(day, '08:00', VUI, 240),
+      makeEntry(day, '09:00', BUON, 1320),
+      makeEntry(day, '10:00', THUONG, 95),
+      makeEntry(day, '11:00', YEN, 860),
+      makeEntry(day, '12:00', LO, 410),
+    ],
+    [],
+  ).find((d) => d.day === day)
+  assert.deepEqual(
+    d5.flowers.map((f) => f.mood.id),
+    [BUON.id, YEN.id, LO.id],
+  )
+  assert.equal(d5.mood.id, BUON.id)
+  assert.equal(getDayLabel(d5), '21 tháng 12, đã viết, Buồn, 3 bông')
+
+  // text_length thiếu coi là 0
+  const dMissing = getMonthDays(
+    '2026-12',
+    TODAY,
+    [makeEntry(day, '08:00', VUI), makeEntry(day, '09:00', BUON, 10)],
+    [],
+  ).find((d) => d.day === day)
+  assert.deepEqual(
+    dMissing.flowers.map((f) => f.mood.id),
+    [BUON.id, VUI.id],
+  )
+})
+
+test('khóm hoa: bài bù dài hơn bài đúng ngày; không cảm xúc; chỉ câu trả lời; thống kê cảm xúc', () => {
+  const day = '2026-12-21'
+  const LO = { id: '3', name: 'Lo lắng', position: 3 }
+
+  // Bài đúng ngày ngắn (180), bài bù dài (1500): bông chính vẫn là hoa đúng ngày
+  const mixed = getMonthDays(
+    '2026-12',
+    TODAY,
+    [makeEntry(day, '09:00', VUI, 180, day), makeEntry(day, '10:00', BUON, 1500, '2026-12-22')],
+    [],
+  ).find((d) => d.day === day)
+  assert.equal(mixed.state, 'flower')
+  assert.equal(mixed.mood.id, VUI.id)
+  assert.deepEqual(
+    mixed.flowers.map((f) => [f.state, f.mood.id]),
+    [
+      ['flower', VUI.id],
+      ['bud', BUON.id],
+    ],
+  )
+
+  // Bài không cảm xúc và câu trả lời không mọc thêm cây
+  const withNone = getMonthDays(
+    '2026-12',
+    TODAY,
+    [makeEntry(day, '09:00', VUI, 100), makeEntry(day, '10:00', null, 999)],
+    [answer(day)],
+  ).find((d) => d.day === day)
+  assert.equal(withNone.flowers.length, 1)
+  assert.equal(withNone.mood.id, VUI.id)
+
+  // Chỉ câu trả lời
+  const onlyAns = getMonthDays('2026-12', TODAY, [], [answer(day)]).find((d) => d.day === day)
+  assert.equal(onlyAns.state, 'leaf')
+  assert.deepEqual(onlyAns.flowers, [])
+
+  // Thống kê cảm xúc chỉ tính bông chính
+  const days = getMonthDays(
+    '2026-12',
+    TODAY,
+    [
+      makeEntry('2026-12-20', '09:00', VUI, 300),
+      makeEntry('2026-12-20', '10:00', LO, 100),
+      makeEntry('2026-12-21', '09:00', BUON, 500),
+      makeEntry('2026-12-21', '10:00', LO, 200),
+    ],
+    [],
+  )
+  assert.deepEqual(
+    countMoods(days).map((item) => [item.mood.id, item.count]),
+    [
+      [VUI.id, 1],
+      [BUON.id, 1],
+    ],
+  )
+})

@@ -313,8 +313,32 @@
   --stamp-blue: #c9ddf5;
   --stamp-purple: #e3daff;
   --stamp-yellow: #ffe09a;
+
+  /* Trang Đã xóa gần đây: góc vườn mùa thu (mục 2.27) */
+  --trash-back: #f3bf80;
+  --trash-g1: #dd9a55;
+  --trash-g2: #c07a40;
+  --trash-g3: #8f5230;
+  --trash-pic: #f9dcae;
+  --trash-track: #ece4d2;
+  --trash-bar: #c07a40;
+  --trash-soon: #a5301f;
+  --trash-soon-text: #a5301f;
+  --trash-text: #23211d;
+  --trash-text-soft: #4e3b2d;
 }
 :root[data-scene='toi'] {
+  --trash-back: #33263a;
+  --trash-g1: #4a3346;
+  --trash-g2: #3a2838;
+  --trash-g3: #271b28;
+  --trash-pic: #46364f;
+  --trash-track: #3a4d68;
+  --trash-bar: #c07a40;
+  --trash-soon: #a5301f;
+  --trash-soon-text: #f0957f;
+  --trash-text: #f8f2e2;
+  --trash-text-soft: #d7cec0;
   --journal-back: #16291f;
   --journal-leaf: #1f382a;
   --journal-stem: #7fa27b;
@@ -2004,4 +2028,27 @@ body:has(.calendar-scene) {
 @media (prefers-reduced-motion: reduce) {
   .guide-hole { transition: none; }
   .guide-hole::after, .guide-nudge { animation: none; }
+}
+
+/* Trang Đã xóa gần đây: góc vườn mùa thu (mục 2.27). */
+.trash-leaf-fall {
+  animation: trash-leaf-fall var(--d, 11s) linear infinite;
+}
+@keyframes trash-leaf-fall {
+  0% { transform: translate(0, -60px) rotate(0deg); }
+  30% { transform: translate(38px, 140px) rotate(110deg); }
+  60% { transform: translate(-22px, 330px) rotate(210deg); }
+  100% { transform: translate(26px, 620px) rotate(380deg); }
+}
+.trash-card {
+  transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+.trash-card-up {
+  transform: translateY(-70px) scale(0.94);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trash-leaf-fall { animation: none; display: none; }
+  .trash-card { transition: none; }
+  .trash-card-up { transform: none; opacity: 0; }
 }

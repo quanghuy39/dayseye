@@ -86,7 +86,7 @@ export default function SealedLetter({ letter, today, onOpen, onRead }) {
           </g>
           <rect x="426.5" y="232.5" width="80.5" height="96.5" rx="3.5" fill="var(--old-envelope-flap)" />
         </svg>
-        <Stamp id={letter.id} className="top-[67.4%] left-[82.1%] w-[14%]" />
+        <Stamp mood={letter.mood} className="top-[67.4%] left-[82.1%] w-[14%]" />
         {/* Nắp lật ngược lên quanh mép trên. Lật được nửa chừng thì nằm sau lá thư. */}
         <svg
           viewBox="0 0 524 216"

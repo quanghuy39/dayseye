@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 28, ngày 27/12/2026. Đã duyệt: phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
+Phiên bản 29, ngày 27/12/2026. Đã duyệt: khóm hoa, cảm xúc của thư, hòm thư đếm thư đang chờ, trang "Đã xóa gần đây" kiểu vườn mùa thu (mục 2.27), phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -13,6 +13,7 @@ Mẫu giai đoạn 9: bản thử bấm được https://claude.ai/artifact/3S2z
 Mẫu giai đoạn 9 phần B và giai đoạn 10: bản thử bấm được https://claude.ai/artifact/WmENWPLvG4Ud38HDfx72QY, trên máy là `docs/mau-giao-dien/giai-doan-10/khu-vuon-canh-vat.html`. Thay phần nhân vật đặc biệt của mẫu giai đoạn 9. Số liệu và bài viết trong đó là ví dụ
 Mẫu giai đoạn 11, thay mẫu cũ của khu vườn lớn và cửa hàng: khu vườn https://claude.ai/artifact/WmENWPLvG4Ud38HDfx72QY, cửa hàng và kỷ niệm https://claude.ai/artifact/ATvGrbZWztqYj38vwX86vz, trên máy là `docs/mau-giao-dien/giai-doan-11/khu-vuon.html` và `cua-hang-ky-niem.html`
 Mẫu giai đoạn 12: bản thử bấm được https://claude.ai/artifact/WT9qGbY5TQhMLMv5poHYJM, trên máy là `docs/mau-giao-dien/giai-doan-12/chi-dan.html`. Hình khu vườn, ao, thư trong đó vẽ đơn giản, chỉ lấy lớp làm tối, khung sáng, thẻ chỉ dẫn, câu chữ và thứ tự bước
+Mẫu khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27): bản thử bấm được https://claude.ai/artifact/K8q9x4dG3XPT2QoUWH918d, trên máy là `docs/mau-giao-dien/khom-hoa-tem-thu-da-xoa.html`. Bài, thư và ngày trong đó là ví dụ
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -69,7 +70,7 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 
 ### 2.4 Thư tương lai
 
-- Thư gồm tiêu đề, nội dung (chữ thường) và ngày mở. Ngày mở sớm nhất là ngày mai, xa nhất là 100 năm nữa (giới hạn 100 năm chỉ ở lịch chọn ngày). Chọn nhanh: 1 tháng, 6 tháng, 1 năm; tháng đến không có ngày đó thì lấy ngày cuối tháng.
+- Thư gồm tiêu đề, nội dung (chữ thường), ngày mở và cảm xúc lúc viết (không bắt buộc, mục 2.27). Ngày mở sớm nhất là ngày mai, xa nhất là 100 năm nữa (giới hạn 100 năm chỉ ở lịch chọn ngày). Chọn nhanh: 1 tháng, 6 tháng, 1 năm; tháng đến không có ngày đó thì lấy ngày cuối tháng.
 - Sau khi niêm phong: không xem nội dung, không sửa, không đổi ngày mở. Chỉ được xóa.
 - Mỗi người có một nháp thư. Mở lại trang viết thư thì viết tiếp nháp đó, có nút bỏ nháp. Niêm phong xong thì nháp bị xóa ở mọi nơi.
 - Niêm phong lại do mất mạng không được tạo ra hai thư.
@@ -95,7 +96,7 @@ Mỗi ngày trong tháng là một ô đất. Trạng thái của ngày quyết 
 
 Quy tắc:
 
-- Ngày có nhiều bài: ưu tiên bài đúng ngày hơn bài viết bù, trong nhóm đó lấy cảm xúc của bài hoàn thành sau cùng có chọn cảm xúc.
+- Ngày có nhiều bài: mọc một khóm tối đa 3 bông (mục 2.27). **Bông chính** của ngày: ưu tiên bài đúng ngày hơn bài viết bù, trong nhóm đó lấy bài có chọn cảm xúc dài nhất. Màu, trạng thái và cảm xúc của ngày lấy theo bông chính.
 - Ngày được tính là **đã viết** khi có ít nhất một bài hoàn thành hoặc một câu trả lời. Có dấu tick trên lịch.
 - Ngày được tính là **đúng ngày** khi có bài hoặc câu trả lời hoàn thành trong chính ngày đó.
 - Chuỗi liên tiếp đếm ngày đúng ngày, ngày được tưới (mục 2.13) và ngày đã cứu bằng Bình tưới hòa hôi (mục 2.26). Ngày chỉ có viết bù mà không được tưới và không được cứu thì không được cộng và làm ngắt chuỗi.
@@ -189,7 +190,7 @@ Khách là các nhân vật đã mở khóa (mục 2.14), sống trong khu vư�
 
 ### 2.11 Bó hoa của tháng
 
-- Mỗi ngày đã viết là một cành: hoa, nụ hoặc cây lá, đúng như ngày đó trong khu vườn. Tính trực tiếp từ dữ liệu, nên viết bù, xóa bài hay sửa cảm xúc thì bó hoa đổi theo. Không lưu gì thêm vào database, không lưu thành ảnh.
+- Mỗi ngày đã viết là đúng một cành: hoa, nụ hoặc cây lá, theo bông chính của ngày (mục 2.27), kể cả ngày có nhiều bài. Tính trực tiếp từ dữ liệu, nên viết bù, xóa bài hay sửa cảm xúc thì bó hoa đổi theo. Không lưu gì thêm vào database, không lưu thành ảnh.
 - Mở ở trang Lịch viết, nút "Bó hoa tháng ..." theo tháng đang xem. Tháng không có ngày nào đã viết thì không có nút. Tháng chưa hết: nút viền, chữ "Bó hoa đang gom". Tháng đã hết: nút vàng, chữ "Bó hoa tháng ...".
 - Hết tháng (00:00 ngày 1 tháng sau, giờ Hà Nội) mới thấy hoa. Trong tháng, hộp có tên "Bó hoa đang được gom", chỉ có bóng hoa một màu, số cành và ngày mở, không chạm được vào cành.
 - Đã hết tháng: chạm một cành thì mở hộp của ngày đó, đóng hộp thì quay lại bó hoa. Dùng được bằng bàn phím.
@@ -495,6 +496,32 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 - Dùng xong: bình nghiêng rót nước, chậu mầm mọc lên, báo số ngày liên tiếp mới, con vật và màu hiếm vừa mở nếu có. Bật "Giảm chuyển động" thì hiện ngay kết quả.
 - Mất mạng thì báo lỗi, bấm lại không bị trừ hai lần.
 
+### 2.27 Khóm hoa, cảm xúc của thư, hòm thư, Đã xóa gần đây (27/12/2026)
+
+**Khóm hoa** (khu vườn "Tháng này", Lịch viết, hình trong hộp của ngày)
+
+- Mỗi bài hoàn thành có chọn cảm xúc là một bông: đúng ngày thì hoa, viết bù thì nụ. Tối đa 3 bông.
+- Thứ tự: bài đúng ngày trước bài viết bù, rồi bài dài hơn trước, bằng nhau thì bài hoàn thành sau đứng trước. Nhiều hơn 3 bài thì lấy 3 bài đầu. Bài đầu là **bông chính**, đứng giữa và to nhất.
+- Độ dài là số ký tự của nội dung (`content_text`), không tính tiêu đề. Sửa hoặc xóa bài thì tính lại.
+- Ngày đã có hoa hoặc nụ thì bài không chọn cảm xúc và câu trả lời không mọc thêm cây. Không bài nào có cảm xúc thì vẫn là một cây lá.
+- Bó hoa của tháng, nhà kính, thống kê cảm xúc trong tháng chỉ dùng bông chính, mỗi ngày một bông. Bó hoa các tháng cũ có thể đổi màu theo quy tắc mới.
+- Chạm hoặc kéo thì cả khóm lắc hoặc đi theo như một cây, đếm một lần chạm hoa. Khách đậu ở bông chính. Hộp của ngày, chuỗi ngày, hạt giống không đổi.
+
+**Cảm xúc của thư**
+
+- Khi viết thư chọn một cảm xúc, khi trả lời chọn một cảm xúc khác, đều không bắt buộc, lấy từ danh sách cảm xúc của người dùng. Lưu cùng nháp.
+- Niêm phong rồi thì không đổi được cảm xúc lúc viết. Cảm xúc lúc trả lời sửa lại được, kể cả khi không đổi chữ.
+- Tem trên phong bì vẽ hoa của cảm xúc. Chưa trả lời: một tem, lúc viết. Đã trả lời: hai tem, bên trái lúc viết, bên phải lúc trả lời. Không chọn, và thư có từ trước, thì tem là cây lá. Có ở thư trên dây, danh sách "Đã mở", phong bì lúc bóc, trang "Đã xóa gần đây".
+- Sửa một cảm xúc thì tem đổi theo. Cảm xúc của thư không làm hoa mọc, không vào thống kê tháng, không tính cho Cầu vồng.
+
+**Hòm thư:** chỉ đếm thư chưa xóa, chưa mở và chưa tới ngày mở. Nhãn "3 thư đang chờ", không có thì "Không có thư đang chờ". Vẽ tối đa 5 lá.
+
+**Đã xóa gần đây:** góc vườn mùa thu, có cây lá vàng mặt cười, lá rơi, giỏ mây. Nền ngày `#F3BF80`, đồi `#DD9A55` `#C07A40` `#8F5230`. Nền tối `#33263A`, đồi `#4A3346` `#3A2838` `#271B28`.
+
+- Mỗi mục là một thẻ: hình, tiêu đề, ngày, thanh thời gian còn lại, "Còn 12 ngày", nút Khôi phục và Xóa hẳn. Nhật ký giữ dòng chữ đầu của bài. Từ 3 ngày trở xuống thì thanh và chữ màu đỏ.
+- Nhật ký: hoa của cảm xúc (không có thì cây lá) gục xuống, nhạt màu và rụng cánh dần theo số ngày đã qua. Thư: phong bì có tem, lá phủ nhiều dần. Không hiện nội dung thư.
+- Khôi phục thì thẻ bay lên rồi mất. Trống thì giỏ trống và có thẻ giải thích. Bật "Giảm chuyển động": lá đứng yên, thẻ mất ngay.
+
 ## 3. Các màn hình
 
 | Màn hình | Đường dẫn | Nội dung chính |
@@ -626,7 +653,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 - Hoa ép không có khi bài không chọn cảm xúc. Ngày đã trả lời câu hỏi dùng cây lá, không dùng hoa.
 - Thư: mỗi dây tối đa 3 thư, hết thì thêm dây bên dưới. Trên điện thoại mỗi hàng một thư, không nghiêng.
 - Điện thoại giữ màu nền, bớt hình trang trí. Lịch viết trên điện thoại và iPad dọc: mặt trời nhỏ hơn, ở góc phải trên hàng rào; số liệu và cảm xúc nằm dưới lịch. Dưới lịch không có dòng chú thích hoa, nụ, cây lá, vì hộp của ngày đã giải thích.
-- Trang viết và đọc nhật ký có nền theo cảm xúc (bảng ở trên). Đã xóa gần đây, Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
+- Trang viết và đọc nhật ký có nền theo cảm xúc (bảng ở trên). Đã xóa gần đây có nền vườn mùa thu (mục 2.27). Bản cũ, Cảm xúc, Thông báo, Tài khoản, Cài đặt giữ nền trơn.
 
 **Nền tương tác**
 
@@ -646,7 +673,7 @@ Hộp thoại: thêm loại, xóa bài, xóa hẳn bài, xem trước bản cũ,
 
 - Di chuột: mây phồng rất nhẹ, sao to hơn, hoa nghiêng, cờ hòm thư nhích, lá ngả theo hướng chuột, thư trên dây đung đưa một lần. Hình kéo được thì con trỏ thành bàn tay nắm.
 - Kéo bằng chuột: nhấn rồi di quá 6px. Kéo bằng ngón tay: giữ yên 0,3 giây rồi mới kéo. Vuốt ngay thì vẫn là cuộn trang. Giữ rồi thả mà không kéo thì vẫn tính là chạm.
-- Hòm thư đếm mọi thư chưa xóa: đang niêm phong, đến hạn và đã mở. Vẽ tối đa 5 lá, nhãn ghi số thật, không có thư thì ghi "Hòm trống". Chưa biết số thư (đang tải, mất mạng) thì không mở cửa, để không báo sai là trống.
+- Hòm thư chỉ đếm thư đang chờ tới ngày mở (mục 2.27). Vẽ tối đa 5 lá, nhãn ghi số thật, không có thì ghi "Không có thư đang chờ". Chưa biết số thư (đang tải, mất mạng) thì không mở cửa, để không báo sai là trống.
 - Hình vẫn nằm phía sau. Không phủ lớp nào lên nút, ô chữ và nội dung. Có nút hoặc thẻ che ở trên thì hình không phản ứng.
 - Vuốt để cuộn không tính là chạm. Chỉ chặn cuộn khi đang thật sự kéo một hình.
 - Đang gõ (con trỏ ở trong ô chữ) thì mọi hình đứng yên.
@@ -735,9 +762,9 @@ process.md      nhật ký tiến độ
 | `backup_access` | `id` (=1), `token_hash` (bản băm SHA-256 của mã sao lưu) |
 | `questions` | `position` (1–365), `topic`, `level`, `text`, `follow_up` (theo cột `so_thu_tu`, `chu_de`, `muc_do`, `cau_hoi`, `goi_mo` của file CSV) |
 | `answers` | `id`, `user_id`, `question_date`, `question_position`, `content`, `answered_at`; mỗi người một dòng cho mỗi `question_date` |
-| `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at`, `deleted_at` (trống nghĩa là chưa xóa) |
+| `letters` | `id`, `user_id`, `title`, `created_at`, `open_date`, `opened_at`, `reply`, `replied_at`, `deleted_at` (trống nghĩa là chưa xóa), `mood_id` (cảm xúc lúc viết), `reply_mood_id` (cảm xúc lúc trả lời), hai cột cảm xúc có thể trống |
 | `letter_contents` | `letter_id`, `user_id`, `content` |
-| `drafts` | `id` (do web đặt), `user_id`, `kind` (`answer`/`letter`/`reply`), `question_date` (cho `answer`), `letter_id` (cho `reply`), `title`, `content`, `open_date`, `updated_at`; mỗi người một nháp thư, một nháp cho mỗi câu hỏi, một nháp phản hồi cho mỗi thư |
+| `drafts` | `id` (do web đặt), `user_id`, `kind` (`answer`/`letter`/`reply`), `question_date` (cho `answer`), `letter_id` (cho `reply`), `title`, `content`, `open_date`, `mood_id` (cho `letter` và `reply`, có thể trống), `updated_at`; mỗi người một nháp thư, một nháp cho mỗi câu hỏi, một nháp phản hồi cho mỗi thư |
 
 Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 
@@ -773,6 +800,9 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 28. `profiles.seen_guides`: danh sách mã chỉ dẫn đã xem. Trống (null) nghĩa là tài khoản có từ trước giai đoạn 12, danh sách rỗng `{}` nghĩa là tài khoản mới. Cột không bắt buộc có giá trị, để khôi phục được file sao lưu cũ. Người dùng chỉ đổi được ở dòng của mình, database giới hạn 60 mục. Cột này tự có trong bản sao lưu, không phải sửa `Code.gs`.
 29. `rescue_day(p_day, p_allow_buy)`: hàm `security definer` khóa dòng `profiles` trước khi kiểm tra. Nếu ngày `p_day` đã được cứu rồi thì trả về `already = true`, không trừ gì. Từ chối khi thiếu ngày, ngoài 30 ngày trước hôm nay (giờ Hà Nội), là ngày đúng ngày, hoặc không nằm sau ngày đúng ngày đầu tiên. Có bình chưa dùng thì ghi `used_day` cho bình cũ nhất; hết bình và `p_allow_buy = true` thì lấy giá từ `shop_items`, trừ hạt vào `seed_log` và thêm `garden_items` có sẵn `used_day` trong cùng một lần. Không ai ghi thẳng được `used_day`, không bán lại được món `role = 'tool'`. Unique index `(user_id, used_day)` khi `used_day` khác null.
 30. `get_written_days`: giữ `written`, `on_time`, `late`, thêm `saved` là danh sách `used_day` của người đang đăng nhập xếp tăng dần.
+
+31. `letters.mood_id`, `letters.reply_mood_id`, `drafts.mood_id` nối tới `moods` bằng cả `user_id` như `entries`, nên không gắn được cảm xúc của người khác. Chỉ ghi qua `seal_letter` và `save_reply` (thêm tham số `p_mood_id`, mặc định trống). Các cột này tự có trong bản sao lưu, không phải sửa `Code.gs`.
+32. Hàm `text_length(entries)` trả về số ký tự của `content_text`, để khu vườn chọn bông chính mà không phải tải nội dung bài. Không thêm cột vào `entries`.
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
@@ -1040,3 +1070,17 @@ Bình tưới hòa hôi (27/12/2026):
 - [x] Trình duyệt thật (Chrome CDP nối Docker): mua ở cửa hàng (nhãn "Có 1 bình", "Có 2 bình", link về trang chủ, không nằm trong "Khu vườn của tôi"); dùng ở "Tháng này" và Lịch viết; mua và dùng thẳng trong hộp; thiếu hạt (13/20 khóa nút, báo thiếu 7 hạt); ngày viết bù chưa được tính (giữ cây nụ, tưới lên cây); cứu để chuỗi chạm mốc 7 (mở ong +10 hạt) và mốc 90 (mở màu hiếm Bướm xanh biển); viết bù vào ngày đã cứu (hiện đúng câu giữ nguyên chuỗi, không ghi "không cộng vào chuỗi ngày"); tháng trước ở Lịch viết (2026-11); "Giảm chuyển động" (ẩn hoạt cảnh bình rót, hiện ngay kết quả). (Chưa giả lập ngắt mạng trực tiếp trên UI trình duyệt; đã kiểm tra idempotency gọi trùng & đồng thời ở `test:db`).
 - [x] Chụp và mở xem ảnh cửa hàng, hộp của ngày (đủ các trường hợp), khu vườn, Lịch viết ở 1440x900, 1180x820, 820x1180, 390x844, 1920x1080 ngày và tối. Riêng cửa hàng thêm 1536x695 không phải cuộn (`scrollH=695=innerH`, `minBtnH=46`), không chữ bị cắt, không cuộn ngang. Ảnh lưu ở `docs/mau-giao-dien/binh-tuoi/`.
 - [x] `npm run lint`, `npm run build` không lỗi. Console trình duyệt 0 lỗi.
+
+Khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27):
+
+- [x] Ngày có 1, 2, 3, 5 bài: mọc 1, 2, 3, 3 bông, đúng 3 bài dài nhất, bài dài nhất ở giữa. Đúng ở "Tháng này", Lịch viết và hộp của ngày. (Unit test & ảnh Docker 3 bông mỗi ngày)
+- [x] Bài đúng ngày ngắn và bài viết bù dài: hoa ở giữa, nụ bên cạnh, bó hoa lấy hoa. (Unit test `garden.test.js`)
+- [x] Bài không có cảm xúc và câu trả lời không mọc thêm cây khi ngày đã có hoa. (Unit test `garden.test.js`)
+- [x] Bó hoa, nhà kính: mỗi ngày đúng một cành theo bông chính. Tổng thống kê cảm xúc khớp. (Giữ `DayPlant` + unit test `countMoods`)
+- [x] Mọi ngày 3 bông ở 1440x900, 1520x686, 390x844: không che số ngày, khách đậu đúng bông chính, trang chủ không phải cuộn. (Chưa kiểm tra hết 5 cỡ và kéo từng khóm trên máy thật)
+- [x] Chọn cảm xúc khi viết và khi trả lời: đúng tem, lưu nháp, gọi `seal_letter` trùng id giữ cảm xúc lần đầu. (Đã kiểm tra `test:db` và ảnh Docker; chưa giả lập mất mạng trực tiếp trên UI)
+- [x] Thư cũ và thư không chọn cảm xúc: tem cây lá, không lỗi. Bản tạm cũ trên trình duyệt chưa có cảm xúc vẫn mở được. (Unit test `draftSaver.test.js` & ảnh Docker)
+- [x] Tài khoản B không gắn được cảm xúc của A vào thư, nháp. Thư chưa tới ngày vẫn không lấy được nội dung. Khôi phục được file sao lưu cũ và mới. (`test:db` phần 18 & `test:restore`)
+- [x] Hòm thư đếm đúng thư đang chờ, không đếm thư đến hạn, đã mở, đã xóa. (Đã kiểm tra ở Docker với 3 thư đang chờ, 1 đến hạn, 2 đã mở)
+- [x] Đã xóa gần đây: hiển thị đúng ngày/tối, nhật ký và thư, hoa héo dần, lá phủ nhiều dần, 0 ngày ghi "Sắp bị xóa hẳn", không lộ nội dung thư. (Đã xem ảnh 1440x900 ngày/tối & 390x844 tối; chưa thử danh sách dài và tải lỗi trên UI)
+- [ ] Thử trên iPad, điện thoại thật.

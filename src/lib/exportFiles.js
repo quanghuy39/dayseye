@@ -111,9 +111,12 @@ export function buildHtml(data, { name, date, toHtml }) {
   }
 
   function buildLetter(letter) {
-    const detail = `Viết ${formatDayOf(letter.created_at)}, mở ${formatDayOf(letter.opened_at)}`
+    const details = [`Viết ${formatDayOf(letter.created_at)}`, `mở ${formatDayOf(letter.opened_at)}`]
+    if (letter.mood?.name) details.push(`cảm xúc lúc viết: ${letter.mood.name}`)
+    const detail = details.join(', ')
+    const replyMood = letter.reply_mood?.name ? ` (${letter.reply_mood.name})` : ''
     const reply = letter.reply
-      ? `<div class="text"><strong>Phản hồi, ${formatDayOf(letter.replied_at)}:</strong> ${escapeHtml(letter.reply)}</div>`
+      ? `<div class="text"><strong>Phản hồi, ${formatDayOf(letter.replied_at)}${escapeHtml(replyMood)}:</strong> ${escapeHtml(letter.reply)}</div>`
       : ''
     return buildItem(letter.title, detail, buildText(letter.content) + reply)
   }

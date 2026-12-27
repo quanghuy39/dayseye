@@ -5,28 +5,55 @@ import { addDays, countDays, formatDayMonth, isOnTime, listDays, toDay } from '.
 export const MAX_WATERS_PER_MONTH = 2
 export const WATER_WINDOW = 3
 export const RESCUE_WINDOW = 30
+export const MAX_CLUSTER_FLOWERS = 3
 
-// Bài hoàn thành sau cùng có chọn cảm xúc. Không có bài nào thì trả về undefined.
-function findLatestWithMood(entries) {
+// Vị trí [dời ngang, độ xoay, cỡ] của từng bông trong khóm. Phần tử đầu là bông chính.
+export const CLUSTER_PLACE = {
+  1: [[0, 0, 1]],
+  2: [
+    [-8, -9, 0.9],
+    [13, 17, 0.66],
+  ],
+  3: [
+    [0, 0, 0.88],
+    [-13, -19, 0.64],
+    [13, 19, 0.64],
+  ],
+}
+
+// Danh sách tối đa 3 bông của một ngày:
+// đúng ngày trước viết bù -> bài dài hơn trước (text_length thiếu coi là 0) -> hoàn thành sau trước.
+function getDayFlowers(day, entries) {
   return entries
     .filter((entry) => entry.mood)
-    .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0]
+    .map((entry) => ({
+      state: isOnTime(entry.published_at, day) ? 'flower' : 'bud',
+      mood: entry.mood,
+      length: entry.text_length ?? 0,
+      time: new Date(entry.published_at).getTime(),
+    }))
+    .sort((a, b) => {
+      const rankA = a.state === 'flower' ? 0 : 1
+      const rankB = b.state === 'flower' ? 0 : 1
+      if (rankA !== rankB) return rankA - rankB
+      if (b.length !== a.length) return b.length - a.length
+      return b.time - a.time
+    })
+    .slice(0, MAX_CLUSTER_FLOWERS)
+    .map(({ state, mood }) => ({ state, mood }))
 }
 
 // Trạng thái của một ngày. entries là các bài hoàn thành của ngày đó.
 //   flower hoa, bud nụ, leaf cây lá, saved đã cứu bằng bình tưới, empty đất trống, sprout mầm của hôm nay, future ngày chưa tới
 function getDayState(day, today, entries, hasAnswer, isSaved = false) {
-  if (day > today) return { state: 'future' }
+  if (day > today) return { state: 'future', flowers: [] }
 
-  // Bài đúng ngày được ưu tiên hơn bài viết bù, kể cả khi bài viết bù hoàn thành sau.
-  const onTime = findLatestWithMood(entries.filter((entry) => isOnTime(entry.published_at, day)))
-  if (onTime) return { state: 'flower', mood: onTime.mood }
-  const late = findLatestWithMood(entries)
-  if (late) return { state: 'bud', mood: late.mood }
+  const flowers = getDayFlowers(day, entries)
+  if (flowers.length > 0) return { state: flowers[0].state, mood: flowers[0].mood, flowers }
 
-  if (entries.length > 0 || hasAnswer) return { state: 'leaf' }
-  if (day === today) return { state: 'sprout' }
-  return { state: isSaved ? 'saved' : 'empty' }
+  if (entries.length > 0 || hasAnswer) return { state: 'leaf', flowers: [] }
+  if (day === today) return { state: 'sprout', flowers: [] }
+  return { state: isSaved ? 'saved' : 'empty', flowers: [] }
 }
 
 // Mọi ngày trong tháng: [{ day, state, mood, entries, answer }, ...].
@@ -191,7 +218,7 @@ export function getRescueInfo(day, today, { onTimeDays = [], streakDays = [], sa
 }
 
 // Câu cho trình đọc màn hình, ví dụ "21 tháng 12, đã viết, Vui".
-export function getDayLabel({ day, state, mood, canWater }) {
+export function getDayLabel({ day, state, mood, flowers, canWater }) {
   if (state === 'empty' && canWater) return `${formatDayMonth(day)}, chưa viết gì, còn tưới được để nối lại chuỗi`
   const texts = {
     flower: `đã viết, ${mood?.name}`,
@@ -202,5 +229,6 @@ export function getDayLabel({ day, state, mood, canWater }) {
     sprout: 'hôm nay chưa viết, mở trang viết',
     future: 'chưa tới',
   }
-  return `${formatDayMonth(day)}, ${texts[state]}`
+  const extra = flowers && flowers.length >= 2 ? `, ${flowers.length} bông` : ''
+  return `${formatDayMonth(day)}, ${texts[state]}${extra}`
 }

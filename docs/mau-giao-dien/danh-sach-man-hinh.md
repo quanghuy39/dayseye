@@ -95,3 +95,9 @@ Nằm trong `nen-moi/`, mỗi màn có `.png` và `.html`, cỡ 1180x820. Các m
 | `F1-Thu` | `G1-Thu-Toi` | Danh sách thư |
 | `F2-Viet` | `G2-Viet-Toi` | Viết thư |
 | `F3-Mo` | `G3-Mo-Toi` | Mở thư |
+
+## 6. Mục 2.27 (khóm hoa, tem thư, hòm thư, Đã xóa gần đây)
+
+| File | Màn hình |
+|---|---|
+| `khom-hoa-tem-thu-da-xoa.html` | Khóm hoa 1–3 bông, chọn bông chính, Lịch viết, tem thư 1–2 tem, hòm thư đếm thư đang chờ, Đã xóa gần đây kiểu vườn mùa thu (ngày/tối) |

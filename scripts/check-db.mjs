@@ -326,6 +326,7 @@ async function run(A, B) {
   await checkSeedsAndPond(A, B, guest)
   await checkSceneryAndRareColors(A, B, guest)
   await checkStreakCan(A, B, guest)
+  await checkClusterAndLetterMoods(A, B, guest)
 
   console.log('\nDọn dẹp')
   await must(a.rpc('trash_letter', { p_id: letterId }))
@@ -945,6 +946,96 @@ async function checkStreakCan(A, B, guest) {
     delete from public.characters where user_id = '${A.id}';
     delete from public.answers where user_id = '${A.id}';
     delete from public.entries where user_id = '${A.id}';
+  end $$`)
+}
+
+// Kiểm tra mục 2.27: cảm xúc thư/nháp, gọi seal_letter/save_reply kiểu cũ & trùng id, text_length.
+async function checkClusterAndLetterMoods(A, B, guest) {
+  const a = A.client
+  const b = B.client
+
+  console.log('\n18. Cảm xúc thư, nháp và text_length (mục 2.27)')
+  const [moodA] = await must(a.from('moods').select('id').order('position').limit(1))
+  const [moodB1, moodB2] = await must(b.from('moods').select('id').order('position').limit(2))
+  const [catA] = await must(a.from('categories').select('id').eq('is_default', true))
+
+  // B không gắn được cảm xúc của A vào nháp thư.
+  const badDraft = await b
+    .from('drafts')
+    .insert({ id: crypto.randomUUID(), kind: 'letter', title: `${MARK} bad`, content: 'abc', mood_id: moodA.id })
+  report(badDraft.error?.code === '23503', 'B không gắn được cảm xúc của A vào nháp thư', badDraft.error?.code)
+
+  // Nháp kind = 'answer' không được có mood_id.
+  const badAnswerDraft = await a
+    .from('drafts')
+    .insert({
+      id: crypto.randomUUID(),
+      kind: 'answer',
+      question_date: day(0),
+      content: 'abc',
+      mood_id: moodA.id,
+    })
+  report(badAnswerDraft.error?.code === '23514', 'Nháp kind=answer bị chặn khi có mood_id', badAnswerDraft.error?.code)
+
+  // B không gắn được cảm xúc của A vào thư khi niêm phong.
+  const badLetter = await b.rpc('seal_letter', {
+    p_id: crypto.randomUUID(),
+    p_title: `${MARK} bad`,
+    p_content: 'abc',
+    p_open_date: day(2),
+    p_mood_id: moodA.id,
+  })
+  report(badLetter.error?.code === '23503', 'B không gắn được cảm xúc của A khi niêm phong thư', badLetter.error?.code)
+
+  // Gọi seal_letter kiểu cũ (thiếu p_mood_id) vẫn chạy.
+  const legacyId = crypto.randomUUID()
+  await must(b.rpc('seal_letter', { p_id: legacyId, p_title: `${MARK} legacy`, p_content: 'abc', p_open_date: day(2) }))
+  const [legacyRow] = await must(b.from('letters').select('id, mood_id').eq('id', legacyId))
+  report(legacyRow?.mood_id === null, 'Gọi seal_letter kiểu cũ thiếu p_mood_id vẫn chạy')
+
+  // Gọi seal_letter hai lần cùng id: không tạo hai thư và giữ cảm xúc lần đầu.
+  const dupId = crypto.randomUUID()
+  await must(
+    b.rpc('seal_letter', {
+      p_id: dupId,
+      p_title: `${MARK} dup`,
+      p_content: 'nội dung',
+      p_open_date: day(2),
+      p_mood_id: moodB1.id,
+    }),
+  )
+  await must(
+    b.rpc('seal_letter', {
+      p_id: dupId,
+      p_title: `${MARK} dup 2`,
+      p_content: 'nội dung khác',
+      p_open_date: day(3),
+      p_mood_id: moodB2.id,
+    }),
+  )
+  const dupRows = await must(b.from('letters').select('id, mood_id').eq('id', dupId))
+  report(
+    dupRows.length === 1 && dupRows[0].mood_id === moodB1.id,
+    'Gọi seal_letter 2 lần cùng id không tạo 2 thư và giữ cảm xúc lần đầu',
+  )
+
+  // Không sửa thẳng được mood_id hoặc reply_mood_id của letters.
+  const directMood = await b.from('letters').update({ mood_id: moodB2.id }).eq('id', dupId).select()
+  const directReplyMood = await b.from('letters').update({ reply_mood_id: moodB2.id }).eq('id', dupId).select()
+  report(directMood.error?.code === '42501' && directReplyMood.error?.code === '42501', 'Không sửa thẳng được mood_id của thư')
+
+  // text_length đúng và B không đọc được của A.
+  const [entryA] = await must(
+    a.from('entries').insert({ category_id: catA.id, entry_date: day(0), title: `${MARK} len`, content_text: 'Xin chào' }).select('id, text_length'),
+  )
+  const bReadLen = await must(b.from('entries').select('id, text_length').eq('id', entryA.id))
+  const guestLen = await guest.from('entries').select('id, text_length').eq('id', entryA.id)
+  report(entryA.text_length === 8 && bReadLen.length === 0 && Boolean(guestLen.error), 'text_length trả đúng 8 và B/guest không đọc được của A')
+
+  // Dọn dữ liệu thử của phần 18.
+  runSql(`do $$ begin
+    delete from public.letters where id in ('${legacyId}', '${dupId}');
+    delete from public.entries where id = '${entryA.id}';
   end $$`)
 }
 

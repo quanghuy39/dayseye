@@ -280,3 +280,50 @@ test('thư đã niêm phong ở cửa sổ khác: cửa sổ này không tạo l
   assert.equal(states.at(-1), 'gone')
   assert.equal(row, undefined)
 })
+
+test('bản tạm cũ không có mood_id: coi là null, không báo xung đột sai và không mất chữ', async () => {
+  // Nháp trên Supabase đã có chữ giống bản tạm, mood_id là null.
+  const legacyFields = { title: 'Chào', content: 'Nội dung cũ', open_date: '2027-01-01' }
+  row = { id: 'draft-1', ...legacyFields, mood_id: null, updated_at: '2026-12-27T01:00:00Z' }
+  stored.old = {
+    key: 'old',
+    id: 'draft-1',
+    exists: true,
+    updatedAt: '2026-12-27T01:00:00Z',
+    fields: legacyFields,
+    savedFields: legacyFields,
+    sent: null,
+  }
+  const { start, saver } = open()
+  assert.equal(start.conflictRow, undefined)
+  assert.equal(start.fields.content, 'Nội dung cũ')
+  assert.equal(saver.getFields().mood_id, null)
+})
+
+test('đổi riêng cảm xúc trong nháp: nhận ra thay đổi, nháp chỉ có cảm xúc vẫn tính là trống', async () => {
+  const { isBlankDraft, sameDraft } = await import('./draftSaver.js')
+  assert.equal(isBlankDraft({ title: '', content: '', open_date: null, mood_id: 'mood-1' }), true)
+  assert.equal(
+    sameDraft(
+      { title: 'a', content: 'b', open_date: '2027-01-01', mood_id: 'mood-1' },
+      { title: 'a', content: 'b', open_date: '2027-01-01', mood_id: 'mood-2' },
+    ),
+    false,
+  )
+  assert.equal(
+    sameDraft(
+      { title: 'a', content: 'b', open_date: '2027-01-01', mood_id: null },
+      { title: 'a', content: 'b', open_date: '2027-01-01' },
+    ),
+    true,
+  )
+
+  const { saver } = open()
+  saver.change({ title: 'Tiêu đề', content: 'Nội dung', open_date: '2027-01-01', mood_id: 'mood-1' })
+  await saver.saveNow()
+  assert.equal(row.mood_id, 'mood-1')
+
+  saver.change({ mood_id: 'mood-2' })
+  await saver.saveNow()
+  assert.equal(row.mood_id, 'mood-2')
+})

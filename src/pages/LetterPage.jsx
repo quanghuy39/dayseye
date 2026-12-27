@@ -145,8 +145,16 @@ function Letter({ id }) {
         <OpenedLetter
           letter={letter}
           content={page.content}
-          onReplySaved={(reply) =>
-            setPage((old) => ({ ...old, letter: { ...old.letter, reply, replied_at: new Date().toISOString() } }))
+          onReplySaved={(reply, _result, moodId) =>
+            setPage((old) => ({
+              ...old,
+              letter: {
+                ...old.letter,
+                reply,
+                ...(moodId !== undefined ? { reply_mood_id: moodId } : {}),
+                replied_at: new Date().toISOString(),
+              },
+            }))
           }
         />
       )}

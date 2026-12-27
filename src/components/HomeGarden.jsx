@@ -6,7 +6,8 @@ import { pickPhoneHomeAnimals } from '../lib/gardenInventory.js'
 import { placeDays } from '../lib/gardenLayout.js'
 import { getSpots } from '../lib/guests.js'
 import { LinkButton } from './Button.jsx'
-import DayPlant, { WateringCan } from './DayPlant.jsx'
+import DayCluster from './DayCluster.jsx'
+import { WateringCan } from './DayPlant.jsx'
 import GardenGuests, { Fireflies } from './GardenGuests.jsx'
 import { GardenGroundProps, getGroundProps } from './GardenProps.jsx'
 import LoadError from './LoadError.jsx'
@@ -130,7 +131,7 @@ function GardenDay({ item, isToday, place, onClick }) {
         )}
         {/* Độ trễ khác nhau để các cây không đung đưa cùng nhịp. */}
         <g className={isFront ? 'sway' : ''} style={{ animationDelay: `${Number(day.slice(8)) * -0.9}s` }}>
-          <DayPlant {...item} stem="var(--garden-stem)" leaf="var(--garden-leaf)" sprout="var(--garden-leaf)" />
+          <DayCluster {...item} stem="var(--garden-stem)" leaf="var(--garden-leaf)" sprout="var(--garden-leaf)" />
         </g>
       </svg>
       <span

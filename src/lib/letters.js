@@ -1,16 +1,19 @@
 // Mọi câu lệnh đọc, ghi thư trên Supabase. Có lỗi thì ném ra (throw) để nơi gọi xử lý.
 // Thư đã xóa vẫn nằm trong bảng letters thêm 30 ngày và có deleted_at. Vì vậy mọi câu lệnh hiện thư,
 // đếm thư đều phải có .is('deleted_at', null).
+import { toDay } from './dates.js'
 import { isId } from './entries.js'
 import { run, supabase } from './supabase.js'
 
-const COLUMNS = 'id, title, created_at, open_date, opened_at, reply, replied_at, deleted_at'
+const MOOD_COLUMNS =
+  'mood:moods!letters_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden), reply_mood:moods!letters_reply_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden)'
+const COLUMNS = `id, title, created_at, open_date, opened_at, reply, replied_at, deleted_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`
 
 export async function getLetters() {
   const { data } = await run(
     supabase
       .from('letters')
-      .select('id, title, created_at, open_date, opened_at, replied_at')
+      .select(`id, title, created_at, open_date, opened_at, replied_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`)
       .is('deleted_at', null)
       .order('open_date')
       .order('id'),
@@ -18,10 +21,15 @@ export async function getLetters() {
   return data
 }
 
-// Số thư chưa xóa: đang niêm phong, đến hạn và đã mở. head: chỉ hỏi số lượng, không tải thư nào về.
-export async function countLetters() {
+// Số thư đang chờ tới ngày mở: chưa xóa, chưa mở, open_date > hôm nay (giờ Hà Nội).
+export async function countLetters(today = toDay(new Date())) {
   const { count } = await run(
-    supabase.from('letters').select('id', { count: 'exact', head: true }).is('deleted_at', null),
+    supabase
+      .from('letters')
+      .select('id', { count: 'exact', head: true })
+      .is('deleted_at', null)
+      .is('opened_at', null)
+      .gt('open_date', today),
   )
   return count
 }
@@ -63,6 +71,7 @@ export async function sealLetter({ id, fields }) {
       p_title: fields.title,
       p_content: fields.content,
       p_open_date: fields.open_date,
+      p_mood_id: fields.mood_id ?? null,
     }),
   )
 }
@@ -71,15 +80,21 @@ export async function openLetter(id) {
   await run(supabase.rpc('open_letter', { p_letter_id: id }))
 }
 
-// known là phản hồi mà máy này đang biết. Nếu trên Supabase đã khác (vừa sửa ở máy khác) thì không ghi đè,
-// trả về phản hồi đó để hỏi người dùng. force là đã hỏi rồi, cứ ghi đè.
-export async function saveReply(id, reply, known, force) {
+// known là phản hồi (chuỗi hoặc { content, mood_id }) mà máy này đang biết.
+// Nếu trên Supabase đã khác (vừa sửa ở máy khác) thì không ghi đè, trả về bản đó để hỏi người dùng.
+export async function saveReply(id, reply, known, force, moodId = null) {
+  const nextMood = moodId ?? null
   if (!force) {
     const letter = await getLetter(id)
-    const current = letter?.reply ?? ''
-    if (current !== known && current !== reply) return { other: current }
+    const currentText = letter?.reply ?? ''
+    const currentMood = letter?.reply_mood_id ?? null
+    const knownText = typeof known === 'object' && known !== null ? (known.content ?? '') : (known ?? '')
+    const knownMood = typeof known === 'object' && known !== null ? (known.mood_id ?? null) : null
+    const matchesKnown = currentText === knownText && currentMood === knownMood
+    const matchesMine = currentText === reply && currentMood === nextMood
+    if (!matchesKnown && !matchesMine) return { other: currentText, otherMoodId: currentMood }
   }
-  await run(supabase.rpc('save_reply', { p_letter_id: id, p_reply: reply }))
+  await run(supabase.rpc('save_reply', { p_letter_id: id, p_reply: reply, p_mood_id: nextMood }))
   return { saved: true }
 }
 
@@ -101,7 +116,7 @@ export async function getTrashedLetters() {
   const { data } = await run(
     supabase
       .from('letters')
-      .select('id, title, created_at, open_date, opened_at, deleted_at')
+      .select(`id, title, created_at, open_date, opened_at, replied_at, deleted_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`)
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false }),
   )

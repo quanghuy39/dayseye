@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu khóm hoa, tem thư, đã xóa gần đây</title>
+<meta name="claude:search" content="Mẫu giao diện chạm thử được cho web nhật ký phong cách khu vườn. Một ngày nhiều bài mọc thành khóm 1 đến 3 bông hoa, bó hoa tháng chỉ lấy một bông, tem thư theo cảm xúc lúc viết và lúc trả lời, hòm thư đếm thư đang chờ, trang Đã xóa gần đây kiểu vườn mùa thu.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--card:#fffdf6;--ink:#23211d;--soft:#6b675f;--line:#dad7cd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f1f0eb;color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.2}h2{font-size:25px;line-height:1.25}h3{font-size:17px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #74443a;outline-offset:2px}
+section,header{padding:32px max(16px,calc(50vw - 590px))}
+section>p,header p{max-width:68ch;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chips button{min-height:44px;padding:0 16px;border:1.5px solid #6b675f;border-radius:22px;background:var(--card);font-size:14px;font-weight:600;color:#23211d}
+.chips [aria-pressed=true]{background:#23211d;color:#fffdf6;border-color:#23211d}
+.card{background:var(--card);border-radius:28px;padding:22px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+svg{display:block;overflow:visible}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Khóm hoa, tem thư và trang Đã xóa gần đây</h1><p>Chạm thử được. Bài viết, thư và ngày trong mẫu là ví dụ.</p></header>
+
+<style>
+#garden{background:#cbe4e6;transition:background .3s}#garden.night{background:#1d2a40;color:#f8f2e2}
+.frames{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.frame{position:relative;overflow:hidden;border-radius:24px;border:3px solid #23211d}
+.day{position:absolute;border:0;background:none;padding:0;transform:translate(-50%,-100%);font-weight:600;font-size:13px;min-width:40px}
+.day svg{margin:auto}.day span{position:absolute;top:100%;left:0;right:0}
+.cap{font-size:14px;font-weight:600;margin-bottom:8px}
+</style>
+<section id="garden">
+<h2>Khu vườn: tối đa 3 bông một ngày</h2>
+<p>Bông ở giữa, to nhất, là bài dài nhất. Chạm vào một ngày để đổi số bài: 1, 2, 3 rồi quay lại 1.</p>
+<div class="chips" role="group" aria-label="Điều khiển khu vườn"><button data-all="0">Như tháng thật</button><button data-all="1">Mọi ngày 1 bài</button><button data-all="2">Mọi ngày 2 bài</button><button data-all="3">Mọi ngày 3 bài</button><button id="night">Buổi tối</button></div>
+<div class="frames"><div id="wideBox" style="flex:1 1 640px"><p class="cap">Laptop, iPad ngang</p><div class="frame" id="wide"></div></div><div style="flex:0 1 356px"><p class="cap">Điện thoại</p><div class="frame" id="phone"></div></div></div>
+</section>
+
+<style>
+#pick{background:#ffd069}
+.entry{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;min-height:52px;font-size:15px}
+.entry small{display:block;color:var(--soft);font-size:13px}.entry b{font-size:13px;font-weight:600}
+.out{display:flex;gap:14px;text-align:center;font-size:14px;font-weight:600;margin-top:18px}.out>div{flex:1;background:#cfe09a;border-radius:20px;padding:12px}.out svg{margin:0 auto 6px;height:150px;width:100%}
+</style>
+<section id="pick">
+<h2>Chọn bông nào khi viết nhiều bài</h2>
+<p>Khu vườn và Lịch viết lấy 3 bài dài nhất. Bó hoa của tháng và nhà kính chỉ lấy bông chính.</p>
+<div class="chips" role="group" aria-label="Ví dụ về ngày"></div>
+<div class="two"><div class="card"><h3>Các bài trong ngày</h3><div id="entries"></div></div><div class="card"><h3>Kết quả</h3><div class="out"><div><svg id="outGarden" viewBox="-60 -92 120 98"></svg>Khu vườn, Lịch viết</div><div style="background:#ffe09a"><svg id="outBunch" viewBox="-60 -92 120 98"></svg>Bó hoa, nhà kính</div></div><p id="why" style="margin-top:14px;font-size:15px"></p></div></div>
+</section>
+
+<style>
+#cal{background:#f3b8c6}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:#4c6122;border-radius:24px;padding:12px}
+.cell{background:#6e8430;border-radius:12px;color:#fffdf6;font-size:13px;font-weight:600;padding:4px 6px;aspect-ratio:1/1.05;position:relative}
+.cell svg{position:absolute;left:2%;bottom:3%;width:96%;height:68%}
+@media(max-width:700px){.cell{font-size:11px;line-height:1.2;padding:3px 5px}}.cell.no{background:#7a5140}
+</style>
+<section id="cal">
+<h2>Lịch viết giống khu vườn</h2>
+<p>Cùng một khóm hoa, vừa trong ô ở cả hai cỡ màn hình.</p>
+<div class="frames" style="margin-top:18px"><div style="flex:1 1 560px;max-width:760px"><p class="cap">Laptop, iPad</p><div class="grid"></div></div><div style="flex:0 1 356px"><p class="cap">Điện thoại</p><div class="grid" style="gap:4px;padding:8px"></div></div></div>
+</section>
+
+<style>
+#mail{background:#9cc3f5}
+.moods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.moods button{border:2px solid transparent;border-radius:18px;background:#f6f0dd;padding:8px 6px 6px;width:84px;font-size:13px;font-weight:600;line-height:1.25}
+.moods svg{width:40px;height:40px;margin:0 auto 4px}.moods [aria-pressed=true]{border-color:#23211d;background:#ffe09a}
+.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px 22px;margin-top:22px;align-items:start}
+.letters svg{width:100%;max-width:300px}.letters p{font-size:15px;margin-top:10px;max-width:300px}
+.done{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}.done>span{flex:1 1 170px}.done small{display:block;font-size:13px;color:var(--soft)}
+.stamps{display:flex;gap:6px}.stamps svg{width:46px;height:56px}
+</style>
+<section id="mail">
+<h2>Tem thư theo cảm xúc</h2>
+<p>Đổi cảm xúc ở hai khung dưới đây, tem trên thư đổi theo ngay.</p>
+<div class="two"><div class="card"><h3>Lúc viết thư</h3><p style="font-size:14px;color:var(--soft)">Nằm dưới phần chọn ngày mở. Không bắt buộc.</p><div class="moods" id="mWrite"></div></div><div class="card"><h3>Lúc trả lời</h3><p style="font-size:14px;color:var(--soft)">Nằm dưới ô phản hồi. Không bắt buộc, sửa lại được.</p><div class="moods" id="mReply"></div></div></div>
+<div class="letters"><div><h3>Chưa tới ngày mở</h3><svg id="l1" viewBox="-4 -22 290 214" role="img" aria-label="Thư niêm phong, một tem"></svg><p>Một tem: cảm xúc lúc viết.</p></div><div><h3>Đã mở, chưa trả lời</h3><svg id="l2" viewBox="-4 -22 290 214" role="img" aria-label="Thư đã mở, một tem"></svg><p>Vẫn một tem.</p></div><div><h3>Đã trả lời</h3><svg id="l3" viewBox="-4 -22 290 214" role="img" aria-label="Thư đã trả lời, hai tem"></svg><p>Hai tem: bên trái lúc viết, bên phải lúc trả lời.</p></div></div>
+<div class="card" style="margin-top:24px"><h3>Trong danh sách "Đã mở"</h3><div class="done"><span><b>Trước kỳ thi cuối kỳ</b><small>Viết 02/03/2026, mở 10/06/2026</small></span><div class="stamps" id="rowStamps"></div><span style="flex:none;padding:5px 12px;border-radius:14px;background:#dde3b5;font-size:13px">Đã phản hồi</span></div></div>
+</section>
+
+<style>
+#box{background:#cfe09a}
+.post{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:24px;align-items:center;margin-top:16px}
+.post button.mb{border:0;background:none;padding:0}
+@media(max-width:560px){.post{grid-template-columns:1fr}.post button.mb{max-width:220px}}
+.post li{margin:4px 0}.post ul{padding-left:20px;margin:8px 0}
+</style>
+<section id="box">
+<h2>Hòm thư chỉ đếm thư đang chờ</h2>
+<div class="chips" role="group" aria-label="Ví dụ hòm thư"><button data-box="3">3 thư đang chờ</button><button data-box="7">7 thư đang chờ</button><button data-box="0">Không còn thư chờ</button></div>
+<div class="post"><button class="mb" aria-label="Mở hoặc đóng hòm thư"><svg id="mb" viewBox="-80 -120 240 250"></svg></button><div id="boxText"></div></div>
+</section>
+
+<style>
+#trash{--back:#f3bf80;--g1:#dd9a55;--g2:#c07a40;--g3:#8f5230;--p:#fffdf6;--t:#23211d;--s:#6b675f;--track:#ece4d2;position:relative;overflow:hidden;background:var(--back);padding-bottom:210px;min-height:860px;color:var(--t)}
+#trash.night{--back:#33263a;--g1:#4a3346;--g2:#3a2838;--g3:#271b28;--p:#26364d;--t:#f8f2e2;--s:#b9c2cf;--track:#3a4d68}
+#trash>*{position:relative}#trash>.scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+.scene svg{position:absolute}.fall{animation:fall var(--d) linear infinite}
+@keyframes fall{0%{transform:translate(0,-60px) rotate(0)}30%{transform:translate(38px,140px) rotate(110deg)}60%{transform:translate(-22px,330px) rotate(210deg)}100%{transform:translate(26px,620px) rotate(380deg)}}
+.tabs{display:inline-flex;background:var(--p);border-radius:28px;padding:5px;margin:18px 0 22px}
+.tabs button{border:0;background:none;min-height:46px;padding:0 22px;border-radius:23px;font-weight:600}.tabs [aria-pressed=true]{background:#fdbb2e;color:#23211d}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;max-width:940px}
+.gone{background:var(--p);border-radius:24px;padding:0 18px 18px;display:flex;flex-direction:column;transition:transform .5s,opacity .5s}
+.gone.up{transform:translateY(-70px) scale(.94);opacity:0}
+.gone .pic{height:142px;margin:0 -18px 14px;border-radius:24px 24px 0 0;background:#f9dcae;overflow:hidden}.night .gone .pic{background:#46364f}
+.gone .pic svg{width:100%;height:100%}.gone h3{line-height:1.35}.gone small{font-size:13px;color:var(--s);margin:2px 0 12px}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:#c07a40}
+.left{font-size:14px;font-weight:600;margin:6px 0 14px}.gone.soon .bar i{background:#a5301f}.soon .left{color:#a5301f}.night .soon .left{color:#f0957f}
+.acts{display:flex;gap:8px;margin-top:auto}.acts button{flex:1;min-height:44px;border-radius:22px;border:0;font-size:14px;font-weight:600;background:#fdbb2e;color:#23211d;padding:0 8px}
+.acts .cut{background:none;border:1.5px solid var(--s);color:var(--t)}
+.none{max-width:430px;background:var(--p);border-radius:28px;padding:26px}
+#say{position:absolute!important;left:50%;bottom:24px;transform:translateX(-50%);background:#23211d;color:#fffdf6;padding:12px 20px;border-radius:22px;font-size:14px;width:max-content;max-width:90%}#say:empty{display:none}
+#ask{position:absolute!important;inset:0;background:rgb(29 42 64/.5);display:grid;place-items:center;padding:16px;z-index:3}#ask[hidden]{display:none}
+#ask div{background:var(--p);border-radius:28px;padding:24px;width:min(400px,100%)}#ask p{margin:8px 0 18px}
+</style>
+<section id="trash">
+<div class="scene" aria-hidden="true"></div>
+<h2>Đã xóa gần đây</h2>
+<p>Bài và thư đã xóa được giữ 30 ngày, sau đó mất hẳn. Càng gần hết hạn, hoa càng héo và lá phủ lên thư càng nhiều.</p>
+<div class="chips" role="group" aria-label="Điều khiển mẫu"><button id="tEmpty">Mẫu: khi trống</button><button id="tNight">Mẫu: buổi tối</button><button id="tReset">Làm lại từ đầu</button></div>
+<div class="tabs" role="group" aria-label="Nhật ký hoặc thư"><button data-tab="diary">Nhật ký</button><button data-tab="mail">Thư</button></div>
+<div class="list"></div>
+<p id="say" role="status"></p>
+<div id="ask" hidden><div role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT">Xóa hẳn?</h3><p></p><span class="acts"><button class="cut" id="askNo">Giữ lại</button><button id="askYes" style="background:#a5301f;color:#fff">Xóa hẳn</button></span></div></div>
+</section>
+
+<script>
+{
+const spin=(n,p)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360/n*i})">${p}</g>`).join('')
+const SHAPES={cuc:spin(8,'<circle cy="-17" r="8.5"/>'),mai:spin(5,'<circle cy="-14.5" r="11.5"/>'),cam:spin(13,'<circle cy="-18" r="6.5"/>')+'<circle r="15"/>',sen:spin(8,'<path d="M0 0Q8.6 -15.8 0 -29Q-8.6 -15.8 0 0z"/>'),sao:spin(12,'<path d="M0 0Q4.6 -17.4 0 -29Q-4.6 -17.4 0 0z"/>')}
+const MOUTHS={cuoi:'M-4 2c1.5 3 6.5 3 8 0',nhe:'M-3.5 2.5c2 1.5 5 1.5 7 0',thang:'M-3.5 3h7',buon:'M-3.5 4c2-2 5-2 7 0',lo:'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5'}
+// tên, loài hoa, màu, khuôn mặt, màu nền tem
+const MOODS={vui:['Vui','cuc','#fdbb2e','cuoi','#f3b8c6'],yen:['Bình yên','mai','#c6b5f5','nhe','#dde3b5'],thuong:['Bình thường','cam','#f6ebcf','thang','#9fbe5a'],buon:['Buồn','sen','#8fb6ea','buon','#ffe09a'],lo:['Lo lắng','sao','#f0957f','lo','#c9ddf5']}
+const head=k=>{const[,s,c,f]=MOODS[k];return`<g fill="${c}"${k==='thuong'?' stroke="#cdb67e" stroke-width=".8"':''}>${SHAPES[s]}</g>${k==='thuong'?'<circle r="16" fill="#f6ebcf"/>':''}<circle r="11.5" fill="#fff6dd"/><circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="${MOUTHS[f]}" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`}
+const stem=c=>`<path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z" fill="${c}"/>`
+const leafPlant=(c,l)=>`<path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke="${c}" stroke-width="4"/><path d="M0 -20C-17 -20 -22 -31 -23 -38C-11 -37 -2 -31 0 -20zM0 -20C17 -20 22 -31 23 -38C11 -37 2 -31 0 -20zM0 -38C-15 -38 -20 -49 -21 -56C-9 -55 -2 -49 0 -38zM0 -38C15 -38 20 -49 21 -56C9 -55 2 -49 0 -38zM0 -57C-11 -57 -16 -68 -17 -75C-5 -74 -2 -68 0 -57zM0 -57C11 -57 16 -68 17 -75C5 -74 2 -68 0 -57z" fill="${l}"/>`
+const bud=(k,c)=>`<path d="M0 2V-44" stroke="${c}" stroke-width="4"/><path d="M0 -72C-15 -56 -14 -42 0 -40C14 -42 15 -56 0 -72z" fill="${MOODS[k][2]}"/><path d="M-12 -50C-8 -38 8 -38 12 -50C8 -46 -8 -46 -12 -50z" fill="${c}"/>`
+// một cây: 'vui' là hoa, 'vui*' là nụ, 'leaf' là cây lá
+const plant=(k,c,l='#8fae45')=>k==='leaf'?leafPlant(c,l):k.endsWith('*')?bud(k.slice(0,-1),c):stem(c)+`<g transform="translate(0 -62)">${head(k)}</g>`
+// KHÓM HOA: phần tử đầu là bông chính. [dời ngang, xoay, cỡ] của từng bông
+const PLACE={1:[[0,0,1]],2:[[-8,-9,.9],[13,17,.66]],3:[[0,0,.88],[-13,-19,.64],[13,19,.64]]}
+const cluster=(list,c,l)=>PLACE[list.length].map(([x,r,z],i)=>`<g transform="translate(${x} 0) rotate(${r}) scale(${z})">${plant(list[i],c,l)}</g>`).reverse().join('')
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',on(b)))
+
+// ===== KHU VƯỜN =====
+const REAL='vui|yen,vui|vui|thuong|vui,yen,lo|-|buon|leaf|yen,buon|vui|vui,thuong,yen|yen*|vui|lo,vui*|yen|-|vui,buon|thuong|yen,vui,vui|vui|buon,yen|leaf|vui|yen,lo,thuong|vui|lo|yen,vui'.split('|')
+const FILL=['yen','vui','lo','buon','thuong']
+let all=0,night=false,days=[]
+const setDays=()=>days=REAL.map((t,i)=>{const list=t==='-'?[]:t.split(',');return !all?list:Array.from({length:all},(_,j)=>list[j]&&list[j]!=='leaf'?list[j]:FILL[(i+j*2)%5]).sort((a,b)=>a.endsWith('*')-b.endsWith('*'))})
+const WIDE=['M-540 0C-300 0-120 48 120 48S540 0 780 0S1200 48 1440 48V392H-540Z','M-267 48C-72 48 73 76 268 76S608 48 803 48S1143 76 1338 76V392H-267Z','M-80 208C95 208 225 180 400 180S705 208 880 208S1185 180 1360 180V392H-80Z','M-470 343C-252 343-88 325 130 325S512 343 730 343S1112 325 1330 325V392H-470Z']
+const PHONE=['M-215 0C-115 0-40 20 60 20S235 0 335 0S510 20 610 20V412H-215Z','M-110 38C-30 38 30 46 110 46S250 38 330 38S470 46 550 46V412H-110Z','M-180 112C-100 112-40 120 40 120S180 112 260 112S400 120 480 120V412H-180Z','M-10 196C63 196 117 188 190 188S317 196 390 196V412H-10Z']
+const HILL={day:['#cfe09a','#9fbe5a','#5f8a35','#3f6826'],night:['#35506a','#2a4256','#1f3342','#15242f']}
+function scene(el,p){
+ const w=el.clientWidth,box=p?330:392,H=p?330:Math.max(300,w*.42),h=H+(p?46:56),cols=night?HILL.night:HILL.day
+ const rows=p?[[1,8],[9,16],[17,24],[25,31]]:[[1,10],[11,20],[21,31]]
+ const hill=p?[()=>56,()=>122,()=>192,()=>262]:[f=>70+14*Math.cos(Math.PI*(f*1180-268)/535),f=>200-14*Math.cos(Math.PI*(f*1180-400)/480),f=>334-9*Math.cos(Math.PI*(f*1180-130)/600)]
+ let s=`<svg viewBox="0 0 ${p?390:1180} ${box}" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:${H}px;overflow:hidden">${(p?PHONE:WIDE).map((d,i)=>`<path d="${d}" fill="${cols[i]}"/>`).join('')}</svg>`
+ rows.forEach(([a,b],r)=>{for(let d=a;d<=b;d++){
+  const pad=p?26:46,x=pad+(w-pad*2)/(b-a)*(d-a),y=h-H+hill[r](x/w)/box*H,L=days[d-1],fit=p?1:Math.min(1,w/900)
+  const z=(p?[.44,.48,.53,.6][r]:[.62,.78,.94][r]*fit)*(p&&L?.length===3?.9:1)
+  const c=night?'#7fa27b':['#4a6b24','#2f5218','#1f3d10','#1f3d10'][p?r:r+(r>0)],ink=night||(r>0)?'#fffdf6':'#23211d'
+  const art=L?.length?`<svg width="${92*z}" height="${96*z}" viewBox="-46 -94 92 96">${cluster(L,c,night?'#c9db6a':'#a9c95a')}</svg>`:`<svg width="26" height="10" viewBox="-13 -5 26 10"><ellipse rx="11" ry="3.5" fill="${L?'#7a5140':'none'}" ${L?'':`stroke="${cols[0]}" stroke-dasharray="3 3"`}/></svg>`
+  s+=L?.length?`<button class="day" data-day="${d}" style="left:${x}px;top:${y}px;color:${ink}" aria-label="Ngày ${d}, ${L.length} bài">${art}<span>${d}</span></button>`:`<div class="day" style="left:${x}px;top:${y}px;color:${ink};text-align:center">${art}<span>${d}</span></div>`
+ }})
+ el.style.height=h+6+'px';el.style.background=night?'#1d2a40':'#cbe4e6';el.innerHTML=s
+}
+function drawGarden(){scene($('#wide'),$('#wide').clientWidth<560);scene($('#phone'),true);$('#wideBox').style.display=innerWidth<620?'none':'';$('#garden').classList.toggle('night',night);press($$('[data-all]'),b=>+b.dataset.all===all);press([$('#night')],()=>night)
+ $$('.grid').forEach(g=>g.innerHTML=days.map((L,i)=>`<div class="cell ${L.length?'':'no'}">${i+1}${L.length?`<svg viewBox="-46 -92 92 96" aria-hidden="true">${cluster(L,'#1f3d10','#c9db6a')}</svg>`:''}</div>`).join(''))}
+
+// ===== CHỌN BÔNG =====
+const CASES=[
+['Viết 5 bài',[['Sáng dậy sớm','vui',240],['Cãi nhau với bạn','buon',1320],['Ăn trưa một mình','thuong',95],['Nói chuyện lại','yen',860],['Trước khi ngủ','lo',410]],'Có 5 bài nên chỉ mọc 3 bông của 3 bài dài nhất. Bông Buồn là bông chính vì bài đó dài nhất.'],
+['Có bài viết bù',[['Ghi nhanh buổi tối','vui',180],['Viết bù cho kỹ hơn','yen*',1500]],'Bài đúng ngày mọc hoa, bài viết bù mọc nụ. Bông chính là bài đúng ngày dù ngắn hơn, để ngày này không bị thành nụ trong bó hoa.'],
+['Có bài không chọn cảm xúc',[['Đi chợ với mẹ','yen',300],['Danh sách việc cần làm','leaf',700]],'Ngày đã có hoa nên bài không chọn cảm xúc không mọc thêm cây.'],
+['Không bài nào chọn cảm xúc',[['Ghi chú','leaf',120],['Ghi chú tiếp','leaf',340]],'Cả ngày là một cây lá, như hiện nay.']]
+let at=0
+const rank=list=>{const f=list.filter(e=>e[1]!=='leaf').sort((a,b)=>a[1].endsWith('*')-b[1].endsWith('*')||b[2]-a[2]).slice(0,3);return f.length?f:[list[0]]}
+$('#pick .chips').innerHTML=CASES.map((c,i)=>`<button data-case="${i}">${c[0]}</button>`).join('')
+function drawPick(){const[,list,why]=CASES[at],top=rank(list)
+ $('#entries').innerHTML=list.map(e=>{const n=top.indexOf(e);return`<div class="entry"><svg viewBox="-32 -94 64 98" width="40" height="48" aria-hidden="true">${plant(e[1],'#2f5218')}</svg><span>${e[0]}<small>${e[2].toLocaleString('vi-VN')} ký tự${e[1].endsWith('*')?', viết bù':''}</small></span><b>${n===0?(e[1]==='leaf'?'Cây lá':'Bông chính'):n>0?'Có mọc':'Không mọc thêm'}</b></div>`}).join('')
+ const keys=top.map(e=>e[1]);$('#outGarden').innerHTML=cluster(keys,'#2f5218');$('#outBunch').innerHTML=plant(keys[0],'#2f5218');$('#why').textContent=why;press($$('[data-case]'),b=>+b.dataset.case===at)}
+
+// ===== TEM THƯ =====
+let write='lo',reply='vui'
+const stamp=k=>`<rect width="46" height="56" rx="2" fill="#fffdf6"/><rect x="4" y="4" width="38" height="48" fill="${k==='leaf'?'#ffe09a':MOODS[k][4]}"/><g transform="translate(23 49) scale(.48)">${plant(k,'#1f3d10','#5f8a35')}</g>`
+const wax='<circle r="20" fill="#74443a"/><circle r="16" fill="none" stroke="#a06a5c" stroke-width="1.1"/><g fill="#a06a5c" transform="scale(.38)">'+spin(8,'<circle cy="-17" r="8.5"/>')+'<circle r="17"/><circle r="10" fill="#74443a"/></g>'
+const pins=[34,225].map(x=>`<rect x="${x}" y="-16" width="13" height="34" rx="4" fill="#f0957f"/><path d="M${x} 0h13" stroke="#d9745d" stroke-width="2.5"/>`).join('')
+// Hai tem: tem lúc viết nằm bên trái, hơi nghiêng; tem trả lời nằm bên phải
+const letter=(title,sub,strong,opened,two)=>`<rect x="5" y="9" width="272" height="176" rx="16" fill="#1d2a40" opacity=".25"/><rect width="272" height="176" rx="16" fill="${opened?'#f4e5c6':'#fff1cf'}"/><path d="M0 18Q0 0 18 0H254Q272 0 272 18L148 62Q136 66 124 62z" fill="${opened?'#ead7b2':'#ffe09a'}"/><g transform="translate(136 58)">${wax}${opened?'<path d="M-3 -21L4 -7L-4 4L3 21" fill="none" stroke="#f4e5c6" stroke-width="3"/>':''}</g><g font-size="15" fill="#23211d"><text x="20" y="${two?100:106}" font-weight="700">${title[0]}</text><text x="20" y="${two?119:125}" font-weight="700">${title[1]}</text><text x="20" y="145" font-size="13" fill="#54402f">${sub}</text><text x="20" y="163" font-size="13" font-weight="700">${strong}</text></g>${two?`<g transform="translate(164 108) rotate(-4 23 28)">${stamp(write)}</g><g transform="translate(216 106) rotate(3 23 28)">${stamp(reply)}</g>`:`<g transform="translate(214 108)">${stamp(write)}</g>`}${opened?'':pins}`
+function drawMail(){
+ $('#l1').innerHTML=letter(['Thư cho đầu','năm mới'],'Mở 01/01/2027','Còn 5 ngày',false,false)
+ $('#l2').innerHTML=letter(['Gửi mình của','mùa đông này'],'Mở 27/12/2026','Chưa trả lời',true,false)
+ $('#l3').innerHTML=letter(['Trước kỳ thi','cuối kỳ'],'Mở 10/06/2026','Đã trả lời',true,true)
+ $('#rowStamps').innerHTML=[write,reply].map(k=>`<svg viewBox="0 0 46 56" aria-hidden="true"><rect x="-1" y="-1" width="48" height="58" rx="3" fill="#dad7cd"/>${stamp(k)}</svg>`).join('')
+ for(const[id,now]of[['mWrite',write],['mReply',reply]])$('#'+id).innerHTML=[...Object.keys(MOODS),'leaf'].map(k=>`<button data-for="${id}" data-mood="${k}" aria-pressed="${k===now}"><svg viewBox="${k==='leaf'?'-40 -80 80 84':'-31 -31 62 62'}" aria-hidden="true">${k==='leaf'?plant(k,'#2f5218'):head(k)}</svg>${k==='leaf'?'Không chọn':MOODS[k][0]}</button>`).join('')
+}
+
+// ===== HÒM THƯ =====
+let waiting=3,open=true
+function drawBox(){
+ const n=Math.min(waiting,5),label=waiting?`${waiting} thư đang chờ`:'Không có thư đang chờ',W=waiting?142:196,show=open||!waiting
+ const env=Array.from({length:n},(_,i)=>`<g transform="translate(${-30+i*4} ${-20+i*9}) rotate(${i%2?4:-4})"><rect width="50" height="32" rx="4" fill="#fff1cf" stroke="#ddc79c"/><path d="M0 3L25 19L50 3" fill="none" stroke="#c9a86a" stroke-width="2"/></g>`).join('')
+ const face='<circle cx="-15" cy="-6" r="5" fill="#23211d"/><circle cx="15" cy="-6" r="5" fill="#23211d"/><path d="M-14 12c5 10 23 10 28 0" fill="none" stroke="#23211d" stroke-width="5" stroke-linecap="round"/>'
+ $('#mb').innerHTML=`<rect x="24" y="50" width="24" height="80" fill="#74443a"/><path d="M0 -62H92Q140 -62 140 -12V60H0z" fill="#d9745d"/><rect x="96" y="-104" width="9" height="66" rx="4" fill="#74443a"/><path d="M105 -104H146L136 -90L146 -76H105z" fill="#fdbb2e"/><path d="M-62 60V-6Q-62 -62 0 -62Q62 -62 62 -6V60z" fill="#f0957f"/>${open?`<path d="M-46 48V-4Q-46 -46 0 -46Q46 -46 46 -4V48z" fill="#54322b"/>${env}<g transform="translate(0 52) scale(1 .5) translate(0 48)"><path d="M-46 48V-4Q-46 -46 0 -46Q46 -46 46 -4V48z" transform="rotate(180)" fill="#fff6dd"/></g>`:`<path d="M-46 48V-4Q-46 -46 0 -46Q46 -46 46 -4V48z" fill="#fff6dd"/>${face}`}${show&&open?`<g transform="translate(40 -100)"><rect x="${-W/2}" y="-16" width="${W}" height="32" rx="16" fill="#23211d"/><text text-anchor="middle" y="5" font-size="14" font-weight="600" fill="#fffdf6">${label}</text></g>`:''}`
+ $('#boxText').innerHTML=`<h3>${label}</h3><ul><li>${waiting} thư chưa tới ngày mở: được đếm</li><li>1 thư đã tới ngày, chưa mở: không đếm, đã có số đỏ ở menu Thư</li><li>4 thư đã mở: không đếm</li></ul><p style="font-size:15px">Vẽ tối đa 5 lá thư như cũ, nhãn ghi số thật. Chạm hòm thư để mở và đóng.</p>`
+ press($$('[data-box]'),b=>+b.dataset.box===waiting)
+}
+
+// ===== ĐÃ XÓA GẦN ĐÂY =====
+const START=()=>({diary:[['Đi dạo hồ Tây','Nhật ký ngày 24/12/2026','vui',29],['Buổi họp nhóm kéo dài','Nhật ký ngày 15/12/2026','lo',18],['Mưa cả ngày','Nhật ký ngày 05/12/2026','buon',9],['Ghi chú linh tinh','Bản nháp, 28/11/2026','leaf',2]],
+mail:[['Gửi mình năm 25 tuổi','Còn niêm phong, mở 01/06/2028','yen',26],['Sau kỳ thực tập','Đã trả lời, mở 10/11/2026','lo',14,'vui'],['Nhắc mình tập thể dục','Còn niêm phong, mở 01/03/2027','thuong',3]]})
+let gone=START(),tab='diary',empty=false,dark=false,asking=-1
+const LEAF='<path d="M0 0C-12 -8 -11 -24 0 -33C11 -24 12 -8 0 0z"/><path d="M0 5V-24" stroke="#74443a" stroke-width="1.6"/>'
+const TINT=['#d9745d','#fdbb2e','#c9573a','#e8963a']
+const leafAt=(x,y,a,z,i)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})" fill="${TINT[i%4]}">${LEAF}</g>`
+function drawTrashScene(){
+ const el=$('#trash'),w=el.clientWidth,small=w<760
+ // Tán cây là các cụm tròn, mặt cây cười, lá rơi bằng CSS
+ const crown=[[124,-300,54],[-122,-296,56],[56,-352,68],[-52,-350,70],[-84,-246,74],[86,-244,76],[0,-286,94]].map(([x,y,q],i)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${['#fdbb2e','#c9573a','#d9745d','#fdbb2e','#d9745d','#c9573a','#e8963a'][i]}"/>`).join('')
+ const tree=`<path d="M-24 0C-12 -80 -20 -150 -14 -230H14C20 -150 12 -80 26 0z" fill="#74443a"/><path d="M-10 -150L-62 -226M10 -170L60 -232" stroke="#74443a" stroke-width="13" stroke-linecap="round"/>${crown}<g transform="translate(0 -292)" stroke="#54322b" fill="none" stroke-width="5" stroke-linecap="round"><path d="M-30 -4q8 8 16 0M14 -4q8 8 16 0M-12 14q12 12 24 0"/></g>`
+ const basket=`<path d="M-66 -52C-60 -124 60 -124 66 -52" fill="none" stroke="#74443a" stroke-width="8"/>${empty||!gone[tab].length?'':tab==='mail'?[[-34,-8],[4,5],[34,-4]].map(([x,a])=>`<g transform="translate(${x} -58) rotate(${a})"><rect x="-27" y="-28" width="54" height="40" rx="5" fill="#fff1cf"/><path d="M-27 -25L0 -6L27 -25" fill="none" stroke="#c9a86a" stroke-width="2"/></g>`).join(''):[-40,-16,10,34].map((x,i)=>leafAt(x,-48,-30+i*22,1.1,i)).join('')}<path d="M-74 -54H74L60 0H-60z" fill="#a9643f"/><path d="M-69 -36H69M-64 -18H64" stroke="#74443a" stroke-width="4"/><rect x="-80" y="-62" width="160" height="14" rx="7" fill="#74443a"/>`
+ const tz=small?.62:1.12,tx=small?w-70:w-Math.max(130,w/2-440)
+ el.querySelector('.scene').innerHTML=`<svg viewBox="0 0 1180 200" preserveAspectRatio="none" style="left:0;bottom:0;width:100%;height:200px"><path d="M0 60C250 0 480 30 700 56S1050 20 1180 34V200H0z" fill="var(--g1)"/><path d="M0 104C260 60 420 120 680 96S1040 70 1180 90V200H0z" fill="var(--g2)"/></svg>
+ <svg width="1" height="1" style="left:${tx}px;bottom:74px"><g transform="scale(${tz})">${tree}</g></svg>
+ <svg viewBox="0 0 1180 200" preserveAspectRatio="none" style="left:0;bottom:0;width:100%;height:200px"><path d="M0 150C200 120 420 160 640 142S1000 124 1180 146V200H0z" fill="var(--g3)"/></svg>
+ <svg width="1" height="1" style="left:${small?96:Math.max(150,w/2-440)}px;bottom:34px"><g transform="scale(${small?.72:.95})">${basket}</g></svg>
+ <svg width="100%" height="190" style="left:0;bottom:0">${Array.from({length:small?9:20},(_,i)=>leafAt((i*197+60)%w,112+(i*53)%68,i*67,.62+i%3*.14,i)).join('')}</svg>
+ ${Array.from({length:small?3:7},(_,i)=>`<svg class="fall" width="30" height="40" viewBox="-15 -34 30 40" style="--d:${9+i*1.7}s;animation-delay:${-i*2.6}s;left:${tx-190*tz+i*(small?60:58)*tz}px;bottom:${small?210:330}px" fill="${TINT[i%4]}">${LEAF}</svg>`).join('')}`
+}
+// Hoa héo dần: gục xuống và nhạt màu theo số ngày đã qua, rụng vài cánh
+const wilt=(k,left)=>{const q=(30-left)/30,c=k==='leaf'?'#a9c95a':MOODS[k][2];return`<g transform="translate(0 -6)"><g style="filter:saturate(${1-q*.75}) brightness(${1-q*.12})"><g transform="rotate(${q*24}) scale(1.05)">${k==='leaf'?plant(k,'#4d5b2a'):`${stem('#4d5b2a')}<g transform="translate(0 -56) rotate(${q*58}) translate(0 -6)">${head(k)}</g>`}</g>${Array.from({length:Math.round(q*6)},(_,i)=>`<ellipse cx="${[34,-30,52,-48,18,-14][i]}" cy="${[2,3,5,1,7,6][i]}" rx="6" ry="3" fill="${c}" transform="rotate(${i*17-30} ${[34,-30,52,-48,18,-14][i]} 3)"/>`).join('')}</g></g>`}
+function drawTrash(){
+ const list=empty?[]:gone[tab],el=$('#trash')
+ el.classList.toggle('night',dark);press($$('[data-tab]'),b=>b.dataset.tab===tab);press([$('#tEmpty')],()=>empty);press([$('#tNight')],()=>dark)
+ el.querySelector('.list').innerHTML=list.map(([t,sub,k,left,k2],i)=>{
+  const pic=tab==='diary'?`<svg viewBox="-110 -106 220 120" aria-hidden="true"><path d="M-240 -2Q0 -18 240 -2V60H-240z" fill="var(--g1)"/>${wilt(k,left)}</svg>`
+  :`<svg viewBox="-110 -106 220 120" aria-hidden="true"><path d="M-240 -10Q0 -26 240 -10V60H-240z" fill="var(--g1)"/><g transform="rotate(${[-4,3,-2][i%3]}) translate(-68 -88) scale(.5)">${`<rect x="5" y="9" width="272" height="176" rx="16" fill="#74443a" opacity=".35"/><rect width="272" height="176" rx="16" fill="${k2?'#f4e5c6':'#fff1cf'}"/><path d="M0 18Q0 0 18 0H254Q272 0 272 18L148 62Q136 66 124 62z" fill="${k2?'#ead7b2':'#ffe09a'}"/><g transform="translate(136 58)">${wax}</g>${k2?`<g transform="translate(118 92) scale(1.25) rotate(-4)">${stamp(k)}</g><g transform="translate(188 90) scale(1.25) rotate(3)">${stamp(k2)}</g>`:`<g transform="translate(192 92) scale(1.25)">${stamp(k)}</g>`}`}</g>${Array.from({length:Math.ceil((30-left)/6)},(_,j)=>leafAt([-62,58,-30,80,-86][j],[2,-2,8,6,-4][j],[60,-50,100,20,-80][j],.75,i+j)).join('')}</svg>`
+  return`<article class="gone ${left<=3?'soon':''}"><div class="pic">${pic}</div><h3>${t}</h3><small>${sub}</small><div class="bar"><i style="width:${left/30*100}%"></i></div><p class="left">Còn ${left} ngày</p><div class="acts"><button data-back="${i}">Khôi phục</button><button class="cut" data-cut="${i}">Xóa hẳn</button></div></article>`}).join('')||`<div class="none"><h3>${tab==='diary'?'Không có bài nào ở đây':'Không có thư nào ở đây'}</h3><p style="font-size:15px;margin-top:6px">${tab==='diary'?'Bài bạn xóa sẽ nằm ở góc vườn này 30 ngày, lấy lại lúc nào cũng được.':'Thư bạn xóa sẽ nằm trong giỏ 30 ngày. Thư chưa tới ngày mở vẫn không xem được nội dung.'}</p></div>`
+ drawTrashScene()
+}
+let sayT;const say=t=>{clearTimeout(sayT);$('#say').textContent=t;sayT=setTimeout(()=>$('#say').textContent='',2600)}
+const shut=()=>{$('#ask').hidden=true;$('#trash [data-tab]').focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ask').hidden)shut()})
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ const s=b.dataset
+ if(s.all){all=+s.all;setDays();drawGarden()}
+ else if(b.id==='night'){night=!night;drawGarden()}
+ else if(s.day){const L=days[s.day-1],i=+s.day;if(L.length===3)L.length=1;else{if(L[0]==='leaf')L[0]=FILL[i%5];L.push(FILL[(i+L.length*2)%5])}const id=b.closest('.frame').id;drawGarden();$(`#${id} [data-day="${s.day}"]`).focus({preventScroll:true})}
+ else if(s.case){at=+s.case;drawPick()}
+ else if(s.mood){if(s.for==='mWrite')write=s.mood;else reply=s.mood;drawMail();$(`[data-for=${s.for}][data-mood=${s.mood}]`).focus({preventScroll:true})}
+ else if(s.tab){tab=s.tab;drawTrash()}
+ else if(b.id==='tEmpty'){empty=!empty;drawTrash()}
+ else if(b.id==='tNight'){dark=!dark;drawTrash()}
+ else if(b.id==='tReset'){gone=START();empty=false;drawTrash()}
+ else if(s.back){const from=tab,item=gone[from][s.back];b.disabled=true;b.closest('.gone').classList.add('up');setTimeout(()=>{gone[from]=gone[from].filter(x=>x!==item);drawTrash()},480);say(from==='diary'?'Đã khôi phục, hoa mọc lại trong vườn.':'Đã khôi phục, thư về lại chỗ cũ.')}
+ else if(s.cut){asking=+s.cut;$('#ask p').textContent=`"${gone[tab][asking][0]}" sẽ mất hẳn, không lấy lại được.`;$('#ask').hidden=false;$('#askNo').focus({preventScroll:true})}
+ else if(b.id==='askNo')shut()
+ else if(b.id==='askYes'){gone[tab].splice(asking,1);shut();drawTrash();say('Đã xóa hẳn.')}
+ else if(s.box){waiting=+s.box;open=true;drawBox()}
+ else if(b.className==='mb'){open=!open;drawBox()}
+})
+let wait;addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{drawGarden();drawTrashScene()},150)})
+setDays();drawGarden();drawPick();drawMail();drawBox();drawTrash()
+}
+</script>
+</body>
+</html>

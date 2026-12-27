@@ -2,7 +2,8 @@
 import { Link } from 'react-router'
 import { CALENDAR_COLUMNS, getFirstWeekday } from '../lib/dates.js'
 import { getDayLabel } from '../lib/garden.js'
-import DayPlant, { WateringCan } from './DayPlant.jsx'
+import DayCluster from './DayCluster.jsx'
+import { WateringCan } from './DayPlant.jsx'
 
 const STATE_CLASSES = {
   flower: 'press-cell bg-(--calendar-plot)',
@@ -25,11 +26,11 @@ function DayCell({ item, onClick }) {
       {(isWritten || isSaved || state === 'empty') && (
         <span className="absolute inset-x-0 bottom-0 h-[16%] rounded-t-[50%_30%] bg-on-brand/18" />
       )}
-      <svg viewBox="-40 -114 80 124" className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
+      <svg viewBox="-46 -110 92 120" className="absolute inset-x-0 top-4 bottom-0 size-full h-[calc(100%-16px)] md:inset-0 md:h-full" aria-hidden="true">
         {state === 'empty' && item.canWater ? (
           <WateringCan transform="translate(-4 -18) scale(0.76)" />
         ) : (
-          <DayPlant {...item} stem={state === 'sprout' ? 'var(--plant-stem)' : 'var(--calendar-stem)'} />
+          <DayCluster {...item} stem={state === 'sprout' ? 'var(--plant-stem)' : 'var(--calendar-stem)'} />
         )}
       </svg>
       {/* Ô có cây hoặc chậu đã cứu: số nằm trên nền sẫm hơn cho dễ đọc. */}

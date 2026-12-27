@@ -79,7 +79,7 @@ export async function getTrash() {
   const { data } = await run(
     supabase
       .from('entries')
-      .select('id, title, content_text, entry_date, status, deleted_at')
+      .select('id, title, content_text, entry_date, status, deleted_at, mood:moods(id, name, flower, color, face)')
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false }),
   )
@@ -165,7 +165,7 @@ export async function getMonthEntries(month) {
   const { data } = await run(
     supabase
       .from('entries')
-      .select('id, title, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
+      .select('id, title, entry_date, published_at, text_length, mood:moods(id, name, flower, color, face, position)')
       .eq('status', 'done')
       .is('deleted_at', null)
       .gte('entry_date', `${month}-01`)

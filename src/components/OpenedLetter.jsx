@@ -24,7 +24,9 @@ export default function OpenedLetter({ letter, content, onReplySaved }) {
         <TextForm
           slot={{ kind: 'reply', letter_id: letter.id }}
           saved={letter.reply ?? ''}
-          save={(reply, known, force) => saveReply(letter.id, reply, known, force)}
+          savedMoodId={letter.reply_mood_id ?? null}
+          withMood
+          save={(reply, known, force, moodId) => saveReply(letter.id, reply, known, force, moodId)}
           onSaved={onReplySaved}
           label="Trả lời lại mình của ngày ấy"
           saveLabel="Lưu phản hồi"

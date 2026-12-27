@@ -11,6 +11,7 @@ import Mailbox from '../components/Mailbox.jsx'
 import { OldEnvelopeIcon } from '../components/Seal.jsx'
 import SealedLetters, { EmptyClothesLine } from '../components/SealedLetters.jsx'
 import SimplePage from '../components/SimplePage.jsx'
+import Stamp from '../components/Stamp.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatFullDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
@@ -71,8 +72,8 @@ export default function LettersPage() {
       <div className="relative flex-1">
         {/* Hòm thư đứng bên phải, cột gỗ chạy sau các phong bì xuống hết trang. */}
         <Mailbox
-          count={letters && !error ? letters.length : null}
-          className={`absolute top-2 right-1 -bottom-32 w-26 md:-bottom-7 ${hasDue ? 'md:top-0 md:w-40 lg:w-50' : 'md:w-32'}`}
+          count={letters && !error ? sealed.length : null}
+          className={`absolute top-8 right-1 -bottom-32 w-26 md:-bottom-7 ${hasDue ? 'md:top-6 md:w-40 lg:w-50' : 'md:w-32'}`}
         />
 
         {/* Chừa bên phải cho hòm thư. */}
@@ -113,7 +114,7 @@ export default function LettersPage() {
                 <li key={letter.id}>
                   <Link
                     to={`/thu/${letter.id}`}
-                    className="press-soft flex items-center gap-4 rounded-3xl bg-card px-5 py-4"
+                    className="press-soft flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-3xl bg-card px-5 py-4 sm:flex-nowrap"
                   >
                     <OldEnvelopeIcon />
                     <span className="min-w-0 flex-1">
@@ -121,6 +122,10 @@ export default function LettersPage() {
                       <span className="block text-[13px] text-ink-soft">
                         Viết {formatTimeDay(letter.created_at)}, mở {formatTimeDay(letter.opened_at)}
                       </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                      <Stamp mood={letter.mood} bordered className="h-12 w-10" />
+                      {letter.replied_at && <Stamp mood={letter.reply_mood} bordered className="h-12 w-10" />}
                     </span>
                     {letter.replied_at && (
                       <span className="shrink-0 rounded-full bg-(--reply-tag) px-3 py-1 text-[13px] text-on-brand">

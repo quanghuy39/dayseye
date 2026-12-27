@@ -13,7 +13,8 @@ import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import { getUnusedStreakCans, rescueDay, STREAK_CAN_PRICE } from '../lib/streakCan.js'
 import Button, { LinkButton } from './Button.jsx'
-import DayPlant, { WateringCan } from './DayPlant.jsx'
+import DayCluster from './DayCluster.jsx'
+import { WateringCan } from './DayPlant.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
 import { GUEST_NAMES } from './Guest.jsx'
 import Icon from './Icon.jsx'
@@ -155,7 +156,7 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
         <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
           <svg width="140" height="150" viewBox="-60 -106 130 112" className="overflow-visible" aria-hidden="true">
             <g className={savedResult.wasWritten ? '' : 'rescue-pot-anim'}>
-              {savedResult.wasWritten ? <DayPlant {...item} stem="var(--plant-stem)" /> : <SavedPot stem="var(--plant-stem)" />}
+              {savedResult.wasWritten ? <DayCluster {...item} stem="var(--plant-stem)" /> : <SavedPot stem="var(--plant-stem)" />}
             </g>
             <g className="rescue-can-anim">
               <g transform="scale(0.68)">
@@ -307,10 +308,10 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
       ) : (
         <>
           <div className="flex justify-center overflow-hidden rounded-[20px] bg-garden pt-3">
-            <svg width="110" height="145" viewBox="-39 -98 78 103" className="overflow-visible" aria-hidden="true">
+            <svg width="130" height="145" viewBox="-52 -98 104 103" className="overflow-visible" aria-hidden="true">
               <g data-play="flower">
                 <g className="sway">
-                  <DayPlant {...item} stem="var(--plant-stem)" />
+                  <DayCluster {...item} stem="var(--plant-stem)" />
                 </g>
               </g>
             </svg>

@@ -5,7 +5,11 @@ import { sameDraft, startDraft } from './draftSaver.js'
 import { sealLetter } from './letters.js'
 import { run, supabase } from './supabase.js'
 
-const COLUMNS = 'id, question_date, letter_id, title, content, open_date, updated_at'
+const COLUMNS = 'id, question_date, letter_id, title, content, open_date, mood_id, updated_at'
+
+function toRow(slot, fields) {
+  return slot.kind === 'answer' ? { ...fields, mood_id: null } : fields
+}
 
 // Các lệnh mà bộ tự lưu (draftSaver.js) cần cho một ô viết.
 export function createDraftDb(slot) {
@@ -19,7 +23,9 @@ export function createDraftDb(slot) {
     // bộ tự lưu sẽ tự xem lại.
     async insert({ id, fields }) {
       try {
-        const { data } = await run(supabase.from('drafts').insert({ id, ...slot, ...fields }).select(COLUMNS))
+        const { data } = await run(
+          supabase.from('drafts').insert({ id, ...slot, ...toRow(slot, fields) }).select(COLUMNS),
+        )
         return data[0]
       } catch (error) {
         if (error.code === '23505' || error.code === 'P0001') return undefined
@@ -31,7 +37,7 @@ export function createDraftDb(slot) {
     // Chỉ ghi đè khi updated_at vẫn như lần cuối máy này biết. Khác thì không dòng nào khớp, trả về undefined.
     async update({ id, updatedAt, fields }) {
       const { data } = await run(
-        supabase.from('drafts').update(fields).eq('id', id).eq('updated_at', updatedAt).select(COLUMNS),
+        supabase.from('drafts').update(toRow(slot, fields)).eq('id', id).eq('updated_at', updatedAt).select(COLUMNS),
       )
       return data[0]
     },

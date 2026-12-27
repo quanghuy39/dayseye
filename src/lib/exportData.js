@@ -19,8 +19,9 @@ const COLUMNS = {
   entries:
     'id, entry_date, title, content, content_text, status, published_at, updated_at, category_id, mood_id, category:categories(name), mood:moods(name)',
   answers: 'id, question_date, content, answered_at, question:questions(position, topic, text, follow_up)',
-  drafts: 'id, kind, question_date, letter_id, title, content, open_date, updated_at',
-  letters: 'id, title, created_at, open_date, opened_at, reply, replied_at, content:letter_contents(content)',
+  drafts: 'id, kind, question_date, letter_id, title, content, open_date, mood_id, updated_at',
+  letters:
+    'id, title, created_at, open_date, opened_at, reply, replied_at, mood_id, reply_mood_id, mood:moods!letters_mood_id_user_id_fkey(name), reply_mood:moods!letters_reply_mood_id_user_id_fkey(name), content:letter_contents(content)',
 }
 
 // signal bị hủy (bấm Hủy, đóng hộp) thì dừng. onProgress({ done, total }) để vẽ thanh tiến độ.

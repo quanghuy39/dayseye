@@ -1,6 +1,7 @@
 // Khách ghé vườn ở trang chủ: có những khách nào, chọn khách trên điện thoại, đậu được ở đâu.
 // Xem mục 2.10 và 2.14 của bản thiết kế. Việc bay/bò/nhảy nằm ở guestFlight.js.
 import { CHARACTER_BY_KIND, CHARACTERS } from './characterList.js'
+import { CLUSTER_PLACE } from './garden.js'
 
 // Tính theo chuỗi dài nhất (đã gồm ngày được tưới), nên đứt chuỗi thì khách vẫn ở lại.
 export function getGuests(longestStreak) {
@@ -50,13 +51,28 @@ export const PERCHES = {
 const INSECT_ORDER = ['flower', 'bud', 'leaf', 'sprout', 'ground']
 const GROUND_ONLY = new Set(['bird', 'snail', 'rabbit'])
 
+// Tính vị trí đậu trên bông chính khi ngày là khóm 2 hoặc 3 bông (đã đổi chỗ, xoay và cỡ).
+function getClusterPerch(state, count) {
+  const base = PERCHES[state]
+  if (!base) return null
+  if (!count || count <= 1) return base
+  const [dx, deg, scale] = (CLUSTER_PLACE[Math.min(count, 3)] ?? CLUSTER_PLACE[3])[0]
+  const rad = (deg * Math.PI) / 180
+  const mx = base.x * scale
+  const my = base.y * scale
+  return {
+    x: dx + mx * Math.cos(rad) - my * Math.sin(rad),
+    y: mx * Math.sin(rad) + my * Math.cos(rad),
+  }
+}
+
 // Mọi chỗ đậu trong khu vườn: [{ key, type, x, y }, ...], x và y tính theo khung của khu vườn.
 // days do garden.js tạo ra, places do gardenLayout.js tạo ra, cùng thứ tự ngày.
 export function getSpots(days, places) {
   const spots = []
-  days.forEach(({ day, state }, index) => {
+  days.forEach(({ day, state, flowers }, index) => {
     const place = places[index]
-    const perch = PERCHES[state]
+    const perch = getClusterPerch(state, flowers?.length ?? 0)
     if (perch) spots.push({ key: day, type: state, x: place.x + perch.x * place.scale, y: place.y + perch.y * place.scale })
 
     // Khoảng trống giữa hai ngày, chỉ ở hai hàng xa để không che cây hàng trước.

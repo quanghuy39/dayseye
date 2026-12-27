@@ -13,6 +13,7 @@ import DraftNotice, { getDraftStatus } from './DraftNotice.jsx'
 import ErrorText from './ErrorText.jsx'
 import Icon from './Icon.jsx'
 import { SealDialog } from './LetterDialogs.jsx'
+import LetterMoodPicker from './LetterMoodPicker.jsx'
 import LetterPaper from './LetterPaper.jsx'
 import { CountingMailbox } from './Mailbox.jsx'
 import { Notice } from './SaveNotice.jsx'
@@ -175,6 +176,14 @@ export default function LetterForm({ start, onReopen }) {
               <Icon name="lock" size={18} />
               Sau khi niêm phong, bạn không xem hay sửa được thư cho đến ngày mở. Bạn vẫn có thể xóa thư.
             </p>
+            <div className="mt-1 border-t border-line pt-3">
+              <LetterMoodPicker
+                value={fields.mood_id ?? null}
+                onChange={(moodId) => edit({ mood_id: moodId })}
+                disabled={unknown || working}
+                label="Cảm xúc lúc viết (không bắt buộc)"
+              />
+            </div>
           </div>
           <div className="flex flex-1 flex-col gap-3.5">
             {!unknown && saver.hasDraft() && (

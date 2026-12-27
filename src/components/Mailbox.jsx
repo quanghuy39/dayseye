@@ -32,6 +32,10 @@ function Mail({ index }) {
 
 export default function Mailbox({ count, className }) {
   const isReady = count !== null
+  const label = count > 0 ? `${count} thư đang chờ` : 'Không có thư đang chờ'
+  const tagWidth = count > 0 ? Math.max(138, label.length * 7.8 + 26) : 186
+  // Dịch nhãn nhẹ về bên trái để không tràn khỏi mép phải màn hình 390px.
+  const tagCenterX = count > 0 ? 22 : 12
 
   return (
     <div aria-hidden="true" className={`pointer-events-none flex flex-col ${className}`}>
@@ -68,10 +72,10 @@ export default function Mailbox({ count, className }) {
           </g>
 
           {isReady && (
-            <g className="mail-tag">
-              <rect x="-44" y="-100" width="88" height="30" rx="15" fill="var(--color-dark)" />
-              <text y="-79.5" textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--color-cream)">
-                {count > 0 ? `${count} thư` : 'Hòm trống'}
+            <g className="mail-tag" transform={`translate(${tagCenterX} -100)`}>
+              <rect x={-tagWidth / 2} y="-16" width={tagWidth} height="32" rx="16" fill="var(--color-dark)" />
+              <text y="5" textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--color-cream)">
+                {label}
               </text>
             </g>
           )}

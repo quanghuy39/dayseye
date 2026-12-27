@@ -1,7 +1,14 @@
-// Các câu lệnh ghi loại nhật ký và cảm xúc. Trả về câu báo lỗi, hoặc chuỗi trống khi thành công.
+// Các câu lệnh đọc, ghi loại nhật ký và cảm xúc. Trả về câu báo lỗi, hoặc chuỗi trống khi thành công.
 import { getDbErrorMessage } from './dbErrors.js'
 import { normalize } from './entryFields.js'
-import { supabase } from './supabase.js'
+import { run, supabase } from './supabase.js'
+
+export async function getMoods() {
+  const { data } = await run(
+    supabase.from('moods').select('id, name, flower, color, face, position, is_hidden').order('position').order('id'),
+  )
+  return data
+}
 
 // Bỏ khoảng trắng thừa trong tên.
 export function cleanName(name) {

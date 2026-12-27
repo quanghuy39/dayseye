@@ -66,7 +66,7 @@ function Envelope({ letter, index, today, onChoose }) {
         <path d="M0 18Q0 0 16 0H256Q272 0 272 18L148 62Q136 66 124 62z" fill="var(--envelope-flap)" />
       </svg>
       <SealIcon className="absolute top-9 left-1/2 size-10 -translate-x-1/2" />
-      <Stamp id={letter.id} className="right-3 bottom-3 w-11.5" />
+      <Stamp mood={letter.mood} className="right-3 bottom-3 w-11.5" />
       <Peg className="left-8" />
       <Peg className="right-8" />
       <span className="absolute top-21 right-16 left-5 block text-[13px] leading-[1.4] text-(--envelope-note)">

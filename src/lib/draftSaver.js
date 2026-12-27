@@ -14,12 +14,21 @@ import { normalize } from './entryFields.js'
 const SAVE_DELAY = 2000
 const RETRY_DELAY = 10000
 
-// "fields" là phần người dùng viết. Câu trả lời và phản hồi chỉ dùng content.
-export const EMPTY_DRAFT = { title: '', content: '', open_date: null }
+// "fields" là phần người dùng viết. Câu trả lời chỉ dùng content. Thư và phản hồi có thêm mood_id.
+export const EMPTY_DRAFT = { title: '', content: '', open_date: null, mood_id: null }
 
 export const isBlankDraft = ({ title, content }) => !title.trim() && !content.trim()
-export const sameDraft = (a, b) => a.title === b.title && a.content === b.content && a.open_date === b.open_date
-const pickFields = ({ title, content, open_date }) => ({ title, content, open_date })
+export const sameDraft = (a, b) =>
+  a.title === b.title &&
+  a.content === b.content &&
+  a.open_date === b.open_date &&
+  (a.mood_id ?? null) === (b.mood_id ?? null)
+const pickFields = ({ title, content, open_date, mood_id }) => ({
+  title,
+  content,
+  open_date,
+  mood_id: mood_id ?? null,
+})
 const getLength = ({ title, content }) => title.length + content.length
 
 export function createDraftSaver({ start, db, copies, onState }) {
@@ -27,6 +36,9 @@ export function createDraftSaver({ start, db, copies, onState }) {
   // exists: nháp đã có trên Supabase. sent: chữ của lần gửi chưa rõ kết quả.
   // savedFields: chữ mà Supabase đang có. sealing: đã gửi lệnh niêm phong mà chưa biết kết quả.
   let { id, exists, updatedAt, fields, savedFields, sent, conflictRow, gone, sealing } = start
+  fields = pickFields(fields)
+  savedFields = pickFields(savedFields)
+  sent = sent ? pickFields(sent) : null
   let typed = fields // chữ đang thấy trong ô, có thể trống
   let longest = fields // bản dài nhất kể từ lần lưu gần nhất
   let version = start.unsaved ? 1 : 0

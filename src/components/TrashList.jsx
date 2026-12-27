@@ -1,25 +1,34 @@
-// Danh sách bài hoặc thư đã xóa: khôi phục, xóa hẳn. Dùng chung cho hai phần của trang "Đã xóa gần đây".
-//   load, restore(id), purge(id)   câu lệnh đọc, khôi phục, xóa hẳn
-//   renderDetails(item)            các dòng dưới tiêu đề
-//   getRestoredText(item)          câu nói thêm sau khi khôi phục
+// Danh sách bài hoặc thư đã xóa: khôi phục (có bay lên khi không giảm chuyển động), xóa hẳn.
+// Dùng chung cho hai phần của trang "Đã xóa gần đây".
 import { useCallback, useEffect, useState } from 'react'
-import { getDaysLeft } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
-import Button from './Button.jsx'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import ErrorText from './ErrorText.jsx'
 import LoadError from './LoadError.jsx'
+import TrashCard from './TrashCard.jsx'
 
 const getTitle = (item) => item.title.trim() || 'Không có tiêu đề'
 
 export default function TrashList({
-  now, load, restore, purge, onChanged = () => {}, emptyText, purgeText, getRestoredText, renderDetails,
+  kind,
+  now,
+  load,
+  restore,
+  purge,
+  onChanged = () => {},
+  onCountChange,
+  emptyTitle,
+  emptyText,
+  purgeText,
+  getRestoredText,
+  renderDetails,
 }) {
   const [items, setItems] = useState(null) // null khi chưa tải xong
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('') // lỗi khi khôi phục
   const [message, setMessage] = useState('')
   const [workingId, setWorkingId] = useState(null) // mục đang được khôi phục
+  const [leavingIds, setLeavingIds] = useState(() => new Set()) // thẻ đang bay lên sau khi khôi phục
   const [purging, setPurging] = useState(null) // mục đang được hỏi xóa hẳn
 
   const reload = useCallback(() => {
@@ -28,8 +37,12 @@ export default function TrashList({
   }, [load])
   useEffect(reload, [reload])
 
+  useEffect(() => {
+    if (items && onCountChange) onCountChange(items.length)
+  }, [items, onCountChange])
+
   function removeFromList(id) {
-    setItems((old) => old.filter((item) => item.id !== id))
+    setItems((old) => (old ? old.filter((item) => item.id !== id) : old))
     onChanged()
   }
 
@@ -39,8 +52,21 @@ export default function TrashList({
     setWorkingId(item.id)
     try {
       await restore(item.id)
-      removeFromList(item.id)
       setMessage(`Đã khôi phục “${getTitle(item)}”.${getRestoredText(item)}`)
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (reduceMotion) {
+        removeFromList(item.id)
+      } else {
+        setLeavingIds((old) => new Set(old).add(item.id))
+        setTimeout(() => {
+          setLeavingIds((old) => {
+            const next = new Set(old)
+            next.delete(item.id)
+            return next
+          })
+          removeFromList(item.id)
+        }, 480)
+      }
     } catch (restoreError) {
       setError(getDbErrorMessage(restoreError))
     }
@@ -60,41 +86,38 @@ export default function TrashList({
 
   return (
     <>
-      <p role="status" className="mt-3 font-medium wrap-anywhere">
+      <p role="status" className="mt-3 font-medium wrap-anywhere empty:hidden">
         {message}
       </p>
-      <ErrorText>{error}</ErrorText>
+      <ErrorText inCard>{error}</ErrorText>
 
-      {loadError && <LoadError message={loadError} onRetry={reload} />}
-      {!items && !loadError && <p className="mt-4 text-ink-soft">Đang tải…</p>}
-      {items?.length === 0 && <p className="mt-4">{emptyText}</p>}
-      <ul className="mt-3 flex flex-col gap-2.5">
-        {items?.map((item) => {
-          const daysLeft = getDaysLeft(item.deleted_at, now)
-          return (
-            <li
+      {loadError && <LoadError message={loadError} onRetry={reload} inCard />}
+      {!items && !loadError && <p className="mt-4 font-medium">Đang tải…</p>}
+      {items?.length === 0 && (
+        <div className="mt-4 max-w-[430px] rounded-[28px] bg-card p-6.5">
+          <h2 className="text-[17px] font-semibold">{emptyTitle}</h2>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{emptyText}</p>
+        </div>
+      )}
+      {items && items.length > 0 && (
+        <div className="mt-4 grid max-w-[940px] grid-cols-[repeat(auto-fill,minmax(min(100%,270px),1fr))] gap-5.5">
+          {items.map((item, index) => (
+            <TrashCard
               key={item.id}
-              className="flex flex-col gap-3 rounded-[20px] bg-card px-4 py-3.5 md:flex-row md:items-center md:gap-5 md:px-5"
-            >
-              <div className="min-w-0 flex-1">
-                <strong className="block truncate font-semibold md:text-base">{getTitle(item)}</strong>
-                {renderDetails(item)}
-                <span className="block text-[13px] font-medium">
-                  {daysLeft > 0 ? `Còn ${daysLeft} ngày` : 'Sắp bị xóa hẳn'}
-                </span>
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <Button onClick={() => handleRestore(item)} disabled={workingId === item.id} className="flex-1 whitespace-nowrap">
-                  Khôi phục
-                </Button>
-                <Button onClick={() => setPurging(item)} className="flex-1 whitespace-nowrap text-error">
-                  Xóa hẳn
-                </Button>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+              item={item}
+              index={index}
+              kind={kind}
+              title={getTitle(item)}
+              details={renderDetails(item)}
+              now={now}
+              leaving={leavingIds.has(item.id)}
+              restoring={workingId === item.id}
+              onRestore={() => handleRestore(item)}
+              onPurge={() => setPurging(item)}
+            />
+          ))}
+        </div>
+      )}
 
       {purging && (
         <ConfirmDialog
