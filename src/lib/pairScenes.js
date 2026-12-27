@@ -50,6 +50,7 @@ export function createPairScenes({
   flit,
   pickFreePoint,
   findNonOverlappingFallback,
+  getPointList,
   addFx,
   ensureLoop,
 }) {
@@ -98,6 +99,36 @@ export function createPairScenes({
   // Trạng thái chờ: không có chuyển động (m=null) và có scr để updateActors không tự cho bay đi.
   const waitState = () => ({ t: 0, s: 99, fn: () => {} })
 
+  const getList = (kind) =>
+    getPointList?.(kind) ??
+    (kind === 'bird' ? layout.birdAt : kind === 'rabbit' ? layout.rabbitAt : kind === 'bee' ? layout.beeAt : layout.butterflyAt)
+
+  // Nếu ốc sên đang ở trên cao thì cho rơi thẳng xuống đường bò trong 0,2–0,5 giây trước khi diễn cảnh.
+  function dropSnailToGround(snail, done) {
+    const { minX, maxX, y: gy } = layout.snailBounds
+    const targetX = Math.max(minX, Math.min(maxX, snail.x))
+    snail.hide = 0
+    snail.el?.removeAttribute('data-hiding')
+    if (Math.abs(snail.y - gy) <= 4) {
+      snail.x = targetX
+      snail.y = gy
+      place(snail)
+      done()
+      return
+    }
+    const target = { x: targetX, y: gy }
+    const dist = Math.hypot(target.x - snail.x, target.y - snail.y)
+    const dur = Math.max(0.2, Math.min(0.5, dist / 450))
+    // Phải xóa scr tạm (waitState) để updateActors() chạy moveActor cho ốc sên rơi xuống.
+    snail.scr = null
+    moveActor(snail, target, dur, 0, 0, () => {
+      if (!active) return
+      snail.y = gy
+      place(snail)
+      done()
+    })
+  }
+
   function releaseActor(actor, { snapToPerch = false, skipReturnId = null } = {}) {
     if (!actor) return
     actor.scr = null
@@ -115,12 +146,26 @@ export function createPairScenes({
     actor.on = { x: actor.x, y: actor.y }
 
     // Đảm bảo khi dừng giữa chừng không còn con nào lơ lửng trên không.
-    if (actor.kind === 'rabbit') {
+    if (actor.kind === 'snail') {
+      const { minX, maxX, y: gy } = layout.snailBounds
+      if (Math.abs(actor.y - gy) > 4) {
+        const target = { x: Math.max(minX, Math.min(maxX, actor.x)), y: gy }
+        if (snapToPerch || stopped || isMotionReduced()) {
+          actor.x = target.x
+          actor.y = target.y
+          actor.on = target
+        } else {
+          const dist = Math.hypot(target.x - actor.x, target.y - actor.y)
+          place(actor)
+          moveActor(actor, target, Math.max(0.2, Math.min(0.5, dist / 450)), 0, 0)
+          return
+        }
+      }
+    } else if (actor.kind === 'rabbit') {
       const groundLimit = layout.groundHeight * 0.72
       if (actor.y < groundLimit || actor.y > layout.groundHeight) {
-        const pt =
-          pickFreePoint(layout.rabbitAt, null, actor.id) ??
-          findNonOverlappingFallback?.(layout.rabbitAt?.[0], actor.id)
+        const list = getList('rabbit')
+        const pt = pickFreePoint(list, null, actor.id) ?? findNonOverlappingFallback?.(list?.[0], actor.id)
         if (pt) {
           actor.x = pt.x
           actor.y = pt.y
@@ -128,7 +173,7 @@ export function createPairScenes({
         }
       }
     } else if (actor.kind === 'butterfly' || actor.kind === 'bee') {
-      const list = actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
+      const list = getList(actor.kind)
       const nearPerch = (list ?? []).some(
         (pt) => Math.hypot(pt.x - actor.x, pt.y - actor.y) < 12 * layout.k,
       )
@@ -149,11 +194,12 @@ export function createPairScenes({
         }
       }
     } else if (actor.kind === 'bird') {
-      const nearPerch = (layout.birdAt ?? []).some(
+      const list = getList('bird')
+      const nearPerch = (list ?? []).some(
         (pt) => pt !== 'seat' && Math.hypot(pt.x - actor.x, pt.y - actor.y) < 12 * layout.k,
       )
       if (!nearPerch) {
-        const perches = (layout.birdAt ?? []).filter((pt) => pt !== 'seat')
+        const perches = (list ?? []).filter((pt) => pt !== 'seat')
         const target =
           pickFreePoint(perches, null, actor.id) ??
           findNonOverlappingFallback?.(perches[0], actor.id)
@@ -202,7 +248,7 @@ export function createPairScenes({
     for (const actor of Object.values(state.actors)) {
       if (skip.includes(actor) || actor.kind === 'snail' || actor.dragging || actor.m || actor.scr || actor.on === 'seat') continue
       if (far(actor.x, actor.y, 110)) continue
-      const list = actor.kind === 'bird' ? layout.birdAt : actor.kind === 'rabbit' ? layout.rabbitAt : actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
+      const list = getList(actor.kind)
       const candidates = (list ?? []).filter((pt) => pt !== 'seat' && far(pt.x, pt.y, 120))
       const to = pickFreePoint(candidates, actor.on, actor.id)
       if (to && to !== 'seat') {
@@ -216,6 +262,13 @@ export function createPairScenes({
     actor.scr = null
     const dist = Math.hypot(x - actor.x, y - actor.y)
     if (actor.kind === 'snail') {
+      if (dist <= 2) {
+        actor.x = x
+        actor.y = layout.snailBounds.y
+        place(actor)
+        then?.()
+        return
+      }
       // Ốc sên luôn trườn sát đất, không nhảy lên.
       moveActor(actor, { x, y: layout.snailBounds.y }, 0.6 + dist / 40, 0, 0, then)
     } else if (actor.kind === 'rabbit') {
@@ -550,39 +603,39 @@ export function createPairScenes({
     if (sceneType === 'bf-snail') {
       const bf = a.kind === 'butterfly' ? a : b
       const snail = a.kind === 'snail' ? a : b
-      snail.y = layout.snailBounds.y
-      snail.x = clampX(snail.x)
-      snail.hide = 0
-      snail.el?.removeAttribute('data-hiding')
-      clearStage([[snail.x, snail.y]], [bf, snail])
-      goTo(bf, snail.x, snail.y - 26 * k, () => {
+      // Nếu ốc sên đang ở trên cao thì rơi thẳng xuống đường bò rồi mới bắt đầu cảnh.
+      dropSnailToGround(snail, () => {
         if (!active) return
-        actorsLayer?.append(snail.el, bf.el)
-        script(
-          snail,
-          6,
-          (q, _t, dt) => {
-            q.x += q.dir * 9 * dt
-            if (q.x > layout.snailBounds.maxX) q.dir = -1
-            if (q.x < layout.snailBounds.minX) q.dir = 1
-          },
-          () => releaseActor(snail),
-        )
-        script(
-          bf,
-          6,
-          (q) => {
-            q.x = snail.x - 1 * k * snail.dir
-            q.y = snail.y - 27 * k
-          },
-          () => {
-            if (!active) return
-            love(bf.x, bf.y - 26 * k)
-            active = null
-            releaseActor(bf)
-            scheduleNext()
-          },
-        )
+        clearStage([[snail.x, snail.y]], [bf, snail])
+        goTo(bf, snail.x, snail.y - 26 * k, () => {
+          if (!active) return
+          actorsLayer?.append(snail.el, bf.el)
+          script(
+            snail,
+            6,
+            (q, _t, dt) => {
+              q.x += q.dir * 9 * dt
+              if (q.x > layout.snailBounds.maxX) q.dir = -1
+              if (q.x < layout.snailBounds.minX) q.dir = 1
+            },
+            () => releaseActor(snail),
+          )
+          script(
+            bf,
+            6,
+            (q) => {
+              q.x = snail.x - 1 * k * snail.dir
+              q.y = snail.y - 27 * k
+            },
+            () => {
+              if (!active) return
+              love(bf.x, bf.y - 26 * k)
+              active = null
+              releaseActor(bf)
+              scheduleNext()
+            },
+          )
+        })
       })
       return
     }
@@ -662,36 +715,57 @@ export function createPairScenes({
       return
     }
 
-    // Mọi cặp khác: tìm chỗ hợp lệ mà CẢ HAI vị trí đều không nằm trên mặt ao/nhà kính/ngoài bãi cỏ.
-    const anchorSnail = a.kind === 'snail' ? a : b.kind === 'snail' ? b : null
-    const gap = 28 * k
-    const stage = findValidPairStage(dropX, dropY, gap, layout, { anchorSnail })
-    clearStage([[stage.cx, stage.cy]], [a, b])
-    const greet = bothDone(() => {
-      a.dir = a.x <= b.x ? 1 : -1
-      b.dir = -a.dir
-      place(a)
-      place(b)
-      for (const actor of [a, b]) {
-        actor.el.querySelector('.guest-in')?.animate(
-          [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }],
-          { duration: 360, iterations: 3 },
-        )
+    // Mọi cặp khác: nếu có ốc sên thì cho rơi xuống đường bò trước rồi mới bắt đầu cảnh.
+    const snails = [a, b].filter((actor) => actor.kind === 'snail')
+    const startFriendly = () => {
+      if (!active) return
+      const anchorSnail = snails[0] ?? null
+      const gap = 28 * k
+      const stage = findValidPairStage(
+        anchorSnail ? anchorSnail.x : dropX,
+        anchorSnail ? layout.snailBounds.y : dropY,
+        gap,
+        layout,
+        { anchorSnail },
+      )
+      clearStage([[stage.cx, stage.cy]], [a, b])
+      const greet = bothDone(() => {
+        a.dir = a.x <= b.x ? 1 : -1
+        b.dir = -a.dir
+        place(a)
+        place(b)
+        for (const actor of [a, b]) {
+          actor.el.querySelector('.guest-in')?.animate(
+            [{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }],
+            { duration: 360, iterations: 3 },
+          )
+        }
+        later(() => {
+          love((a.x + b.x) / 2, Math.min(a.y, b.y) - 50 * k)
+          stopCurrent()
+          scheduleNext()
+        }, 1600)
+      })
+      if (anchorSnail) {
+        const other = anchorSnail === a ? b : a
+        // Giữ ốc sên sát đường bò tại chỗ hiện tại, chỉ con kia đi tới bên cạnh.
+        goTo(anchorSnail, stage.a.x, stage.a.y, () => greet(anchorSnail))
+        goTo(other, stage.b.x, stage.b.y, () => greet(other))
+      } else {
+        goTo(a, stage.a.x, stage.a.y, () => greet(a))
+        goTo(b, stage.b.x, stage.b.y, () => greet(b))
       }
-      later(() => {
-        love((a.x + b.x) / 2, Math.min(a.y, b.y) - 50 * k)
-        stopCurrent()
-        scheduleNext()
-      }, 1600)
-    })
-    if (anchorSnail) {
-      const other = anchorSnail === a ? b : a
-      // Giữ ốc sên sát đường bò tại chỗ hiện tại, chỉ con kia đi tới bên cạnh.
-      goTo(anchorSnail, stage.a.x, stage.a.y, () => greet(anchorSnail))
-      goTo(other, stage.b.x, stage.b.y, () => greet(other))
+    }
+
+    if (snails.length === 0) {
+      startFriendly()
     } else {
-      goTo(a, stage.a.x, stage.a.y, () => greet(a))
-      goTo(b, stage.b.x, stage.b.y, () => greet(b))
+      let landed = 0
+      for (const snail of snails) {
+        dropSnailToGround(snail, () => {
+          if (++landed === snails.length) startFriendly()
+        })
+      }
     }
   }
 

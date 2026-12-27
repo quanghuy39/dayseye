@@ -1,6 +1,6 @@
 // Kéo thả con vật trong Khu vườn lớn (chỉ ban ngày) để thả gần nhau và diễn cảnh cặp ngay lập tức.
 // Bao gồm các hàm thuần (được kiểm tra bằng npm test) và hàm gắn sự kiện attachAnimalDrag.
-import { filterRabbitPointsNearBench, isInsidePondWater, segmentHitsPond } from './bigGarden.js'
+import { filterRabbitPointsNearBench, isInsidePondWater, isPerchOccluded, segmentHitsPond } from './bigGarden.js'
 import { isMotionReduced } from './scenePlay.js'
 
 const FLYING_KINDS = new Set(['butterfly', 'bee', 'bird'])
@@ -137,7 +137,16 @@ export function getValidDropPoint(kind, x, y, layout, { occupied = [], allowSeat
 
   // Bướm, ong, chim: tìm điểm đậu trống gần chỗ thả nhất (ghế xích đu 'seat' cũng so khoảng cách ngang hàng).
   const currentSeat = seatPt ?? (layout.swingPivot ? { x: layout.swingPivot.x, y: layout.swingPivot.y + layout.swingPivot.length - 2 } : null)
-  const source = kind === 'bird' ? layout.birdAt : kind === 'bee' ? layout.beeAt : layout.butterflyAt
+  const rawSource = kind === 'bird' ? layout.birdAt : kind === 'bee' ? layout.beeAt : layout.butterflyAt
+  const unoccluded =
+    benchPt && (kind === 'bee' || kind === 'butterfly')
+      ? (rawSource ?? []).filter((pt) => {
+          const own = pt === 'seat' ? 'swing' : pt?.owner
+          if (!own || (!own.startsWith('prop:') && !own.startsWith('tuft:'))) return true
+          return !isPerchOccluded(pt, layout, benchPt)
+        })
+      : rawSource ?? []
+  const source = unoccluded.length > 0 ? unoccluded : rawSource ?? []
   const minDist = Math.max(26, 52 * k)
   const candidates = (source ?? []).filter((pt) => {
     if (pt === 'seat') return Boolean(currentSeat) && allowSeat && !occupied.some((o) => o === 'seat')

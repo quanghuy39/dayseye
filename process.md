@@ -42,6 +42,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Lỗi 6 (chỗ đậu bị che & trôi mép): thêm `isPerchOccluded` (đủ chỗ ở mốc 365) và vòng `requestAnimationFrame` tự trôi mép. `390x844` giữ sát mép 900ms: trước `delta=0px`, sau `delta=392px`.
 - `npm run lint`, `npm test` (176/176), `npm run build` đều đạt.
 
+### Báo cáo sửa 2 lỗi: ốc sên trôi trên trời & nấm sau ghế gỗ (27/12/2026)
+
+- Lỗi 1 (`src/lib/pairScenes.js`): thêm `dropSnailToGround` (xóa `snail.scr` tạm trước khi gọi `moveActor`, thời gian `0,2–0,5s`), dùng cho `bf-snail` và `friendly` có ốc sên, xử lý rơi nhẹ trong `releaseActor`. Đo CDP mỗi 50ms:
+  - Chim: `350ms`, `6` điểm trung gian, `finalDiff=0px`, `sawHeart=true`.
+  - Ong: `350ms`, `6` điểm trung gian, `finalDiff=0px`, `sawHeart=true`.
+  - Bướm: `400ms`, `7` điểm trung gian, `finalDiff=0px`, `sawHeart=true`.
+  - Thỏ: `300ms`, `5` điểm trung gian, `finalDiff=0px`, `sawHeart=true`.
+  - Thả một mình: `250ms`, `4` điểm trung gian.
+- Lỗi 2 (`src/lib/bigGardenMotion.js`, `src/lib/pairScenes.js`, `src/lib/animalDrag.js`): dùng chung `getPointList` đã lọc `filterBenchOccluded` ở `placeInit`, `flit`, `clearStage`, `releaseActor`, `getValidDropPoint` (thêm unit test). Đo CDP tài khoản 60 ngày có ghế gỗ + 3 bướm + 3 ong: `mushroomHits=0` (40 mẫu), 0 lỗi console.
+- `npm run lint`, `npm test` (177/177), `npm run build` đều đạt.
+
 - Đã hoàn thành **đổi nội dung câu hỏi số 7 (27/12/2026)** ngày 27/12/2026: giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`, sửa dòng 7 trong `docs/cau-hoi-365.csv` và tạo migration `supabase/migrations/20261227104500_update_question_7.sql` (chặn `raise exception` nếu đã có câu trả lời cho câu 7 hoặc nháp ngày `2026-12-27`). Nay chỉ giữ nguyên câu **1–6**. Đã thử trên Docker (`test:db` và `npm test` 166/166 đạt), sao lưu (`backups/dayseye-2026-12-27_104350.json.gz`, `backups/questions-before-q7-2026-12-27.json`), kiểm tra lại điều kiện trước khi đẩy (`answers_pos7=0, drafts_20261227=0`), `--dry-run` đúng 1 migration, đẩy lên Supabase thật và xác nhận 365 dòng khớp 100% CSV, chỉ khác câu 7 (`text`, `follow_up`), số dòng `answers/entries/letters/drafts` giữ nguyên (`3/6/2/0`).
 - Trước đó đã hoàn thành **sửa lỗi lóe Khu vườn lớn** (`be023a8`), **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới 8–365 (Phần B, commit `06db313`)** ngày 27/12/2026:
   - **Phần A**: thêm `src/lib/pageCache.js` (Map trong RAM theo `user.id`, không ghi `localStorage`/`sessionStorage`) kèm test; xóa cache khi đăng xuất ở `AuthContext.jsx`; khởi tạo từ cache và trả thêm `isFresh` ở `useGarden.js`, `useCharacters.js` (2 effect mở khóa chỉ chạy khi `isFresh`, đồng bộ cache sau mọi thao tác khi `isFresh`); cache ở `HomeQuestion.jsx` (giữ kiểm tra `data.day === today`); `HomePage.jsx` chỉ chạy chỉ dẫn khi cả `useGarden` và `useCharacters` đều `isFresh`. Đã kiểm tra trên Docker + mạng trễ 150ms ở `390x844`, `820x1180`, `1440x900` (4 trang quay về `/`, khu vườn lớn, mất mạng, viết bài mới, đổi tài khoản, chỉ dẫn người mới & "Xem lại chỉ dẫn"). Đã push `85a68bc`, Vercel `Ready`.

@@ -976,3 +976,14 @@ Sửa 6 lỗi nhỏ khi kéo con vật (27/12/2026):
 - [x] **Lỗi 5 (giật khi bắt đầu kéo):** lưu `offsetX`/`offsetY` giữa con trỏ và vị trí con vật lúc nhấn. Đo CDP kéo 7px (bấm lệch tâm 10px): trước khi sửa dịch `17px, -10px`; sau khi sửa dịch đúng `7px, 0px` (bướm, ong, chim, thỏ), ốc sên `9,6–10,8px` do đang bò ngang.
 - [x] **Lỗi 6 (chỗ đậu bị che & tự trôi mép):** thêm `isPerchOccluded` lọc điểm đậu bị nhà kính, cây lớn, ao/thác và ghế gỗ che (vẫn đủ ≥ 6 chỗ ở mốc 365); thêm vòng `requestAnimationFrame` tự trôi mép liên tục trong `animalDrag.js`. Đo CDP `390x844` giữ con vật sát mép phải 900ms: trước `delta=0px`, sau `delta=392px`.
 - [x] `npm run lint`, `npm test` (176/176), `npm run build` đều đạt.
+
+Sửa 2 lỗi tiếp theo (27/12/2026):
+
+- [x] **Ốc sên trôi trên trời khi ghép cặp (`src/lib/pairScenes.js`):** thêm `dropSnailToGround(snail, done)` (xóa `scr` tạm trước khi gọi `moveActor` với thời gian `0,2–0,5s`, `arc=0`, `hops=0`) cho cả nhánh `bf-snail` và `friendly` có ốc sên, đồng thời xử lý ốc sên đang rơi trong `releaseActor`. Đo CDP thực tế mỗi 50ms:
+  - Ghép chim: `landedAtMs=350`, `midPoints=6`, `finalDiff=0px`, `sawHeart=true`.
+  - Ghép ong: `landedAtMs=350`, `midPoints=6`, `finalDiff=0px`, `sawHeart=true`.
+  - Ghép bướm: `landedAtMs=400`, `midPoints=7`, `finalDiff=0px`, `sawHeart=true`.
+  - Ghép thỏ: `landedAtMs=300`, `midPoints=5`, `finalDiff=0px`, `sawHeart=true`.
+  - Thả một mình: `aloneLandedMs=250`, `midPoints=4`.
+- [x] **Nấm sau ghế gỗ (`src/lib/bigGardenMotion.js`, `src/lib/pairScenes.js`, `src/lib/animalDrag.js`):** dùng chung `getPointList` đã lọc `filterBenchOccluded` ở `placeInit`, `flit`, `clearStage`, `releaseActor` và `getValidDropPoint`. Đo CDP tài khoản 60 ngày có ghế gỗ + 3 bướm + 3 ong (40 mẫu / 20s): `mushroomHits=0`, **0** lỗi console.
+- [x] `npm run lint`, `npm test` (177/177), `npm run build` đều đạt.

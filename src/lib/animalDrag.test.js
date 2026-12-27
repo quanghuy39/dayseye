@@ -99,6 +99,16 @@ test('getValidDropPoint cho chim chọn ghế xích đu khi thả gần ghế tr
   assert.notEqual(busySeat, 'seat')
 })
 
+test('getValidDropPoint bỏ qua điểm đậu nấm bị ghế gỗ che, kéo ghế đi thì chọn lại được', () => {
+  const mush = layout1440.butterflyAt.find((pt) => pt.owner?.startsWith('prop:'))
+  assert.ok(mush)
+  const benchOnMush = { x: mush.x, y: mush.y + 16 * layout1440.k }
+  const blocked = getValidDropPoint('butterfly', mush.x, mush.y, layout1440, { benchPt: benchOnMush })
+  assert.notEqual(blocked.owner, mush.owner)
+  const free = getValidDropPoint('butterfly', mush.x, mush.y, layout1440, { benchPt: { x: 100, y: 100 } })
+  assert.equal(free.owner, mush.owner)
+})
+
 test('getBirdRabbitHopTarget chọn đường nhảy không vào ao và không ra ngoài màn hình', () => {
   const pts = [
     { x: layout1440.P(0.1), y: layout1440.groundHeight * 0.85 },

@@ -134,19 +134,42 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     return { x: Math.max(minX, Math.min(maxX, basePt.x + 32)), y: basePt.y, owner: basePt.owner ?? null }
   }
 
+  // Dùng chung danh sách điểm đậu đã lọc (bỏ điểm sát ghế gỗ và nấm bị ghế che).
+  const getRabbitSpots = () => filterRabbitPointsNearBench(layout.rabbitAt, state.scenery?.bench ?? null, layout.k)
+
+  const filterBenchOccluded = (list) => {
+    const benchPt = state.scenery?.bench ?? null
+    if (!benchPt) return list
+    const filtered = list.filter((pt) => {
+      const own = getPointOwner(pt)
+      if (!own || (!own.startsWith('prop:') && !own.startsWith('tuft:'))) return true
+      return !isPerchOccluded(pt, layout, benchPt)
+    })
+    return filtered.length > 0 ? filtered : list
+  }
+
+  const getPointList = (kind) => {
+    if (kind === 'bird') return layout.birdAt
+    if (kind === 'bee') return filterBenchOccluded(layout.beeAt)
+    if (kind === 'butterfly') return filterBenchOccluded(layout.butterflyAt)
+    if (kind === 'rabbit') return getRabbitSpots()
+    return []
+  }
+
   // Khởi tạo vị trí nhân vật theo mã riêng: hai con cùng loài hay khác loài đều không chồng nhau.
   const placeInit = (kind, id) => {
     const pick = (list, fallback) => {
       if (!list || list.length === 0) return findNonOverlappingFallback(fallback, id)
       return pickFreePoint(list, null, id) ?? findNonOverlappingFallback(list[0], id)
     }
-    if (kind === 'bird') return pick(layout.birdAt, { x: layout.P(0.25), y: layout.groundHeight * 0.88, owner: 'ground' })
+    if (kind === 'bird') return pick(getPointList('bird'), { x: layout.P(0.25), y: layout.groundHeight * 0.88, owner: 'ground' })
     if (kind === 'butterfly') {
-      const preferred = layout.butterflyAt.length > 1 ? [layout.butterflyAt[1], ...layout.butterflyAt.filter((_, i) => i !== 1)] : layout.butterflyAt
+      const list = getPointList('butterfly')
+      const preferred = list.length > 1 ? [list[1], ...list.filter((_, i) => i !== 1)] : list
       return pick(preferred, { x: layout.P(0.35), y: layout.groundHeight * 0.62, owner: 'ground' })
     }
-    if (kind === 'bee') return pick(layout.beeAt, { x: layout.P(0.42), y: layout.groundHeight * 0.62, owner: 'ground' })
-    if (kind === 'rabbit') return pick(getRabbitSpots(), { x: layout.P(0.2), y: layout.groundHeight * 0.84, owner: 'ground' })
+    if (kind === 'bee') return pick(getPointList('bee'), { x: layout.P(0.42), y: layout.groundHeight * 0.62, owner: 'ground' })
+    if (kind === 'rabbit') return pick(getPointList('rabbit'), { x: layout.P(0.2), y: layout.groundHeight * 0.84, owner: 'ground' })
     const { minX, maxX, y } = layout.snailBounds
     const existingSnails = Object.values(state.actors).filter((a) => a.kind === 'snail').length
     const spread = existingSnails === 0 ? 0.5 : existingSnails === 1 ? 0.22 : 0.78
@@ -218,6 +241,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     }, 0)
     const first = path[0]
     const firstEnd = first === 'seat' ? getSeat() : first
+    if (!firstEnd) return
     const firstDist = Math.hypot(firstEnd.x - actor.x, firstEnd.y - actor.y)
     const ratio = totalDist > 0 ? firstDist / totalDist : 1
     const firstDur = path.length > 1 ? Math.max(0.25, dur * ratio) : dur
@@ -249,34 +273,12 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
   function flit(actorOrId) {
     const actor = typeof actorOrId === 'string' ? state.actors[actorOrId] : actorOrId
     if (!actor || isBusyInScene(actor) || isNight) return
-    const list = actor.kind === 'bee' ? layout.beeAt : layout.butterflyAt
-    const target = pickFreePoint(list, actor.on, actor.id)
+    const target = pickFreePoint(getPointList(actor.kind), actor.on, actor.id)
     if (target) moveActor(actor, target, actor.kind === 'bee' ? 1.5 : 2.1, 52 * layout.k)
   }
 
   function isSwingBusy() {
     return state.sw.held || Math.abs(state.sw.a) > 0.12 || Math.abs(state.sw.v) > 0.35
-  }
-
-  const getRabbitSpots = () => filterRabbitPointsNearBench(layout.rabbitAt, state.scenery?.bench ?? null, layout.k)
-
-  const filterBenchOccluded = (list) => {
-    const benchPt = state.scenery?.bench ?? null
-    if (!benchPt) return list
-    const filtered = list.filter((pt) => {
-      const own = getPointOwner(pt)
-      if (!own || (!own.startsWith('prop:') && !own.startsWith('tuft:'))) return true
-      return !isPerchOccluded(pt, layout, benchPt)
-    })
-    return filtered.length > 0 ? filtered : list
-  }
-
-  const getPointList = (kind) => {
-    if (kind === 'bird') return layout.birdAt
-    if (kind === 'bee') return filterBenchOccluded(layout.beeAt)
-    if (kind === 'butterfly') return filterBenchOccluded(layout.butterflyAt)
-    if (kind === 'rabbit') return getRabbitSpots()
-    return []
   }
 
   // Đuổi mọi con đang ở trên (hoặc đang bay/nhảy tới) đồ vật có tên `owner` sang chỗ trống khác.
@@ -968,6 +970,7 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     flit,
     pickFreePoint,
     findNonOverlappingFallback,
+    getPointList,
     addFx,
     ensureLoop,
   })
