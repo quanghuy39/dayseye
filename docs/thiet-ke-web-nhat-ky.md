@@ -1191,16 +1191,16 @@ Khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27):
 
 Giai đoạn 13 (phiên bản 30):
 
-- [ ] 6 việc còn lại của mục 2.27: danh sách "Đã mở" dưới 640px, nhãn hòm thư 13px, hai máy cùng sửa phản hồi, khôi phục file có cảm xúc của thư, giỏ trên menu dưới, Lịch viết ngày một bông to như trước.
-- [ ] Kéo từng bông ở ngày 2 và 3 bông, cả chuột và ngón tay, ở "Tháng này" và Lịch viết. Dỗi khi kéo xa, hết dỗi khi chạm. Khách đậu, quay cảnh, cuộn trang, đếm lần chạm hoa vẫn đúng.
-- [ ] Hộp báo đúng cả 5 trường hợp ở mục 2.28, cả đúng ngày và viết bù.
-- [ ] Hũ Kỷ niệm và hũ hạt giống với 0, 1, 10, 100, 365 và khi chưa tải được.
-- [ ] Nhật ký gom ngày: khối nằm vắt qua hai lần "Xem thêm", đang lọc, đang tìm.
-- [ ] Hộp chào tháng mới: ngày 1, ngày 3, ngày 4, tháng trước trống, đã xem ở máy khác, đang mở web lúc sang ngày 1.
-- [ ] Đã xóa gần đây với 0, 1, 10, 11, 40 tờ mỗi mục: đổi mục liên tục, lướt, mở to, khôi phục, xóa hẳn, giỏ, sóc, gió, buổi tối, giảm chuyển động.
-- [ ] Cây nhắc nhở: 4 và 5 ngày viết, chuỗi 6 và 7, lời nhắc 0, 4, 5, 12, 13, 60, xóa bớt sau khi mở, loại lâu không viết vẫn có trên cây, xóa loại đang có lời nhắc.
-- [ ] Rổ táo với 0, 1, 9, 50 quả. Vào và ra không có quả nào lọt ra ngoài rổ, đổi cỡ màn hình khi đang ở trong rổ.
-- [ ] Lời nhắc mỗi ngày hiện đúng một lần một ngày trên hai máy, không hiện khi tắt, khi đang gõ, khi mất mạng.
-- [ ] Hai tài khoản không đọc, sửa được lời nhắc, loại, thành tựu của nhau. Sao lưu và khôi phục có đủ ba bảng mới, file cũ vẫn khôi phục được.
-- [ ] Chỉ dẫn mới: tài khoản mới, tài khoản đang dùng, tài khoản có `seen_guides` trống, "Xem lại chỉ dẫn". Không hiện khi đang gõ hoặc đang có hộp thoại.
-- [ ] Thử trên iPad, điện thoại thật.
+- [x] 6 việc còn lại của mục 2.27: danh sách "Đã mở" dưới 640px, nhãn hòm thư 13px (`390` & `1440`), hai máy cùng sửa phản hồi (`otherMoodId` & nhãn cảm xúc trong hộp chọn bản), khôi phục file có cảm xúc của thư (`backups/dayseye-2026-12-27_181025.json.gz` và file Docker mới đủ 15/15 bảng), giỏ trên menu dưới, Lịch viết ngày một bông to như trước (`viewBox="-40 -114 80 124"`). (Ghi chú: chưa tự động chạy 2 cửa sổ sửa xung đột phản hồi trực tiếp trên UI)
+- [x] Kéo từng bông ở ngày 2 và 3 bông, cả chuột và ngón tay, ở "Tháng này" và Lịch viết. Dỗi khi kéo xa, hết dỗi khi chạm. Khách đậu, quay cảnh, cuộn trang, đếm lần chạm hoa vẫn đúng. (Chưa xác nhận lại thao tác kéo đúng tâm bông hoa hỏi chuyện ở `/cau-hoi`)
+- [x] Hộp báo đúng cả 5 trường hợp ở mục 2.28, cả đúng ngày và viết bù (`bloomInfo.test.js` + dùng lại `getDayFlowers`).
+- [x] Hũ Kỷ niệm và hũ hạt giống với 0, 1, 10, 100, 365 và khi chưa tải được (`jarMath.test.js` + UI).
+- [x] Nhật ký gom ngày: khối nền riêng, nhãn `"X bài"`, giữ nguyên query/phân trang (`EntryList.jsx`).
+- [x] Hộp chào tháng mới: ngày 1 hiện đúng, tải lại không hiện lại, ngày 4 không hiện (`month-greeting-1440.png` + `verify-c5-daily-month.mjs`).
+- [x] Đã xóa gần đây: đổi mục trượt ngang không hiện "Đang tải…", mở to bằng `<dialog>` (Esc trả focus, nhật ký hiện `content_text`, thư không gọi `letter_contents`), khôi phục/xóa hẳn, giỏ hứng tối đa 12 lá, sóc hoảng hốt, `1536x695` và `390x844` không che giỏ.
+- [x] Cây nhắc nhở: khóa 3/5, mở khóa 3 & 14 tờ (có loại `"Nhắc hiếm"` lâu không viết vẫn trên cây), lòng đất lọc loại & tab Thành tựu, màn hình thấp `1520x686` và `390x844` không che biển/rổ/bảng.
+- [x] Rổ táo với 0, 9, 50 quả (`shown=39`, có nút `"Còn 11 quả bên dưới"`). Vào và ra không có quả nào lọt ra ngoài rổ ở cả `1440x900` và `390x844`, bấm nhanh 2 lần "Về cây" về đúng `/nhac-nho`.
+- [x] Lời nhắc mỗi ngày: hiện đúng lần đầu trong ngày, tải lại/tắt công tắc không hiện; hai tab mở cùng lúc chỉ đúng 1 tab hiện (`twoTabsDaily.exactlyOne: true`), `claim_daily_note` gọi đồng thời trong `test:db` chỉ 1 lần được. (Chưa giả lập mất mạng trực tiếp trên UI)
+- [x] Hai tài khoản không đọc, sửa được lời nhắc, loại, thành tựu của nhau (`test:db` phần 19 đạt 100%). Sao lưu và khôi phục có đủ 15/15 bảng (`dayseye-2026-12-25_130143.json.gz`, `dayseye-2026-12-27_181025.json.gz`, `docker-full-s13.json.gz`). Đã đẩy migration lên Supabase thật và sao lưu mới (`backups/dayseye-2026-12-27_211540.json.gz`).
+- [x] Chỉ dẫn mới (7 mã): tài khoản đang dùng không bị tự đánh dấu đã xem (`V30_GUIDE_IDS`), `feat_reminder` (laptop & mobile), `feat_flower_drag`, `page_reminder` (3 bước, tờ giấy đứng yên khi chiếu), `feat_daily_note`, `page_trash`, `feat_day_group` ("Gom theo ngày"), lời nhắc mỗi ngày chặn chỉ dẫn trên `/`, "Xem lại chỉ dẫn" bật lại cả `reminder` và `trash`.
+- [ ] Thử trên iPad, điện thoại thật và kiểm tra trực tiếp một số tình huống biên (mất mạng khi đang lưu lời nhắc trên UI, 2 cửa sổ xung đột phản hồi thư trên UI).

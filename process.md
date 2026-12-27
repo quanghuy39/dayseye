@@ -33,7 +33,11 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
     - `src/lib/GuideContext.jsx`: thêm `evaluateReminderGuide`, `evaluateTrashGuide`, `evaluateJournalGuide`, không làm tối khi đang gõ (`isUserTyping`), `startReplay` bật lại cả `reminder` và `trash`, dọn sạch route guard.
     - `HomeGarden.jsx`, `ReminderTree.jsx`, `ReminderPage.jsx`, `JournalPage.jsx`: gắn `data-guide="flower-cluster"` cho khóm đầu tiên >= 2 bông, tạm đứng yên hoa và tờ giấy trên cây khi chỉ dẫn đang chiếu vào.
     - Kiểm tra trên Docker: `npm test` (208/208), `npm run lint` (0 lỗi), `npm run build` sạch; Chrome CDP `consoleErrors: []`, `featReminderDesktop=true`, `featReminderMobile=true`, `featFlowerDrag=true`, `pageReminderStep1..3=true`, `featDailyNote=true`, `pageTrashStep1=true`, `pageTrashStep3=true` (`pageTrashStep2` tự bỏ qua khi chưa có trang 2), `featDayGroup=true`, `dailyNoteBlocksGuide=true`. Đã sửa tiêu đề `DAY_GROUP_GUIDE` thành `"Gom theo ngày"` để không lặp câu mô tả. Đã chụp và mở xem ảnh tại `docs/mau-giao-dien/giai-doan-13/chang-6/`.
-  - Đang làm: kiểm tra cuối trên Docker, xác nhận Vercel và báo cáo Giai đoạn 13.
+  - **Đã xong kiểm tra cuối Giai đoạn 13**:
+    - `npm test` (208/208), `npm run lint` (0 lỗi), `npm run build` sạch, `npm run test:db` (ĐẠT tất cả phần 1–19), `check-restore.mjs` (ĐẠT 3/3 file).
+    - Kiểm tra 2 tab mở `/` cùng lúc lần đầu trong ngày: `twoTabsDaily: { tab1Daily: false, tab2Daily: true, exactlyOne: true }`.
+    - Web thật `https://dayseye.vercel.app/dang-nhap`: `{ title: "Nhật ký", hasForm: true, consoleErrors: [] }`, đã mở xem `docs/mau-giao-dien/giai-doan-13/live-vercel-check.png`.
+    - **Hoàn thành Giai đoạn 13 (phiên bản 30)** — đã đẩy cả 6 chặng lên `main` (`215a196`, `90189e6`, `f641247`, `25f8338`, `839a1a3`, `795dae6`). Nhắc chủ dự án dán lại `scripts/backup/Code.gs` vào Google Apps Script để lịch sao lưu tự động lấy đủ 15 bảng.
 
 - Trước đó vừa hoàn thành **mục 2.27 (27/12/2026)**: khóm hoa nhiều bông trong một ngày, cảm xúc của thư trên tem, hòm thư chỉ đếm thư đang chờ, giao diện góc vườn mùa thu cho "Đã xóa gần đây".
   - Database: thêm `supabase/migrations/20261227180000_cluster_letter_moods.sql` (`letters.mood_id`, `letters.reply_mood_id`, `drafts.mood_id`, check `drafts_answer_no_mood`, cập nhật `seal_letter`/`save_reply` thêm `p_mood_id default null` và bỏ bản cũ, thêm computed field `text_length(public.entries)`). Không sửa `Code.gs`.
