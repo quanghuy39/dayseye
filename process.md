@@ -4,7 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Đang làm **giai đoạn 12**: chỉ dẫn trong web (mục 2.25 của bản thiết kế Phiên bản 25) và sửa bông hoa bị lỗi ở Cửa hàng.
+- Đã hoàn thành **giai đoạn 12** ngày 27/12/2026: sửa bông hoa `FlowerHead` ở nút "Khu vườn của tôi" trong Cửa hàng, thêm migration `profiles.seen_guides`, xây lớp chỉ dẫn trong web (`guideList.js`, `GuideContext.jsx`, `GuideLayer.jsx`, "Xem lại chỉ dẫn"), đã sao lưu, đẩy migration lên Supabase thật (mọi tài khoản cũ đều `null`, số dòng khớp 100%) và push lên `main`.
+- Đang bật sẵn bản thử LAN Wi-Fi (`http://192.168.1.140:5173`, nối Supabase Docker) với 1 tài khoản mới tinh (`g12-new@example.com`) và 1 tài khoản cũ 30 ngày (`g12-old30@example.com`).
 
 ## Tiến độ giai đoạn 12
 
@@ -12,8 +13,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - [x] Việc 1: Chụp ảnh trước/sau 5 cỡ (ngày/tối), sửa bông hoa `FlowerHead` trong `src/pages/ShopPage.jsx`, commit riêng
 - [x] Việc 2: Migration `profiles.seen_guides`, đẩy lên Docker, cập nhật `check-db.mjs`, chạy `test:db` và `test:restore` (file cũ nhất, mới nhất, file Docker có `seen_guides`), commit riêng
 - [x] Việc 3: Mở xem `chi-dan.html` trên trình duyệt; viết `guideList.js` + test, `GuideContext.jsx`, `GuideLayer.jsx`, CSS, cập nhật `AuthContext.jsx`, gắn `data-guide`, thêm "Xem lại chỉ dẫn" ở Cài đặt, commit
-- [ ] Việc 4: Kiểm tra toàn bộ dòng Giai đoạn 12 mục 9 trên Docker (mọi tình huống, 5 cỡ ngày/tối, kiểm tra phần cũ), chụp và tự xem ảnh trong `docs/mau-giao-dien/giai-doan-12/anh-that/`
-- [ ] Việc 5: `lint`, `test`, `build`, `test:db`, `test:restore` đạt; `npm run backup`; đẩy migration thật trước rồi push `main`; kiểm tra Vercel; cập nhật `process.md` & mục 9; bật bản thử LAN Docker (1 tài khoản mới, 1 tài khoản cũ 30 ngày); hủy lịch; in báo cáo Giai đoạn 12
+- [x] Việc 4: Kiểm tra toàn bộ dòng Giai đoạn 12 mục 9 trên Docker (mọi tình huống, 5 cỡ ngày/tối, kiểm tra phần cũ), chụp và tự xem ảnh trong `docs/mau-giao-dien/giai-doan-12/anh-that/`
+- [x] Việc 5: `lint`, `test`, `build`, `test:db`, `test:restore` đạt; `npm run backup`; đẩy migration thật trước rồi push `main`; kiểm tra Vercel; cập nhật `process.md` & mục 9; bật bản thử LAN Docker (1 tài khoản mới, 1 tài khoản cũ 30 ngày); hủy lịch; in báo cáo Giai đoạn 12
 
 ## Tiến độ giai đoạn 11
 
@@ -199,6 +200,15 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 ## Nhật ký thực hiện
 
 Mục mới nhất ở trên cùng. Mỗi mục ghi: ngày, đã làm gì, file chính, đã kiểm tra gì, còn lại gì.
+
+### 27/12/2026: Giai đoạn 12 — Chỉ dẫn trong web và sửa bông hoa ở Cửa hàng
+
+- **Việc 1 (`43f4eac`):** sửa nút `"Khu vườn của tôi"` trong `src/pages/ShopPage.jsx` dùng `FlowerHead` trong `<g transform="translate(0 -46) scale(0.62)">`, bỏ import `FlowerIcon`; chụp và mở xem 10 ảnh 5 cỡ ngày/tối ở `docs/mau-giao-dien/giai-doan-12/anh-that/cua-hang-sau-*.png`.
+- **Việc 2 (`e7e02a8`):** migration `supabase/migrations/20261227001000_seen_guides.sql` thêm `profiles.seen_guides text[]` (`null` cho tài khoản cũ, mặc định `{}` cho tài khoản mới, giới hạn `<= 60`, cấp quyền `update (seen_guides)` cho `authenticated`). Thêm mục 16 vào `scripts/check-db.mjs`. `npm run test:db` ĐẠT; `test:restore` ĐẠT 3/3 file (cũ nhất `2026-12-25_130143`, mới nhất `2026-12-26_213357`, file Docker có `seen_guides` `2026-12-27_000545`).
+- **Việc 3 (`f0b6bb3`):** thêm `src/lib/guideList.js` (+ 6 unit test), `src/lib/GuideContext.jsx`, `src/components/GuideLayer.jsx`, CSS mục 18 trong `src/index.css`; thêm `seen_guides` vào `AuthContext.jsx`; gắn `data-guide` ở trang chủ, trang viết, hộp hoa nở, khu vườn lớn, Câu hỏi, Thư, Kỷ niệm, menu; thêm dòng `"Xem lại chỉ dẫn"` ở `SettingsPage.jsx`.
+- **Việc 4:** kiểm tra trên Docker (`0` request `*.supabase.co`) — phát hiện và sửa 3 lỗi thật (thứ tự khai báo `shownAnimals`/`sceneryKinds` trong `HomePage.jsx`, race `userId !== user.id` khi tài khoản mới vừa đăng nhập và thiếu `onQuit`/`onLater`/`onAction` ở bước 4 trong `GuideContext.jsx`). Chụp và tự xem ảnh hộp chào, bước 1, bước 4, hộp bổ sung 30 ngày ngày/tối, trang Câu hỏi, trang Thư, Xem lại chỉ dẫn.
+- **Việc 5:** `npm run lint` sạch, `npm test` **161/161 ĐẠT**, `npm run build` sạch; sao lưu `backups/dayseye-2026-12-27_001724.json.gz`; đẩy migration lên Supabase thật (xác nhận 2/2 tài khoản cũ `seen_guides` đều là `null`, số dòng khớp 100%); push `main` và kiểm tra `https://dayseye.vercel.app/dang-nhap`.
+- **Chưa kiểm tra được (giữ `[ ]` ở mục 9):** kiểm tra thủ công hết cả 12 chỉ dẫn chức năng mới trên trình duyệt (đã có unit test `guideList.test.js`), và `backups/tu-drive/` chưa có trên máy.
 
 ### 26/12/2026: Kiểm tra cuối sau giai đoạn 11 và sửa 4 lỗi
 

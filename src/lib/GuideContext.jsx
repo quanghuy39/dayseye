@@ -164,8 +164,14 @@ export function GuideProvider({ children }) {
           // "Để sau" ở bước 1 thì sang bước 4 (câu hỏi ở trang chủ).
           setGuideState((prev) => ({
             ...prev,
-            active: { ...NEW_USER_STEPS.ask, mode: 'new-tour' },
             stepIndex: 3,
+            active: {
+              ...NEW_USER_STEPS.ask,
+              mode: 'new-tour',
+              onQuit: clearGuide,
+              onLater: () => advanceNewTour('dots'),
+              onAction: () => advanceNewTour('dots'),
+            },
           }))
         },
         onQuit: clearGuide,
@@ -294,7 +300,7 @@ export function GuideProvider({ children }) {
 
   // Được gọi từ HomePage khi đã tải đủ dữ liệu trang chủ.
   const evaluateHomeGuides = useCallback((ctx) => {
-    if (!user || profileState !== 'ready' || !ctx?.ready) return
+    if (!user || userId !== user.id || profileState !== 'ready' || !ctx?.ready) return
     if (guideState.mode) return
     if (location.pathname !== '/') return
 
@@ -377,36 +383,36 @@ export function GuideProvider({ children }) {
         },
       },
     })
-  }, [user, profileState, guideState.mode, location.pathname, localSeen, profile.display_name, markSeen, clearGuide])
+  }, [user, userId, profileState, guideState.mode, location.pathname, localSeen, profile.display_name, markSeen, clearGuide])
 
   // Chỉ dẫn lần đầu mở trang Câu hỏi mỗi ngày.
   const evaluateQuestionGuide = useCallback(({ hasAnsweredAny, hasMakeupDay }) => {
-    if (!user || profileState !== 'ready' || localSeen === null) return
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
     if (guideState.mode) return
     if (hasAnsweredAny || localSeen.includes(GUIDE_KEYS.PAGE_QUESTION)) return
     const steps = hasMakeupDay ? QUESTION_PAGE_STEPS : [QUESTION_PAGE_STEPS[1]]
     runStepTour('question-tour', steps, GUIDE_KEYS.PAGE_QUESTION)
-  }, [user, profileState, localSeen, guideState.mode, runStepTour])
+  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
 
   // Chỉ dẫn lần đầu mở trang Thư tương lai.
   const evaluateLettersGuide = useCallback(({ hasSentAnyLetter }) => {
-    if (!user || profileState !== 'ready' || localSeen === null) return
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
     if (guideState.mode) return
     if (hasSentAnyLetter || localSeen.includes(GUIDE_KEYS.PAGE_LETTERS)) return
     runStepTour('letter-tour', [LETTER_PAGE_STEPS[0]], null)
-  }, [user, profileState, localSeen, guideState.mode, runStepTour])
+  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
 
   // Khi vào trang viết thư trong lúc đang đi chỉ dẫn Thư.
   const evaluateWriteLetterGuide = useCallback(() => {
-    if (!user || profileState !== 'ready' || localSeen === null) return
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null) return
     if (localSeen.includes(GUIDE_KEYS.PAGE_LETTERS)) return
     if (guideState.mode !== 'letter-tour') return
     runStepTour('letter-tour', [LETTER_PAGE_STEPS[1], LETTER_PAGE_STEPS[2]], GUIDE_KEYS.PAGE_LETTERS)
-  }, [user, profileState, localSeen, guideState.mode, runStepTour])
+  }, [user, userId, profileState, localSeen, guideState.mode, runStepTour])
 
   // Chỉ dẫn phụ chạm vào hũ Kỷ niệm lần đầu.
   const evaluateMemoriesJarGuide = useCallback((isUnlocked) => {
-    if (!user || profileState !== 'ready' || localSeen === null || !isUnlocked) return
+    if (!user || userId !== user.id || profileState !== 'ready' || localSeen === null || !isUnlocked) return
     if (guideState.mode || localSeen.includes(GUIDE_KEYS.FEAT_MEMORIES_JAR)) return
     setGuideState({
       mode: 'feature',

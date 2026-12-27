@@ -215,6 +215,20 @@ export default function HomePage({ now, greeting, scene }) {
     if (unlockTick > 0) charactersState.reload()
   }, [unlockTick])
 
+  const sceneryRows = useMemo(() => {
+    if (charactersState.status !== 'ready') return []
+    return (charactersState.characters ?? []).filter(
+      (row) => SCENERY_KINDS.has(row.kind) && row.is_shown !== false,
+    )
+  }, [charactersState.status, charactersState.characters])
+
+  const sceneryKinds = useMemo(() => sceneryRows.map((row) => row.kind), [sceneryRows])
+
+  const shownAnimals = useMemo(() => {
+    if (!showCharacters || charactersState.status !== 'ready') return []
+    return charactersState.shownAnimals ?? []
+  }, [showCharacters, charactersState.status, charactersState.shownAnimals])
+
   // Đánh giá chỉ dẫn trang chủ (người mới, tài khoản cũ, hoặc 1 chức năng mới).
   const guideCheck = guide?.evaluateHomeGuides
   const [extraGuideFlags, setExtraGuideFlags] = useState(null) // { hasAnsweredAny, hasSentAnyLetter }
@@ -288,20 +302,6 @@ export default function HomePage({ now, greeting, scene }) {
     sceneryKinds,
     seeds,
   ])
-
-  const sceneryRows = useMemo(() => {
-    if (charactersState.status !== 'ready') return []
-    return (charactersState.characters ?? []).filter(
-      (row) => SCENERY_KINDS.has(row.kind) && row.is_shown !== false,
-    )
-  }, [charactersState.status, charactersState.characters])
-
-  const sceneryKinds = useMemo(() => sceneryRows.map((row) => row.kind), [sceneryRows])
-
-  const shownAnimals = useMemo(() => {
-    if (!showCharacters || charactersState.status !== 'ready') return []
-    return charactersState.shownAnimals ?? []
-  }, [showCharacters, charactersState.status, charactersState.shownAnimals])
 
   const bellLink = (
     <Link

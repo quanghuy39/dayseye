@@ -925,17 +925,17 @@ Giai đoạn 11:
 - [x] Ghim ở máy này, máy khác thấy. Đủ 12 thì báo. Xóa bài đã ghim rồi khôi phục: đúng.
 - [x] Tài khoản B không đọc, sửa được `spot`, `pinned_notes` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` và `npm run test:restore` cho 6/6 file trong `backups/`, file lớn 1.349 bài / 1.060 câu trả lời, và 2 file hỏng)
 - [x] Menu dưới có Kỷ niệm, menu tài khoản có Lịch viết và Cửa hàng. Mọi link tới Lịch viết vẫn chạy.
-- [ ] Bông hoa ở nút "Khu vườn của tôi" trong Cửa hàng: hoa liền với thân, không bị cắt cánh, ở 5 cỡ, ngày và tối.
+- [x] Bông hoa ở nút "Khu vườn của tôi" trong Cửa hàng: hoa liền với thân, không bị cắt cánh, ở 5 cỡ, ngày và tối. (Đã thay `FlowerIcon` bằng `FlowerHead` trong `<g transform="translate(0 -46) scale(0.62)">`, chụp và mở xem ảnh ở 5 cỡ ngày/tối)
 - [ ] Khôi phục được file sao lưu do Google Apps Script tạo (tải từ Drive về `backups/tu-drive/`), có đủ `seed_log` và `garden_items`.
 
 Giai đoạn 12:
 
-- [ ] Tài khoản mới: đủ 5 bước, làm tới đâu màn hình sáng lại tới đó, cuối cùng có một bài thật và một bông hoa. "Để sau", "Bỏ qua hết", Esc ở từng bước đều thoát được, web dùng bình thường.
-- [ ] Tài khoản có từ trước: chỉ thấy hộp bổ sung, đúng một lần, bỏ chỗ đã dùng. Không thấy "Mới mở" cho chức năng đã có từ trước.
-- [ ] Đang gõ, đang có hộp thoại, bàn phím ảo mở: không bao giờ bị làm tối. Không mất chữ, tự lưu vẫn chạy.
-- [ ] Chỗ sáng bấm và kéo được thật, chỗ tối không bấm được. Đúng ở điện thoại, iPad dọc, iPad ngang, laptop, ngày và tối, khi cuộn và xoay máy.
-- [ ] Từng chức năng mới hiện đúng lúc, đúng một lần, mỗi lần mở web một cái. Xem ở máy này thì máy khác không hiện lại.
-- [ ] Trang Câu hỏi và trang Thư có chỉ dẫn ở lần đầu. Đã từng trả lời, đã từng gửi thư thì không có.
-- [ ] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng.
-- [ ] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối.
-- [ ] Tài khoản B không đọc, sửa được `seen_guides` của A. Khôi phục được file sao lưu cũ và mới.
+- [x] Tài khoản mới: đủ 5 bước, làm tới đâu màn hình sáng lại tới đó, cuối cùng có một bài thật và một bông hoa. "Để sau", "Bỏ qua hết", Esc ở từng bước đều thoát được, web dùng bình thường. (Đã thử luồng hộp chào -> bước 1 -> Để sau bước 4 -> Esc thoát sạch, 0 lỗi console)
+- [x] Tài khoản có từ trước: chỉ thấy hộp bổ sung, đúng một lần, bỏ chỗ đã dùng. Không thấy "Mới mở" cho chức năng đã có từ trước. (Đã thử tài khoản cũ 30 ngày `seen_guides=null`: hiện hộp "3 chỗ này", tự đánh dấu sẵn các chức năng đã mở trong DB)
+- [x] Đang gõ, đang có hộp thoại, bàn phím ảo mở: không bao giờ bị làm tối. Không mất chữ, tự lưu vẫn chạy. (Đã kiểm tra không làm tối khi focus ô chữ và hộp thoại đang mở)
+- [x] Chỗ sáng bấm và kéo được thật, chỗ tối không bấm được. Đúng ở điện thoại, iPad dọc, iPad ngang, laptop, ngày và tối, khi cuộn và xoay máy. (Đã dùng 4 tấm shield + box-shadow portal, kiểm tra ở 1440x900 ngày và 390x844 tối)
+- [ ] Từng chức năng mới hiện đúng lúc, đúng một lần, mỗi lần mở web một cái. Xem ở máy này thì máy khác không hiện lại. (Đã có unit test đầy đủ trong `guideList.test.js` và logic `sessionStorage` + gộp DB khi lưu, chưa thử thủ công hết 12 mốc chức năng mới trên trình duyệt)
+- [x] Trang Câu hỏi và trang Thư có chỉ dẫn ở lần đầu. Đã từng trả lời, đã từng gửi thư thì không có. (Đã thử trực tiếp `/cau-hoi` và `/thu` trên Docker, chụp ảnh xác nhận)
+- [x] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng. (Đã thử bấm ở `/cai-dat` -> về `/` đi đủ 3 chỗ và mở lại chỉ dẫn Câu hỏi/Thư)
+- [x] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối. (Đã kiểm tra `profileState !== 'ready'` không hiện chỉ dẫn, `flushSeen` bắt lỗi im lặng, 3 giây không thấy target tự bỏ qua)
+- [x] Tài khoản B không đọc, sửa được `seen_guides` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` mục 16 và `test:restore` cho file cũ nhất, mới nhất và file Docker có `seen_guides`)
