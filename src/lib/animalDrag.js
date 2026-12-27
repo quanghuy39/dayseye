@@ -49,7 +49,7 @@ export function isValidGroundSpot(x, y, layout) {
   const minY = horizon + 64 * k
   const maxY = groundHeight * 0.955
   if (x < minX || x > maxX || y < minY || y > maxY) return false
-  if (progress?.hasPond && pond && isInsidePondWater(x, y, pond, 1.12)) return false
+  if (progress?.hasPond && pond && isInsidePondWater(x, y, pond, 1.24)) return false
   if (house && Math.abs(x - house.x) < 190 * k && y < house.y + 16 * k) return false
   return true
 }

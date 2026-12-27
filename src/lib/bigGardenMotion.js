@@ -554,6 +554,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
             actor.hide -= dt
             if (actor.hide <= 0) actor.el.removeAttribute('data-hiding')
           } else {
+            // Đảm bảo ốc sên luôn nằm sát đường bò khi đã thả xong.
+            actor.y = layout.snailBounds.y
             actor.x += actor.dir * 6 * dt
             if (actor.x > layout.snailBounds.maxX) actor.dir = -1
             if (actor.x < layout.snailBounds.minX) actor.dir = 1
@@ -1007,6 +1009,8 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
     actor.m = null
     actor.scr = null
     actor.on = null
+    actor.hide = 0
+    actor.el?.removeAttribute('data-hiding')
     if (pairScenes?.isActorInScene(actorId)) {
       pairScenes.stop({ skipReturnId: actorId })
       pairScenes.start()
@@ -1034,7 +1038,9 @@ export function createBigGardenMotion(svg, layout, { isNight, kinds = [], onAppl
         actor.on = target
         place(actor)
       } else {
-        // Kéo ốc sên lên cao rồi thả thì rơi nhẹ xuống đường bò, không hiện đột ngột.
+        // Kéo ốc sên lên cao rồi thả thì rơi nhẹ xuống đường bò (bỏ qua hide tạm), không hiện đột ngột.
+        actor.hide = 0
+        actor.el?.removeAttribute('data-hiding')
         moveActor(actor, target, Math.max(0.22, Math.min(0.5, dist / 450)), 0, 0)
       }
       ensureLoop()

@@ -966,3 +966,13 @@ Tương tác con vật (27/12/2026):
 - [x] Hộp của ngày mọc nụ chỉ còn `Cảm xúc: <Tên>.` (`hop-ngay-moc-nu.png`). Chỉ dẫn `feat_animal_drag` hiện đúng khi ≥ 2 con ban ngày (`chi-dan-keo-con-vat.png`).
 - [x] Bật "Giảm chuyển động", rời cảnh, ẩn tab: 0 lỗi console.
 - [x] `npm run lint`, `npm test` (173/173), `npm run build` đều đạt.
+
+Sửa 6 lỗi nhỏ khi kéo con vật (27/12/2026):
+
+- [x] **Lỗi 1 (thỏ/chim đứng trên mặt ao/nhà kính):** thêm `isValidGroundSpot` (`isInsidePondWater` padding `1.24`) và `findValidPairStage` dùng cho `friendly`, `rabbit-nose`, cập nhật `getBirdRabbitHopTarget` và fallback `getValidDropPoint`. Thả thỏ vào giữa ao `(1170, 760)` tự dịch sang bãi cỏ ngoài viền đá `(927, 778)` (`sua6-tha-tho-gan-ao.png`).
+- [x] **Lỗi 2 (thỏ nhảy về chỗ cũ khi thả):** thêm `actor.dragging` vào `isBusyInScene`, `scareFrom`, `clearStage`; `interruptForDrag` xóa `m`/`scr`/`on`, `dropActorAlone`/`startDraggedPair` xóa `m`/`scr`. Đo CDP sau khi rung cây táo và kéo thỏ giữ 2s rồi thả: bước lớn nhất `20,5px` (≤ 40px).
+- [x] **Lỗi 3 (thả chim lên xích đu):** `getValidDropPoint` so khoảng cách `'seat'` (theo `seatPt` hiện tại) ngang hàng với mọi điểm đậu khác. Thả chim cách ghế 20px: đậu lên ghế (`45px`), nhấn xích đu: bay đi (`369px`, `flying=true`).
+- [x] **Lỗi 4 (ốc sên nhảy):** `goTo` cho ốc sên trườn sát đất (`arc=0, hops=0`), `place` không gắn `data-flying` cho ốc sên, thả từ trên cao rơi nhẹ xuống đường bò (bỏ `hide` tạm). Đo CDP: `baseY=832.5`, đang rơi `midFallY=746.9` (`fallingFlag=false`), đáp xuống `landedDiffY=0px` (≤ 3px).
+- [x] **Lỗi 5 (giật khi bắt đầu kéo):** lưu `offsetX`/`offsetY` giữa con trỏ và vị trí con vật lúc nhấn. Đo CDP kéo 7px (bấm lệch tâm 10px): trước khi sửa dịch `17px, -10px`; sau khi sửa dịch đúng `7px, 0px` (bướm, ong, chim, thỏ), ốc sên `9,6–10,8px` do đang bò ngang.
+- [x] **Lỗi 6 (chỗ đậu bị che & tự trôi mép):** thêm `isPerchOccluded` lọc điểm đậu bị nhà kính, cây lớn, ao/thác và ghế gỗ che (vẫn đủ ≥ 6 chỗ ở mốc 365); thêm vòng `requestAnimationFrame` tự trôi mép liên tục trong `animalDrag.js`. Đo CDP `390x844` giữ con vật sát mép phải 900ms: trước `delta=0px`, sau `delta=392px`.
+- [x] `npm run lint`, `npm test` (176/176), `npm run build` đều đạt.

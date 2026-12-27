@@ -31,6 +31,17 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 - Hộp ngày mọc nụ: `hasOldText=false`, `hasMoodLine=true`. Chỉ dẫn `feat_animal_drag`: `shown=true`.
 - Web thật `https://dayseye.vercel.app`: tải sạch, 0 lỗi console.
 
+### Báo cáo sửa 6 lỗi nhỏ khi kéo con vật (27/12/2026)
+
+- Commit: `7c7c4c5` (sửa 6 lỗi + unit test) và commit cập nhật padding ao `1.24`, ốc sên `hide=0`/bám đường bò, tài liệu & ảnh `sua6-tha-tho-gan-ao.png`.
+- Lỗi 1 (mặt ao/nhà kính): thêm `isValidGroundSpot` & `findValidPairStage`. Thả thỏ `(1170, 760)` tự dịch ra bãi cỏ `(927, 778)`.
+- Lỗi 2 (thỏ nhảy về chỗ cũ): `actor.dragging` bận ở mọi nơi, xóa `m`/`scr`/`on` lúc bắt đầu kéo và thả. Bước lớn nhất 1s sau thả: `20,5px`.
+- Lỗi 3 (thả chim lên xích đu): so khoảng cách `'seat'` ngang hàng điểm đậu khác. Trước: `distFromSeat=157px`; sau: đậu lên ghế (`45px`), nhấn xích đu bay đi (`369px`, `flying=true`).
+- Lỗi 4 (ốc sên nhảy): trườn sát đất (`arc=0`), rơi nhẹ khi thả trên cao, không gắn `data-flying`. Sau khi đáp: `landedDiffY=0px` (`baseY=832.5`).
+- Lỗi 5 (giật lúc kéo): giữ độ lệch `offsetX`/`offsetY`. Trước (bấm lệch tâm 10px, kéo 7px): `dx=17, dy=-10`; sau: `dx=7, dy=0` (bướm/ong/chim/thỏ), ốc sên `dx=10.8, dy=0` (do đang bò).
+- Lỗi 6 (chỗ đậu bị che & trôi mép): thêm `isPerchOccluded` (đủ chỗ ở mốc 365) và vòng `requestAnimationFrame` tự trôi mép. `390x844` giữ sát mép 900ms: trước `delta=0px`, sau `delta=392px`.
+- `npm run lint`, `npm test` (176/176), `npm run build` đều đạt.
+
 - Đã hoàn thành **đổi nội dung câu hỏi số 7 (27/12/2026)** ngày 27/12/2026: giữ nguyên `topic = 'Cảm xúc'`, `level = 'Sâu'`, sửa dòng 7 trong `docs/cau-hoi-365.csv` và tạo migration `supabase/migrations/20261227104500_update_question_7.sql` (chặn `raise exception` nếu đã có câu trả lời cho câu 7 hoặc nháp ngày `2026-12-27`). Nay chỉ giữ nguyên câu **1–6**. Đã thử trên Docker (`test:db` và `npm test` 166/166 đạt), sao lưu (`backups/dayseye-2026-12-27_104350.json.gz`, `backups/questions-before-q7-2026-12-27.json`), kiểm tra lại điều kiện trước khi đẩy (`answers_pos7=0, drafts_20261227=0`), `--dry-run` đúng 1 migration, đẩy lên Supabase thật và xác nhận 365 dòng khớp 100% CSV, chỉ khác câu 7 (`text`, `follow_up`), số dòng `answers/entries/letters/drafts` giữ nguyên (`3/6/2/0`).
 - Trước đó đã hoàn thành **sửa lỗi lóe Khu vườn lớn** (`be023a8`), **sửa giật khu vườn (Phần A, commit `85a68bc`)** và **thay bộ câu hỏi mới 8–365 (Phần B, commit `06db313`)** ngày 27/12/2026:
   - **Phần A**: thêm `src/lib/pageCache.js` (Map trong RAM theo `user.id`, không ghi `localStorage`/`sessionStorage`) kèm test; xóa cache khi đăng xuất ở `AuthContext.jsx`; khởi tạo từ cache và trả thêm `isFresh` ở `useGarden.js`, `useCharacters.js` (2 effect mở khóa chỉ chạy khi `isFresh`, đồng bộ cache sau mọi thao tác khi `isFresh`); cache ở `HomeQuestion.jsx` (giữ kiểm tra `data.day === today`); `HomePage.jsx` chỉ chạy chỉ dẫn khi cả `useGarden` và `useCharacters` đều `isFresh`. Đã kiểm tra trên Docker + mạng trễ 150ms ở `390x844`, `820x1180`, `1440x900` (4 trang quay về `/`, khu vườn lớn, mất mạng, viết bài mới, đổi tài khoản, chỉ dẫn người mới & "Xem lại chỉ dẫn"). Đã push `85a68bc`, Vercel `Ready`.
