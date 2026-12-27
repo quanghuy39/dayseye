@@ -939,3 +939,9 @@ Giai đoạn 12:
 - [x] "Xem lại chỉ dẫn" ở Cài đặt chạy đúng. (Đã thử với tài khoản đã trả lời và đã gửi thư: đủ 3 chỗ trang chủ, rồi `/cau-hoi` và `/thu` mỗi trang hiện lại đúng 1 lần)
 - [x] Mất mạng, không lưu được `seen_guides`, không tải được hồ sơ: web chạy bình thường, không kẹt màn hình tối. (Đã sửa `flushSeen` dừng khi đọc lỗi và lưu tiếp khi còn mã chờ, chức năng mới timeout 3 giây không đánh dấu đã xem)
 - [x] Tài khoản B không đọc, sửa được `seen_guides` của A. Khôi phục được file sao lưu cũ và mới. (Đã đạt `test:db` mục 16 và `test:restore` cho file cũ nhất, mới nhất và file Docker có `seen_guides`)
+
+Sửa giật khu vườn & thay bộ câu hỏi (27/12/2026):
+
+- [x] Quay về trang chủ từ Thư, Cài đặt, Nhật ký, Cửa hàng (mạng trễ 150ms, 3 cỡ `390x844`, `820x1180`, `1440x900`): hiện ngay ngày, câu hỏi, 31 ngày khu vườn và con vật từ khung hình đầu; không có chữ "Đang tải"; hoa và câu hỏi không nhảy chỗ. Khu vườn lớn ổn định khi từ Cửa hàng quay lại.
+- [x] Viết bài mới rồi về trang chủ: hoa mới hiện ngay. Đăng xuất rồi đăng nhập người khác: không thấy hoa, câu hỏi, con vật của người trước. Mất mạng về trang chủ: vẫn thấy khu vườn, không báo lỗi. Chỉ dẫn người mới và "Xem lại chỉ dẫn" vẫn chạy.
+- [x] Thay câu hỏi 8–365 bằng migration `20261227100000_update_questions.sql` (giữ nguyên câu 1–7). `questions` đủ 365 dòng khớp hoàn toàn `docs/cau-hoi-365.csv`, câu giữ nguyên không đổi chữ nào, số dòng `answers`/`entries`/`letters`/`drafts` không đổi (`3/6/2/0`), câu hôm nay (7) giữ nguyên, câu ngày mai (8) là câu mới. Đã xem ảnh câu dài nhất (152 và 1) ở `390x844`, `820x1180`, `1520x686` ngày/tối: không tràn, `1520x686` không phải cuộn.
