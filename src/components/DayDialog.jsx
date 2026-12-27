@@ -6,7 +6,7 @@ import { CHARACTER_BY_KIND } from '../lib/characters.js'
 import { formatDayMonth, formatShortDay, formatTime, formatWeekdayName, isOnTime, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { syncStreakAfterChange } from '../lib/dayUnlocks.js'
-import { getRescueInfo, getWaterInfo } from '../lib/garden.js'
+import { getFirstOnTimeDay, getRescueInfo, getWaterInfo } from '../lib/garden.js'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { RARE_COLORS } from '../lib/rareColors.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
@@ -62,6 +62,13 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
   const isWritten = !isEmpty && !isSaved
   const waterInfo = isEmpty && stats ? getWaterInfo(day, today, stats) : null
   const rescueInfo = !isSaved && stats ? getRescueInfo(day, today, stats) : null
+  const firstOnTimeDay = stats ? getFirstOnTimeDay(stats.onTimeDays) : null
+  const isBeforeFirst = Boolean(isEmpty && firstOnTimeDay && day < firstOnTimeDay)
+  const firstDayText = firstOnTimeDay
+    ? firstOnTimeDay.slice(0, 4) === today.slice(0, 4)
+      ? formatShortDay(firstOnTimeDay)
+      : `${formatShortDay(firstOnTimeDay)}/${firstOnTimeDay.slice(0, 4)}`
+    : ''
   const monthNumber = Number(day.slice(5, 7))
 
   const { seeds, setSeeds } = useSeeds() ?? {}
@@ -290,6 +297,11 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
       ) : isEmpty ? (
         <>
           <p>Ngày này chưa viết gì. Viết bù thì mọc nụ hoa, nhưng không nối lại chuỗi ngày.</p>
+          {isBeforeFirst && (
+            <p className="text-sm text-ink-soft">
+              Bạn bắt đầu viết từ ngày {firstDayText} nên ngày này không phải ngày bị lỡ. Bình tưới chỉ cứu được các ngày sau đó.
+            </p>
+          )}
           {rescueCard}
         </>
       ) : (

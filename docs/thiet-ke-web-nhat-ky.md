@@ -487,6 +487,7 @@ Món dùng một lần ở Cửa hàng, cứu một ngày bị lỡ để nối 
 - Giá 20 hạt. Mua và dùng không giới hạn, không có trong kho "Khu vườn của tôi", không bán lại được, không cần mở khóa.
 - Mỗi bình cứu một ngày, không cần viết bù. Ngày được cứu cộng vào chuỗi hiện tại và chuỗi dài nhất, nên có tính để mở con vật và màu hiếm.
 - Cứu được ngày trong 30 ngày trước hôm nay (giờ Hà Nội), nằm sau ngày đúng ngày đầu tiên và chưa được tính vào chuỗi. Gồm cả ngày đã viết bù mà không được tưới. Không cứu được hôm nay. Đã dùng thì không hoàn lại.
+- Đất trống nằm trước ngày đúng ngày đầu tiên: hộp của ngày không có khung bình, mà ghi "Bạn bắt đầu viết từ ngày 25/12 nên ngày này không phải ngày bị lỡ. Bình tưới chỉ cứu được các ngày sau đó." Chưa có ngày đúng ngày nào thì không có câu này.
 - Ngày được cứu mà không viết gì thì không tính là đã viết: không có dấu tick, không cộng vào số ngày đã viết, không có trong bó hoa. Hình là chậu nhỏ có mầm. Sau đó vẫn viết bù được, viết xong thì mọc nụ hoặc cây lá như thường.
 - Ngày được cứu không tính vào điều kiện mở Chum nước và không chiếm lượt tưới miễn phí của tháng, kể cả khi viết bù sau đó.
 - Cửa hàng: ô vòm thứ 6 màu `#bfe3ea`, bình đất nung có mặt cười, nhãn "Có 2 bình", bảng giá 20, dòng "Cứu một ngày bị lỡ". Từ 1024px là 6 ô một hàng, 768–1023px là 2 hàng 3 ô, điện thoại 2 cột. Ở 1536x695 không phải cuộn.

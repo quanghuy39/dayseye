@@ -6,6 +6,7 @@ import {
   countMoods,
   countWrittenDays,
   getDayLabel,
+  getFirstOnTimeDay,
   getLongestStreak,
   getMonthDays,
   getRemainingWaters,
@@ -297,4 +298,13 @@ test('bình tưới hòa hôi: trạng thái saved và nhãn trình đọc màn 
     'leaf',
   )
   assert.equal(getDayLabel({ day, state: 'saved' }), '20 tháng 12, đã cứu bằng bình tưới')
+})
+
+test('getFirstOnTimeDay: tìm ngày đúng ngày đầu tiên', () => {
+  assert.equal(getFirstOnTimeDay([]), null)
+  assert.equal(getFirstOnTimeDay(null), null)
+  assert.equal(getFirstOnTimeDay(undefined), null)
+  assert.equal(getFirstOnTimeDay(['2026-12-25']), '2026-12-25')
+  assert.equal(getFirstOnTimeDay(['2026-12-27', '2026-12-25', '2026-12-26']), '2026-12-25')
+  assert.equal(getFirstOnTimeDay(['2027-01-02', '2026-12-30', '2027-01-01']), '2026-12-30')
 })

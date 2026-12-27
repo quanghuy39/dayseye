@@ -4,7 +4,21 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- Vừa sửa xong **2 lỗi nhỏ của Bình tưới hòa hôi (mục 2.26, 27/12/2026)**: giọt nước ở màn kết quả dùng thuộc tính `translate` riêng và nâng bình cao hơn chậu; Cửa hàng luôn hiện câu báo `"Đã có bình tưới."` và cho bình nhún khi `res.ok` (kể cả khi `alreadyBought = true` do mất response).
+- Vừa hoàn thành **thêm câu giải thích cho ô đất trống trước ngày viết đúng ngày đầu tiên (mục 2.26, 27/12/2026)**: thêm hàm `getFirstOnTimeDay` ở `src/lib/garden.js` (+ test), hiện câu phụ giải thích trong `DayDialog.jsx` khi ô đất trống nằm trước ngày đúng ngày đầu tiên, cập nhật `docs/thiet-ke-web-nhat-ky.md`.
+
+### Báo cáo câu giải thích trước ngày đúng ngày đầu tiên (27/12/2026)
+
+- `src/lib/garden.js`, `src/lib/garden.test.js`: thêm `getFirstOnTimeDay(onTimeDays)` và dùng lại trong `getWateredDays`, `getStreakDays`, `getWaterInfo`, `getRescueInfo`. Thêm unit test cho mảng rỗng, null, undefined, 1 ngày, nhiều ngày chưa xếp thứ tự và qua năm.
+- `src/components/DayDialog.jsx`: ngày `empty` nằm trước `firstOnTimeDay` thì thêm đoạn chữ phụ `"Bạn bắt đầu viết từ ngày DD/MM nên ngày này không phải ngày bị lỡ. Bình tưới chỉ cứu được các ngày sau đó."` (khác năm với hôm nay thì ghi thêm năm). Chưa có ngày đúng ngày nào hoặc chưa tải xong `stats` thì không hiện.
+- `docs/thiet-ke-web-nhat-ky.md`: bổ sung gạch đầu dòng vào mục 2.26.
+- Kiểm tra trên Docker (`npm test` 188/188, `npm run lint` 0 lỗi, `npm run build` thành công, Chrome CDP console 0 lỗi):
+  - Tài khoản đúng ngày 25, 26, 27/12 (+1 viết bù tháng 11): chạm 10/12 và 24/12 ở "Tháng này", Lịch viết và 20/11 ở Lịch viết tháng 11 đều có câu giải thích, không có khung bình.
+  - Tài khoản đúng ngày 20, 22–27/12: chạm 21/12 có khung bình, không có câu giải thích.
+  - Ngày đầu 10/11, bài tiếp 25–27/12: chạm 15/11 quá 30 ngày không có cả hai.
+  - Tài khoản chưa viết gì: không có cả hai, không lỗi.
+  - Đã chụp và mở xem ảnh `1440x900` và `390x844` ngày/tối ở `docs/mau-giao-dien/binh-tuoi/truoc-ngay-dau/`: rõ chữ, không cắt.
+
+- Trước đó vừa sửa xong **2 lỗi nhỏ của Bình tưới hòa hôi (mục 2.26, 27/12/2026)** (`d304d27`).
 
 ### Báo cáo sửa 2 lỗi nhỏ Bình tưới hòa hôi (27/12/2026)
 

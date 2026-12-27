@@ -86,14 +86,20 @@ export function countMoods(monthDays) {
   return [...counts.values()].sort((a, b) => b.count - a.count || a.mood.position - b.mood.position)
 }
 
+// Ngày đúng ngày đầu tiên (nhỏ nhất). Không có thì trả về null.
+export function getFirstOnTimeDay(onTimeDays) {
+  if (!Array.isArray(onTimeDays) || onTimeDays.length === 0) return null
+  return [...onTimeDays].sort()[0]
+}
+
 // Các ngày bị lỡ được tưới (mục 2.13):
 //   - Nằm sau ngày đúng ngày đầu tiên (chưa có ngày đúng ngày nào thì không tưới được).
 //   - Không phải ngày đúng ngày, không phải ngày đã cứu bằng bình tưới.
 //   - Có bài/câu trả lời hoàn thành từ D+1 đến hết D+3 theo giờ Hà Nội.
 //   - Mỗi tháng (theo tháng của ngày bị lỡ) tối đa 2 ngày, ngày có done_at sớm hơn được chọn trước.
 export function getWateredDays(onTimeDays, lateDays = [], savedDays = []) {
-  if (onTimeDays.length === 0 || lateDays.length === 0) return []
-  const firstOnTime = [...onTimeDays].sort()[0]
+  const firstOnTime = getFirstOnTimeDay(onTimeDays)
+  if (!firstOnTime || lateDays.length === 0) return []
   const onTimeSet = new Set(onTimeDays)
   const savedSet = new Set(savedDays ?? [])
 
@@ -121,7 +127,7 @@ export function getWateredDays(onTimeDays, lateDays = [], savedDays = []) {
 // và ngày đã cứu bằng bình tưới (chỉ lấy ngày sau ngày đúng ngày đầu tiên).
 export function getStreakDays(onTimeDays, lateDays = [], savedDays = []) {
   const watered = getWateredDays(onTimeDays, lateDays, savedDays)
-  const firstOnTime = onTimeDays.length > 0 ? [...onTimeDays].sort()[0] : null
+  const firstOnTime = getFirstOnTimeDay(onTimeDays)
   const validSaved = firstOnTime ? (savedDays ?? []).filter((day) => day > firstOnTime) : []
   return [...new Set([...onTimeDays, ...watered, ...validSaved])].sort()
 }
@@ -140,7 +146,8 @@ export function getWaterInfo(
 ) {
   const diff = countDays(day, today)
   const inWindow = diff >= 1 && diff <= WATER_WINDOW
-  const afterFirst = onTimeDays.length > 0 && day > [...onTimeDays].sort()[0]
+  const firstOnTime = getFirstOnTimeDay(onTimeDays)
+  const afterFirst = Boolean(firstOnTime && day > firstOnTime)
   const isEmpty = !writtenDays.includes(day) && !(savedDays ?? []).includes(day)
   const remaining = getRemainingWaters(day.slice(0, 7), wateredDays)
   const canWater = isEmpty && inWindow && afterFirst && remaining > 0
@@ -165,7 +172,8 @@ export function getWaterInfo(
 export function getRescueInfo(day, today, { onTimeDays = [], streakDays = [], savedDays = [] } = {}) {
   const diff = countDays(day, today)
   const inWindow = diff >= 1 && diff <= RESCUE_WINDOW
-  const afterFirst = onTimeDays.length > 0 && day > [...onTimeDays].sort()[0]
+  const firstOnTime = getFirstOnTimeDay(onTimeDays)
+  const afterFirst = Boolean(firstOnTime && day > firstOnTime)
   const streakSet = new Set(streakDays)
   const alreadyInStreak = streakSet.has(day) || (savedDays ?? []).includes(day)
   const canRescue = inWindow && afterFirst && !alreadyInStreak
