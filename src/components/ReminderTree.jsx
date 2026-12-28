@@ -165,19 +165,21 @@ export default function ReminderTree({
   const VH = size.h
   const isPhone = VW < 640
   const isTabletPortrait = VW >= 640 && VW < 1024 && VH > VW
+  const isPortrait = isPhone || isTabletPortrait
   const sidebarW = VW >= 768 ? 256 : 0
   const contentW = Math.max(320, VW - sidebarW)
   const c = sidebarW + contentW / 2
 
   // Tính mặt đất G và tỉ lệ cây z sao cho:
+  // - Đủ cả 12 tờ nằm trọn trong phần không bị sidebar che ở mọi cỡ màn hình (contentW / 940).
   // - Ngọn cây tròn đầy (đỉnh ở y = -578) luôn nằm dưới thanh tiêu đề & nút.
-  // - Ở 820x1180 cây phóng to cân đối, không bị dồn sát đáy.
+  // - iPad dọc nâng cây lên một chút và chừa chỗ phía dưới cho biển gỗ lớn hơn.
   const topSafe = isPhone ? 168 : 126
-  const bottomSafe = isPhone ? 228 : isTabletPortrait ? 210 : 108
+  const bottomSafe = isPhone ? 228 : isTabletPortrait ? 310 : 108
   const G = VH - bottomSafe
-  const lift = isPhone ? 22 : isTabletPortrait ? 40 : 0
-  const maxByHeight = Math.max(0.45, (G - lift - topSafe) / 578)
-  const maxByWidth = Math.max(0.45, contentW / (isPhone ? 680 : isTabletPortrait ? 650 : 940))
+  const lift = isPhone ? 22 : isTabletPortrait ? 30 : 0
+  const maxByHeight = Math.max(0.36, (G - lift - topSafe) / 578)
+  const maxByWidth = Math.max(0.36, contentW / 940)
   const z = Math.min(maxByHeight, maxByWidth, isTabletPortrait ? 0.92 : 1.08)
 
   const X = (x) => c + x * z
@@ -307,49 +309,58 @@ export default function ReminderTree({
     if (!g.mv && physRef.current[g.idx]) onOpenNote(physRef.current[g.idx].note)
   }
 
-  const sunX = VW - (isPhone ? 88 : 138)
-  const sunY = isPhone ? 128 : 134
+  const sunX = VW - (isPhone ? 76 : isTabletPortrait ? 96 : 138)
+  const sunY = isPhone ? 235 : isTabletPortrait ? 248 : 134
   const fencePosts = []
   for (let x = -6; x < VW + 20; x += 48) {
     const y = G - 48 - Math.sin((x / VW) * 6) * 9
     fencePosts.push(`M${x} ${y}V${y - 31}l6 -7l6 7V${y}z`)
   }
 
-  const renderPlank = (tab, y, rot, col, text, icon) => (
-    <g
-      className="rm-tap"
-      data-guide={tab === 'n' ? 'reminder-sign' : undefined}
-      tabIndex={0}
-      role="button"
-      aria-label={`Xuống lòng đất: ${text}`}
-      transform={`translate(0 ${y}) rotate(${rot})`}
-      onClick={() => onOpenSoil(tab)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpenSoil(tab)
-        }
-      }}
-    >
-      <path d="M-76 -20H56L78 0L56 20H-76L-65 0z" fill={col} />
-      {!isPhone && <g transform="translate(-46 0)">{icon}</g>}
-      <text x={isPhone ? -3 : 14} y={isPhone ? 9 : 7} textAnchor="middle" fontSize={isPhone ? 25 : 19} fontWeight="700" fill="#23211d">
-        {text}
-      </text>
-      <rect className="rm-hit" x="-72" y="-25" width="154" height="50" rx="10" fill="transparent" />
-    </g>
-  )
-
   // Tỉ lệ ghế, biển, rổ luôn đi cùng z của cây và nằm trong phần không bị sidebar/menu dưới che.
-  const benchX = isPhone ? c - 134 * z : c - Math.min(390 * z, contentW * 0.37)
-  const benchY = G + (isPhone ? 58 : 34) * z
-  const benchK = (isPhone ? 0.92 : 1.38) * z
-  const signX = isPhone ? c - 90 * z : c - Math.min(220 * z, contentW * 0.21)
-  const signY = G + (isPhone ? 140 : 54) * z
-  const signK = (isPhone ? 0.72 : 0.84) * z
-  const basX = isPhone ? c + 128 * z : c + Math.min(340 * z, contentW * 0.33)
-  const basY = G + (isPhone ? 88 : 28) * z
-  const basK = (isPhone ? 0.78 : 1.04) * z
+  // Điện thoại và iPad dọc dùng bố cục riêng để biển gỗ không đè ghế và chữ trên biển to rõ.
+  const benchX = isPortrait ? c - 300 * z : c - Math.min(390 * z, contentW * 0.37)
+  const benchY = G + (isPortrait ? 58 : 34) * z
+  const benchK = 1.38 * z
+  const signX = isPortrait ? c - 130 * z : c - Math.min(220 * z, contentW * 0.21)
+  const signY = G + (isPortrait ? 190 : 54) * z
+  const signK = (isPortrait ? 1.2 : 0.84) * z
+  const basX = isPortrait ? c + 270 * z : c + Math.min(340 * z, contentW * 0.33)
+  const basY = G + (isPortrait ? 88 : 28) * z
+  const basK = (isPortrait ? 1.25 : 1.04) * z
+
+  // Vùng chạm (rm-hit) mỗi tấm biển trên điện thoại & iPad dọc cao tối thiểu 44px trên màn hình thật.
+  // Tấm trên nới lên phía trên (đáy dừng ở +24), tấm dưới nới xuống phía dưới (đỉnh bắt đầu ở -24), không chồng nhau.
+  const plankHitH = isPortrait ? Math.max(50, Math.ceil(44 / Math.max(0.2, signK)) + 4) : 50
+
+  const renderPlank = (tab, y, rot, col, text, icon) => {
+    const hitY = !isPortrait ? -25 : tab === 'n' ? 20 - plankHitH : -20
+    return (
+      <g
+        className="rm-tap"
+        data-guide={tab === 'n' ? 'reminder-sign' : undefined}
+        data-plank={tab}
+        tabIndex={0}
+        role="button"
+        aria-label={`Xuống lòng đất: ${text}`}
+        transform={`translate(0 ${y}) rotate(${rot})`}
+        onClick={() => onOpenSoil(tab)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onOpenSoil(tab)
+          }
+        }}
+      >
+        <path d="M-76 -20H56L78 0L56 20H-76L-65 0z" fill={col} />
+        {!isPortrait && <g transform="translate(-46 0)">{icon}</g>}
+        <text x={isPortrait ? -3 : 14} y={isPortrait ? 9 : 7} textAnchor="middle" fontSize={isPortrait ? 25 : 19} fontWeight="700" fill="#23211d">
+          {text}
+        </text>
+        <rect className="rm-hit" x="-72" y={hitY} width="154" height={plankHitH} rx="10" fill="transparent" />
+      </g>
+    )
+  }
 
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden bg-(--rm-sky)">
@@ -375,8 +386,8 @@ export default function ReminderTree({
               <circle key={i} cx={VW * rx} cy={VH * ry} r={1.6 + (i % 3) * 0.6} fill="#fbefc9" />
             ))}
           <g fill="var(--rm-cl)">
-            <path transform={`translate(${sidebarW + contentW * 0.08} ${isPhone ? 190 : 185}) scale(${isPhone ? 0.85 : 0.95})`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />
-            {!isPhone && <path transform={`translate(${VW - 170} 230) scale(0.75)`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />}
+            <path transform={`translate(${sidebarW + contentW * 0.08} ${isPhone ? 236 : isTabletPortrait ? 260 : 185}) scale(${isPhone ? 0.85 : 0.95})`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />
+            {!isPhone && <path transform={`translate(${VW - 170} ${isTabletPortrait ? 316 : 230}) scale(0.75)`} d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" />}
           </g>
 
           <path d={`M0 ${G - 95}Q${VW * 0.22} ${G - 150} ${VW * 0.5} ${G - 88}T${VW} ${G - 120}V${VH}H0z`} fill="var(--rm-m1)" />
@@ -567,13 +578,13 @@ export default function ReminderTree({
             </>
           )}
 
-          {isPhone ? (
+          {isPortrait ? (
             <>
-              <Grass x={22} y={G + 46} s={0.95} />
+              <Grass x={isPhone ? 22 : sidebarW + 24} y={G + 46} s={0.95} />
               <Grass x={VW - 28} y={G + 54} s={1.0} />
               <Shroom x={basX - 54 * basK} y={basY + 6} s={0.42} />
               <Daisy x={basX + 52 * basK} y={basY + 8} s={0.46} />
-              <Daisy x={38} y={G + 122} s={0.9} />
+              <Daisy x={isPhone ? 38 : sidebarW + 46} y={G + 122} s={0.9} />
               <Shroom x={VW - 34} y={G + 148} s={0.9} />
               <Grass x={c + 6} y={G + 48} s={0.8} />
             </>

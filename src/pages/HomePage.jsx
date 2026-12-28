@@ -44,7 +44,7 @@ function ViewDots({ view, onChange, className }) {
       role="tablist"
       data-guide="dots"
       aria-label="Chọn cảnh trang chủ"
-      className={`items-center gap-1.5 rounded-full bg-card/90 px-2 shadow-xs ${className}`}
+      className={`h-7 items-center gap-1.5 rounded-full bg-card/90 px-2 shadow-xs md:h-auto ${className}`}
     >
       {[
         { id: 'month', label: 'Tháng này' },
@@ -58,7 +58,7 @@ function ViewDots({ view, onChange, className }) {
           aria-selected={view === item.id}
           aria-label={item.label}
           onClick={() => onChange(item.id)}
-          className="flex min-h-11 min-w-8 cursor-pointer items-center justify-center rounded-full md:min-h-12"
+          className="-my-2 flex min-h-11 min-w-8 cursor-pointer items-center justify-center rounded-full md:my-0 md:min-h-12"
         >
           <span
             className={`block h-2.5 rounded-full transition-all ${view === item.id ? 'w-6 bg-brand' : 'w-2.5 bg-ink/35'}`}
@@ -565,7 +565,7 @@ export default function HomePage({ now, greeting, scene }) {
         </div>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
         <ViewDots view={view} onChange={goTo} className="pointer-events-auto inline-flex" />
       </div>
 
