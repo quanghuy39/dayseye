@@ -8,6 +8,7 @@ import { REMINDER_OPEN_DAYS } from '../lib/remindersMath.js'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import AccountMenu from './AccountMenu.jsx'
 import Avatar from './Avatar.jsx'
+import BrandLogo from './BrandLogo.jsx'
 import Icon from './Icon.jsx'
 import LetterBadge from './LetterBadge.jsx'
 import SeedIcon from './SeedIcon.jsx'
@@ -42,10 +43,12 @@ export default function Sidebar() {
     >
       {/* Chỉ phần này cuộn khi màn hình thấp. Menu tài khoản nằm ngoài nên không bị cắt khi mở. */}
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3.5 pt-6 pb-2">
-        <div className="flex shrink-0 items-center gap-2.5 px-2 pb-4.5 text-lg font-bold">
-          <img src="/favicon.svg" alt="" width="36" height="36" />
-          Nhật ký
-        </div>
+        <Link
+          to="/"
+          className="mb-2.5 flex h-11 shrink-0 items-center gap-2.5 rounded-2xl px-2 press-soft"
+        >
+          <BrandLogo />
+        </Link>
 
         <Link
           to="/nhat-ky/viet"

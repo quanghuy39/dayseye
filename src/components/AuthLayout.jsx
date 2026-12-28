@@ -1,5 +1,6 @@
 // Khung chung của trang đăng nhập và đăng ký: tranh khu vườn và phần nội dung.
 // Từ 1024px tranh nằm bên trái, màn hình hẹp hơn thì tranh nằm trên.
+import BrandLogo from './BrandLogo.jsx'
 import Flower from './Flower.jsx'
 
 // Vị trí từng bông: x, y là gốc cây. Hàng sau xếp trước để hàng trước đè lên.
@@ -58,7 +59,12 @@ export default function AuthLayout({ children }) {
         </p>
       </div>
       <main className="flex flex-1 justify-center px-5 pt-7 pb-[calc(28px+env(safe-area-inset-bottom))] md:items-center">
-        <div className="w-full max-w-100">{children}</div>
+        <div className="w-full max-w-100">
+          <div className="mb-5 flex items-center gap-2.5">
+            <BrandLogo />
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   )
