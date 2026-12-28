@@ -239,7 +239,7 @@ export async function getNeighbors(entry) {
     const { data } = await run(
       supabase
         .from('entries')
-        .select('id, title')
+        .select('id, title, mood:moods(name, flower, color, face)')
         .eq('status', 'done')
         .is('deleted_at', null)
         .or(

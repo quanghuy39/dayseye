@@ -3,6 +3,7 @@
 //   - Từ 30 ngày viết: hũ giấy rút ngẫu nhiên, lọc theo cảm xúc, "Ngày này", "Đã ghim" (tối đa 12).
 // Không có chữ "Bốc một tờ" và không có nút riêng để rút.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import EntryTitle from '../components/EntryTitle.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MemoriesJar, { MemoryFlower } from '../components/MemoriesJar.jsx'
 import MemoryPaperDialog from '../components/MemoryPaperDialog.jsx'
@@ -358,8 +359,8 @@ export default function MemoriesPage() {
                       <small className="block text-[13px] text-ink-soft">
                         {item.kind === 'year' ? 'Năm trước' : 'Tháng trước'}
                       </small>
-                      <b className="line-clamp-2 text-[15px] leading-[1.3] font-bold text-ink">
-                        {item.entry.title || 'Không tiêu đề'}
+                      <b className={item.entry.title?.trim() ? 'line-clamp-2 text-[15px] leading-[1.3] font-bold text-ink' : 'flex items-center text-[15px] leading-[1.3] font-bold text-ink'}>
+                        <EntryTitle title={item.entry.title} mood={item.entry.mood} size={24} />
                       </b>
                     </span>
                   </button>
@@ -386,7 +387,13 @@ export default function MemoriesPage() {
                     >
                       <MemoryFlower mood={card.mood} size={28} />
                       <span>
-                        <span className="line-clamp-1">{card.title}</span>
+                        <span className={card.kind === 'entry' && !card.title?.trim() ? 'flex items-center' : 'line-clamp-1'}>
+                          {card.kind === 'entry' ? (
+                            <EntryTitle title={card.title} mood={card.mood} size={22} />
+                          ) : (
+                            card.title
+                          )}
+                        </span>
                         <small className="block text-[12.5px] font-normal text-[#6b675f]">
                           {formatFullDay(card.date)}
                         </small>

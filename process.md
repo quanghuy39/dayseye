@@ -4,6 +4,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong hiển thị bông hoa cảm xúc không thân thay chữ "Không có tiêu đề" (28/12/2026)**:
+  - Không sửa database (`title` vẫn lưu rỗng `''` khi để trống, để đổi cảm xúc hoa tự đổi theo, mở sửa vẫn để trống ô tiêu đề, trình đọc màn hình/hộp xác nhận xóa/sao lưu vẫn giữ chữ `"Không có tiêu đề"`).
+  - Thêm `src/components/EntryTitle.jsx` (dùng lại `FlowerIcon` không thân, kèm `sr-only` và `title` cảm xúc; giữ chữ khi không có cảm xúc).
+  - `src/lib/entries.js`: `getNeighbors` lấy thêm `mood:moods(name, flower, color, face)` cho nút Bài trước/Bài sau.
+  - Cập nhật 5 màn hình: `src/pages/EntryPage.jsx` (`<h1>` 42/48px, nút trước/sau 22px), `src/components/EntryList.jsx` (26/28px, giữ hoa ép bên phải), `src/components/DayDialog.jsx` (24px, bỏ `line-clamp-2` khi hiện hoa), `src/components/TrashCard.jsx` (22px tờ thu nhỏ, 30px hộp mở to — chỉ bài nhật ký `status === 'done'`), `src/lib/memories.js` + `src/pages/MemoriesPage.jsx` + `src/components/MemoryPaperDialog.jsx` (24px thẻ Ngày này, 22px thẻ Đã ghim, 28px tờ giấy mở ra). Giữ nguyên ở Bản nháp, Bản cũ, hộp xác nhận xóa và file xuất sao lưu.
+  - Kiểm tra: `npm test` (209/209 đạt), `npm run lint` (0 lỗi), `npm run build` sạch (1.18s). Kiểm tra `.trash-g1 b` và `.trash-big h3` trong `src/index.css` không cắt hoa. Đã push lên `main`.
+
 - Đang làm **Giai đoạn 13 (phiên bản 30)**:
   - **Đã xong Chặng 1: Sửa nhanh (8 mục)** (`215a196`). Kiểm tra bổ sung mở thật hòm thư bằng click: `390x844` và `1440x900` nhãn `"3 thư đang chờ"` hiện rõ `opacity: 1`, `fontSize: 13px`, không đè "+ Viết thư" hay "Đã xóa gần đây" (`mailbox-open-390.png`, `mailbox-open-1440.png`).
   - **Đã xong Chặng 2: Hoa (kéo từng bông, lắc lư, dỗi và dỗ)**:

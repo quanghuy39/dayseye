@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 import { formatFullDay, getDaysLeft, toDay } from '../lib/dates.js'
 import { isMotionReduced } from '../lib/scenePlay.js'
 import Button from './Button.jsx'
+import EntryTitle from './EntryTitle.jsx'
 import ErrorText from './ErrorText.jsx'
 import { FlowerHead, Leaf } from './Flower.jsx'
 import { StampArt } from './Stamp.jsx'
@@ -104,7 +105,13 @@ export function TrashMiniCard({ item, index, kind, title, now, isFirst, onOpen }
       ) : (
         <WiltedFlower mood={item.mood} daysLeft={daysLeft} className="trash-fw" />
       )}
-      <b>{title}</b>
+      <b>
+        {!isMail && item.status === 'done' ? (
+          <EntryTitle title={item.title} mood={item.mood} size={22} />
+        ) : (
+          title
+        )}
+      </b>
       <small className={isSoon ? 'soon' : ''}>
         {daysLeft > 0 ? `Còn ${daysLeft} ngày` : 'Sắp bị xóa hẳn'}
       </small>
@@ -209,7 +216,13 @@ export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, e
         ) : (
           <WiltedFlower mood={item.mood} daysLeft={daysLeft} className="trash-fw" />
         )}
-        <h3>{title}</h3>
+        <h3>
+          {!isMail && item.status === 'done' ? (
+            <EntryTitle title={item.title} mood={item.mood} size={30} />
+          ) : (
+            title
+          )}
+        </h3>
         <small>
           {isMail
             ? `Viết ${formatFullDay(toDay(new Date(item.created_at)))}, mở ${formatFullDay(item.open_date)}`

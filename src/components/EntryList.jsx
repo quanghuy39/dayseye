@@ -2,6 +2,7 @@
 import { Link } from 'react-router'
 import { formatMonth, formatWeekday, isOnTime } from '../lib/dates.js'
 import CategoryTag, { LateTag } from './CategoryTag.jsx'
+import EntryTitle from './EntryTitle.jsx'
 import Notebook from './Notebook.jsx'
 import PressedFlower from './PressedFlower.jsx'
 
@@ -43,8 +44,8 @@ function EntryLinkContent({ entry }) {
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-5">
         <span className="min-w-0 lg:flex-1">
-          <strong className="line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]">
-            {entry.title.trim() || 'Không có tiêu đề'}
+          <strong className={entry.title.trim() ? 'line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]' : 'flex items-center font-semibold md:text-[17px]'}>
+            <EntryTitle title={entry.title} mood={mood} size={28} className="[&_svg]:size-6.5 md:[&_svg]:size-7" />
           </strong>
           <span className="hidden truncate text-sm text-ink-soft md:block">{entry.content_text}</span>
         </span>

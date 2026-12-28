@@ -124,7 +124,7 @@ export async function getMemoryDetail(key) {
       kind: 'entry',
       id: data.id,
       date: data.entry_date,
-      title: data.title || 'Không tiêu đề',
+      title: data.title ?? '',
       text: data.content_text || '',
       mood: data.mood ?? null,
     }
@@ -192,7 +192,7 @@ export async function getPinnedCards(pinnedKeys = []) {
   const byKey = new Map()
   for (const row of entriesRes.data ?? []) {
     const key = makeMemoryKey('entry', row.id)
-    byKey.set(key, { key, kind: 'entry', id: row.id, date: row.entry_date, title: row.title || 'Không tiêu đề', mood: row.mood ?? null })
+    byKey.set(key, { key, kind: 'entry', id: row.id, date: row.entry_date, title: row.title ?? '', mood: row.mood ?? null })
   }
   for (const row of answersRes.data ?? []) {
     const key = makeMemoryKey('answer', row.id)

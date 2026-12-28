@@ -5,6 +5,7 @@ import { IconButton } from '../components/Button.jsx'
 import CategoryTag, { LateTag } from '../components/CategoryTag.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EntryContent from '../components/EntryContent.jsx'
+import EntryTitle from '../components/EntryTitle.jsx'
 import Flower from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -155,7 +156,7 @@ function EntryArticle({ entry }) {
         <div className="min-w-0 w-full">
           <p className="font-medium text-date md:font-semibold">{formatLongDate(fromDay(entry.entry_date))}</p>
           <h1 className="mt-2 mb-3 text-[29px] leading-[1.25] font-semibold wrap-anywhere md:text-[38px] md:font-bold">
-            {getTitle(entry)}
+            <EntryTitle title={entry.title} mood={mood} size={48} className="[&_svg]:size-10.5 md:[&_svg]:size-12" />
           </h1>
           <p className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
             <CategoryTag {...category} />
@@ -190,7 +191,9 @@ function EntryNav({ older, newer, listSearch }) {
       {older ? (
         <Link to={`/nhat-ky/${older.id}`} state={{ listSearch }} aria-label={`Bài trước: ${getTitle(older)}`} className={buttonClass}>
           <Icon name="back" size={18} />
-          <span className="truncate">{getTitle(older)}</span>
+          <span className={older.title.trim() ? 'truncate' : 'flex items-center'}>
+            <EntryTitle title={older.title} mood={older.mood} size={22} />
+          </span>
         </Link>
       ) : (
         <span className="inline-flex min-h-11 items-center rounded-full bg-card/85 px-4.5 text-sm text-ink">
@@ -199,7 +202,9 @@ function EntryNav({ older, newer, listSearch }) {
       )}
       {newer ? (
         <Link to={`/nhat-ky/${newer.id}`} state={{ listSearch }} aria-label={`Bài sau: ${getTitle(newer)}`} className={buttonClass}>
-          <span className="truncate">{getTitle(newer)}</span>
+          <span className={newer.title.trim() ? 'truncate' : 'flex items-center'}>
+            <EntryTitle title={newer.title} mood={newer.mood} size={22} />
+          </span>
           <Icon name="next" size={18} />
         </Link>
       ) : (

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { formatShortDay } from '../lib/dates.js'
 import { formatMemoryAge } from '../lib/memoryMath.js'
 import Button from './Button.jsx'
+import EntryTitle from './EntryTitle.jsx'
 import { MemoryFlower } from './MemoriesJar.jsx'
 
 function PinIcon() {
@@ -65,7 +66,11 @@ export default function MemoryPaperDialog({
                   {formatShortDay(openNote.date)}/{openNote.date.slice(0, 4)}, {formatMemoryAge(openNote.date, today)}
                 </small>
                 <h2 id="memory-paper-title" className="text-[22px] leading-[1.3] font-bold">
-                  {openNote.title}
+                  {openNote.kind === 'entry' ? (
+                    <EntryTitle title={openNote.title} mood={openNote.mood} size={28} />
+                  ) : (
+                    openNote.title
+                  )}
                 </h2>
               </div>
             </div>

@@ -16,6 +16,7 @@ import Button, { LinkButton } from './Button.jsx'
 import DayCluster from './DayCluster.jsx'
 import { WateringCan } from './DayPlant.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
+import EntryTitle from './EntryTitle.jsx'
 import { GUEST_NAMES } from './Guest.jsx'
 import Icon from './Icon.jsx'
 import SeedIcon from './SeedIcon.jsx'
@@ -46,7 +47,9 @@ function ItemLink({ to, title, detail }) {
     <li>
       <Link to={to} className="press-strong press-soft flex min-h-14 items-center gap-3 rounded-2xl bg-(--answer-field) px-4 py-2.5">
         <span className="min-w-0 flex-1">
-          <strong className="line-clamp-2 font-semibold wrap-anywhere">{title}</strong>
+          <strong className={typeof title === 'string' ? 'line-clamp-2 font-semibold wrap-anywhere' : 'flex items-center font-semibold'}>
+            {title}
+          </strong>
           <span className="text-[13px]">{detail}</span>
         </span>
         <Icon name="next" size={18} />
@@ -322,7 +325,7 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
               <ItemLink
                 key={entry.id}
                 to={`/nhat-ky/${entry.id}`}
-                title={entry.title.trim() || 'Không có tiêu đề'}
+                title={entry.title.trim() || <EntryTitle title={entry.title} mood={entry.mood} size={24} />}
                 detail={`Nhật ký, viết ${getTimeText(entry.published_at, day)}`}
               />
             ))}
