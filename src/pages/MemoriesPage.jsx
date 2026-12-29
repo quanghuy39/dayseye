@@ -359,8 +359,8 @@ export default function MemoriesPage() {
                       <small className="block text-[13px] text-ink-soft">
                         {item.kind === 'year' ? 'Năm trước' : 'Tháng trước'}
                       </small>
-                      <b className={item.entry.title?.trim() ? 'line-clamp-2 text-[15px] leading-[1.3] font-bold text-ink' : 'flex items-center text-[15px] leading-[1.3] font-bold text-ink'}>
-                        <EntryTitle title={item.entry.title} mood={item.entry.mood} size={24} />
+                      <b className="line-clamp-2 block text-[15px] leading-[1.3] font-bold text-ink">
+                        <EntryTitle title={item.entry.title} publishedAt={item.entry.published_at} />
                       </b>
                     </span>
                   </button>
@@ -387,9 +387,9 @@ export default function MemoriesPage() {
                     >
                       <MemoryFlower mood={card.mood} size={28} />
                       <span>
-                        <span className={card.kind === 'entry' && !card.title?.trim() ? 'flex items-center' : 'line-clamp-1'}>
+                        <span className="line-clamp-1">
                           {card.kind === 'entry' ? (
-                            <EntryTitle title={card.title} mood={card.mood} size={22} />
+                            <EntryTitle title={card.title} publishedAt={card.publishedAt} />
                           ) : (
                             card.title
                           )}

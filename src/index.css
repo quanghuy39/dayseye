@@ -14,6 +14,7 @@
   --error: #a5301f; /* chữ báo lỗi */
   --stem: #1f3d10; /* thân và lá hoa */
   --date: #8a4a12; /* dòng ngày ở trang đọc bài */
+  --entry-time: #4a6b24; /* giờ viết hh:mm ở danh sách và trang đọc bài */
   --flower-option: #74443a; /* hình loài hoa ở trang Cảm xúc */
   --mood-selected: #ffe09a; /* cảm xúc đang chọn ở trang viết */
   --soft-highlight: #fff1cf; /* ngày mở thư đang chọn, nền lá thư trên điện thoại */
@@ -67,6 +68,7 @@
   --error: #f0957f;
   --stem: #7fa27b;
   --date: #fdbb2e;
+  --entry-time: #c9db6a;
   --flower-option: #f3b8c6;
   --mood-selected: #3a4d68;
   --soft-highlight: #3a4d68;

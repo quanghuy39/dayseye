@@ -112,7 +112,7 @@ export async function getMemoryDetail(key) {
   if (parsed.kind === 'entry') {
     const { data, error } = await supabase
       .from('entries')
-      .select('id, title, content_text, entry_date, mood:moods(id, name, flower, color, face, position)')
+      .select('id, title, content_text, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
       .eq('id', parsed.id)
       .eq('status', 'done')
       .is('deleted_at', null)
@@ -124,6 +124,7 @@ export async function getMemoryDetail(key) {
       kind: 'entry',
       id: data.id,
       date: data.entry_date,
+      publishedAt: data.published_at ?? null,
       title: data.title ?? '',
       text: data.content_text || '',
       mood: data.mood ?? null,
@@ -167,7 +168,7 @@ export async function getPinnedCards(pinnedKeys = []) {
     entryIds.length > 0
       ? supabase
           .from('entries')
-          .select('id, title, entry_date, mood:moods(id, name, flower, color, face, position)')
+          .select('id, title, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
           .eq('status', 'done')
           .is('deleted_at', null)
           .in('id', entryIds)
@@ -192,7 +193,7 @@ export async function getPinnedCards(pinnedKeys = []) {
   const byKey = new Map()
   for (const row of entriesRes.data ?? []) {
     const key = makeMemoryKey('entry', row.id)
-    byKey.set(key, { key, kind: 'entry', id: row.id, date: row.entry_date, title: row.title ?? '', mood: row.mood ?? null })
+    byKey.set(key, { key, kind: 'entry', id: row.id, date: row.entry_date, publishedAt: row.published_at ?? null, title: row.title ?? '', mood: row.mood ?? null })
   }
   for (const row of answersRes.data ?? []) {
     const key = makeMemoryKey('answer', row.id)

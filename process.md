@@ -4,6 +4,14 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong hiển thị giờ viết `hh:mm` ở đầu bài nhật ký — Mẫu 1 bỏ icon/chữ buổi, màu riêng đổi theo sáng/tối (29/12/2026)**:
+  - Không sửa database (mọi bài cũ đều đã có sẵn `published_at`, chỉ định dạng `HH:mm` theo giờ Hà Nội `Asia/Ho_Chi_Minh`).
+  - `src/index.css`: thêm biến `--entry-time` (`#4a6b24` bộ sáng, `#c9db6a` bộ tối) tách biệt rõ với số ngày `--date` và chữ nội dung `--ink`.
+  - `src/components/EntryTitle.jsx`: thêm `formatEntryTime(publishedAt)` và hiển thị `hh:mm` (kèm tiêu đề nếu có), bỏ hoa không thân.
+  - `src/lib/entries.js` (`getTrash`, `getNeighbors`) và `src/lib/memories.js`: lấy thêm cột `published_at`.
+  - Cập nhật giao diện theo cấu trúc `hh:mm → <tiêu đề nếu có> → <nội dung>`: `src/components/EntryList.jsx` (giữ nguyên bố cục 4 cột thẳng hàng + hoa ép `PressedFlower`), `src/pages/EntryPage.jsx` (đầu bài và nút Bài trước/Bài sau), `src/components/DayDialog.jsx` (dòng phụ bỏ lặp giờ), `src/components/TrashCard.jsx`, `src/pages/MemoriesPage.jsx`, `src/components/MemoryPaperDialog.jsx`.
+  - Kiểm tra: `npm test` (213/213 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
+
 - **Đã xong đổi biểu cảm hoa khi kéo gần, chạm nhanh và dỗ hết dỗi theo 5 khuôn mặt gốc — thuần style Dayseye (29/12/2026)**:
   - `src/components/Flower.jsx`: giữ nguyên `cuoi` (cười tít má hồng nhún) và `nhe` (cười mỉm má phớt); cập nhật 3 mặt sang **Kiểu 3** thuần nét mực mảnh Dayseye: `thang` (nhướn mày bất ngờ + chấm mắt + miệng bầu dục mảnh), `buon` (mắt nheo `> <` mềm + má hồng nhạt + miệng mếu run), `lo` (mày cong vút + chấm mắt + má hồng nhạt + miệng ngoằn ngoèo rung). Giữ nguyên cơ chế dỗi khi kéo xa.
   - `src/index.css`: giữ lại `.face-anim-bounce`, `.face-anim-shiver`, `.face-anim-jitter` (dọn bỏ các animation không còn dùng).

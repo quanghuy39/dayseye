@@ -107,7 +107,7 @@ export function TrashMiniCard({ item, index, kind, title, now, isFirst, onOpen }
       )}
       <b>
         {!isMail && item.status === 'done' ? (
-          <EntryTitle title={item.title} mood={item.mood} size={22} />
+          <EntryTitle title={item.title} publishedAt={item.published_at} />
         ) : (
           title
         )}
@@ -218,7 +218,7 @@ export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, e
         )}
         <h3>
           {!isMail && item.status === 'done' ? (
-            <EntryTitle title={item.title} mood={item.mood} size={30} />
+            <EntryTitle title={item.title} publishedAt={item.published_at} />
           ) : (
             title
           )}

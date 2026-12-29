@@ -67,7 +67,7 @@ export default function MemoryPaperDialog({
                 </small>
                 <h2 id="memory-paper-title" className="text-[22px] leading-[1.3] font-bold">
                   {openNote.kind === 'entry' ? (
-                    <EntryTitle title={openNote.title} mood={openNote.mood} size={28} />
+                    <EntryTitle title={openNote.title} publishedAt={openNote.publishedAt} />
                   ) : (
                     openNote.title
                   )}

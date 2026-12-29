@@ -329,8 +329,12 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
               <ItemLink
                 key={entry.id}
                 to={`/nhat-ky/${entry.id}`}
-                title={entry.title.trim() || <EntryTitle title={entry.title} mood={entry.mood} size={24} />}
-                detail={`Nhật ký, viết ${getTimeText(entry.published_at, day)}`}
+                title={<EntryTitle title={entry.title} publishedAt={entry.published_at} />}
+                detail={
+                  isOnTime(entry.published_at, day)
+                    ? 'Nhật ký'
+                    : `Nhật ký, viết bù ngày ${formatShortDay(toDay(new Date(entry.published_at)))}`
+                }
               />
             ))}
             {answer && (

@@ -5,7 +5,7 @@ import ActionTag from '../components/ActionTag.jsx'
 import CategoryTag, { LateTag } from '../components/CategoryTag.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EntryContent from '../components/EntryContent.jsx'
-import EntryTitle from '../components/EntryTitle.jsx'
+import EntryTitle, { formatEntryTime } from '../components/EntryTitle.jsx'
 import Flower from '../components/Flower.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -163,6 +163,8 @@ function EntryArticle({ entry }) {
   const { category, mood } = entry
   const isLate = !isOnTime(entry.published_at, entry.entry_date)
   const tapeColor = mood?.color ?? 'var(--tape)'
+  const time = formatEntryTime(entry.published_at)
+  const cleanTitle = entry.title.trim()
 
   return (
     <article className="relative md:max-w-[780px] md:rounded-[28px] md:bg-card md:px-9 md:py-8 lg:mr-64 xl:mr-72">
@@ -175,9 +177,20 @@ function EntryArticle({ entry }) {
       <div className="flex flex-col items-center gap-2 text-center md:items-start md:text-left">
         <div className="min-w-0 w-full">
           <p className="font-medium text-date md:font-semibold">{formatLongDate(fromDay(entry.entry_date))}</p>
-          <h1 className="mt-2 mb-3 text-[29px] leading-[1.25] font-semibold wrap-anywhere md:text-[38px] md:font-bold">
-            <EntryTitle title={entry.title} mood={mood} size={48} className="[&_svg]:size-10.5 md:[&_svg]:size-12" />
-          </h1>
+          {time && cleanTitle ? (
+            <>
+              <p className="mt-1.5 text-[22px] leading-tight font-bold tabular-nums text-(--entry-time) md:text-[26px]">
+                {time}
+              </p>
+              <h1 className="mt-1 mb-3 text-[26px] leading-[1.25] font-semibold wrap-anywhere md:text-[34px] md:font-bold">
+                {cleanTitle}
+              </h1>
+            </>
+          ) : (
+            <h1 className="mt-1.5 mb-3 text-[28px] leading-[1.2] font-bold tabular-nums text-(--entry-time) md:text-[36px]">
+              {time || cleanTitle || 'Không có tiêu đề'}
+            </h1>
+          )}
           <p className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
             <CategoryTag {...category} />
             {isLate && <LateTag />}
@@ -211,8 +224,8 @@ function EntryNav({ older, newer, listSearch }) {
       {older ? (
         <Link to={`/nhat-ky/${older.id}`} state={{ listSearch }} aria-label={`Bài trước: ${getTitle(older)}`} className={buttonClass}>
           <Icon name="back" size={18} />
-          <span className={older.title.trim() ? 'truncate' : 'flex items-center'}>
-            <EntryTitle title={older.title} mood={older.mood} size={22} />
+          <span className="truncate">
+            <EntryTitle title={older.title} publishedAt={older.published_at} />
           </span>
         </Link>
       ) : (
@@ -222,8 +235,8 @@ function EntryNav({ older, newer, listSearch }) {
       )}
       {newer ? (
         <Link to={`/nhat-ky/${newer.id}`} state={{ listSearch }} aria-label={`Bài sau: ${getTitle(newer)}`} className={buttonClass}>
-          <span className={newer.title.trim() ? 'truncate' : 'flex items-center'}>
-            <EntryTitle title={newer.title} mood={newer.mood} size={22} />
+          <span className="truncate">
+            <EntryTitle title={newer.title} publishedAt={newer.published_at} />
           </span>
           <Icon name="next" size={18} />
         </Link>

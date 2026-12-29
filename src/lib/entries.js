@@ -79,7 +79,7 @@ export async function getTrash() {
   const { data } = await run(
     supabase
       .from('entries')
-      .select('id, title, content_text, entry_date, status, deleted_at, mood:moods(id, name, flower, color, face)')
+      .select('id, title, content_text, entry_date, published_at, status, deleted_at, mood:moods(id, name, flower, color, face)')
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false }),
   )
@@ -239,7 +239,7 @@ export async function getNeighbors(entry) {
     const { data } = await run(
       supabase
         .from('entries')
-        .select('id, title, mood:moods(name, flower, color, face)')
+        .select('id, title, published_at, mood:moods(name, flower, color, face)')
         .eq('status', 'done')
         .is('deleted_at', null)
         .or(

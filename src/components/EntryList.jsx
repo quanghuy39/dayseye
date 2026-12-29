@@ -2,7 +2,7 @@
 import { Link } from 'react-router'
 import { formatMonth, formatWeekday, isOnTime } from '../lib/dates.js'
 import CategoryTag, { LateTag } from './CategoryTag.jsx'
-import EntryTitle from './EntryTitle.jsx'
+import EntryTitle, { formatEntryTime } from './EntryTitle.jsx'
 import Notebook from './Notebook.jsx'
 import PressedFlower from './PressedFlower.jsx'
 
@@ -40,14 +40,29 @@ export function DayNumber({ day }) {
 function EntryLinkContent({ entry }) {
   const { category, mood } = entry
   const isLate = !isOnTime(entry.published_at, entry.entry_date)
+  const time = formatEntryTime(entry.published_at)
+  const cleanTitle = entry.title.trim()
   return (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-5">
         <span className="min-w-0 lg:flex-1">
-          <strong className={entry.title.trim() ? 'line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]' : 'flex items-center font-semibold md:text-[17px]'}>
-            <EntryTitle title={entry.title} mood={mood} size={28} className="[&_svg]:size-6.5 md:[&_svg]:size-7" />
-          </strong>
-          <span className="hidden truncate text-sm text-ink-soft md:block">{entry.content_text}</span>
+          {time ? (
+            <span className="block text-[16.5px] leading-tight font-bold tabular-nums text-(--entry-time) md:text-[17.5px]">
+              {time}
+            </span>
+          ) : (
+            <strong className={cleanTitle ? 'line-clamp-2 font-semibold wrap-anywhere md:line-clamp-1 md:text-[17px]' : 'flex items-center font-semibold md:text-[17px]'}>
+              <EntryTitle title={entry.title} />
+            </strong>
+          )}
+          {time && cleanTitle && (
+            <strong className="mt-0.5 line-clamp-2 block text-[15px] leading-snug font-semibold wrap-anywhere text-ink md:line-clamp-1 md:text-[16px]">
+              {cleanTitle}
+            </strong>
+          )}
+          <span className="mt-0.5 line-clamp-2 block text-[13.5px] text-ink-soft md:line-clamp-1 md:truncate md:text-sm">
+            {entry.content_text}
+          </span>
         </span>
         <span className="flex min-w-0 flex-wrap gap-1.5 lg:shrink-0 lg:gap-3">
           {isLate && <LateTag />}
