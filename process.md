@@ -4,6 +4,11 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong đổi biểu cảm hoa khi kéo gần, chạm nhanh và dỗ hết dỗi theo 5 khuôn mặt gốc — Mẫu A (29/12/2026)**:
+  - `src/components/Flower.jsx`: thêm `PlayfulFace({ face, color })` thay mặt cười cố định trong `.happy-face` bằng 5 biểu cảm riêng tương ứng `cuoi` (cười tít má hồng nhún), `nhe` (cười mỉm dịu dàng má phớt), `thang` (mắt tròn ngơ ngác liếc qua lại, miệng chữ `o`), `buon` (mày cụp, giọt nước mắt nhỏ, miệng mếu run), `lo` (mày nhíu, mắt mở to, giọt mồ hôi nhỏ, miệng ngoằn ngoèo rung). Giữ nguyên cơ chế dỗi khi kéo xa.
+  - `src/index.css`: thêm các animation `.face-anim-bounce`, `.face-anim-glance`, `.face-anim-shiver`, `.face-anim-jitter`, `.face-anim-tear`, `.face-anim-sweat` (tự tắt khi bật Giảm chuyển động).
+  - Kiểm tra: `npm test` (213/213 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
+
 - **Đã xong làm nổi bật khách mới ở trang chủ, sửa hình thời tiết bị cắt `viewBox`, và đổi nút Washi Tag (29/12/2026)**:
   - **Khách mới mở khóa lần đầu ở trang chủ (Kiểu 1 căn tâm + đổi màu theo 4 buổi + thẻ thông báo)**:
     - `src/index.css`: thêm 4 bộ biến màu `--guest-new-ring`, `--guest-new-glow-core`, `--guest-new-glow-mid`, `--guest-new-sparkle` cho 4 cảnh (`sang` vàng nắng, `trua` cam san hô, `hoang-hon` vàng kem sáng, `toi` vàng dịu như đom đóm), hiệu ứng `.guest-new-halo`, `.guest-new-ring` (xoay đúng tâm), `.guest-new-sparkle-1/2/3`, `.guest-toast-in` (vòng sáng `pointer-events: none` không chắn chạm hoa; tự tắt khi bật Giảm chuyển động).

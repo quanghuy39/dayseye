@@ -795,6 +795,114 @@ body:has(.calendar-scene) {
 [data-sulk] .sulk-huff {
   display: inline;
 }
+
+/* Chuyển động cho 5 biểu cảm phóng đại theo mặt gốc (Mẫu A) trong Flower.jsx */
+.face-anim-bounce {
+  animation: face-bounce 0.7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-anim-glance {
+  animation: face-glance 1.3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-anim-shiver {
+  animation: face-shiver 0.35s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-anim-jitter {
+  animation: face-jitter 0.22s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-anim-tear {
+  animation: face-tear 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.face-anim-sweat {
+  animation: face-sweat 0.9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes face-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.4px);
+  }
+}
+@keyframes face-glance {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-1.6px);
+  }
+  75% {
+    transform: translateX(1.6px);
+  }
+}
+@keyframes face-shiver {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-0.8px, 0.3px);
+  }
+  50% {
+    transform: translate(0.7px, -0.3px);
+  }
+  75% {
+    transform: translate(-0.5px, -0.4px);
+  }
+}
+@keyframes face-jitter {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-1.3px, 0.5px);
+  }
+  40% {
+    transform: translate(1.2px, -0.6px);
+  }
+  60% {
+    transform: translate(-1px, -0.4px);
+  }
+  80% {
+    transform: translate(1.1px, 0.6px);
+  }
+}
+@keyframes face-tear {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(1.8px) scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes face-sweat {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(1.6px);
+    opacity: 1;
+  }
+}
 /* Phóng to, thu nhỏ quanh giữa hình, không phải quanh điểm (0, 0). */
 .puff,
 .sun-ring,
