@@ -25,6 +25,11 @@
   --cream-flower-stroke: #cdb67e; /* viền hoa màu kem trên nền sáng để không chìm vào nền */
   --badge-border: transparent; /* viền số báo thư */
   --milestone-bg: #d4e4a5; /* nền vòng tròn khách đã mở ở Lịch viết để thỏ trắng nổi rõ */
+  --washi-dash: rgba(35, 33, 29, 0.22); /* đường khâu nét đứt của nút Washi Tag */
+  --duo-history-fill: #ffe09a;
+  --duo-edit-fill: #d4e4a5;
+  --duo-delete-fill: #f7d4ce;
+  --duo-trash-fill: #f9d7b6;
   /* 6 màu chữ khi viết. Bài chỉ lưu tên màu, nên đổi nền thì chữ vẫn đọc được. */
   --text-mac-dinh: #23211d;
   --text-do: #9a3b26;
@@ -64,6 +69,11 @@
   --cream-flower-stroke: none;
   --badge-border: #b9c2cf;
   --milestone-bg: #3b5542;
+  --washi-dash: rgba(248, 242, 226, 0.28);
+  --duo-history-fill: rgba(253, 187, 46, 0.32);
+  --duo-edit-fill: rgba(159, 190, 90, 0.32);
+  --duo-delete-fill: rgba(240, 149, 127, 0.3);
+  --duo-trash-fill: rgba(245, 138, 31, 0.3);
   --text-mac-dinh: #f8f2e2;
   --text-do: #f0957f;
   --text-cam: #fdbb2e;
@@ -112,6 +122,11 @@
   --prop-pot: #d9745d;
   --prop-pot-rim: #f0957f;
   --lantern-pole: #5d3e34;
+  /* Màu vòng sáng khách mới mở khóa: buổi sáng dùng vàng nắng */
+  --guest-new-ring: #fdbb2e;
+  --guest-new-glow-core: #fff6cc;
+  --guest-new-glow-mid: #fdbb2e;
+  --guest-new-sparkle: #fffdf6;
 }
 :root[data-scene='trua'] {
   --sky: #ffd069;
@@ -131,6 +146,11 @@
   --home-greeting: #7a3412;
   --home-tag-text: #a34a0a;
   --lantern-pole: #4e3229;
+  /* Trời trưa vàng sáng nên vòng dùng cam san hô ấm để nổi rõ */
+  --guest-new-ring: #e8642c;
+  --guest-new-glow-core: #fffdf6;
+  --guest-new-glow-mid: #ff9b54;
+  --guest-new-sparkle: #fffdf6;
 }
 :root[data-scene='hoang-hon'] {
   --sky: #f6a868;
@@ -153,6 +173,11 @@
   --home-tag-text: #8c3422;
   /* Đất hoàng hôn màu nâu đậm, nên cột đèn lồng sáng kem để nổi rõ ở cả lối đi và bãi cỏ. */
   --lantern-pole: #e8cfa8;
+  /* Trời hoàng hôn cam đậm nên vòng dùng vàng kem sáng để nổi rõ */
+  --guest-new-ring: #fff1cf;
+  --guest-new-glow-core: #fffdf6;
+  --guest-new-glow-mid: #ffd17a;
+  --guest-new-sparkle: #fffdf6;
 }
 :root[data-scene='toi'] {
   --sky: #1d2a40;
@@ -188,6 +213,11 @@
   --prop-pot: #c46854;
   --prop-pot-rim: #dc8672;
   --lantern-pole: #b5a795;
+  /* Trời đêm đồng điệu với ánh đom đóm */
+  --guest-new-ring: #ffe08a;
+  --guest-new-glow-core: #fff6cc;
+  --guest-new-glow-mid: #ffe08a;
+  --guest-new-sparkle: #fffdf6;
 }
 
 /* Chiều cao khu vườn ở trang chủ, cũng là chiều cao của đồi. Màn hình thấp thì giữ mức tối thiểu và trang cuộn được. */
@@ -1533,6 +1563,122 @@ body:has(.calendar-scene) {
   50% {
     opacity: 1;
   }
+}
+
+/* Hiệu ứng làm nổi bật vị khách mới mở khóa lần đầu ở trang chủ (Kiểu 1 căn tâm) */
+.guest .guest-new-fx,
+.guest .guest-new-fx * {
+  pointer-events: none;
+  cursor: default;
+}
+.guest-new-halo {
+  animation: guest-new-halo 2.4s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+}
+.guest-new-ring {
+  animation: guest-new-spin 9s linear infinite;
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+}
+.guest-new-sparkle-1 {
+  animation: guest-new-sparkle 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.guest-new-sparkle-2 {
+  animation: guest-new-sparkle 1.8s ease-in-out 0.6s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.guest-new-sparkle-3 {
+  animation: guest-new-sparkle 1.8s ease-in-out 1.2s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.guest-toast-in {
+  animation: guest-toast-in 0.36s cubic-bezier(0.22, 0.8, 0.36, 1) both;
+}
+@keyframes guest-new-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes guest-new-halo {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+}
+@keyframes guest-new-sparkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+@keyframes guest-toast-in {
+  from {
+    transform: translate(-50%, 16px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+/* Nút thẻ giấy thủ công Washi Tag (Phong cách 3 đã duyệt) */
+.washi-tag {
+  position: relative;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 8px rgba(35, 33, 29, 0.09);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.washi-tag::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 10px;
+  border: 1px dashed var(--washi-dash);
+  pointer-events: none;
+}
+.washi-tag:hover {
+  transform: translateY(-2px) rotate(-1.5deg);
+  box-shadow: 0 7px 14px rgba(35, 33, 29, 0.13);
+}
+.washi-tag:active {
+  transform: scale(0.95) rotate(0deg);
+}
+.washi-tag-history {
+  border-left: 5px solid #fdbb2e;
+}
+.washi-tag-edit {
+  border-left: 5px solid #7fa25a;
+}
+.washi-tag-delete {
+  border-left: 5px solid #c9554f;
+  color: var(--error);
+}
+.washi-tag-trash {
+  border-left: 5px solid #e08d42;
 }
 
 /* 14. Bó hoa của tháng (BouquetDialog.jsx). Vòng vàng chỉ hiện khi chọn cành bằng bàn phím. */

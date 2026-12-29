@@ -7,7 +7,9 @@ import { formatDayMonth, formatShortDay, formatTime, formatWeekdayName, isOnTime
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { syncStreakAfterChange } from '../lib/dayUnlocks.js'
 import { getFirstOnTimeDay, getRescueInfo, getWaterInfo } from '../lib/garden.js'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
+import { queueNewGuests } from '../lib/newGuestNotice.js'
 import { RARE_COLORS } from '../lib/rareColors.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
@@ -59,6 +61,7 @@ function ItemLink({ to, title, detail }) {
 }
 
 export default function DayDialog({ item, today, stats, onClose, onRescued }) {
+  const { user } = useAuth()
   const { day, state, entries, answer } = item
   const year = day.slice(0, 4) === today.slice(0, 4) ? '' : `, ${day.slice(0, 4)}`
   const isEmpty = state === 'empty'
@@ -134,6 +137,7 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
         synced = null
       }
 
+      if (synced?.newGuests?.length > 0) queueNewGuests(user?.id, synced.newGuests)
       setSavedResult({
         wasWritten: isWritten,
         missingDays: rescueInfo?.missingDays ?? 0,
@@ -143,7 +147,7 @@ export default function DayDialog({ item, today, stats, onClose, onRescued }) {
         seedReward: synced?.seedReward ?? null,
         syncFailed: synced === null,
       })
-      onRescued?.()
+      onRescued?.(synced?.newGuests ?? [])
     } catch (err) {
       setRescueError(getDbErrorMessage(err))
     } finally {

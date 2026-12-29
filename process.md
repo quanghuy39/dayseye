@@ -4,6 +4,20 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong làm nổi bật khách mới ở trang chủ, sửa hình thời tiết bị cắt `viewBox`, và đổi nút Washi Tag (29/12/2026)**:
+  - **Khách mới mở khóa lần đầu ở trang chủ (Kiểu 1 căn tâm + đổi màu theo 4 buổi + thẻ thông báo)**:
+    - `src/index.css`: thêm 4 bộ biến màu `--guest-new-ring`, `--guest-new-glow-core`, `--guest-new-glow-mid`, `--guest-new-sparkle` cho 4 cảnh (`sang` vàng nắng, `trua` cam san hô, `hoang-hon` vàng kem sáng, `toi` vàng dịu như đom đóm), hiệu ứng `.guest-new-halo`, `.guest-new-ring` (xoay đúng tâm), `.guest-new-sparkle-1/2/3`, `.guest-toast-in` (vòng sáng `pointer-events: none` không chắn chạm hoa; tự tắt khi bật Giảm chuyển động).
+    - `src/lib/newGuestNotice.js` (+ `src/lib/newGuestNotice.test.js`): lưu hàng đợi trong `sessionStorage` theo `userId` (`queueNewGuests`, `consumeNewGuests`) để dù bấm "Xong" rồi tự về `/` hay cứu ngày bằng bình tưới vẫn chào nổi bật đúng 1 lần.
+    - `src/components/BloomDialogs.jsx`, `src/components/DayDialog.jsx`, `src/lib/useCharacters.js`: ghi nhận đủ 3 đường mở khóa (`useSavedDay`, cứu ngày, tự mở khóa khi tải trang chủ).
+    - `src/components/GardenGuests.jsx`, `src/components/HomeGarden.jsx`, `src/components/NewGuestToast.jsx`, `src/pages/HomePage.jsx`: vẽ vòng sáng căn đúng tâm hình học `(cx, cy)` trong cùng `<svg>` của từng loài (ưu tiên con được tặng), giữ vòng sáng **10s** (tắt sớm khi chạm/kéo con vật hoặc đổi sang Khu vườn), thẻ thông báo **7s** (bấm vào thẻ thì con vật nhún nhẹ chỉ vị trí, bấm `×` đóng sớm), đợi *Lời nhắc mỗi ngày* và *Hộp chào tháng mới* đóng xong mới chạy. Không sửa database.
+  - **Sửa 5 hình thời tiết bị cắt đứt đoạn**:
+    - `src/components/MoodScene.jsx`: nới rộng `viewBox` của cả 5 hình thời tiết trong `Weather` (`cuoi`: `-114 -114 228 228`, `nhe`: `-116 -94 218 138`, `thang`: `-75 -106 162 178`, `buon`: `-116 -122 218 216`, `lo`: `-100 -70 210 132`) và thêm `overflow-visible` (áp dụng cho cả trang đọc và trang viết).
+  - **Nút thẻ giấy thủ công Washi Tag + icon 2 tông màu Duotone (Phong cách 3)**:
+    - `src/index.css`: thêm `.washi-tag` (viền khâu nét đứt, dải màu mép trái theo chức năng, nghiêng nhẹ `-1.5deg` khi hover) và biến màu `--washi-dash`, `--duo-*-fill` cho cả bộ sáng và bộ tối.
+    - `src/components/ActionTag.jsx`: component dùng chung `ActionTag` và `DuotoneIcon` (`back`, `history`, `edit`, `trash`, `recentTrash`), đảm bảo vùng chạm tối thiểu `44px`.
+    - Áp dụng đồng bộ tại: `src/pages/EntryPage.jsx` (Quay lại, Bản cũ / Cũ trên mobile, Sửa, Xóa), `src/pages/LetterPage.jsx` (Quay lại, Xóa thư), `src/pages/JournalPage.jsx` (Đã xóa gần đây), `src/pages/LettersPage.jsx` (Đã xóa gần đây), `src/pages/MoodsPage.jsx` (nút Sửa cảm xúc gọn).
+  - **Kiểm tra**: `npm test` (213/213 đạt, thêm 4 test `newGuestNotice`), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
+
 - **Đã xong hiển thị bông hoa cảm xúc không thân thay chữ "Không có tiêu đề" (28/12/2026)**:
   - Không sửa database (`title` vẫn lưu rỗng `''` khi để trống, để đổi cảm xúc hoa tự đổi theo, mở sửa vẫn để trống ô tiêu đề, trình đọc màn hình/hộp xác nhận xóa/sao lưu vẫn giữ chữ `"Không có tiêu đề"`).
   - Thêm `src/components/EntryTitle.jsx` (dùng lại `FlowerIcon` không thân, kèm `sr-only` và `title` cảm xúc; giữ chữ khi không có cảm xúc).

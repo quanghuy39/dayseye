@@ -1,7 +1,8 @@
 // Trang một lá thư, không có sidebar và menu dưới. Tùy thư mà hiện: chưa đến ngày, cảnh bóc dấu, hoặc thư đã mở.
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import Button, { IconButton, LinkButton } from '../components/Button.jsx'
+import ActionTag from '../components/ActionTag.jsx'
+import Button, { LinkButton } from '../components/Button.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import CopyButton from '../components/CopyButton.jsx'
 import Icon from '../components/Icon.jsx'
@@ -80,13 +81,11 @@ function Letter({ id }) {
       <LetterScene opening={kind === 'sealed' && !isLocked} />
 
       <div className="absolute inset-x-4.5 top-[calc(22px+env(safe-area-inset-top))] z-10 flex justify-between md:inset-x-7 md:top-6.5">
-        <IconButton label="Quay lại" onClick={() => goBack(navigate, '/thu')} className="bg-card">
-          <Icon name="back" />
-        </IconButton>
+        <ActionTag variant="back" label="Quay lại" onClick={() => goBack(navigate, '/thu')} />
         {(kind === 'opened' || isLocked) && (
-          <IconButton label="Xóa thư" onClick={() => setDeleting(true)} className="bg-card text-error">
-            <Icon name="trash" />
-          </IconButton>
+          <ActionTag variant="delete" label="Xóa thư" onClick={() => setDeleting(true)}>
+            Xóa thư
+          </ActionTag>
         )}
       </div>
 

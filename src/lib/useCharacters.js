@@ -42,6 +42,9 @@ export function useCharacters(longest) {
   const [isFresh, setIsFresh] = useState(false)
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
+  const [justUnlockedKinds, setJustUnlockedKinds] = useState([])
+
+  const clearJustUnlocked = useCallback(() => setJustUnlockedKinds([]), [])
 
   const reload = useCallback(() => setLoadCount((count) => count + 1), [])
   useTabReturn(reload)
@@ -86,6 +89,7 @@ export function useCharacters(longest) {
     unlockCharacters(missing)
       .then((added) => {
         if (ignore || added.length === 0) return
+        setJustUnlockedKinds((old) => [...new Set([...old, ...added.map((row) => row.kind)])])
         setCharacters((old) => {
           if (!old) return old
           const seen = new Set(old.map((row) => row.kind))
@@ -269,6 +273,8 @@ export function useCharacters(longest) {
     status,
     isFresh,
     error,
+    justUnlockedKinds,
+    clearJustUnlocked,
     reload,
     toggleCharacter,
     hideOne,

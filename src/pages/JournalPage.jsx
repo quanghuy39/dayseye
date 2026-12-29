@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button.jsx'
 import CategoryDialog from '../components/CategoryDialog.jsx'
+import ActionTag from '../components/ActionTag.jsx'
 import DraftList from '../components/DraftList.jsx'
 import EntryList from '../components/EntryList.jsx'
 import Icon from '../components/Icon.jsx'
@@ -113,16 +114,16 @@ export default function JournalPage() {
   )
 
   const links = (
-    <p className="flex flex-wrap gap-x-5 text-sm">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
       {drafts.length > 0 && (
         <Link to="/nhat-ky?nhap=1" className="inline-flex min-h-11 items-center underline">
           {drafts.length} bản nháp
         </Link>
       )}
-      <Link to="/da-xoa" className="inline-flex min-h-11 items-center underline">
+      <ActionTag to="/da-xoa" variant="trash" label="Đã xóa gần đây">
         Đã xóa gần đây
-      </Link>
-    </p>
+      </ActionTag>
+    </div>
   )
 
   return (

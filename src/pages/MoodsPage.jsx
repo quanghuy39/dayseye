@@ -2,6 +2,7 @@
 // Từ 768px hiện cả hai phần. Trên điện thoại mỗi lúc hiện một phần.
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import ActionTag from '../components/ActionTag.jsx'
 import Button, { IconButton } from '../components/Button.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import ErrorText from '../components/ErrorText.jsx'
@@ -109,9 +110,7 @@ export default function MoodsPage() {
               <li key={mood.id} className="flex min-h-15 items-center gap-3">
                 <FlowerIcon {...mood} size={46} />
                 <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{mood.name}</span>
-                <IconButton label={`Sửa ${mood.name}`} onClick={() => openForm(mood)}>
-                  <Icon name="edit" />
-                </IconButton>
+                <ActionTag variant="edit" compact label={`Sửa ${mood.name}`} onClick={() => openForm(mood)} />
                 <IconButton label={`Ẩn ${mood.name}`} onClick={() => askToHide(mood)}>
                   <Icon name="eyeOff" />
                 </IconButton>

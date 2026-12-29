@@ -11,8 +11,10 @@ import { RARE_COLORS } from '../lib/rareColors.js'
 import { formatShortDay, isOnTime, toDay } from '../lib/dates.js'
 import { PERCHES } from '../lib/guests.js'
 import { formatBackfillNotice } from '../lib/seeds.js'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
+import { queueNewGuests } from '../lib/newGuestNotice.js'
 import { useScenery } from '../lib/SceneryContext.jsx'
 import { useSeeds } from '../lib/SeedsContext.jsx'
 import Button, { LinkButton } from './Button.jsx'
@@ -219,6 +221,7 @@ function ArrivingGuest({ kind, plantState }) {
 // Tính tưới cây, chuỗi ngày, mở khóa nhân vật mới rồi mới gọi collectSeeds để hộp báo có cả 10 hạt của nhân vật.
 // cacheKey đảm bảo React StrictMode chạy effect 2 lần vẫn nhận lại đúng kết quả lần đầu.
 function useSavedDay(day, eventTime, onTime, seedReason) {
+  const { user } = useAuth()
   const { setSeeds } = useSeeds() ?? {}
   const { checkSceneryUnlock } = useScenery() ?? {}
   const { refresh: refreshMemories } = useMemoriesBadge()
@@ -250,6 +253,7 @@ function useSavedDay(day, eventTime, onTime, seedReason) {
     })
       .then((res) => {
         if (!ignore) {
+          if (res.newGuests?.length > 0) queueNewGuests(user?.id, res.newGuests)
           setResult({ loading: false, ...res, failed: false })
         }
       })

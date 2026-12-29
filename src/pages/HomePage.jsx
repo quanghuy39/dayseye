@@ -19,6 +19,7 @@ import PanoramaHills from '../components/PanoramaHills.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
 import Icon from '../components/Icon.jsx'
 import MilestoneBar from '../components/MilestoneBar.jsx'
+import NewGuestToast from '../components/NewGuestToast.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { getInvitedMonth, getStems } from '../lib/bouquet.js'
 import { toDay } from '../lib/dates.js'
@@ -26,6 +27,7 @@ import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { ANIMAL_SHOP } from '../lib/gardenInventory.js'
 import { pickDraggableSceneryKey } from '../lib/guideList.js'
+import { consumeNewGuests } from '../lib/newGuestNotice.js'
 import { claimDailyNote, claimMonthGreeting, getNoteKinds, getNotes } from '../lib/remindersApi.js'
 import { pickDailyNote } from '../lib/remindersMath.js'
 import { SCENERY_KINDS } from '../lib/scenery.js'
@@ -70,7 +72,7 @@ function ViewDots({ view, onChange, className }) {
 }
 
 export default function HomePage({ now, greeting, scene }) {
-  const { profile, profileState, saveProfile } = useAuth()
+  const { user, profile, profileState, saveProfile } = useAuth()
   const { dueIds } = useDueLetters()
   const guide = useGuide()
   const name = profile.display_name
@@ -223,11 +225,22 @@ export default function HomePage({ now, greeting, scene }) {
 
   const location = useLocation()
   const navigate = useNavigate()
-  const [newGuests, setNewGuests] = useState(() => {
+  const [newGuests, setNewGuests] = useState([])
+  const [pendingGuests, setPendingGuests] = useState(() => {
     const incoming = location.state?.newGuests
     if (Array.isArray(incoming)) return incoming
     return location.state?.newGuest ? [location.state.newGuest] : []
   })
+  const [highlightedGuests, setHighlightedGuests] = useState([])
+  const [guestToastKinds, setGuestToastKinds] = useState([])
+  const [guestPingTick, setGuestPingTick] = useState(0)
+
+  const enqueueGuests = useCallback((kinds) => {
+    if (!Array.isArray(kinds) || kinds.length === 0) return
+    setPendingGuests((old) => [...new Set([...old, ...kinds])])
+  }, [])
+
+  // Nhận khách mới từ location.state khi điều hướng tới trang chủ.
   useEffect(() => {
     if (location.state?.openMineTab) {
       setCharactersTab(location.state.openMineTab)
@@ -236,11 +249,43 @@ export default function HomePage({ now, greeting, scene }) {
       return
     }
     if (location.state?.newGuests || location.state?.newGuest) {
+      const incoming = Array.isArray(location.state.newGuests)
+        ? location.state.newGuests
+        : location.state.newGuest
+          ? [location.state.newGuest]
+          : []
+      enqueueGuests(incoming)
       navigate(location.pathname + location.search, { replace: true, state: null })
     }
-  }, [location, navigate])
+  }, [location, navigate, enqueueGuests])
 
-  // Khách mới chỉ bay vào một lần, đổi cảnh qua lại không bay vào lần nữa.
+  // Nhận khách mới đã ghi tạm trong sessionStorage (bấm "Xong" rồi tự về trang chủ, hoặc cứu ngày).
+  useEffect(() => {
+    if (profileState !== 'ready' || !user?.id) return
+    const queued = consumeNewGuests(user.id)
+    if (queued.length > 0) enqueueGuests(queued)
+  }, [profileState, user?.id, enqueueGuests])
+
+  // Nhận khách mới vừa được useCharacters tự mở khóa khi tải trang chủ.
+  useEffect(() => {
+    if (charactersState.justUnlockedKinds?.length > 0) {
+      enqueueGuests(charactersState.justUnlockedKinds)
+      charactersState.clearJustUnlocked?.()
+    }
+  }, [charactersState.justUnlockedKinds, charactersState.clearJustUnlocked, enqueueGuests])
+
+  // Đợi các hộp thoại ưu tiên (Lời nhắc mỗi ngày, Chào tháng mới) đóng xong rồi mới chào nổi bật khách mới.
+  useEffect(() => {
+    if (pendingGuests.length === 0) return
+    if (overlaysBusy || view !== 'month' || !showCharacters || charactersState.status !== 'ready') return
+    const kinds = pendingGuests
+    setPendingGuests([])
+    setNewGuests(kinds)
+    setHighlightedGuests(kinds)
+    setGuestToastKinds(kinds)
+  }, [pendingGuests, overlaysBusy, view, showCharacters, charactersState.status])
+
+  // Khách mới bay vào trong 2,6s; vòng sáng giữ 10s; thẻ thông báo giữ 7s.
   useEffect(() => {
     if (newGuests.length === 0) return
     if (view === 'garden') {
@@ -251,10 +296,36 @@ export default function HomePage({ now, greeting, scene }) {
     return () => clearTimeout(timer)
   }, [view, newGuests.length])
 
+  useEffect(() => {
+    if (highlightedGuests.length === 0) return
+    if (view === 'garden') {
+      setHighlightedGuests([])
+      return
+    }
+    const timer = setTimeout(() => setHighlightedGuests([]), 10000)
+    return () => clearTimeout(timer)
+  }, [view, highlightedGuests.length])
+
+  useEffect(() => {
+    if (guestToastKinds.length === 0) return
+    if (view === 'garden') {
+      setGuestToastKinds([])
+      return
+    }
+    const timer = setTimeout(() => setGuestToastKinds([]), 7000)
+    return () => clearTimeout(timer)
+  }, [view, guestToastKinds.length])
+
+  const dismissHighlight = useCallback((kind) => {
+    setHighlightedGuests((old) => old.filter((item) => item !== kind))
+  }, [])
+
   const changeView = useCallback(
     (next) => {
       if (next === view) return
       setNewGuests([])
+      setHighlightedGuests([])
+      setGuestToastKinds([])
       if (next === 'garden') ensureGardenMounted()
       const nextParams = new URLSearchParams(searchParams)
       if (next === 'garden') nextParams.set('xem', 'vuon')
@@ -513,6 +584,9 @@ export default function HomePage({ now, greeting, scene }) {
               shownAnimals={shownAnimals}
               isNight={scene === 'toi'}
               newGuests={newGuests}
+              highlightedGuests={highlightedGuests}
+              onDismissHighlight={dismissHighlight}
+              pingTick={guestPingTick}
               active={monthActive}
             />
             {openItem && (
@@ -521,7 +595,8 @@ export default function HomePage({ now, greeting, scene }) {
                 today={today}
                 stats={stats}
                 onClose={() => setOpenDay(null)}
-                onRescued={() => {
+                onRescued={(unlocked) => {
+                  if (unlocked?.length > 0) enqueueGuests(unlocked)
                   reload()
                   charactersState.reload()
                 }}
@@ -568,6 +643,14 @@ export default function HomePage({ now, greeting, scene }) {
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(86px+env(safe-area-inset-bottom))] z-20 flex justify-center md:hidden">
         <ViewDots view={view} onChange={goTo} className="pointer-events-auto inline-flex" />
       </div>
+
+      {guestToastKinds.length > 0 && (
+        <NewGuestToast
+          kinds={guestToastKinds}
+          onPing={() => setGuestPingTick((tick) => tick + 1)}
+          onClose={() => setGuestToastKinds([])}
+        />
+      )}
 
       {seedNotice && (
         <div

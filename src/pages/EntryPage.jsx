@@ -1,7 +1,7 @@
 // Trang đọc một bài: nội dung, nút sửa và xóa, bài trước và bài sau.
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
-import { IconButton } from '../components/Button.jsx'
+import ActionTag from '../components/ActionTag.jsx'
 import CategoryTag, { LateTag } from '../components/CategoryTag.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EntryContent from '../components/EntryContent.jsx'
@@ -20,7 +20,6 @@ import { findCopy } from '../lib/localCopies.js'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { moveToTrash } from '../lib/trash.js'
 
-const circleClass = 'press-soft flex size-11.5 shrink-0 items-center justify-center rounded-full bg-card'
 const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
 
 export default function EntryPage() {
@@ -76,21 +75,42 @@ export default function EntryPage() {
       className="mood-read relative isolate flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]"
     >
       <MoodScene mood={mood} variant="read" />
-      <header className="flex items-center gap-2.5">
-        <Link to={`/nhat-ky?${listSearch}`} title="Về danh sách" aria-label="Về danh sách" className={`${circleClass} mr-auto`}>
-          <Icon name="back" />
-        </Link>
+      <header className="flex items-center gap-2">
+        <ActionTag
+          variant="back"
+          to={`/nhat-ky?${listSearch}`}
+          title="Về danh sách"
+          label="Về danh sách"
+          className="mr-auto"
+        />
         {kind === 'ready' && (
           <>
-            <Link to={`/nhat-ky/${id}/ban-cu`} state={{ listSearch }} title="Bản cũ" aria-label="Bản cũ" className={circleClass}>
-              <Icon name="history" />
-            </Link>
-            <Link to={`/nhat-ky/${id}/sua`} state={{ listSearch }} title="Sửa bài" aria-label="Sửa bài" className={circleClass}>
-              <Icon name="edit" />
-            </Link>
-            <IconButton label="Xóa bài" onClick={() => setDeleting(true)} className="bg-card text-error">
-              <Icon name="trash" />
-            </IconButton>
+            <ActionTag
+              variant="history"
+              to={`/nhat-ky/${id}/ban-cu`}
+              state={{ listSearch }}
+              title="Bản cũ"
+              label="Bản cũ"
+            >
+              <span className="sm:hidden">Cũ</span>
+              <span className="hidden sm:inline">Bản cũ</span>
+            </ActionTag>
+            <ActionTag
+              variant="edit"
+              to={`/nhat-ky/${id}/sua`}
+              state={{ listSearch }}
+              title="Sửa bài"
+              label="Sửa bài"
+            >
+              Sửa
+            </ActionTag>
+            <ActionTag
+              variant="delete"
+              label="Xóa bài"
+              onClick={() => setDeleting(true)}
+            >
+              Xóa
+            </ActionTag>
           </>
         )}
       </header>

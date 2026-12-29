@@ -15,7 +15,7 @@ function Weather({ face, color, className = '' }) {
   if (!face) return null
   if (face === 'cuoi') {
     return (
-      <svg viewBox="-110 -110 220 220" aria-hidden="true" className={className}>
+      <svg viewBox="-114 -114 228 228" aria-hidden="true" className={`overflow-visible ${className}`}>
         <g stroke={color} strokeWidth="7" strokeLinecap="round">
           {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((angle) => (
             <path key={angle} d="M0 -78V-104" transform={`rotate(${angle})`} />
@@ -27,7 +27,7 @@ function Weather({ face, color, className = '' }) {
   }
   if (face === 'nhe') {
     return (
-      <svg viewBox="-116 -76 200 120" aria-hidden="true" className={className}>
+      <svg viewBox="-116 -94 218 138" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path
           fill={color}
           d="M-80 30a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"
@@ -37,7 +37,7 @@ function Weather({ face, color, className = '' }) {
   }
   if (face === 'thang') {
     return (
-      <svg viewBox="-75 -80 160 150" aria-hidden="true" className={className}>
+      <svg viewBox="-75 -106 162 178" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path transform="translate(-60 0) rotate(-20) scale(2.6)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill={color} />
         <path transform="translate(10 40) rotate(30) scale(2.2)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill={color} />
         <path transform="translate(20 -40) rotate(-60) scale(2.4)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill={color} />
@@ -46,7 +46,7 @@ function Weather({ face, color, className = '' }) {
   }
   if (face === 'buon') {
     return (
-      <svg viewBox="-116 -76 200 170" aria-hidden="true" className={className}>
+      <svg viewBox="-116 -122 218 216" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path
           fill={color}
           d="M-80 0a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"
@@ -62,7 +62,7 @@ function Weather({ face, color, className = '' }) {
     )
   }
   return (
-    <svg viewBox="-100 -50 205 110" aria-hidden="true" className={className}>
+    <svg viewBox="-100 -70 210 132" aria-hidden="true" className={`overflow-visible ${className}`}>
       <g fill="none" stroke={color} strokeWidth="7" strokeLinecap="round">
         <path d="M-90 -20H40a20 20 0 1 0 -20 -20M-60 8H76a22 22 0 1 1 -22 22M-90 36H4" />
       </g>

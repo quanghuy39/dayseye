@@ -1,6 +1,7 @@
 // Trang danh sách thư: đã đến ngày mở, đang niêm phong, đã mở.
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import ActionTag from '../components/ActionTag.jsx'
 import { LinkButton } from '../components/Button.jsx'
 import DueLetters from '../components/DueLetters.jsx'
 import Icon from '../components/Icon.jsx'
@@ -83,16 +84,16 @@ export default function LettersPage() {
               {message}
             </p>
           )}
-          <p className="mt-1 flex flex-wrap gap-x-5 text-sm">
-            <Link to="/da-xoa?phan=thu" className="inline-flex min-h-11 items-center underline">
+          <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <ActionTag to="/da-xoa?phan=thu" variant="trash" label="Đã xóa gần đây">
               Đã xóa gần đây
-            </Link>
+            </ActionTag>
             {hasDraft && (
               <Link to="/thu/viet" className="inline-flex min-h-11 items-center underline">
                 Còn một thư viết dở
               </Link>
             )}
-          </p>
+          </div>
           {!letters && !error && <p className="mt-2">Đang tải…</p>}
           {letters?.length === 0 && (
             <p className="mt-2">Bạn chưa có thư nào. Viết vài dòng cho mình của sau này nhé.</p>

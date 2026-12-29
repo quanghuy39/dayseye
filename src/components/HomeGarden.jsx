@@ -15,7 +15,21 @@ import LoadError from './LoadError.jsx'
 
 // onDayClick(event, item) do useDayTouch.js tạo ra.
 // shownAnimals: danh sách con vật đang hiện ({ instanceId, kind, isShown, usesRare }).
-export default function HomeGarden({ days, today, error, onRetry, onDayClick, shownAnimals = [], shownCharacters = [], isNight, newGuests = [], active = true }) {
+export default function HomeGarden({
+  days,
+  today,
+  error,
+  onRetry,
+  onDayClick,
+  shownAnimals = [],
+  shownCharacters = [],
+  isNight,
+  newGuests = [],
+  highlightedGuests = [],
+  onDismissHighlight,
+  pingTick = 0,
+  active = true,
+}) {
   const outer = useRef(null)
   const inner = useRef(null) // phần không bị sidebar che
   const [box, setBox] = useState(null)
@@ -109,7 +123,17 @@ export default function HomeGarden({ days, today, error, onRetry, onDayClick, sh
         />
       ))}
       {hasGuests && (
-        <GardenGuests animals={guests} spots={spots} isNight={isNight} isPhone={box.isPhone} newGuests={newGuests} active={active} />
+        <GardenGuests
+          animals={guests}
+          spots={spots}
+          isNight={isNight}
+          isPhone={box.isPhone}
+          newGuests={newGuests}
+          highlightedGuests={highlightedGuests}
+          onDismissHighlight={onDismissHighlight}
+          pingTick={pingTick}
+          active={active}
+        />
       )}
     </section>
   )
