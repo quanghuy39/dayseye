@@ -1,5 +1,5 @@
-// Bộ nút thẻ giấy thủ công (Washi Tag) kèm icon 2 tông màu (Duotone) dùng chung cho các nút
-// Quay lại, Bản cũ, Sửa, Xóa, Xóa thư và Đã xóa gần đây (Phong cách 3 đã duyệt).
+// Bộ nút viên thuốc kính mờ kèm huy hiệu tròn màu và icon 2 tông màu (Duotone) dùng chung cho các nút
+// Quay lại, Bản cũ, Sửa, Xóa, Xóa thư và Đã xóa gần đây (Phong cách 2 đã duyệt).
 import { Link } from 'react-router'
 
 export function DuotoneIcon({ name, size = 17 }) {
@@ -72,15 +72,24 @@ export default function ActionTag({
   children,
 }) {
   const iconName = VARIANT_ICONS[variant] ?? 'edit'
-  const isIconOnly = compact || variant === 'back' || !children
+  const isBack = variant === 'back'
+  const isIconOnly = compact || isBack || !children
   const sizeClass = isIconOnly
-    ? 'size-11 shrink-0 justify-center'
-    : 'min-h-11 shrink-0 gap-1.5 px-3.5 text-[13px] font-bold sm:px-4'
-  const mergedClass = `washi-tag washi-tag-${variant} inline-flex items-center whitespace-nowrap ${sizeClass} ${className}`
+    ? 'size-11 shrink-0 justify-center rounded-full'
+    : 'min-h-11 shrink-0 gap-2 rounded-full pl-2 pr-4 text-[13px] font-bold'
+  const mergedClass = `glass-pill glass-pill-${variant} inline-flex items-center whitespace-nowrap ${sizeClass} ${className}`
 
-  const content = (
+  const content = isBack ? (
+    <DuotoneIcon name="back" size={18} />
+  ) : (
     <>
-      <DuotoneIcon name={iconName} size={variant === 'back' ? 18 : 17} />
+      <span
+        className={`glass-pill-badge glass-pill-badge-${variant} flex shrink-0 items-center justify-center rounded-full ${
+          isIconOnly ? 'size-8' : 'size-7'
+        }`}
+      >
+        <DuotoneIcon name={iconName} size={16} />
+      </span>
       {children}
     </>
   )

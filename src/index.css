@@ -25,7 +25,14 @@
   --cream-flower-stroke: #cdb67e; /* viền hoa màu kem trên nền sáng để không chìm vào nền */
   --badge-border: transparent; /* viền số báo thư */
   --milestone-bg: #d4e4a5; /* nền vòng tròn khách đã mở ở Lịch viết để thỏ trắng nổi rõ */
-  --washi-dash: rgba(35, 33, 29, 0.22); /* đường khâu nét đứt của nút Washi Tag */
+  /* Biến màu cho bộ nút Viên thuốc kính mờ + Huy hiệu tròn màu (Phong cách 2) */
+  --glass-btn-bg: rgba(255, 253, 246, 0.82);
+  --glass-btn-trash-bg: rgba(255, 253, 246, 0.92);
+  --glass-btn-border: rgba(255, 253, 246, 0.95);
+  --badge-history-bg: #ffe09a;
+  --badge-edit-bg: #d4e4a5;
+  --badge-delete-bg: #f7d4ce;
+  --badge-trash-bg: #f9d7b6;
   --duo-history-fill: #ffe09a;
   --duo-edit-fill: #d4e4a5;
   --duo-delete-fill: #f7d4ce;
@@ -69,7 +76,13 @@
   --cream-flower-stroke: none;
   --badge-border: #b9c2cf;
   --milestone-bg: #3b5542;
-  --washi-dash: rgba(248, 242, 226, 0.28);
+  --glass-btn-bg: rgba(38, 54, 77, 0.76);
+  --glass-btn-trash-bg: rgba(38, 54, 77, 0.76);
+  --glass-btn-border: rgba(248, 242, 226, 0.22);
+  --badge-history-bg: rgba(253, 187, 46, 0.28);
+  --badge-edit-bg: rgba(159, 190, 90, 0.3);
+  --badge-delete-bg: rgba(240, 149, 127, 0.28);
+  --badge-trash-bg: rgba(245, 138, 31, 0.28);
   --duo-history-fill: rgba(253, 187, 46, 0.32);
   --duo-edit-fill: rgba(159, 190, 90, 0.32);
   --duo-delete-fill: rgba(240, 149, 127, 0.3);
@@ -1640,45 +1653,47 @@ body:has(.calendar-scene) {
   }
 }
 
-/* Nút thẻ giấy thủ công Washi Tag (Phong cách 3 đã duyệt) */
-.washi-tag {
-  position: relative;
-  background: var(--card);
+/* Bộ nút Viên thuốc kính mờ + Huy hiệu tròn màu (Phong cách 2) */
+.glass-pill {
+  background: var(--glass-btn-bg);
   color: var(--ink);
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  box-shadow: 0 3px 8px rgba(35, 33, 29, 0.09);
-  overflow: hidden;
+  border: 1px solid var(--glass-btn-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(35, 33, 29, 0.08);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
-.washi-tag::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 10px;
-  border: 1px dashed var(--washi-dash);
-  pointer-events: none;
+.glass-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(35, 33, 29, 0.12);
 }
-.washi-tag:hover {
-  transform: translateY(-2px) rotate(-1.5deg);
-  box-shadow: 0 7px 14px rgba(35, 33, 29, 0.13);
+.glass-pill:hover .glass-pill-badge {
+  transform: scale(1.1);
 }
-.washi-tag:active {
-  transform: scale(0.95) rotate(0deg);
+.glass-pill:active {
+  transform: scale(0.96);
 }
-.washi-tag-history {
-  border-left: 5px solid #fdbb2e;
+.glass-pill-badge {
+  transition: transform 0.16s ease;
 }
-.washi-tag-edit {
-  border-left: 5px solid #7fa25a;
-}
-.washi-tag-delete {
-  border-left: 5px solid #c9554f;
+.glass-pill-delete {
   color: var(--error);
 }
-.washi-tag-trash {
-  border-left: 5px solid #e08d42;
+.glass-pill-trash {
+  background: var(--glass-btn-trash-bg);
+}
+.glass-pill-badge-history {
+  background: var(--badge-history-bg);
+}
+.glass-pill-badge-edit {
+  background: var(--badge-edit-bg);
+}
+.glass-pill-badge-delete {
+  background: var(--badge-delete-bg);
+}
+.glass-pill-badge-trash {
+  background: var(--badge-trash-bg);
 }
 
 /* 14. Bó hoa của tháng (BouquetDialog.jsx). Vòng vàng chỉ hiện khi chọn cành bằng bàn phím. */
