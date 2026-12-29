@@ -4,6 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong tối đa 10 cảm xúc đang dùng, 14 màu hoa và 10 biểu cảm gương mặt (29/12/2026)**:
+  - **Database**: migration `supabase/migrations/20261229170000_more_moods_colors_faces.sql` (nới check constraint `moods.color` & `profiles.avatar_color` lên 14 màu, `moods.face` lên 10 mặt, thêm trigger `limit_active_moods` chặn >10 cảm xúc đang dùng có khóa dòng `profiles`). Đã sao lưu `backups/dayseye-2026-12-29_170654.json.gz` trước khi đẩy migration.
+  - **Logic & hình vẽ**: `src/lib/options.js` (`MAX_ACTIVE_MOODS = 10`, 14 `MOOD_COLORS`, 10 `FACES`), `src/lib/categoriesMoods.js` (chặn ở `saveMood` & `setMoodHidden`), `src/components/Flower.jsx` (10 mặt gốc + 10 mặt khi kéo/chạm/dỗ thuần nét mảnh Dayseye), `src/index.css` (thêm `.face-anim-sleepy`), `src/components/MoodScene.jsx` (ánh xạ thời tiết cho 5 mặt mới), `src/components/Stamp.jsx` (nền tem cho 6 màu mới).
+  - **Giao diện phẳng chuẩn Dayseye**: `src/pages/MoodsPage.jsx` (bộ đếm `X/10`, nút `+` cạnh tiêu đề *Đang dùng*, ẩn nút `+`/mobile khi đủ `10/10`, thẻ báo gọn ở cột phải khi đủ `10/10` nhưng vẫn sửa/ẩn được), `src/components/EntryOptions.jsx` (ẩn nút `+` khi đủ `10/10`), `src/components/LetterMoodPicker.jsx` (thêm nút `+ Thêm` nét đứt cuối hàng dẫn tới `/cam-xuc`, ẩn khi đủ `10/10`).
+  - **Tài liệu & kiểm tra**: cập nhật `docs/thiet-ke-web-nhat-ky.md` (mục 2.8 & quy tắc 8 mục 6). `npm test` (213/213 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Dry-run khớp đúng 1 migration (`20261229170000_more_moods_colors_faces.sql`). Đã commit cục bộ, **chờ người dùng xác nhận đẩy migration (`--yes`) lên Supabase thật rồi mới push `main`**.
+
 - **Đã xong thêm nút quay lại ở "Đã xóa gần đây" và đưa nút `.glass-pill` về style phẳng chuẩn Dayseye (29/12/2026)**:
   - `src/pages/JournalPage.jsx`, `src/pages/LettersPage.jsx`: truyền `state={{ from: 'nhat-ky' }}` / `state={{ from: 'thu' }}` khi mở `/da-xoa`.
   - `src/pages/TrashPage.jsx`: thêm nút `"Về nhật ký"` / `"Về thư tương lai"` cùng hàng ngang với nhóm chuyển tab `[ Nhật ký | Thư ]` (dùng style phẳng `bg-card rounded-full min-h-11 press-soft`, không làm tăng chiều cao dọc nên không ảnh hưởng giỏ mây và 2 hàng giấy).

@@ -1,8 +1,11 @@
 // Hàng chọn cảm xúc dùng cho trang viết thư và ô phản hồi thư.
 // Chỉ hiện cảm xúc chưa ẩn; cảm xúc đang chọn mà vừa bị ẩn thì vẫn hiện.
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getMoods } from '../lib/categoriesMoods.js'
+import { MAX_ACTIVE_MOODS } from '../lib/options.js'
 import { FlowerIcon } from './Flower.jsx'
+import Icon from './Icon.jsx'
 
 export default function LetterMoodPicker({ value, onChange, disabled = false, label = 'Cảm xúc (không bắt buộc)' }) {
   const [moods, setMoods] = useState(null)
@@ -24,6 +27,7 @@ export default function LetterMoodPicker({ value, onChange, disabled = false, la
 
   if (!moods) return null
   const visible = moods.filter((mood) => !mood.is_hidden || mood.id === value)
+  const activeCount = moods.filter((mood) => !mood.is_hidden).length
   if (visible.length === 0) return null
 
   return (
@@ -48,6 +52,18 @@ export default function LetterMoodPicker({ value, onChange, disabled = false, la
             </button>
           )
         })}
+        {!disabled && activeCount < MAX_ACTIVE_MOODS && (
+          <Link
+            to="/cam-xuc"
+            state={{ fromEntry: true }}
+            title="Thêm cảm xúc"
+            aria-label="Thêm cảm xúc"
+            className="press-plain flex min-h-18.5 w-21.5 flex-col items-center justify-center gap-1 rounded-[16px] border-[1.5px] border-dashed border-ink-soft px-1 py-2 text-[12px] font-semibold text-ink-soft"
+          >
+            <Icon name="plus" size={18} />
+            <span>Thêm</span>
+          </Link>
+        )}
       </div>
     </div>
   )

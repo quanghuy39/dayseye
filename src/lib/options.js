@@ -29,6 +29,9 @@ export const FLOWERS = [
   { value: 'sao', label: 'Hoa sao' },
 ]
 
+// Giới hạn số cảm xúc đang dùng (chưa ẩn) tối đa cho mỗi tài khoản.
+export const MAX_ACTIVE_MOODS = 10
+
 export const MOOD_COLORS = [
   { value: '#FDBB2E', label: 'Vàng' },
   { value: '#C6B5F5', label: 'Tím' },
@@ -38,6 +41,12 @@ export const MOOD_COLORS = [
   { value: '#C9DB6A', label: 'Xanh lá' },
   { value: '#F3B8C6', label: 'Hồng' },
   { value: '#7CC4B4', label: 'Xanh ngọc' },
+  { value: '#F59B42', label: 'Cam nắng' },
+  { value: '#E06B68', label: 'Đỏ san hô' },
+  { value: '#E39ED4', label: 'Hồng tím' },
+  { value: '#A5C9F7', label: 'Xanh trời' },
+  { value: '#B5A08B', label: 'Nâu sữa' },
+  { value: '#88B874', label: 'Xanh dịu' },
 ]
 
 export const FACES = [
@@ -46,4 +55,9 @@ export const FACES = [
   { value: 'thang', label: 'Bình thản' },
   { value: 'buon', label: 'Buồn' },
   { value: 'lo', label: 'Lo' },
+  { value: 'rang', label: 'Rạng rỡ' },
+  { value: 'yeu', label: 'Yêu thương' },
+  { value: 'met', label: 'Mệt mỏi' },
+  { value: 'gian', label: 'Bực mình' },
+  { value: 'ngac', label: 'Ngạc nhiên' },
 ]

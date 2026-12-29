@@ -1,5 +1,6 @@
 // Khung dưới trang viết: chọn ngày, loại, cảm xúc.
 import { useState } from 'react'
+import { MAX_ACTIVE_MOODS } from '../lib/options.js'
 import CategoryDialog from './CategoryDialog.jsx'
 import DayPicker from './DayPicker.jsx'
 import { FlowerIcon } from './Flower.jsx'
@@ -13,6 +14,7 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
   const category = lists.categories.find((item) => item.id === fields.category_id)
   // Cảm xúc đã ẩn chỉ hiện khi bài đang dùng nó.
   const moods = lists.moods.filter((mood) => !mood.is_hidden || mood.id === fields.mood_id)
+  const activeCount = lists.moods.filter((mood) => !mood.is_hidden).length
 
   const categoryOptions = lists.categories.map(({ id, name, color }) => ({
     value: id,
@@ -79,15 +81,17 @@ export default function EntryOptions({ fields, today, lists, onChange, onReloadL
         })}
       </div>
 
-      <button
-        type="button"
-        title="Thêm cảm xúc"
-        aria-label="Thêm cảm xúc"
-        onClick={onAddMood}
-        className="press-plain press-strong flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft md:size-12"
-      >
-        <Icon name="plus" size={18} />
-      </button>
+      {activeCount < MAX_ACTIVE_MOODS && (
+        <button
+          type="button"
+          title="Thêm cảm xúc"
+          aria-label="Thêm cảm xúc"
+          onClick={onAddMood}
+          className="press-plain press-strong flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft md:size-12"
+        >
+          <Icon name="plus" size={18} />
+        </button>
+      )}
 
       {addingCategory && <CategoryDialog onSaved={handleCategoryAdded} onClose={() => setAddingCategory(false)} />}
     </div>

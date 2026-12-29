@@ -153,8 +153,8 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 ### 2.8 Cảm xúc của tôi
 
-- Mỗi tài khoản có danh sách cảm xúc riêng. Tài khoản mới có sẵn 5 cảm xúc ở mục 4, sửa và ẩn được.
-- Mỗi cảm xúc gồm tên, loài hoa (5 loài), màu (8 màu) và khuôn mặt (5 kiểu).
+- Mỗi tài khoản có danh sách cảm xúc riêng. Tài khoản mới có sẵn 5 cảm xúc ở mục 4, sửa, ẩn và thêm mới được tới tối đa **10 cảm xúc đang dùng**.
+- Mỗi cảm xúc gồm tên, loài hoa (5 loài), màu (14 màu) và khuôn mặt (10 kiểu).
 - Sửa một cảm xúc thì hoa của các ngày cũ đổi theo.
 - Không có xóa, chỉ có "Ẩn" (icon con mắt gạch chéo): ẩn khỏi danh sách chọn, các bài cũ giữ nguyên hoa. Phải còn ít nhất một cảm xúc.
 - Cuối danh sách ở trang Cảm xúc của tôi có mục "Đã ẩn", mỗi dòng có nút "Dùng lại". Không có cảm xúc nào bị ẩn thì không hiện mục này.
@@ -874,7 +874,7 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 5. `published_at` và `answered_at` do database ghi ở lần hoàn thành đầu tiên. Sửa bài sau đó không đổi giá trị này. Nếu người dùng đổi `entry_date` của bài đã hoàn thành, trạng thái ngày tính theo ngày mới.
 6. Trigger khi thêm `answers`: chặn ngày tương lai và ngày cũ hơn 3 ngày.
 7. Trigger khi tạo tài khoản: chặn nếu đã đủ `max_users`; nếu không thì tạo `profiles`, loại "Cá nhân" và 5 cảm xúc mặc định. Trang đăng ký gọi hàm `signup_open()` trước để báo đúng lý do.
-8. Không cho xóa hẳn dòng trong `moods`, chỉ đổi `is_hidden`.
+8. Không cho xóa hẳn dòng trong `moods`, chỉ đổi `is_hidden`. Mỗi tài khoản tối đa 10 cảm xúc đang dùng (`is_hidden = false`), chặn bằng trigger `limit_active_moods` (chống bấm đồng thời bằng khóa dòng `profiles`).
 9. Tính là đúng ngày khi `published_at` hoặc `answered_at`, đổi sang giờ Việt Nam, trùng với ngày của bài.
 10. Không ai xóa thẳng được `entries`. Xóa, khôi phục, xóa hẳn qua hàm `trash_entry`, `restore_entry`, `purge_entry`; `purge_entry` chỉ nhận bài của mình đang ở "Đã xóa gần đây". Bài có `deleted_at` thì không sửa được.
 11. Hai bài của một người không được trùng `draftKey`, kể cả bài đã xóa.

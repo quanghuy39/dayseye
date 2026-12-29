@@ -12,6 +12,7 @@ import LoadError from '../components/LoadError.jsx'
 import MoodForm from '../components/MoodForm.jsx'
 import { setMoodHidden } from '../lib/categoriesMoods.js'
 import { goBack } from '../lib/goBack.js'
+import { MAX_ACTIVE_MOODS } from '../lib/options.js'
 import { useLists } from '../lib/useLists.js'
 
 export default function MoodsPage() {
@@ -30,8 +31,14 @@ export default function MoodsPage() {
 
   const moods = lists?.moods.filter((mood) => !mood.is_hidden)
   const hiddenMoods = lists?.moods.filter((mood) => mood.is_hidden) ?? []
+  const activeCount = moods?.length ?? 0
+  const isFull = activeCount >= MAX_ACTIVE_MOODS
 
   function openForm(mood) {
+    if (!mood && isFull) {
+      setMessage(`Đã đủ tối đa ${MAX_ACTIVE_MOODS} cảm xúc đang dùng. Hãy ẩn bớt một cảm xúc trước.`)
+      return
+    }
     setForm({ mood, key: form.key + 1 })
     setShowForm(true)
     setMessage('')
@@ -102,7 +109,29 @@ export default function MoodsPage() {
             showForm ? 'hidden' : ''
           }`}
         >
-          <h2 className="mb-2 text-[17px] font-semibold">Đang dùng</h2>
+          <div className="mb-2 flex items-center gap-2">
+            <h2 className="text-[17px] font-semibold">Đang dùng</h2>
+            {moods && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ${
+                  isFull ? 'bg-brand text-on-brand' : 'bg-selected text-ink-soft'
+                }`}
+              >
+                {activeCount}/{MAX_ACTIVE_MOODS}
+              </span>
+            )}
+            {moods && !isFull && (
+              <button
+                type="button"
+                title="Thêm cảm xúc"
+                aria-label="Thêm cảm xúc"
+                onClick={() => openForm(null)}
+                className="press-plain ml-auto flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dashed border-ink-soft text-ink"
+              >
+                <Icon name="plus" size={17} />
+              </button>
+            )}
+          </div>
           {error && <LoadError message={error} onRetry={reload} />}
           {!lists && !error && <p className="text-ink-soft">Đang tải…</p>}
           <ul>
@@ -117,14 +146,21 @@ export default function MoodsPage() {
               </li>
             ))}
           </ul>
+          {isFull && (
+            <p className="mt-2.5 rounded-2xl bg-selected px-3.5 py-2.5 text-xs leading-relaxed font-medium text-ink-soft">
+              Đã đủ tối đa {MAX_ACTIVE_MOODS} cảm xúc đang dùng. Ẩn bớt một cảm xúc nếu muốn thêm mới.
+            </p>
+          )}
           <ErrorText>{message}</ErrorText>
           <p className="mt-3 text-sm text-ink-soft">
             Ẩn một cảm xúc sẽ bỏ nó khỏi danh sách chọn. Bài cũ vẫn giữ nguyên hoa.
           </p>
-          <Button kind="main" onClick={() => openForm(null)} className="mt-4 w-full md:hidden">
-            <Icon name="plus" size={18} strokeWidth={2.2} />
-            Thêm cảm xúc
-          </Button>
+          {!isFull && (
+            <Button kind="main" onClick={() => openForm(null)} className="mt-4 w-full md:hidden">
+              <Icon name="plus" size={18} strokeWidth={2.2} />
+              Thêm cảm xúc
+            </Button>
+          )}
 
           {hiddenMoods.length > 0 && (
             <div className="mt-4 border-t border-line pt-4">
@@ -153,13 +189,25 @@ export default function MoodsPage() {
         </section>
 
         <div className={`-mt-4 md:mt-0 md:block lg:min-w-0 lg:flex-1 ${showForm ? '' : 'hidden'}`}>
-          <MoodForm
-            key={form.key}
-            mood={form.mood}
-            onSaved={handleSaved}
-            onCancel={closeForm}
-            onBack={fromEntry ? () => goBack(navigate, '/') : closeForm}
-          />
+          {isFull && !form.mood ? (
+            <div className="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-[28px] bg-card p-8 text-center">
+              <span className="flex size-14 items-center justify-center rounded-full bg-brand text-sm font-bold tabular-nums text-on-brand">
+                {activeCount}/{MAX_ACTIVE_MOODS}
+              </span>
+              <h2 className="mt-1 text-lg font-bold">Đã đủ tối đa {MAX_ACTIVE_MOODS} cảm xúc đang dùng</h2>
+              <p className="max-w-sm text-sm leading-relaxed text-ink-soft">
+                Bạn vẫn có thể bấm nút <strong>Sửa</strong> ở từng cảm xúc bên cạnh, hoặc <strong>Ẩn</strong> bớt một cảm xúc nếu muốn tạo cảm xúc mới.
+              </p>
+            </div>
+          ) : (
+            <MoodForm
+              key={form.key}
+              mood={form.mood}
+              onSaved={handleSaved}
+              onCancel={closeForm}
+              onBack={fromEntry ? () => goBack(navigate, '/') : closeForm}
+            />
+          )}
         </div>
       </div>
 

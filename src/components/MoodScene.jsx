@@ -13,7 +13,7 @@ export function getMoodTintStyle(mood) {
 // Thời tiết theo khuôn mặt của cảm xúc. Không có cảm xúc thì không vẽ gì.
 function Weather({ face, color, className = '' }) {
   if (!face) return null
-  if (face === 'cuoi') {
+  if (face === 'cuoi' || face === 'rang') {
     return (
       <svg viewBox="-114 -114 228 228" aria-hidden="true" className={`overflow-visible ${className}`}>
         <g stroke={color} strokeWidth="7" strokeLinecap="round">
@@ -25,7 +25,7 @@ function Weather({ face, color, className = '' }) {
       </svg>
     )
   }
-  if (face === 'nhe') {
+  if (face === 'nhe' || face === 'yeu' || face === 'met') {
     return (
       <svg viewBox="-116 -94 218 138" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path
@@ -35,7 +35,7 @@ function Weather({ face, color, className = '' }) {
       </svg>
     )
   }
-  if (face === 'thang') {
+  if (face === 'thang' || face === 'ngac') {
     return (
       <svg viewBox="-75 -106 162 178" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path transform="translate(-60 0) rotate(-20) scale(2.6)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill={color} />
