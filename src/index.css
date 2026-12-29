@@ -796,14 +796,9 @@ body:has(.calendar-scene) {
   display: inline;
 }
 
-/* Chuyển động cho 5 biểu cảm phóng đại theo mặt gốc (Mẫu A) trong Flower.jsx */
+/* Chuyển động cho 5 biểu cảm phóng đại theo mặt gốc trong Flower.jsx */
 .face-anim-bounce {
   animation: face-bounce 0.7s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.face-anim-glance {
-  animation: face-glance 1.3s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -817,16 +812,6 @@ body:has(.calendar-scene) {
   transform-box: fill-box;
   transform-origin: center;
 }
-.face-anim-tear {
-  animation: face-tear 1.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.face-anim-sweat {
-  animation: face-sweat 0.9s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
 @keyframes face-bounce {
   0%,
   100% {
@@ -834,18 +819,6 @@ body:has(.calendar-scene) {
   }
   50% {
     transform: translateY(-1.4px);
-  }
-}
-@keyframes face-glance {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-1.6px);
-  }
-  75% {
-    transform: translateX(1.6px);
   }
 }
 @keyframes face-shiver {
@@ -879,28 +852,6 @@ body:has(.calendar-scene) {
   }
   80% {
     transform: translate(1.1px, 0.6px);
-  }
-}
-@keyframes face-tear {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 0.95;
-  }
-  50% {
-    transform: translateY(1.8px) scale(1.12);
-    opacity: 1;
-  }
-}
-@keyframes face-sweat {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-  50% {
-    transform: translateY(1.6px);
-    opacity: 1;
   }
 }
 /* Phóng to, thu nhỏ quanh giữa hình, không phải quanh điểm (0, 0). */

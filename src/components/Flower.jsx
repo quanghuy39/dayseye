@@ -78,39 +78,43 @@ function PlayfulFace({ face, color }) {
   if (face === 'thang') {
     return (
       <>
-        <g className="face-anim-glance">
-          <circle cx="-3.8" cy="-1.6" r="2.1" fill={color} />
-          <circle cx="3.8" cy="-1.6" r="2.1" fill={color} />
-          <circle cx="-3.1" cy="-2.3" r="0.7" fill="#fffdf6" />
-          <circle cx="4.5" cy="-2.3" r="0.7" fill="#fffdf6" />
+        <path d="M-5.5 -4.6q2 -1.4 4 0M1.5 -4.6q2 -1.4 4 0" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+        <g fill={color}>
+          <circle cx="-3.6" cy="-1.2" r="1.4" />
+          <circle cx="3.6" cy="-1.2" r="1.4" />
         </g>
-        <circle cx="0" cy="3.6" r="2" fill="none" stroke={color} strokeWidth="1.55" />
+        <ellipse cx="0" cy="3.6" rx="1.6" ry="2.2" fill="none" stroke={color} strokeWidth="1.5" />
       </>
     )
   }
   if (face === 'buon') {
     return (
       <g className="face-anim-shiver">
-        <path d="M-6 -3.8L-2.2 -5.2M6 -3.8L2.2 -5.2" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
-        <circle cx="-3.6" cy="-1.2" r="1.5" fill={color} />
-        <circle cx="3.6" cy="-1.2" r="1.5" fill={color} />
-        <circle cx="-3.1" cy="-1.8" r="0.55" fill="#fffdf6" />
-        <circle cx="4.1" cy="-1.8" r="0.55" fill="#fffdf6" />
-        <path className="face-anim-tear" d="M6.4 -0.4c1.3 1.7 1.3 3.4 0 3.4s-1.3-1.7 0-3.4z" fill="#6fb1e8" />
-        <path d="M-4 5.2c2.2-3 5.8-3 8 0" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="-6.6" cy="1.8" r="2" fill="#f3b8c6" opacity="0.55" />
+        <circle cx="6.6" cy="1.8" r="2" fill="#f3b8c6" opacity="0.55" />
+        <path
+          d="M-5.4 -2.8L-2.6 -1.4L-5.4 0M5.4 -2.8L2.6 -1.4L5.4 0"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M-4 4.8c2.2-2.8 5.8-2.8 8 0" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
       </g>
     )
   }
   return (
     <g className="face-anim-jitter">
-      <path d="M-6.4 -5L-2.2 -3.4M6.4 -5L2.2 -3.4" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
-      <circle cx="-3.8" cy="-1.2" r="2.2" fill="#fffdf6" stroke={color} strokeWidth="1.2" />
-      <circle cx="3.8" cy="-1.2" r="2.2" fill="#fffdf6" stroke={color} strokeWidth="1.2" />
-      <circle cx="-3.8" cy="-1.2" r="0.95" fill={color} />
-      <circle cx="3.8" cy="-1.2" r="0.95" fill={color} />
-      <path className="face-anim-sweat" d="M8 -6.6c1.5 2 1.5 3.8 0 3.8s-1.5-1.8 0-3.8z" fill="#6fb1e8" />
+      <circle cx="-6.8" cy="1.7" r="2" fill="#f0957f" opacity="0.45" />
+      <circle cx="6.8" cy="1.7" r="2" fill="#f0957f" opacity="0.45" />
+      <path d="M-5.8 -4.4q1.8 -2 3.8 0M2 -4.4q1.8 -2 3.8 0" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+      <g fill={color}>
+        <circle cx="-3.6" cy="-1.2" r="1.45" />
+        <circle cx="3.6" cy="-1.2" r="1.45" />
+      </g>
       <path
-        d="M-4.6 4.2l1.8-1.8 1.9 1.8 1.9-1.8 1.8 1.8 1.8-1.8"
+        d="M-4.8 4l1.9-1.8 1.9 1.8 1.9-1.8 1.9 1.8 2-1.8"
         fill="none"
         stroke={color}
         strokeWidth="1.55"

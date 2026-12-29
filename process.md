@@ -4,9 +4,9 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- **Đã xong đổi biểu cảm hoa khi kéo gần, chạm nhanh và dỗ hết dỗi theo 5 khuôn mặt gốc — Mẫu A (29/12/2026)**:
-  - `src/components/Flower.jsx`: thêm `PlayfulFace({ face, color })` thay mặt cười cố định trong `.happy-face` bằng 5 biểu cảm riêng tương ứng `cuoi` (cười tít má hồng nhún), `nhe` (cười mỉm dịu dàng má phớt), `thang` (mắt tròn ngơ ngác liếc qua lại, miệng chữ `o`), `buon` (mày cụp, giọt nước mắt nhỏ, miệng mếu run), `lo` (mày nhíu, mắt mở to, giọt mồ hôi nhỏ, miệng ngoằn ngoèo rung). Giữ nguyên cơ chế dỗi khi kéo xa.
-  - `src/index.css`: thêm các animation `.face-anim-bounce`, `.face-anim-glance`, `.face-anim-shiver`, `.face-anim-jitter`, `.face-anim-tear`, `.face-anim-sweat` (tự tắt khi bật Giảm chuyển động).
+- **Đã xong đổi biểu cảm hoa khi kéo gần, chạm nhanh và dỗ hết dỗi theo 5 khuôn mặt gốc — thuần style Dayseye (29/12/2026)**:
+  - `src/components/Flower.jsx`: giữ nguyên `cuoi` (cười tít má hồng nhún) và `nhe` (cười mỉm má phớt); cập nhật 3 mặt sang **Kiểu 3** thuần nét mực mảnh Dayseye: `thang` (nhướn mày bất ngờ + chấm mắt + miệng bầu dục mảnh), `buon` (mắt nheo `> <` mềm + má hồng nhạt + miệng mếu run), `lo` (mày cong vút + chấm mắt + má hồng nhạt + miệng ngoằn ngoèo rung). Giữ nguyên cơ chế dỗi khi kéo xa.
+  - `src/index.css`: giữ lại `.face-anim-bounce`, `.face-anim-shiver`, `.face-anim-jitter` (dọn bỏ các animation không còn dùng).
   - Kiểm tra: `npm test` (213/213 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
 
 - **Đã xong làm nổi bật khách mới ở trang chủ, sửa hình thời tiết bị cắt `viewBox`, và đổi nút Washi Tag (29/12/2026)**:
