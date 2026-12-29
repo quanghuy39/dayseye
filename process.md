@@ -4,6 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong thêm nút quay lại ở "Đã xóa gần đây" và đưa nút `.glass-pill` về style phẳng chuẩn Dayseye (29/12/2026)**:
+  - `src/pages/JournalPage.jsx`, `src/pages/LettersPage.jsx`: truyền `state={{ from: 'nhat-ky' }}` / `state={{ from: 'thu' }}` khi mở `/da-xoa`.
+  - `src/pages/TrashPage.jsx`: thêm nút `"Về nhật ký"` / `"Về thư tương lai"` cùng hàng ngang với nhóm chuyển tab `[ Nhật ký | Thư ]` (dùng style phẳng `bg-card rounded-full min-h-11 press-soft`, không làm tăng chiều cao dọc nên không ảnh hưởng giỏ mây và 2 hàng giấy).
+  - `src/index.css`: bỏ đổ bóng (`box-shadow`), bỏ hiệu ứng nhô lên (`translateY`) và bỏ phóng to huy hiệu (`scale`) trên `.glass-pill`, chỉ giữ đổi màu nền trong `150ms` và đặt `:hover` trong `@media (hover: hover)` đúng theo quy tắc mục 4 bản thiết kế.
+  - Kiểm tra: `npm test` (213/213 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
+
 - **Đã xong hiển thị giờ viết `hh:mm` ở đầu bài nhật ký — Mẫu 1 bỏ icon/chữ buổi, màu riêng đổi theo sáng/tối (29/12/2026)**:
   - Không sửa database (mọi bài cũ đều đã có sẵn `published_at`, chỉ định dạng `HH:mm` theo giờ Hà Nội `Asia/Ho_Chi_Minh`).
   - `src/index.css`: thêm biến `--entry-time` (`#4a6b24` bộ sáng, `#c9db6a` bộ tối) tách biệt rõ với số ngày `--date` và chữ nội dung `--ink`.

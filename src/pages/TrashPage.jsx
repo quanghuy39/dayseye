@@ -1,9 +1,10 @@
 // Trang "Đã xóa gần đây" kiểu góc vườn mùa thu (mục 2.28):
 // tải cả Nhật ký và Thư ngay khi mở, trượt ngang mượt khi đổi mục, mỗi trang 2 hàng, mở to bằng dialog.
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import ErrorText from '../components/ErrorText.jsx'
+import Icon from '../components/Icon.jsx'
 import { TrashDetailDialog } from '../components/TrashCard.jsx'
 import TrashList from '../components/TrashList.jsx'
 import TrashScene from '../components/TrashScene.jsx'
@@ -28,8 +29,13 @@ export default function TrashPage() {
   const guide = useGuide()
   const { reloadDueLetters } = useDueLetters()
   const { refresh: refreshMemories } = useMemoriesBadge()
+  const location = useLocation()
   const [params, setParams] = useSearchParams()
   const part = params.get('phan') === 'thu' ? 'thu' : 'nhat-ky'
+  // Ghi nhớ trang đã mở "Đã xóa gần đây" để nút quay lại luôn trỏ đúng dù có đổi tab bên trong.
+  const [origin] = useState(() => location.state?.from ?? (params.get('phan') === 'thu' ? 'thu' : 'nhat-ky'))
+  const backTo = origin === 'thu' ? '/thu' : '/nhat-ky'
+  const backLabel = origin === 'thu' ? 'Về thư tương lai' : 'Về nhật ký'
 
   const [entries, setEntries] = useState(null)
   const [letters, setLetters] = useState(null)
@@ -148,24 +154,33 @@ export default function TrashPage() {
             Bài và thư đã xóa được giữ 30 ngày, sau đó mất hẳn.
           </p>
 
-          <div
-            role="group"
-            aria-label="Chọn phần"
-            className="pointer-events-auto mt-2.5 inline-flex gap-1 rounded-[28px] bg-card p-1 md:mt-3.5"
-          >
-            {PARTS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={part === value}
-                onClick={() => setParams(value === 'thu' ? { phan: 'thu' } : {}, { replace: true })}
-                className={`min-h-11 rounded-[23px] px-5 font-semibold ${
-                  part === value ? 'bg-brand text-on-brand' : 'press-soft text-ink'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 md:mt-3.5">
+            <div
+              role="group"
+              aria-label="Chọn phần"
+              className="pointer-events-auto inline-flex gap-1 rounded-[28px] bg-card p-1"
+            >
+              {PARTS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={part === value}
+                  onClick={() => setParams(value === 'thu' ? { phan: 'thu' } : {}, { replace: true })}
+                  className={`min-h-11 rounded-[23px] px-5 font-semibold ${
+                    part === value ? 'bg-brand text-on-brand' : 'press-soft text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <Link
+              to={backTo}
+              className="pointer-events-auto press-soft inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold text-ink"
+            >
+              <Icon name="back" size={17} />
+              {backLabel}
+            </Link>
           </div>
 
           <p role="status" className="sr-only">

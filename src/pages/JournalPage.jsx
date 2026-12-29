@@ -120,7 +120,7 @@ export default function JournalPage() {
           {drafts.length} bản nháp
         </Link>
       )}
-      <ActionTag to="/da-xoa" variant="trash" label="Đã xóa gần đây">
+      <ActionTag to="/da-xoa" state={{ from: 'nhat-ky' }} variant="trash" label="Đã xóa gần đây">
         Đã xóa gần đây
       </ActionTag>
     </div>

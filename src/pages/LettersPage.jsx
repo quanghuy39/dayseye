@@ -85,7 +85,7 @@ export default function LettersPage() {
             </p>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <ActionTag to="/da-xoa?phan=thu" variant="trash" label="Đã xóa gần đây">
+            <ActionTag to="/da-xoa?phan=thu" state={{ from: 'thu' }} variant="trash" label="Đã xóa gần đây">
               Đã xóa gần đây
             </ActionTag>
             {hasDraft && (

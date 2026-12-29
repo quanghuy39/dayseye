@@ -1714,29 +1714,24 @@ body:has(.calendar-scene) {
   }
 }
 
-/* Bộ nút Viên thuốc kính mờ + Huy hiệu tròn màu (Phong cách 2) */
+/* Bộ nút Viên thuốc kính mờ + Huy hiệu tròn màu (Phong cách 2) — phẳng, không đổ bóng, không nhô lên */
 .glass-pill {
   background: var(--glass-btn-bg);
   color: var(--ink);
   border: 1px solid var(--glass-btn-border);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 14px rgba(35, 33, 29, 0.08);
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: background-color 150ms, border-color 150ms;
+  -webkit-tap-highlight-color: transparent;
 }
-.glass-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(35, 33, 29, 0.12);
-}
-.glass-pill:hover .glass-pill-badge {
-  transform: scale(1.1);
+@media (hover: hover) {
+  .glass-pill:hover {
+    background-color: var(--selected);
+  }
 }
 .glass-pill:active {
-  transform: scale(0.96);
-}
-.glass-pill-badge {
-  transition: transform 0.16s ease;
+  background-color: var(--selected);
 }
 .glass-pill-delete {
   color: var(--error);
