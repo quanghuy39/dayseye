@@ -514,10 +514,15 @@
 }
 :root[data-scene='toi'] .mood-write {
   --card: #2e415c;
+  --mood-hill: #23334a;
+  --mood-surface: #334866;
+}
+:root[data-scene='toi'] .mood-write .mood-surface {
+  border: 1.5px solid rgba(248, 242, 226, 0.14);
 }
 :root[data-scene='toi'] .mood-write[data-has-mood='true'] {
   --mood-write-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
-  --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 26%, #1d2a40);
+  --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
   --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 32%, #1d2a40);
   --mood-write-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
 }

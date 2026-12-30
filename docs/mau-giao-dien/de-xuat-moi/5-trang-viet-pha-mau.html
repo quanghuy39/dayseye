@@ -12,7 +12,7 @@
     --mood-selected: #ffe09a; --stem: #1f3d10; --base-bg: #fffdf6;
   }
   [data-scene='toi'] {
-    --card: #26364d; --field: #2e4059; --ink: #f8f2e2; --ink-soft: #b9c2cf;
+    --card: #2e415c; --field: #354b6a; --ink: #f8f2e2; --ink-soft: #b9c2cf;
     --selected: #3a4d68; --line: #4b5e7a; --mood-selected: #3a4d68; --stem: #7fa27b; --base-bg: #1d2a40;
   }
   * { box-sizing: border-box; margin: 0; }
@@ -89,7 +89,10 @@
     border-radius: 26px; background: rgba(255,253,246,0.84);
     padding: 10px 18px; display: flex; align-items: center; gap: 14px;
   }
-  [data-scene='toi'] .bottom-dock { background: rgba(38,54,77,0.88); }
+  [data-scene='toi'] .bottom-dock {
+    background: #334866;
+    border: 1.5px solid rgba(248, 242, 226, 0.14);
+  }
   .pill-ctl {
     min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line);
     background: var(--card); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
@@ -122,7 +125,8 @@
   <button class="ptab" id="btnK2" onclick="setStyle('clouds', this)">Kiểu 2: Vầng màu nước hòa tan</button>
   <button class="ptab active" id="btnK3" onclick="setStyle('waves', this)">Kiểu 3: Sóng lụa chéo (đã sáng hơn buổi tối)</button>
   <div class="preview-right">
-    <button class="ptab" onclick="setPreset('1m')">Thử 1 cảm xúc (đã sáng hơn)</button>
+    <button class="ptab" onclick="setPreset('0m')">Chưa chọn cảm xúc</button>
+    <button class="ptab" onclick="setPreset('1m')">1 cảm xúc</button>
     <button class="ptab" onclick="setPreset('3m')">Thử Vàng+Đỏ+Xanh lá</button>
     <button class="ptab" onclick="setPreset('4m')">Thử 4 màu (Vàng+Xanh dương+Tím+Hồng)</button>
     <button class="ptab" onclick="toggleTheme()">Ngày / Tối</button>
@@ -314,7 +318,8 @@ function setStyle(s, btn) {
 }
 
 function setPreset(k) {
-  if (k === '1m') { primaryId = 'vui'; secondaryIds = []; }
+  if (k === '0m') { primaryId = null; secondaryIds = []; }
+  else if (k === '1m') { primaryId = 'vui'; secondaryIds = []; }
   else if (k === '3m') { primaryId = 'vui'; secondaryIds = ['gian', 'kho']; }
   else { primaryId = 'vui'; secondaryIds = ['buon', 'so', 'xau']; }
   render();
@@ -341,7 +346,7 @@ function render() {
 
   if (!p) {
     host.innerHTML = '';
-    hg.innerHTML = `<stop offset="0%" stop-color="${isDark ? '#26364d' : '#f1eddd'}"/>`;
+    hg.innerHTML = `<stop offset="0%" stop-color="${isDark ? '#23334a' : '#f1eddd'}"/>`;
     wb.innerHTML = '';
   } else if (all.length === 1) {
     const singleCol = isDark ? `color-mix(in srgb, ${p.color} 78%, #fffdf6)` : p.color;
