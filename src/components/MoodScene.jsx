@@ -1,5 +1,6 @@
-// Nền trang viết và trang đọc theo cảm xúc: màu pha (qua CSS), đồi, hoa/cây lá và thời tiết.
-// Hình thời tiết lấy từ docs/mau-giao-dien/giai-doan-7/hinh-ve.html. Đều là hình tĩnh, không gắn data-play.
+// Nền trang viết và trang đọc theo cảm xúc: 1 cảm xúc thì pha màu đơn; từ 2 cảm xúc trở lên
+// dùng hiệu ứng Sóng lụa chéo nhiều tầng (Kiểu 3 đã duyệt), đồi hòa màu, hoa phụ nở hai bên và thời tiết theo cảm xúc chính.
+import { useId } from 'react'
 import Flower, { Leaf } from './Flower.jsx'
 import { GrassTuft, Mushroom, Wildflower } from './GardenProps.jsx'
 
@@ -10,31 +11,60 @@ export function getMoodTintStyle(mood) {
   return { '--mood-tint-light': light, '--mood-tint-dark': mood.color }
 }
 
-// Tạo các lớp sáng tròn hòa màu dịu nhẹ (kiểu viên bi ký ức Inside Out) khi bài có nhiều cảm xúc.
-const ORB_SPOTS = [
-  ['18%', '22%', '58%'],
-  ['84%', '26%', '54%'],
-  ['52%', '86%', '60%'],
-  ['14%', '78%', '48%'],
-  ['86%', '76%', '48%'],
-]
+// Sóng lụa chéo nhiều tầng (Kiểu 3): đan xen rõ từng màu cảm xúc.
+// Ở bản tối, làm sáng nhẹ màu hoa và hòa sáng (screen) trên nền đêm xanh để không bị xỉn đục.
+function SilkWavesLayer({ moods, isDark, gradId }) {
+  const n = moods.length
+  const baseOp = isDark ? 0.36 : 0.44
+  const waveOp = isDark ? 0.32 : 0.36
+  const step = 100 / Math.max(1, n * 2)
+  const getColor = (raw) => {
+    if (isDark) return `color-mix(in srgb, ${raw} 76%, #fffdf6)`
+    return raw.toLowerCase() === '#f6ebcf' ? '#d9c48a' : raw
+  }
 
-function buildOrbBackground(moods, isDark) {
-  if (!moods || moods.length <= 1) return undefined
-  const mainStrength = isDark ? 20 : 28
-  const subStrength = isDark ? 16 : 24
-  return moods
-    .slice(0, ORB_SPOTS.length)
-    .map((item, idx) => {
-      const [x, y, r] = ORB_SPOTS[idx]
-      const raw = item.color.toLowerCase() === '#f6ebcf' && !isDark ? '#d9c48a' : item.color
-      const strength = idx === 0 ? mainStrength : subStrength
-      return `radial-gradient(circle at ${x} ${y}, color-mix(in srgb, ${raw} ${strength}%, transparent) 0%, transparent ${r})`
-    })
-    .join(', ')
+  return (
+    <svg
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="absolute -inset-[10%] size-[120%] transition-opacity duration-500"
+      style={{
+        filter: 'blur(38px)',
+        mixBlendMode: isDark ? 'screen' : 'normal',
+      }}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+          {Array.from({ length: n * 2 }, (_, i) => (
+            <stop
+              key={i}
+              offset={`${(i * step + step / 2).toFixed(1)}%`}
+              stopColor={getColor(moods[i % n].color)}
+              stopOpacity={baseOp}
+            />
+          ))}
+        </linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill={`url(#${gradId})`} />
+      {moods.map((item, i) => {
+        const y = 120 + (i * 680) / Math.max(1, n)
+        return (
+          <path
+            key={item.id ?? i}
+            d={`M-120 ${y} Q 360 ${y - 140} 720 ${y + 40} T 1560 ${y - 60}`}
+            fill="none"
+            stroke={getColor(item.color)}
+            strokeWidth="195"
+            opacity={waveOp}
+          />
+        )
+      })}
+    </svg>
+  )
 }
 
-// Thời tiết theo khuôn mặt của cảm xúc. Không có cảm xúc thì không vẽ gì.
+// Thời tiết theo khuôn mặt của cảm xúc chủ đạo. Không có cảm xúc thì không vẽ gì.
 function Weather({ face, color, className = '' }) {
   if (!face) return null
   if (face === 'cuoi' || face === 'rang') {
@@ -101,17 +131,23 @@ function Plant({ mood, stem, leaf }) {
 }
 
 export default function MoodScene({ mood, secondaryMoods = [], variant = 'write' }) {
+  const uid = useId().replace(/:/g, '')
   const allMoods = mood ? [mood, ...secondaryMoods.filter((m) => m && m.id !== mood.id)] : []
+  const isMulti = allMoods.length > 1
   const isDark = typeof document !== 'undefined' && document.documentElement.dataset.scene === 'toi'
-  const orbBg = buildOrbBackground(allMoods, isDark)
+  const baseBg = isDark ? '#1d2a40' : '#fffdf6'
   const leftSubMood = allMoods[1] ?? mood
   const rightMainMood = allMoods[2] ?? mood
   const rightSubMood = allMoods[3] ?? null
 
   if (variant === 'read') {
     return (
-      <div className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none" aria-hidden="true">
-        {orbBg && <div className="absolute inset-0 transition-opacity duration-500" style={{ background: orbBg }} />}
+      <div
+        className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
+        style={isMulti ? { background: baseBg } : undefined}
+        aria-hidden="true"
+      >
+        {isMulti && <SilkWavesLayer moods={allMoods} isDark={isDark} gradId={`wave-${uid}`} />}
         {/* Đồi nhỏ phía sau nút Bài trước / Bài sau trên điện thoại và iPad dọc. */}
         <svg
           viewBox="0 0 390 120"
@@ -132,7 +168,6 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
             <path d="M0 138Q340 108 720 136T1440 112V220H0Z" fill="var(--hill-3)" />
           </svg>
 
-          {/* Phụ kiện nhỏ dọc theo đồi */}
           <svg viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" className="absolute inset-x-0 bottom-0 h-44 w-full">
             <Wildflower x={515} y={108} scale={0.95} />
             <GrassTuft x={810} y={128} scale={1.1} />
@@ -148,7 +183,6 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
             />
           )}
 
-          {/* Hoa lớn đứng trên đồi bên phải */}
           <svg
             viewBox="-45 -105 90 112"
             className="absolute right-[3%] bottom-20 h-60 w-auto overflow-visible xl:right-[4.5%] xl:h-68"
@@ -161,9 +195,15 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
   }
 
   // variant === 'write'
+  const hillGradId = `hill-${uid}`
   return (
-    <div className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none" aria-hidden="true">
-      {orbBg && <div className="absolute inset-0 transition-opacity duration-500" style={{ background: orbBg }} />}
+    <div
+      className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
+      style={isMulti ? { background: baseBg } : undefined}
+      aria-hidden="true"
+    >
+      {isMulti && <SilkWavesLayer moods={allMoods} isDark={isDark} gradId={`wave-${uid}`} />}
+
       {/* Dưới 1024px: hai bông hoa nhỏ ló lên trên thanh dưới, ẩn khi bàn phím ảo mở. */}
       <div className="in-data-keyboard:hidden lg:hidden">
         <svg
@@ -179,14 +219,30 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
         </svg>
       </div>
 
-      {/* Từ 1024px: đồi màu pha ở đáy, 2 bông hoa bên trái, 1–2 bông hoa bên phải và thời tiết theo cảm xúc chính. */}
+      {/* Từ 1024px: đồi hòa màu ở đáy, hoa nâng cao trên thanh dưới (bố cục 1A) và thời tiết theo cảm xúc chính. */}
       <div className="hidden lg:block">
         <svg
           viewBox="0 0 1440 220"
           preserveAspectRatio="none"
           className="absolute inset-x-0 bottom-0 h-44 w-full"
         >
-          <path d="M0 92Q280 56 620 96T1260 66T1440 82V220H0Z" fill="var(--mood-hill)" />
+          {isMulti && (
+            <defs>
+              <linearGradient id={hillGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                {allMoods.map((item, i) => (
+                  <stop
+                    key={item.id ?? i}
+                    offset={`${((i / (allMoods.length - 1)) * 100).toFixed(0)}%`}
+                    stopColor={`color-mix(in srgb, ${item.color} ${isDark ? 34 : 40}%, ${baseBg})`}
+                  />
+                ))}
+              </linearGradient>
+            </defs>
+          )}
+          <path
+            d="M0 92Q280 56 620 96T1260 66T1440 82V220H0Z"
+            fill={isMulti ? `url(#${hillGradId})` : 'var(--mood-hill)'}
+          />
         </svg>
 
         {mood && (
@@ -199,7 +255,7 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
 
         <svg
           viewBox="-45 -105 180 115"
-          className="absolute bottom-28 left-[5%] h-40 w-auto overflow-visible xl:left-[7%] xl:h-46"
+          className="absolute bottom-32 left-[5%] h-40 w-auto overflow-visible xl:left-[7%] xl:h-46"
         >
           <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
           <g transform="translate(64 4) scale(0.66)">
@@ -210,7 +266,7 @@ export default function MoodScene({ mood, secondaryMoods = [], variant = 'write'
 
         <svg
           viewBox="-120 -105 170 115"
-          className="absolute right-[5%] bottom-28 h-38 w-auto overflow-visible xl:right-[7%] xl:h-44"
+          className="absolute right-[5%] bottom-32 h-38 w-auto overflow-visible xl:right-[7%] xl:h-44"
         >
           <GrassTuft x={-64} y={6} scale={0.95} />
           {rightSubMood && (

@@ -117,7 +117,7 @@ export async function getTrashedLetters() {
   const { data } = await run(
     supabase
       .from('letters')
-      .select(`id, title, created_at, open_date, opened_at, replied_at, deleted_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`)
+      .select(`id, title, created_at, open_date, opened_at, replied_at, deleted_at, mood_id, secondary_mood_ids, reply_mood_id, ${MOOD_COLUMNS}`)
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false }),
   )

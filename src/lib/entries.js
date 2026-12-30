@@ -79,7 +79,7 @@ export async function getTrash() {
   const { data } = await run(
     supabase
       .from('entries')
-      .select('id, title, content_text, entry_date, published_at, status, deleted_at, mood:moods(id, name, flower, color, face)')
+      .select('id, title, content_text, entry_date, published_at, status, deleted_at, secondary_mood_ids, mood:moods(id, name, flower, color, face)')
       .not('deleted_at', 'is', null)
       .order('deleted_at', { ascending: false }),
   )

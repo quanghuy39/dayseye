@@ -7,7 +7,7 @@ import { isMotionReduced } from '../lib/scenePlay.js'
 import Button from './Button.jsx'
 import EntryTitle from './EntryTitle.jsx'
 import ErrorText from './ErrorText.jsx'
-import { FlowerHead, Leaf } from './Flower.jsx'
+import { FlowerHead, FlowerIcon, Leaf } from './Flower.jsx'
 import { StampArt } from './Stamp.jsx'
 import { AutumnLeaf } from './TrashScene.jsx'
 
@@ -119,13 +119,21 @@ export function TrashMiniCard({ item, index, kind, title, now, isFirst, onOpen }
   )
 }
 
-export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, error, onRestore, onPurge, onClose }) {
+export function TrashDetailDialog({ item, kind, title, moods = [], now, fromEl, restoring, error, onRestore, onPurge, onClose }) {
   const dialogRef = useRef(null)
   const cardRef = useRef(null)
   const closingRef = useRef(false)
   const daysLeft = getDaysLeft(item.deleted_at, now)
   const isSoon = daysLeft <= 3
   const isMail = kind === 'thu'
+  const hasTitle = Boolean(item.title?.trim())
+  const moodMap = new Map(moods.map((m) => [m.id, m]))
+  const secondaryMoods =
+    hasTitle && item.mood
+      ? (item.secondary_mood_ids ?? [])
+          .map((id) => moodMap.get(id))
+          .filter((m) => m && m.id !== item.mood.id)
+      : []
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -228,6 +236,22 @@ export function TrashDetailDialog({ item, kind, title, now, fromEl, restoring, e
             ? `Viết ${formatFullDay(toDay(new Date(item.created_at)))}, mở ${formatFullDay(item.open_date)}`
             : `${item.status === 'draft' ? 'Bản nháp, ' : ''}Viết ngày ${formatFullDay(item.entry_date)}`}
         </small>
+        {secondaryMoods.length > 0 && (
+          <div
+            className="mt-2 flex flex-wrap items-center gap-1.5"
+            aria-label={`Cảm xúc đi kèm: ${secondaryMoods.map((m) => m.name).join(', ')}`}
+          >
+            {secondaryMoods.map((m) => (
+              <span
+                key={m.id}
+                title={m.name}
+                className="inline-flex size-6.5 items-center justify-center rounded-full bg-field"
+              >
+                <FlowerIcon {...m} size={20} />
+              </span>
+            ))}
+          </div>
+        )}
         <div className="tx whitespace-pre-wrap wrap-anywhere">
           {isMail ? mailMessage : (item.content_text || 'Bài này chưa có nội dung.')}
         </div>

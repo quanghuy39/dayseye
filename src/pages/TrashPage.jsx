@@ -8,6 +8,7 @@ import Icon from '../components/Icon.jsx'
 import { TrashDetailDialog } from '../components/TrashCard.jsx'
 import TrashList from '../components/TrashList.jsx'
 import TrashScene from '../components/TrashScene.jsx'
+import { getMoods } from '../lib/categoriesMoods.js'
 import { formatFullDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
@@ -39,6 +40,7 @@ export default function TrashPage() {
 
   const [entries, setEntries] = useState(null)
   const [letters, setLetters] = useState(null)
+  const [moods, setMoods] = useState([])
   const [entryError, setEntryError] = useState('')
   const [letterError, setLetterError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -61,6 +63,7 @@ export default function TrashPage() {
   useEffect(() => {
     loadEntries()
     loadLetters()
+    getMoods().then(setMoods, () => {})
   }, [loadEntries, loadLetters])
 
   const guideTrash = guide?.evaluateTrashGuide
@@ -263,6 +266,7 @@ export default function TrashPage() {
           item={opened.item}
           kind={opened.kind}
           title={opened.title}
+          moods={moods}
           now={now}
           fromEl={opened.fromEl}
           restoring={restoring}

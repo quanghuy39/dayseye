@@ -78,23 +78,25 @@ function EntryLinkContent({ entry, moodMap }) {
           <CategoryTag {...category} />
         </span>
       </span>
-      {/* Bài không chọn cảm xúc thì chừa trống đúng chỗ của bông hoa. */}
-      <span title={moodNames} className="flex w-13 shrink-0 items-center justify-end md:w-19">
+      {/* Bài không chọn cảm xúc thì chừa trống đúng chỗ của bông hoa. Hoa phụ xếp cột dọc để không đè nhãn Loại. */}
+      <span title={moodNames} className="flex min-w-13 shrink-0 items-center justify-end gap-1 md:min-w-19">
         {mood && (
           <>
             {secondaryMoods.length > 0 && (
-              <span className="mr-0.5 flex items-center" aria-hidden="true">
+              <span className="flex flex-col items-center -space-y-1" aria-hidden="true">
                 {secondaryMoods.slice(0, 3).map((item) => (
-                  <span key={item.id} className="-ml-2 first:ml-0">
-                    <FlowerIcon {...item} size={22} />
+                  <span key={item.id} title={item.name} className="leading-none">
+                    <FlowerIcon {...item} size={19} />
                   </span>
                 ))}
                 {secondaryMoods.length > 3 && (
-                  <span className="ml-0.5 text-[11px] font-bold text-ink-soft">+{secondaryMoods.length - 3}</span>
+                  <span className="pt-0.5 text-[10px] leading-none font-bold text-ink-soft">
+                    +{secondaryMoods.length - 3}
+                  </span>
                 )}
               </span>
             )}
-            <span className="w-13 shrink-0 md:w-15">
+            <span className="w-13 shrink-0 md:w-16">
               <PressedFlower id={entry.id} {...mood} />
             </span>
             <span className="sr-only">Cảm xúc {moodNames}</span>
