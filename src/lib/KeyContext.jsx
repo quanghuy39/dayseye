@@ -23,7 +23,7 @@ import {
   saveLocalKey,
   takePendingLoginPassword,
 } from './keyStore.js'
-import { lockAllPlainRows, reencryptArchivedRows } from './lockMigration.js'
+import { lockAllPlainRows, promoteReencryptedArchivedDrafts, reencryptArchivedRows } from './lockMigration.js'
 import { clearCache } from './pageCache.js'
 import { supabase } from './supabase.js'
 import { clearVault, setVaultKeys } from './vault.js'
@@ -96,6 +96,11 @@ export function KeyProvider({ children }) {
     setArchivedRows(archivedList)
     if (row.locked_at) {
       setStatus('ready')
+      // Nếu lần mở lại bài cũ trước bị mất mạng sau khi khóa lại nháp nhưng trước khi chuyển sang bài nháp,
+      // tự chuyển nốt ở lần đăng nhập này mà không bắt nhập lại mã cũ.
+      if (archivedList.length > 0) {
+        promoteReencryptedArchivedDrafts().catch(() => {})
+      }
     } else {
       setStatus('locking')
     }

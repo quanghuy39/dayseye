@@ -83,10 +83,10 @@ test('sai chìa hoặc dữ liệu bị sửa 1 ký tự phải báo lỗi', asy
     (err) => err.code === 'DECRYPT_FAILED',
   )
 
-  // Sửa 1 ký tự trong phần base64 -> DECRYPT_FAILED
-  const lastChar = enc.at(-2)
-  const flipped = lastChar === 'A' ? 'B' : 'A'
-  const tampered = enc.slice(0, -2) + flipped + enc.at(-1)
+  // Sửa 1 ký tự nằm giữa phần base64 (tránh bit padding ở cuối) -> DECRYPT_FAILED
+  const pos = enc.length - 10
+  const flipped = enc[pos] === 'A' ? 'B' : 'A'
+  const tampered = enc.slice(0, pos) + flipped + enc.slice(pos + 1)
   await assert.rejects(
     () => decryptText(tampered, new Map([[k1.keyId, key1]])),
     (err) => err.code === 'DECRYPT_FAILED',

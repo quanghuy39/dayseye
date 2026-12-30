@@ -233,30 +233,6 @@ async function reencryptSingleRow(table, row, { activeKeyId, activeKeyPair, acti
     if (sTitle !== plainCheck.title || sContent !== plainCheck.content) {
       throw new Error('Bản nháp sau khi lưu không khớp bản gốc')
     }
-    // Nếu mở lại nháp cũ mà ô viết đó đã có nháp mới (archived_key_id vẫn khác null):
-    // giữ cả hai bằng cách chuyển nháp cũ thành một bài nháp nhật ký có ngày của nháp cũ rồi mới xóa dòng drafts cũ.
-    if (saved.archived_key_id) {
-      const { data: defCats } = await supabase.from('categories').select('id').eq('is_default', true).limit(1)
-      const defCatId = defCats?.[0]?.id
-      if (defCatId) {
-        const draftDay = saved.question_date ?? toDay(new Date(saved.updated_at))
-        const draftFields = {
-          title: (plainCheck.title || '').slice(0, 200),
-          content: textToContent(plainCheck.content || ''),
-          content_text: plainCheck.content || '',
-          entry_date: draftDay,
-          category_id: defCatId,
-          mood_id: saved.mood_id ?? null,
-          secondary_mood_ids: saved.secondary_mood_ids ?? [],
-        }
-        const created =
-          (await entryDb.insert({ draftKey: saved.id, fields: draftFields })) ??
-          (await entryDb.findByDraftKey(saved.id))
-        if (created) {
-          await supabase.from('drafts').delete().eq('id', saved.id)
-        }
-      }
-    }
   } else if (table === 'achievements') {
     const sTitle = await decodeSourceText(saved.title, activeKeysMap)
     const sDetail = await decodeSourceText(saved.detail ?? '', activeKeysMap)
@@ -383,7 +359,83 @@ export async function lockAllPlainRows({ onProgress, signal } = {}) {
   throw new Error('Vẫn còn dữ liệu chưa khóa xong. Hãy thử lại.')
 }
 
+function isEncryptedByActiveKeyOrEmpty(val, activeKeyId) {
+  if (val === null || val === undefined || val === '') return true
+  if (typeof val !== 'string' || !isEncrypted(val)) return false
+  return parseEncrypted(val)?.keyId === activeKeyId
+}
+
+// Chuyển mọi dòng drafts còn archived_key_id != null nhưng chữ ĐÃ được khóa bằng chìa ĐANG DÙNG
+// thành bài nháp nhật ký (dùng draftKey = draft.id để gọi lại nhiều lần vẫn chỉ ra đúng 1 bài).
+// KHÔNG đụng dòng nháp còn khóa bằng chìa archived. Chỉ xóa dòng drafts khi bài mới đã có và chữ đọc lại khớp.
+export async function promoteReencryptedArchivedDrafts({ signal } = {}) {
+  const { activeKeyId, activeKeyPair } = getVaultState()
+  if (!activeKeyId || !activeKeyPair) return { promoted: 0 }
+  const activeKeysMap = new Map([[activeKeyId, activeKeyPair]])
+
+  const { data: rows, error: listErr } = await supabase
+    .from('drafts')
+    .select('id, kind, question_date, letter_id, title, content, mood_id, secondary_mood_ids, archived_key_id, updated_at')
+    .not('archived_key_id', 'is', null)
+    .order('id', { ascending: true })
+  if (listErr) throw listErr
+
+  const readyRows = (rows ?? []).filter(
+    (r) =>
+      isEncryptedByActiveKeyOrEmpty(r.title, activeKeyId) &&
+      isEncryptedByActiveKeyOrEmpty(r.content, activeKeyId),
+  )
+  if (readyRows.length === 0) return { promoted: 0 }
+
+  const { data: defCats, error: catErr } = await supabase
+    .from('categories')
+    .select('id')
+    .eq('is_default', true)
+    .limit(1)
+  if (catErr) throw catErr
+  const defCatId = defCats?.[0]?.id
+  if (!defCatId) {
+    throw new Error('Không tìm thấy loại mặc định để chuyển bản nháp cũ')
+  }
+
+  let promoted = 0
+  for (const draft of readyRows) {
+    if (signal?.aborted) break
+    const plainTitle = (await decodeSourceText(draft.title ?? '', activeKeysMap)) ?? ''
+    const plainContent = (await decodeSourceText(draft.content ?? '', activeKeysMap)) ?? ''
+    const expectedTitle = plainTitle.slice(0, 200)
+    const draftDay = draft.question_date ?? toDay(new Date(draft.updated_at))
+    const draftFields = {
+      title: expectedTitle,
+      content: textToContent(plainContent),
+      content_text: plainContent,
+      entry_date: draftDay,
+      category_id: defCatId,
+      mood_id: draft.mood_id ?? null,
+      secondary_mood_ids: draft.secondary_mood_ids ?? [],
+    }
+
+    let created = await entryDb.insert({ draftKey: draft.id, fields: draftFields })
+    if (!created) {
+      created = await entryDb.findByDraftKey(draft.id)
+    }
+    if (!created) {
+      throw new Error('Không tạo được bài nháp từ bản nháp cũ')
+    }
+    if ((created.title ?? '') !== expectedTitle || (created.content_text ?? '') !== plainContent) {
+      throw new Error('Bài nháp vừa chuyển không khớp với bản nháp cũ')
+    }
+
+    const { error: delErr } = await supabase.from('drafts').delete().eq('id', draft.id)
+    if (delErr) throw delErr
+    promoted += 1
+  }
+
+  return { promoted }
+}
+
 // Mở lại các bài cũ đang khóa bằng một chìa archived rồi khóa lại bằng chìa active mới.
+// Sau khi khóa lại xong, chuyển nốt mọi nháp cũ trùng ô đã mang chìa mới sang bài nháp nhật ký.
 export async function reencryptArchivedRows({ oldKeyId, oldKeyPair, onProgress, signal }) {
   const res = await runMigrationPass({
     targetArchivedKeyId: oldKeyId,
@@ -391,5 +443,8 @@ export async function reencryptArchivedRows({ oldKeyId, oldKeyPair, onProgress, 
     onProgress,
     signal,
   })
+  if (!res.aborted) {
+    await promoteReencryptedArchivedDrafts({ signal })
+  }
   return res
 }

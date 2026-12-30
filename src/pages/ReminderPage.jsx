@@ -250,17 +250,6 @@ export default function ReminderPage({ now, scene }) {
     }
   }
 
-  if (error) {
-    return (
-      <main className="min-h-dvh bg-(--rm-sky) px-5 pt-10 md:pl-[calc(276px+var(--safe-left))]">
-        <div className="max-w-md rounded-3xl bg-card p-5">
-          <h1 className="mb-1 text-xl font-bold">Chưa tải được Cây nhắc nhở</h1>
-          <LoadError message={error} onRetry={load} compact />
-        </div>
-      </main>
-    )
-  }
-
   const visibleTreeNotes = useMemo(() => notes.filter((n) => !n._locked && !n._corrupted), [notes])
   const visibleSoilNotes = useMemo(
     () =>
@@ -293,6 +282,17 @@ export default function ReminderPage({ now, scene }) {
     },
     [kinds, handleUpdateKind],
   )
+
+  if (error) {
+    return (
+      <main className="min-h-dvh bg-(--rm-sky) px-5 pt-10 md:pl-[calc(276px+var(--safe-left))]">
+        <div className="max-w-md rounded-3xl bg-card p-5">
+          <h1 className="mb-1 text-xl font-bold">Chưa tải được Cây nhắc nhở</h1>
+          <LoadError message={error} onRetry={load} compact />
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="reminder-world relative h-dvh overflow-hidden bg-(--rm-sky)">
