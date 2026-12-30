@@ -241,10 +241,12 @@ function QuestionOfDay({ day, today }) {
           )}
         </div>
 
-        {/* Cột phải trên desktop: Bông hoa mọc từ chậu gốm men kem + Báo vườn. */}
+        {/* Cột phải trên desktop: Bông hoa cắm vào trong chậu gốm men kem + Báo vườn. */}
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <AskingFlower className="relative z-20 mx-auto -mb-4.5 hidden w-44 lg:block" />
-          <GazetteScrollButton today={today} onOpen={() => setGazetteOpen(true)} />
+          <AskingFlower className="relative z-0 mx-auto -mb-5 hidden w-44 lg:block" />
+          <div className="relative z-10">
+            <GazetteScrollButton today={today} onOpen={() => setGazetteOpen(true)} />
+          </div>
         </div>
 
         {/* Đã trả lời: nằm dưới "Câu trả lời của bạn" để lướt xuống mới thấy. */}

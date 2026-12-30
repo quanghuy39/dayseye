@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mẫu thiết kế — Bộ nút Bản cũ, Sửa, Xóa, Đã xóa gần đây (Dayseye)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Bảng màu khớp 100% src/index.css của Dayseye */
+      :root {
+        --page: #f1f0eb;
+        --card: #fffdf6;
+        --field: #f6f0dd;
+        --ink: #23211d;
+        --ink-soft: #6b675f;
+        --selected: #f1eddd;
+        --line: #dad7cd;
+        --error: #a5301f;
+        --brand: #fdbb2e;
+        --on-brand: #23211d;
+        /* Màu ngữ cảnh thật trên các trang */
+        --ctx-entry: #f6f0dd;
+        --ctx-journal: #3f6826;
+        --ctx-letter: #9cc3f5;
+        /* Tông màu chủ đề nhẹ nhàng */
+        --t-history-bg: #fff1cf;
+        --t-history-acc: #d99b1e;
+        --t-edit-bg: #dde3b5;
+        --t-edit-acc: #5f8a35;
+        --t-delete-bg: #f3d3cc;
+        --t-delete-acc: #b84431;
+        --t-trash-bg: #f9d7b6;
+        --t-trash-acc: #c46d2c;
+        color-scheme: light;
+      }
+
+      :root[data-scene='toi'] {
+        --page: #1d2a40;
+        --card: #26364d;
+        --field: #2e4059;
+        --ink: #f8f2e2;
+        --ink-soft: #b9c2cf;
+        --selected: #3a4d68;
+        --line: #4b5e7a;
+        --error: #f0957f;
+        --ctx-entry: #2a2438;
+        --ctx-journal: #1c3124;
+        --ctx-letter: #12333d;
+        --t-history-bg: #453b27;
+        --t-history-acc: #fdbb2e;
+        --t-edit-bg: #2b3f2e;
+        --t-edit-acc: #a7c967;
+        --t-delete-bg: #4a2d30;
+        --t-delete-acc: #f0957f;
+        --t-trash-bg: #473324;
+        --t-trash-acc: #f2a663;
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        padding: 0;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      /* Thanh điều khiển xem mẫu */
+      .preview-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        background: var(--card);
+        border-bottom: 1.5px solid var(--line);
+        font-size: 13px;
+      }
+
+      .preview-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .preview-label {
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-right: 4px;
+      }
+
+      .chip {
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 150ms, border-color 150ms;
+      }
+
+      .chip:hover {
+        background: var(--selected);
+      }
+
+      .chip.active {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+      }
+
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 18px 80px;
+      }
+
+      .section-head {
+        margin: 28px 0 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .section-head h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .section-head p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--ink-soft);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+
+      .demo-card {
+        border-radius: 28px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .demo-meta {
+        padding: 16px 20px 12px;
+      }
+
+      .demo-meta .tag {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--selected);
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+
+      .demo-meta h2 {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 700;
+      }
+
+      .demo-meta p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      /* Sân khấu thử nghiệm trên nền thật (đổi được giữa Đọc bài / Nhật ký xanh / Thư xanh trời) */
+      .demo-stage {
+        flex: 1;
+        padding: 20px;
+        background: var(--ctx-entry);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        transition: background-color 200ms ease;
+      }
+
+      body[data-bg='journal'] .demo-stage {
+        background: var(--ctx-journal);
+      }
+
+      body[data-bg='letter'] .demo-stage {
+        background: var(--ctx-letter);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .row-between {
+        justify-content: space-between;
+      }
+
+      .row-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        opacity: 0.72;
+        color: var(--ink);
+      }
+
+      body[data-bg='journal'] .row-label {
+        color: #fffdf6;
+      }
+
+      /* Tooltip gọn khi rê chuột cho nhóm tối giản chỉ có icon */
+      .has-tip {
+        position: relative;
+      }
+
+      .has-tip::after {
+        content: attr(data-tip);
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 6px);
+        transform: translateX(-50%);
+        white-space: nowrap;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--card);
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 140ms;
+      }
+
+      @media (hover: hover) {
+        .has-tip:hover::after,
+        .has-tip:focus-visible::after {
+          opacity: 1;
+        }
+      }
+
+      /* =======================================================
+         NHÓM 1: TỐI GIẢN HẲN — KHÔNG MÀU, CHỈ CÓ LOGO (3 MẪU)
+         ======================================================= */
+
+      /* M1: Tròn phẳng nét mực mảnh (Ghost Circle) */
+      .m1-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 253, 246, 0.75);
+        color: var(--ink);
+        transition: background-color 150ms, color 150ms;
+      }
+      :root[data-scene='toi'] .m1-btn {
+        background: rgba(38, 54, 77, 0.72);
+      }
+      @media (hover: hover) {
+        .m1-btn:hover {
+          background: var(--card);
+        }
+        .m1-btn.is-danger:hover {
+          color: var(--error);
+        }
+      }
+
+      /* M2: Thanh công cụ liền khối (Segmented Pill) */
+      .m2-group {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        padding: 3px;
+      }
+      .m2-btn {
+        width: 42px;
+        height: 38px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+        transition: background-color 150ms, color 150ms;
+      }
+      .m2-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--line);
+      }
+      @media (hover: hover) {
+        .m2-btn:hover {
+          background: var(--selected);
+        }
+        .m2-btn.is-danger:hover {
+          color: var(--error);
+        }
+      }
+
+      /* M3: Ô vuông bo mềm viền mảnh (Squircle Outline) */
+      .m3-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        color: var(--ink);
+        transition: background-color 150ms, border-color 150ms, color 150ms;
+      }
+      @media (hover: hover) {
+        .m3-btn:hover {
+          background: var(--selected);
+          border-color: var(--ink-soft);
+        }
+        .m3-btn.is-danger:hover {
+          color: var(--error);
+          border-color: var(--error);
+        }
+      }
+
+      /* =======================================================
+         NHÓM 2: THIẾT KẾ CÓ CHỦ ĐỀ — CHUẨN DAYSEYE (5 MẪU)
+         ======================================================= */
+
+      /* T1: Thẻ cắm vườn / Nhãn cây (Garden Plant Stake) */
+      .t1-btn {
+        position: relative;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 20px 0 12px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 14px 4px 4px 14px;
+        clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%);
+        transition: background-color 150ms, color 150ms;
+      }
+      .t1-hole {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--t-edit-acc);
+        flex-shrink: 0;
+      }
+      .t1-btn.v-history .t1-hole { background: var(--t-history-acc); }
+      .t1-btn.v-edit .t1-hole { background: var(--t-edit-acc); }
+      .t1-btn.v-delete .t1-hole { background: var(--t-delete-acc); }
+      .t1-btn.v-delete { color: var(--error); }
+      .t1-btn.v-trash .t1-hole { background: var(--t-trash-acc); }
+      .t1-btn.compact {
+        padding: 0 14px 0 10px;
+      }
+      @media (hover: hover) {
+        .t1-btn:hover {
+          background: var(--selected);
+        }
+      }
+
+      /* T2: Con tem bưu điện cổ điển (Postal Stamp) */
+      .t2-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px 5px 11px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 10px;
+        border: 2px dashed var(--line);
+        transition: background-color 150ms, border-color 150ms;
+      }
+      .t2-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+      .t2-btn.v-history .t2-dot { background: var(--t-history-acc); }
+      .t2-btn.v-edit .t2-dot { background: var(--t-edit-acc); }
+      .t2-btn.v-delete .t2-dot { background: var(--t-delete-acc); }
+      .t2-btn.v-delete { color: var(--error); }
+      .t2-btn.v-trash .t2-dot { background: var(--t-trash-acc); }
+      .t2-btn.compact {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      @media (hover: hover) {
+        .t2-btn:hover {
+          background: var(--selected);
+          border-color: var(--ink-soft);
+        }
+        .t2-btn.v-delete:hover {
+          border-color: var(--error);
+        }
+      }
+
+      /* T3: Băng dán Washi giấy Nhật (Washi Tape Strip) */
+      .t3-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 18px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        clip-path: polygon(
+          5px 0, calc(100% - 5px) 0,
+          100% 16%, calc(100% - 3px) 34%, 100% 52%, calc(100% - 3px) 70%, 100% 86%, calc(100% - 5px) 100%,
+          5px 100%,
+          0 84%, 3px 68%, 0 50%, 3px 32%, 0 14%
+        );
+        transition: filter 150ms;
+      }
+      .t3-btn.v-history { background: var(--t-history-bg); }
+      .t3-btn.v-edit { background: var(--t-edit-bg); }
+      .t3-btn.v-delete { background: var(--t-delete-bg); color: var(--error); }
+      .t3-btn.v-trash { background: var(--t-trash-bg); }
+      .t3-btn.compact {
+        width: 46px;
+        padding: 0;
+        justify-content: center;
+      }
+      @media (hover: hover) {
+        .t3-btn:hover {
+          filter: brightness(0.95);
+        }
+      }
+
+      /* T4: Thẻ kẹp dấu trang sổ tay (Bookmark Tab) */
+      .t4-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 15px 0 12px;
+        background: var(--card);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        border-radius: 14px;
+        border: 1.5px solid var(--line);
+        border-left-width: 5px;
+        transition: background-color 150ms, border-color 150ms;
+      }
+      .t4-btn.v-history { border-left-color: var(--t-history-acc); }
+      .t4-btn.v-edit { border-left-color: var(--t-edit-acc); }
+      .t4-btn.v-delete { border-left-color: var(--t-delete-acc); color: var(--error); }
+      .t4-btn.v-trash { border-left-color: var(--t-trash-acc); }
+      .t4-btn.compact {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      @media (hover: hover) {
+        .t4-btn:hover {
+          background: var(--selected);
+        }
+      }
+
+      /* T5: Huy hiệu Cánh hoa & Lá khu vườn (Botanical Badge) */
+      .t5-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 16px 4px 6px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        transition: background-color 150ms, border-color 150ms;
+      }
+      .t5-btn.v-delete { color: var(--error); }
+      .t5-emblem {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .t5-emblem svg.bg-shape {
+        position: absolute;
+        inset: 0;
+        width: 32px;
+        height: 32px;
+      }
+      .t5-emblem svg.fg-icon {
+        position: relative;
+        z-index: 1;
+      }
+      .t5-btn.compact {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      @media (hover: hover) {
+        .t5-btn:hover {
+          background: var(--selected);
+          border-color: var(--ink-soft);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <div class="preview-group">
+        <span class="preview-label">Màu nền:</span>
+        <button type="button" class="chip active" id="btnLight">Sáng</button>
+        <button type="button" class="chip" id="btnDark">Tối</button>
+      </div>
+      <div class="preview-group">
+        <span class="preview-label">Thử trên nền trang:</span>
+        <button type="button" class="chip active" data-bg="entry">Trang đọc bài</button>
+        <button type="button" class="chip" data-bg="journal">Nhật ký (xanh lá)</button>
+        <button type="button" class="chip" data-bg="letter">Thư (xanh trời)</button>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <!-- NHÓM 1 -->
+      <div class="section-head">
+        <h1>1. Nhóm tối giản — Không màu, chỉ có logo (3 mẫu)</h1>
+        <p>Rê chuột vào từng icon để xem nhãn gợi ý. Hoàn toàn phẳng, đơn sắc theo màu mực.</p>
+      </div>
+      <div class="grid" id="minimalGrid"></div>
+
+      <!-- NHÓM 2 -->
+      <div class="section-head" style="margin-top: 42px">
+        <h1>2. Nhóm thiết kế có chủ đề — Chuẩn Khu vườn & Sổ tay Dayseye (5 mẫu)</h1>
+        <p>Đều giữ giao diện phẳng, không đổ bóng, vùng chạm ≥ 44px, áp dụng đồng bộ cho cả 5 trang.</p>
+      </div>
+      <div class="grid" id="themedGrid"></div>
+    </main>
+
+    <script>
+      const ICONS = {
+        back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+        history: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 9.5A8.5 8.5 0 1 1 6 17.5"/><path d="M3.6 6.2V9.8H7.2"/><path d="M12 7.5V12l3.2 2"/></svg>`,
+        edit: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1.2-4.6L15.4 5.2a1.8 1.8 0 0 1 2.5 0l.9.9a1.8 1.8 0 0 1 0 2.5L9.6 17.8 5 19z"/><path d="M13.5 7.2l3.3 3.3"/><path d="M12.5 20H20"/></svg>`,
+        delete: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7.5h11l-.9 11.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6.5 7.5z"/><path d="M4 7.5h16"/><path d="M9.5 7.5V5.3a1.3 1.3 0 0 1 1.3-1.3h2.4a1.3 1.3 0 0 1 1.3 1.3v2.2"/><path d="M10.2 11.5v5M13.8 11.5v5"/></svg>`,
+        trash: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 8.2h11.6l-.8 10.6a2 2 0 0 1-2 1.8H9a2 2 0 0 1-2-1.8L6.2 8.2z"/><path d="M4 8.2h16M9.5 8.2V5.6a1.4 1.4 0 0 1 1.4-1.4h2.2a1.4 1.4 0 0 1 1.4 1.4v2.6"/><path d="M10.2 14.2a2.2 2.2 0 0 1 3.6-1.4"/><path d="M10.1 12.1v2.1h2.1"/></svg>`,
+      }
+
+      // Hình nền cánh hoa / lá cho Mẫu Chủ đề 5
+      const BOTANICAL_SHAPES = {
+        history: `<svg class="bg-shape" viewBox="0 0 32 32"><g fill="var(--t-history-bg)"><circle cx="16" cy="8" r="6"/><circle cx="23.5" cy="13.5" r="6"/><circle cx="20.6" cy="22.4" r="6"/><circle cx="11.4" cy="22.4" r="6"/><circle cx="8.5" cy="13.5" r="6"/><circle cx="16" cy="16" r="7"/></g></svg>`,
+        edit: `<svg class="bg-shape" viewBox="0 0 32 32"><path d="M6 26 C6 12 14 5 27 5 C27 18 20 26 6 26 Z" fill="var(--t-edit-bg)"/></svg>`,
+        delete: `<svg class="bg-shape" viewBox="0 0 32 32"><path d="M16 3 C23 8 27 15 25 22 C23 27 19 29 16 29 C13 29 9 27 7 22 C5 15 9 8 16 3 Z" fill="var(--t-delete-bg)"/></svg>`,
+        trash: `<svg class="bg-shape" viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="10" fill="var(--t-trash-bg)"/></svg>`,
+      }
+
+      const MINIMAL_SAMPLES = [
+        {
+          id: 'M1',
+          name: 'Mẫu 1.1 — Tròn phẳng nét mực mảnh',
+          desc: 'Nút tròn đơn sắc tối giản hết cỡ, chỉ nổi nhẹ nền khi rê chuột. Hợp nếu bạn thích trang đọc siêu thoáng.',
+          render: () => `
+            <div class="row row-between">
+              <button class="m1-btn has-tip" data-tip="Quay lại">${ICONS.back}</button>
+              <div class="row">
+                <button class="m1-btn has-tip" data-tip="Bản cũ">${ICONS.history}</button>
+                <button class="m1-btn has-tip" data-tip="Sửa">${ICONS.edit}</button>
+                <button class="m1-btn is-danger has-tip" data-tip="Xóa">${ICONS.delete}</button>
+              </div>
+            </div>
+            <div class="row row-between">
+              <span class="row-label">Ở Nhật ký / Thư:</span>
+              <button class="m1-btn has-tip" data-tip="Đã xóa gần đây">${ICONS.trash}</button>
+            </div>
+          `,
+        },
+        {
+          id: 'M2',
+          name: 'Mẫu 1.2 — Thanh công cụ liền khối',
+          desc: 'Gom Bản cũ, Sửa, Xóa vào 1 viên thuốc mảnh duy nhất có vạch chia tinh tế. Cực gọn và hiện đại.',
+          render: () => `
+            <div class="row row-between">
+              <div class="m2-group">
+                <button class="m2-btn has-tip" data-tip="Quay lại">${ICONS.back}</button>
+              </div>
+              <div class="m2-group">
+                <button class="m2-btn has-tip" data-tip="Bản cũ">${ICONS.history}</button>
+                <span class="m2-sep"></span>
+                <button class="m2-btn has-tip" data-tip="Sửa">${ICONS.edit}</button>
+                <span class="m2-sep"></span>
+                <button class="m2-btn is-danger has-tip" data-tip="Xóa">${ICONS.delete}</button>
+              </div>
+            </div>
+            <div class="row row-between">
+              <span class="row-label">Ở Nhật ký / Thư:</span>
+              <div class="m2-group">
+                <button class="m2-btn has-tip" data-tip="Đã xóa gần đây">${ICONS.trash}</button>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'M3',
+          name: 'Mẫu 1.3 — Ô vuông bo mềm viền mảnh',
+          desc: 'Ô vuông bo tròn đều có viền mảnh rõ vùng chạm, không màu sắc, gọn gàng trên cả điện thoại và máy tính.',
+          render: () => `
+            <div class="row row-between">
+              <button class="m3-btn has-tip" data-tip="Quay lại">${ICONS.back}</button>
+              <div class="row">
+                <button class="m3-btn has-tip" data-tip="Bản cũ">${ICONS.history}</button>
+                <button class="m3-btn has-tip" data-tip="Sửa">${ICONS.edit}</button>
+                <button class="m3-btn is-danger has-tip" data-tip="Xóa">${ICONS.delete}</button>
+              </div>
+            </div>
+            <div class="row row-between">
+              <span class="row-label">Ở Nhật ký / Thư:</span>
+              <button class="m3-btn has-tip" data-tip="Đã xóa gần đây">${ICONS.trash}</button>
+            </div>
+          `,
+        },
+      ]
+
+      const THEMED_SAMPLES = [
+        {
+          id: 'T1',
+          name: 'Mẫu 2.1 — Thẻ cắm vườn (Nhãn cây)',
+          desc: 'Đầu vát nhọn như thẻ gỗ cắm chậu cây kèm lỗ xỏ dây nhỏ chấm màu tinh tế. Đồng bộ 100% nhãn lời chào trang chủ.',
+          render: () => `
+            <div class="row">
+              <button class="t1-btn v-history"><span class="t1-hole"></span>${ICONS.history} Bản cũ</button>
+              <button class="t1-btn v-edit"><span class="t1-hole"></span>${ICONS.edit} Sửa</button>
+              <button class="t1-btn v-delete"><span class="t1-hole"></span>${ICONS.delete} Xóa</button>
+            </div>
+            <div class="row row-between">
+              <button class="t1-btn v-trash"><span class="t1-hole"></span>${ICONS.trash} Đã xóa gần đây</button>
+              <button class="t1-btn v-edit compact" title="Sửa cảm xúc"><span class="t1-hole"></span>${ICONS.edit}</button>
+            </div>
+          `,
+        },
+        {
+          id: 'T2',
+          name: 'Mẫu 2.2 — Con tem bưu điện cổ điển',
+          desc: 'Viền nét đứt kiểu tem thư cùng chấm mực đóng dấu. Đậm chất hoài niệm, cực hợp sổ tay và thư tương lai.',
+          render: () => `
+            <div class="row">
+              <button class="t2-btn v-history"><span class="t2-dot"></span>${ICONS.history} Bản cũ</button>
+              <button class="t2-btn v-edit"><span class="t2-dot"></span>${ICONS.edit} Sửa</button>
+              <button class="t2-btn v-delete"><span class="t2-dot"></span>${ICONS.delete} Xóa</button>
+            </div>
+            <div class="row row-between">
+              <button class="t2-btn v-trash"><span class="t2-dot"></span>${ICONS.trash} Đã xóa gần đây</button>
+              <button class="t2-btn v-edit compact" title="Sửa cảm xúc">${ICONS.edit}</button>
+            </div>
+          `,
+        },
+        {
+          id: 'T3',
+          name: 'Mẫu 2.3 — Băng dán Washi giấy Nhật',
+          desc: 'Hai đầu cắt răng cưa thủ công, tông màu giấy pastel dịu nhẹ theo từng hành động như dán trên trang sổ thật.',
+          render: () => `
+            <div class="row">
+              <button class="t3-btn v-history">${ICONS.history} Bản cũ</button>
+              <button class="t3-btn v-edit">${ICONS.edit} Sửa</button>
+              <button class="t3-btn v-delete">${ICONS.delete} Xóa</button>
+            </div>
+            <div class="row row-between">
+              <button class="t3-btn v-trash">${ICONS.trash} Đã xóa gần đây</button>
+              <button class="t3-btn v-edit compact" title="Sửa cảm xúc">${ICONS.edit}</button>
+            </div>
+          `,
+        },
+        {
+          id: 'T4',
+          name: 'Mẫu 2.4 — Thẻ kẹp dấu trang sổ tay',
+          desc: 'Nền kem sáng sạch với gáy màu nhấn bên trái như kẹp đánh dấu trang sách. Sang, rõ ràng và rất dễ đọc.',
+          render: () => `
+            <div class="row">
+              <button class="t4-btn v-history">${ICONS.history} Bản cũ</button>
+              <button class="t4-btn v-edit">${ICONS.edit} Sửa</button>
+              <button class="t4-btn v-delete">${ICONS.delete} Xóa</button>
+            </div>
+            <div class="row row-between">
+              <button class="t4-btn v-trash">${ICONS.trash} Đã xóa gần đây</button>
+              <button class="t4-btn v-edit compact" title="Sửa cảm xúc">${ICONS.edit}</button>
+            </div>
+          `,
+        },
+        {
+          id: 'T5',
+          name: 'Mẫu 2.5 — Huy hiệu Cánh hoa & Chiếc lá',
+          desc: 'Thay hình tròn trơn bằng bông hoa 5 cánh (Bản cũ), chiếc lá non (Sửa), lá thu (Xóa). Độc bản đậm chất Dayseye!',
+          render: () => `
+            <div class="row">
+              <button class="t5-btn v-history">
+                <span class="t5-emblem">${BOTANICAL_SHAPES.history}<span class="fg-icon">${ICONS.history}</span></span>
+                Bản cũ
+              </button>
+              <button class="t5-btn v-edit">
+                <span class="t5-emblem">${BOTANICAL_SHAPES.edit}<span class="fg-icon">${ICONS.edit}</span></span>
+                Sửa
+              </button>
+              <button class="t5-btn v-delete">
+                <span class="t5-emblem">${BOTANICAL_SHAPES.delete}<span class="fg-icon">${ICONS.delete}</span></span>
+                Xóa
+              </button>
+            </div>
+            <div class="row row-between">
+              <button class="t5-btn v-trash">
+                <span class="t5-emblem">${BOTANICAL_SHAPES.trash}<span class="fg-icon">${ICONS.trash}</span></span>
+                Đã xóa gần đây
+              </button>
+              <button class="t5-btn v-edit compact" title="Sửa cảm xúc">
+                <span class="t5-emblem">${BOTANICAL_SHAPES.edit}<span class="fg-icon">${ICONS.edit}</span></span>
+              </button>
+            </div>
+          `,
+        },
+      ]
+
+      function renderCards(list, mountId) {
+        document.getElementById(mountId).innerHTML = list
+          .map(
+            (s) => `
+          <article class="demo-card">
+            <div class="demo-meta">
+              <span class="tag">${s.id}</span>
+              <h2>${s.name}</h2>
+              <p>${s.desc}</p>
+            </div>
+            <div class="demo-stage">${s.render()}</div>
+          </article>
+        `,
+          )
+          .join('')
+      }
+
+      renderCards(MINIMAL_SAMPLES, 'minimalGrid')
+      renderCards(THEMED_SAMPLES, 'themedGrid')
+
+      const root = document.documentElement
+      document.getElementById('btnLight').onclick = () => {
+        root.removeAttribute('data-scene')
+        document.getElementById('btnLight').classList.add('active')
+        document.getElementById('btnDark').classList.remove('active')
+      }
+      document.getElementById('btnDark').onclick = () => {
+        root.setAttribute('data-scene', 'toi')
+        document.getElementById('btnDark').classList.add('active')
+        document.getElementById('btnLight').classList.remove('active')
+      }
+
+      document.querySelectorAll('[data-bg]').forEach((btn) => {
+        btn.onclick = () => {
+          document.body.setAttribute('data-bg', btn.dataset.bg)
+          document.querySelectorAll('[data-bg]').forEach((b) => b.classList.toggle('active', b === btn))
+        }
+      })
+    </script>
+  </body>
+</html>

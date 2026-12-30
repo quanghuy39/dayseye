@@ -4,6 +4,11 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong 3 chỉnh sửa giao diện (30/12/2026)**:
+  - **Sửa lỗi thân hoa đè chậu ở trang Câu hỏi mỗi ngày**: `src/pages/QuestionPage.jsx` hạ `AskingFlower` xuống `z-0` và bọc `GazetteScrollButton` ở `z-10` để thân hoa cắm gọn vào trong miệng chậu gốm.
+  - **Bộ nút hành động Mẫu 1.3 (`src/components/ActionTag.jsx`, `src/index.css`)**: chuyển sang ô vuông bo mềm viền mảnh (`rounded-[15px] border-[1.5px] border-line bg-card`), không màu sắc, chỉ hiện icon kèm `title`/`aria-label` (riêng nút **"Đã xóa gần đây"** `variant="trash"` vẫn giữ chữ). Tự động đồng bộ cho cả 5 trang (`EntryPage`, `LetterPage`, `JournalPage`, `LettersPage`, `MoodsPage`). Lưu mẫu duyệt tại `docs/mau-giao-dien/nut-hanh-dong/mau-nut-hanh-dong.html`.
+  - **Đom đóm bay tự nhiên & sửa lỗi dính khi chuyển Trang chủ ↔ Khu vườn**: `src/components/GardenGuests.jsx`, `src/index.css` đổi `Fireflies` sang 1 vòng `requestAnimationFrame` uốn lượn tự do khắp khu vườn theo đường cong mượt (dừng khi ẩn tab / `prefers-reduced-motion` / `data-scene-paused`), dùng `useId()` riêng cho `<radialGradient>` tránh xung đột giữa 2 cảnh, dùng `overflow-hidden` và ẩn ngay khi `data-scene-paused="true"` để không dính hình sang cảnh kia.
+
 - **Đã tăng giá Bình tưới hòa hôi (`streak_can`) lên 36 hạt (30/12/2026)**: cập nhật `src/lib/streakCan.js` (`STREAK_CAN_PRICE = 36`), thêm migration `supabase/migrations/20261231130000_streak_can_price_36.sql` (`shop_items.price = 36`), cập nhật `docs/thiet-ke-web-nhat-ky.md` và `scripts/check-db.mjs`, đã sao lưu + đẩy migration lên Supabase thật + push lên Vercel.
 
 - **Đã hoàn thành & đưa lên Supabase thật + Vercel: Xóa tài khoản + nâng `max_users = 20` + cập nhật trang Câu hỏi mỗi ngày (Mẫu 2C chậu gốm bo mềm & chuyển "Đã trả lời" xuống dưới, 30/12/2026)**:

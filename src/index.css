@@ -1648,32 +1648,11 @@ body:has(.calendar-scene) {
     transform: translate(24px, -20px);
   }
 }
-/* Đom đóm: lớp ngoài bay lượn, lớp trong nhấp nháy */
-.firefly {
-  animation: firefly-drift 8s ease-in-out infinite alternate;
-}
-.firefly > g {
-  animation: firefly-glow 3s ease-in-out infinite;
-}
-@keyframes firefly-drift {
-  35% {
-    transform: translate(26px, -22px);
-  }
-  70% {
-    transform: translate(-14px, -38px);
-  }
-  100% {
-    transform: translate(34px, -8px);
-  }
-}
-@keyframes firefly-glow {
-  0%,
-  100% {
-    opacity: 0.12;
-  }
-  50% {
-    opacity: 1;
-  }
+/* Đom đóm buổi tối do GardenGuests.jsx điều khiển bằng requestAnimationFrame.
+   Cảnh đang ẩn hoặc tạm dừng thì ẩn ngay lớp đom đóm để không dính sang cảnh kia lúc trượt. */
+[data-scene-paused='true'] .fireflies-layer {
+  opacity: 0 !important;
+  transition: none !important;
 }
 
 /* Hiệu ứng làm nổi bật vị khách mới mở khóa lần đầu ở trang chủ (Kiểu 1 căn tâm) */
@@ -1751,42 +1730,32 @@ body:has(.calendar-scene) {
   }
 }
 
-/* Bộ nút Viên thuốc kính mờ + Huy hiệu tròn màu (Phong cách 2) — phẳng, không đổ bóng, không nhô lên */
-.glass-pill {
-  background: var(--glass-btn-bg);
+/* Bộ nút ô vuông bo mềm viền mảnh tối giản (Mẫu 1.3) — phẳng, không màu, không đổ bóng */
+.action-squircle {
+  background: var(--card);
   color: var(--ink);
-  border: 1px solid var(--glass-btn-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid var(--line);
   cursor: pointer;
-  transition: background-color 150ms, border-color 150ms;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
-  .glass-pill:hover {
+  .action-squircle:hover {
     background-color: var(--selected);
+    border-color: var(--ink-soft);
+  }
+  .action-squircle-delete:hover {
+    color: var(--error);
+    border-color: var(--error);
   }
 }
-.glass-pill:active {
+.action-squircle:active {
   background-color: var(--selected);
+  border-color: var(--ink);
 }
-.glass-pill-delete {
+.action-squircle-delete:active {
   color: var(--error);
-}
-.glass-pill-trash {
-  background: var(--glass-btn-trash-bg);
-}
-.glass-pill-badge-history {
-  background: var(--badge-history-bg);
-}
-.glass-pill-badge-edit {
-  background: var(--badge-edit-bg);
-}
-.glass-pill-badge-delete {
-  background: var(--badge-delete-bg);
-}
-.glass-pill-badge-trash {
-  background: var(--badge-trash-bg);
+  border-color: var(--error);
 }
 
 /* 14. Bó hoa của tháng (BouquetDialog.jsx). Vòng vàng chỉ hiện khi chọn cành bằng bàn phím. */
