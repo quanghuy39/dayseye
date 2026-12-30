@@ -38,7 +38,7 @@ export default function RecoveryCodeBox({ code, email }) {
   return (
     <div className="flex flex-col gap-3.5">
       <div
-        className="grid grid-cols-3 gap-2 rounded-[20px] bg-(--highlight) p-4 text-center text-[20px] font-bold tracking-[0.08em] tabular-nums"
+        className="grid grid-cols-3 gap-2 rounded-[20px] bg-(--soft-highlight) p-4 text-center text-[20px] font-bold tracking-[0.08em] tabular-nums"
         aria-label="Mã khôi phục"
       >
         {groups.map((g, i) => (

@@ -22,7 +22,7 @@ import { useGuide } from '../lib/GuideContext.jsx'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { mergeAnswerDrafts } from '../lib/expiredDrafts.js'
 import { goBack } from '../lib/goBack.js'
-import { getAnswers, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
+import { getAnswerRecords, getQuestions, hasDoneEntry, saveAnswer } from '../lib/questions.js'
 import { collectSeeds, formatBackfillNotice, summarizeSeedReward } from '../lib/seeds.js'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { useScenery } from '../lib/SceneryContext.jsx'
@@ -48,7 +48,7 @@ function QuestionOfDay({ day, today }) {
   const { refresh: refreshMemories } = useMemoriesBadge()
   const navigate = useNavigate()
   // questions và answers xếp theo ngày: { '2026-12-25': ... }. drafts là mọi nháp câu trả lời.
-  const [data, setData] = useState({ questions: {}, answers: {}, drafts: [] })
+  const [data, setData] = useState({ questions: {}, answers: {}, answerRecords: {}, drafts: [] })
   const [error, setError] = useState('')
   const [loadCount, setLoadCount] = useState(0)
   const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
@@ -64,8 +64,9 @@ function QuestionOfDay({ day, today }) {
         await saveAllDrafts() // ngày vừa quá hạn: chữ đang gõ dở phải lên Supabase rồi mới đọc danh sách nháp
         const drafts = mergeAnswerDrafts(await getAnswerDrafts(), user.id)
         const days = [...new Set([...getAnswerDays(today), day, ...drafts.map((draft) => draft.day)])]
-        const [questions, answers] = await Promise.all([getQuestions(days), getAnswers(days)])
-        if (!ignore) setData({ questions, answers, drafts })
+        const [questions, answerRecords] = await Promise.all([getQuestions(days), getAnswerRecords(days)])
+        const answers = Object.fromEntries(Object.entries(answerRecords).map(([d, rec]) => [d, rec.content]))
+        if (!ignore) setData({ questions, answers, answerRecords, drafts })
       } catch (loadError) {
         if (ignore) return
         setError(getDbErrorMessage(loadError))
@@ -102,8 +103,11 @@ function QuestionOfDay({ day, today }) {
   }, [guideQuestion, hasQuestion, hasError, hasMakeupDay])
 
   const question = data.questions[day]
-  const saved = data.answers[day] // undefined: chưa trả lời
-  const canWrite = saved !== undefined || day >= answerDays[0]
+  const answerRecord = data.answerRecords[day]
+  const saved = answerRecord ? answerRecord.content : undefined // undefined: chưa trả lời
+  const isLockedAnswer = Boolean(answerRecord?.locked)
+  const isCorruptedAnswer = Boolean(answerRecord?.corrupted)
+  const canWrite = !isLockedAnswer && !isCorruptedAnswer && (saved !== undefined || day >= answerDays[0])
 
   const expired = data.drafts.filter((draft) => draft.day < answerDays[0] && data.answers[draft.day] === undefined)
   const expiredHere = expired.filter((draft) => draft.day === day)
@@ -114,7 +118,11 @@ function QuestionOfDay({ day, today }) {
   )
 
   async function handleSaved(content, { isNew, answeredAt }) {
-    setData((old) => ({ ...old, answers: { ...old.answers, [day]: content } }))
+    setData((old) => ({
+      ...old,
+      answers: { ...old.answers, [day]: content },
+      answerRecords: { ...old.answerRecords, [day]: { content, locked: false, corrupted: false } },
+    }))
     setSavedCount((count) => count + 1)
     setSavedSeedNote('')
     if (!isNew) return
@@ -217,7 +225,15 @@ function QuestionOfDay({ day, today }) {
                     savedNote={savedSeedNote}
                   />
                 )}
-                {!canWrite && <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>}
+                {isLockedAnswer && (
+                  <p className="text-ink-soft">Câu trả lời này đang khóa bằng chìa cũ.</p>
+                )}
+                {isCorruptedAnswer && (
+                  <p className="text-ink-soft">Không mở khóa được câu trả lời này.</p>
+                )}
+                {!isLockedAnswer && !isCorruptedAnswer && !canWrite && (
+                  <p>Câu này đã quá 3 ngày nên không trả lời bù được nữa.</p>
+                )}
                 {expiredHere.map(renderExpired)}
               </section>
             </>

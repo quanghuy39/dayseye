@@ -18,6 +18,8 @@ const RETRY_DELAY = 10000
 export const EMPTY_DRAFT = { title: '', content: '', open_date: null, mood_id: null, secondary_mood_ids: [] }
 
 export const isBlankDraft = ({ title, content }) => !title.trim() && !content.trim()
+const isProtectedRow = (row) => Boolean(row && (row._locked || row._corrupted))
+const PROTECTED_ERROR = { code: 'P0001', message: 'Nháp này đang khóa hoặc bị hỏng, không thể thay đổi' }
 const sameIds = (a = [], b = []) => a.length === b.length && a.every((item, idx) => item === b[idx])
 export const sameDraft = (a, b) =>
   a.title === b.title &&
@@ -150,6 +152,7 @@ export function createDraftSaver({ start, db, copies, onState }) {
   // Khi trả về false, gone hoặc conflictRow đã được ghi, lượt saveOnce sau sẽ báo ra màn hình.
   async function checkOnSupabase() {
     const row = await db.find()
+    if (isProtectedRow(row)) throw PROTECTED_ERROR
     if (!row) {
       gone = exists
       sent = null
@@ -207,6 +210,7 @@ export function createDraftSaver({ start, db, copies, onState }) {
       clearTimeout(timer)
       try {
         const row = await db.find()
+        if (isProtectedRow(row)) return 'Nháp này đang khóa hoặc bị hỏng nên không thể bỏ.'
         if (row && !sameDraft(row, savedFields) && compareDraft({ fields, sent, exists, updatedAt }, row) === 'conflict') {
           conflictRow = row
           version += 1
@@ -222,6 +226,7 @@ export function createDraftSaver({ start, db, copies, onState }) {
 
     // Chọn bản nào khi nháp đã bị sửa ở nơi khác.
     keepMine() {
+      if (isProtectedRow(conflictRow)) return Promise.resolve(false)
       acceptRow(conflictRow)
       savedFields = pickFields(conflictRow)
       conflictRow = null
@@ -261,6 +266,7 @@ export function createDraftSaver({ start, db, copies, onState }) {
           // Niêm phong xong thì database xóa nháp. Vì vậy nháp còn đó nghĩa là chưa niêm phong,
           // và nếu chữ đã khác thì máy khác vừa viết thêm: phải hỏi, không được niêm phong bản cũ.
           const row = await db.find()
+          if (isProtectedRow(row)) throw PROTECTED_ERROR
           if (row?.id === id && !sameDraft(row, fields)) {
             sealing = false
             conflictRow = row

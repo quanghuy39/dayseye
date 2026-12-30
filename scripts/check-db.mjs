@@ -1243,6 +1243,54 @@ async function checkClusterAndLetterMoods(A, B, guest) {
   report(directSealed.length === 0 && rpcSealedAfter.error?.code === '42501',
     'Sau khi khóa xong, thư chưa tới ngày không lấy được nội dung qua API hay hàm khóa')
 
+  // Kiểm tra bảo vệ dòng đang khóa bằng chìa archived (1h) và content null (4d):
+  // Tạo 1 bài content = null đã khóa bằng keyIdB -> chuyển keyIdB sang archived bằng start_fresh_key ->
+  // thử UPDATE đổi title trực tiếp -> phải bị chặn; thử trash_entry (không đổi chữ) -> vẫn chạy!
+  const [nullEntry] = await must(b.from('entries').insert({
+    category_id: e2eCatB.id,
+    title: enc('bài content null'),
+    content: null,
+    content_text: enc('chữ ngắn'),
+    text_size: 8,
+    is_empty: false,
+    text_mark: 'mark1',
+  }).select())
+  const keyIdBNew = crypto.randomUUID()
+  await must(b.rpc('start_fresh_key', {
+    p_new_key_id: keyIdBNew,
+    p_pw_wrapped: 'pwWrapNew2',
+    p_pw_salt: 'pwSaltNew2',
+    p_pw_iterations: 600000,
+    p_recovery_wrapped: 'recWrapNew2',
+    p_recovery_salt: 'recSaltNew2',
+  }))
+  const updArchived = await b.from('entries').update({
+    title: `enc1:${keyIdBNew}:Z2hpZGU=`,
+  }).eq('id', nullEntry.id)
+  report(
+    updArchived.error?.code === 'P0001' && /chìa cũ/i.test(updArchived.error?.message ?? ''),
+    'Trigger zz_protect_archived chặn UPDATE đổi chữ của dòng đang khóa bằng chìa archived',
+    updArchived.error?.message,
+  )
+  // reencrypt_row với content = null hoạt động bình thường (4d).
+  const reencNull = await must(b.rpc('reencrypt_row', {
+    p_table: 'entries',
+    p_id: nullEntry.id,
+    p_expected: { title: nullEntry.title, content_text: nullEntry.content_text, content: null },
+    p_new: {
+      title: `enc1:${keyIdBNew}:YmFp`,
+      content_text: `enc1:${keyIdBNew}:Y2h1`,
+      content: null,
+      text_size: 8,
+      is_empty: false,
+      text_mark: 'mark2',
+    },
+  }))
+  report(reencNull?.content === null && reencNull?.title === `enc1:${keyIdBNew}:YmFp`,
+    'reencrypt_row xử lý đúng entries.content là null')
+  await must(b.rpc('trash_entry', { p_id: nullEntry.id }))
+  await must(b.rpc('purge_entry', { p_id: nullEntry.id }))
+
   // Dọn dữ liệu thử của phần 20 để trả B về trạng thái ban đầu.
   runSql(`do $$ begin
     alter table public.categories disable trigger user;

@@ -5,7 +5,16 @@ export const ENC_PREFIX = 'enc1:'
 export const PBKDF2_ITERATIONS = 600_000
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 const encoder = new TextEncoder()
-const decoder = new TextDecoder()
+// ignoreBOM: true để không tự xóa ký tự U+FEFF nếu nằm ở đầu chuỗi người dùng viết.
+const decoder = new TextDecoder('utf-8', { ignoreBOM: true })
+
+// Postgres UTF-8 không lưu được ký tự Unicode lẻ cặp (lone surrogate), nên dữ liệu cũ không có loại này.
+// Với chữ mới gõ trên trình duyệt, chuẩn hóa trước khi khóa để mở lại luôn khớp từng ký tự.
+export function sanitizeUnicode(text) {
+  const s = String(text)
+  if (typeof s.toWellFormed === 'function') return s.toWellFormed()
+  return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
+}
 
 // Chuyển Uint8Array sang base64 theo từng khối 32KB để không tràn stack với bài 1 MB.
 export function bytesToBase64(bytes) {
@@ -83,7 +92,7 @@ export async function encryptText(text, keyId, aesKey) {
   if (text === null || text === undefined || text === '') return text
   const iv = new Uint8Array(12)
   crypto.getRandomValues(iv)
-  const plainBytes = encoder.encode(String(text))
+  const plainBytes = encoder.encode(sanitizeUnicode(text))
   const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plainBytes)
   const combined = new Uint8Array(12 + cipherBuf.byteLength)
   combined.set(iv, 0)

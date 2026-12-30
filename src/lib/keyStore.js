@@ -12,9 +12,15 @@ const memoryKeys = new Map() // `${userId}:${keyId}` -> { aesKey, hmacKey }
 
 // Mật khẩu tạm trong RAM ngay lúc đăng nhập / đăng ký để tự mở hoặc bật khóa. Dùng xong xóa ngay.
 let pendingLoginPassword = null
+let pendingFromRegister = false
 
-export function setPendingLoginPassword(email, password) {
+export function setPendingLoginPassword(email, password, { fromRegister = false } = {}) {
   pendingLoginPassword = { email: String(email ?? '').trim().toLowerCase(), password: String(password ?? '') }
+  pendingFromRegister = Boolean(fromRegister)
+}
+
+export function isPendingFromRegister() {
+  return pendingFromRegister
 }
 
 export function takePendingLoginPassword(email) {
@@ -35,6 +41,7 @@ export function peekPendingLoginPassword(email) {
 
 export function clearPendingLoginPassword() {
   pendingLoginPassword = null
+  pendingFromRegister = false
 }
 
 function openDb() {

@@ -47,7 +47,7 @@ export default function JournalPage() {
   }
   const isFiltering = Boolean(filters.text || filters.category || filters.month || filters.mood)
   const showDrafts = params.has('nhap')
-  const { entries, count, loading, error, searchProgress, loadMore, reload } = useEntrySearch(filters)
+  const { entries, count, hasMore, loading, error, searchProgress, loadMore, reload } = useEntrySearch(filters)
 
   // Phần phụ: lỗi thì chỉ thiếu dòng nháp và danh sách tháng, danh sách bài vẫn dùng được.
   const loadExtras = useCallback(() => {
@@ -141,7 +141,7 @@ export default function JournalPage() {
           ? isFiltering
             ? `Tìm thấy ${count} bài`
             : lockedCount > 0
-              ? `${Math.max(0, count - lockedCount)} bài đọc được`
+              ? `${count} bài đọc được`
               : `${count} bài viết`
           : '\u00a0'
 
@@ -216,7 +216,7 @@ export default function JournalPage() {
         </Notebook>
       )}
       {error && entries?.length > 0 && <LoadError message={error} onRetry={loadMore} inCard />}
-      {entries && entries.length > 0 && entries.length < (isFiltering ? count : Math.max(0, count - lockedCount)) && !error && (
+      {entries && hasMore && !error && (
         <div className="mt-5 text-center">
           <Button onClick={loadMore} disabled={loading}>
             {loading ? 'Đang tải…' : 'Xem thêm'}

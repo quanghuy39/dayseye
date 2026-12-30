@@ -61,7 +61,12 @@ begin
 
   perform 1 from public.profiles where id = v_uid for update;
 
-  if exists (select 1 from public.user_keys where user_id = v_uid and status = 'active') then
+  select * into v_row from public.user_keys where user_id = v_uid and status = 'active';
+  if found then
+    -- Gọi lại cùng key_id (mất trả lời mạng lần trước) -> trả luôn dòng đã tạo.
+    if v_row.key_id = p_key_id then
+      return v_row;
+    end if;
     raise exception 'Tài khoản này đã có chìa đang dùng' using errcode = 'P0001';
   end if;
 
@@ -298,10 +303,17 @@ as $$
   select val is null or val = '' or val like 'enc1:%'
 $$;
 
+create function public.jsonb_null_to_sql(val jsonb) returns jsonb
+language sql immutable set search_path = ''
+as $$
+  select case when val is null or val = 'null'::jsonb then null else val end
+$$;
+
 create function public.is_enc_content(val jsonb) returns boolean
 language sql immutable set search_path = ''
 as $$
   select val is null
+    or val = 'null'::jsonb
     or (val - 'draftKey') = '{}'::jsonb
     or (
       val ? 'enc'
@@ -349,7 +361,36 @@ begin
   return public.count_plain_rows_for(auth.uid());
 end $$;
 
--- Bắt đầu nhật ký mới: chuyển chìa active cũ sang archived và tạo chìa active mới trong cùng 1 transaction.
+-- Cho phép có nháp mới bên cạnh nháp đang khóa bằng chìa archived.
+-- Cách đơn giản nhất: thêm cột archived_key_id (null cho nháp đang dùng) và đổi unique index thành partial index
+-- chỉ áp dụng khi archived_key_id is null. Nhờ vậy nháp cũ giữ nguyên không bị xóa/ghi đè, và khi mở lại
+-- bằng mã cũ nếu ô đó đã có nháp mới thì chuyển nháp cũ sang bài nháp nhật ký.
+alter table public.drafts add column archived_key_id uuid;
+
+do $$
+declare
+  r record;
+begin
+  for r in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.drafts'::regclass
+      and contype = 'u'
+  loop
+    execute format('alter table public.drafts drop constraint %I', r.conname);
+  end loop;
+end $$;
+
+drop index if exists public.one_letter_draft;
+create unique index drafts_active_answer_uniq on public.drafts (user_id, question_date)
+  where archived_key_id is null and question_date is not null;
+create unique index drafts_active_reply_uniq on public.drafts (letter_id, user_id)
+  where archived_key_id is null and letter_id is not null;
+create unique index one_letter_draft on public.drafts (user_id)
+  where kind = 'letter' and archived_key_id is null;
+
+-- Bắt đầu nhật ký mới: chuyển chìa active cũ sang archived, đánh dấu nháp cũ thuộc chìa archived,
+-- và tạo chìa active mới trong cùng 1 transaction.
 create function public.start_fresh_key(
   p_new_key_id uuid,
   p_pw_wrapped text,
@@ -362,6 +403,7 @@ language plpgsql security definer set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
+  v_old_key_id uuid;
   v_row public.user_keys;
   v_plain int;
 begin
@@ -371,6 +413,10 @@ begin
 
   perform 1 from public.profiles where id = v_uid for update;
 
+  select key_id into v_old_key_id
+  from public.user_keys
+  where user_id = v_uid and status = 'active';
+
   update public.user_keys
   set status = 'archived',
       pw_pending_wrapped = null,
@@ -378,6 +424,14 @@ begin
       pw_pending_iterations = null,
       updated_at = now()
   where user_id = v_uid and status = 'active';
+
+  if v_old_key_id is not null then
+    perform set_config('dayseye.reencrypting', 'on', true);
+    update public.drafts
+    set archived_key_id = v_old_key_id
+    where user_id = v_uid and archived_key_id is null;
+    perform set_config('dayseye.reencrypting', 'off', true);
+  end if;
 
   v_plain := public.count_plain_rows_for(v_uid);
 
@@ -787,6 +841,87 @@ begin
   end loop;
 end $$;
 
+-- Bảo vệ dòng đang khóa bằng chìa archived: không cho UPDATE trực tiếp đổi giá trị cột chữ
+-- trừ khi đi qua reencrypt_row (dayseye.reencrypting = 'on'). Riêng cột name của categories/moods/note_kinds
+-- vẫn cho phép người dùng đổi sang tên mới.
+create function public.is_archived_enc_text(p_uid uuid, val text) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select val is not null
+    and val like 'enc1:%'
+    and split_part(val, ':', 2) ~ '^[0-9a-f-]{36}$'
+    and exists (
+      select 1 from public.user_keys
+      where user_id = p_uid and status = 'archived' and key_id = split_part(val, ':', 2)::uuid
+    )
+$$;
+
+create function public.is_archived_enc_content(p_uid uuid, val jsonb) returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select val is not null
+    and val <> 'null'::jsonb
+    and val ? 'enc'
+    and public.is_archived_enc_text(p_uid, val ->> 'enc')
+$$;
+
+create function public.protect_archived_encrypted() returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_blocked boolean := false;
+begin
+  if current_setting('dayseye.reencrypting', true) = 'on' then
+    return new;
+  end if;
+
+  case tg_table_name
+    when 'entries', 'entry_versions' then
+      v_blocked :=
+        (public.is_archived_enc_text(old.user_id, old.title) and new.title is distinct from old.title)
+        or (public.is_archived_enc_text(old.user_id, old.content_text) and new.content_text is distinct from old.content_text)
+        or (public.is_archived_enc_content(old.user_id, old.content) and new.content is distinct from old.content);
+    when 'answers', 'letter_contents', 'notes' then
+      v_blocked := public.is_archived_enc_text(old.user_id, old.content) and new.content is distinct from old.content;
+    when 'letters' then
+      v_blocked :=
+        (public.is_archived_enc_text(old.user_id, old.title) and new.title is distinct from old.title)
+        or (public.is_archived_enc_text(old.user_id, old.reply) and new.reply is distinct from old.reply);
+    when 'drafts' then
+      v_blocked :=
+        (public.is_archived_enc_text(old.user_id, old.title) and new.title is distinct from old.title)
+        or (public.is_archived_enc_text(old.user_id, old.content) and new.content is distinct from old.content);
+    when 'achievements' then
+      v_blocked :=
+        (public.is_archived_enc_text(old.user_id, old.title) and new.title is distinct from old.title)
+        or (public.is_archived_enc_text(old.user_id, old.detail) and new.detail is distinct from old.detail);
+    else
+      v_blocked := false;
+  end case;
+
+  if v_blocked then
+    raise exception 'Không thể sửa nội dung đang khóa bằng chìa cũ' using errcode = 'P0001';
+  end if;
+
+  return new;
+end $$;
+
+do $$
+declare
+  t text;
+begin
+  foreach t in array array[
+    'entries', 'entry_versions', 'answers', 'letters', 'letter_contents',
+    'drafts', 'notes', 'achievements'
+  ] loop
+    execute format(
+      'create trigger zz_protect_archived before update on public.%I
+       for each row execute function public.protect_archived_encrypted()',
+      t
+    );
+  end loop;
+end $$;
+
 ------------------------------------------------------------
 -- 7. HÀM KHÓA BÀI CŨ & MỞ LẠI BÀI CŨ AN TOÀN
 ------------------------------------------------------------
@@ -874,6 +1009,7 @@ create function public.is_active_enc_content(p_active_key uuid, val jsonb) retur
 language sql immutable set search_path = ''
 as $$
   select val is null
+    or val = 'null'::jsonb
     or (val - 'draftKey') = '{}'::jsonb
     or (
       val ? 'enc'
@@ -927,7 +1063,7 @@ begin
       if not found then raise exception 'Không tìm thấy bài viết' using errcode = 'P0001'; end if;
       if v_e.title is distinct from (p_expected ->> 'title')
         or v_e.content_text is distinct from (p_expected ->> 'content_text')
-        or v_e.content is distinct from (p_expected -> 'content')
+        or v_e.content is distinct from public.jsonb_null_to_sql(p_expected -> 'content')
       then
         raise exception 'Dòng vừa thay đổi, cần đọc lại' using errcode = 'P0001';
       end if;
@@ -941,13 +1077,13 @@ begin
       if not (
         public.is_active_enc_text(v_active_key, p_new ->> 'title')
         and public.is_active_enc_text(v_active_key, p_new ->> 'content_text')
-        and public.is_active_enc_content(v_active_key, p_new -> 'content')
+        and public.is_active_enc_content(v_active_key, public.jsonb_null_to_sql(p_new -> 'content'))
       ) then
         raise exception 'Dữ liệu mới chưa được khóa đúng chìa' using errcode = 'P0001';
       end if;
       update public.entries set
         title = coalesce(p_new ->> 'title', ''),
-        content = p_new -> 'content',
+        content = public.jsonb_null_to_sql(p_new -> 'content'),
         content_text = coalesce(p_new ->> 'content_text', ''),
         text_size = (p_new ->> 'text_size')::int,
         is_empty = (p_new ->> 'is_empty')::boolean,
@@ -961,7 +1097,7 @@ begin
       if not found then raise exception 'Không tìm thấy bản cũ' using errcode = 'P0001'; end if;
       if v_ev.title is distinct from (p_expected ->> 'title')
         or v_ev.content_text is distinct from (p_expected ->> 'content_text')
-        or v_ev.content is distinct from (p_expected -> 'content')
+        or v_ev.content is distinct from public.jsonb_null_to_sql(p_expected -> 'content')
       then
         raise exception 'Dòng vừa thay đổi, cần đọc lại' using errcode = 'P0001';
       end if;
@@ -975,13 +1111,13 @@ begin
       if not (
         public.is_active_enc_text(v_active_key, p_new ->> 'title')
         and public.is_active_enc_text(v_active_key, p_new ->> 'content_text')
-        and public.is_active_enc_content(v_active_key, p_new -> 'content')
+        and public.is_active_enc_content(v_active_key, public.jsonb_null_to_sql(p_new -> 'content'))
       ) then
         raise exception 'Dữ liệu mới chưa được khóa đúng chìa' using errcode = 'P0001';
       end if;
       update public.entry_versions set
         title = coalesce(p_new ->> 'title', ''),
-        content = p_new -> 'content',
+        content = public.jsonb_null_to_sql(p_new -> 'content'),
         content_text = coalesce(p_new ->> 'content_text', ''),
         text_size = (p_new ->> 'text_size')::int,
         is_empty = (p_new ->> 'is_empty')::boolean,
@@ -1068,9 +1204,24 @@ begin
       ) then
         raise exception 'Dữ liệu mới chưa được khóa đúng chìa' using errcode = 'P0001';
       end if;
+      -- Nếu nháp này đang ở trạng thái archived_key_id và ô đó chưa có nháp mới thì đưa về active (null).
+      -- Nếu ô đó đã có nháp mới thì giữ nguyên archived_key_id (web sẽ chuyển nháp cũ thành bài nháp nhật ký).
+      if v_d.archived_key_id is not null then
+        if (v_d.kind = 'letter' and exists (select 1 from public.drafts where user_id = v_uid and kind = 'letter' and archived_key_id is null))
+          or (v_d.kind = 'answer' and exists (select 1 from public.drafts where user_id = v_uid and question_date = v_d.question_date and archived_key_id is null))
+          or (v_d.kind = 'reply' and exists (select 1 from public.drafts where user_id = v_uid and letter_id = v_d.letter_id and archived_key_id is null))
+        then
+          update public.drafts set
+            title = coalesce(p_new ->> 'title', ''),
+            content = coalesce(p_new ->> 'content', '')
+          where id = p_id and user_id = v_uid returning * into v_d;
+          return to_jsonb(v_d);
+        end if;
+      end if;
       update public.drafts set
         title = coalesce(p_new ->> 'title', ''),
-        content = coalesce(p_new ->> 'content', '')
+        content = coalesce(p_new ->> 'content', ''),
+        archived_key_id = null
       where id = p_id and user_id = v_uid returning * into v_d;
       return to_jsonb(v_d);
 
@@ -1211,7 +1362,11 @@ revoke execute on function
   public.mark_recovery_checked(uuid),
   public.start_fresh_key(uuid, text, text, int, text, text),
   public.is_enc_text(text),
+  public.jsonb_null_to_sql(jsonb),
   public.is_enc_content(jsonb),
+  public.is_archived_enc_text(uuid, text),
+  public.is_archived_enc_content(uuid, jsonb),
+  public.protect_archived_encrypted(),
   public.count_plain_rows_for(uuid),
   public.count_unencrypted_rows(),
   public.entry_is_blank(text, text, boolean),

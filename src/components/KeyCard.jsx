@@ -42,10 +42,8 @@ export default function KeyCard() {
 
       {dialog === 'check' && (
         <CheckRecoveryCodeDialog
-          onClose={() => {
-            setDialog(null)
-            setJustChecked(true)
-          }}
+          onVerified={() => setJustChecked(true)}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'new' && (

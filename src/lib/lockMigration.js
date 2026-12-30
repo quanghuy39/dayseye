@@ -1,6 +1,10 @@
 // Khóa toàn bộ dữ liệu cũ (Phần D) và mở khóa lại dữ liệu cũ bằng mã khôi phục cũ.
 // Quy trình an toàn cho từng dòng: đọc -> khóa -> mở thử & so khớp từng chữ -> gọi reencrypt_row -> so lại bản trả về.
 import { computeTextMark, decryptText, encryptText, isEncrypted, parseEncrypted } from './crypto.js'
+import { toDay } from './dates.js'
+import { isNetworkError } from './dbErrors.js'
+import { entryDb } from './entries.js'
+import { textToContent } from './expiredDrafts.js'
 import { supabase } from './supabase.js'
 import { getVaultState } from './vault.js'
 
@@ -229,6 +233,30 @@ async function reencryptSingleRow(table, row, { activeKeyId, activeKeyPair, acti
     if (sTitle !== plainCheck.title || sContent !== plainCheck.content) {
       throw new Error('Bản nháp sau khi lưu không khớp bản gốc')
     }
+    // Nếu mở lại nháp cũ mà ô viết đó đã có nháp mới (archived_key_id vẫn khác null):
+    // giữ cả hai bằng cách chuyển nháp cũ thành một bài nháp nhật ký có ngày của nháp cũ rồi mới xóa dòng drafts cũ.
+    if (saved.archived_key_id) {
+      const { data: defCats } = await supabase.from('categories').select('id').eq('is_default', true).limit(1)
+      const defCatId = defCats?.[0]?.id
+      if (defCatId) {
+        const draftDay = saved.question_date ?? toDay(new Date(saved.updated_at))
+        const draftFields = {
+          title: (plainCheck.title || '').slice(0, 200),
+          content: textToContent(plainCheck.content || ''),
+          content_text: plainCheck.content || '',
+          entry_date: draftDay,
+          category_id: defCatId,
+          mood_id: saved.mood_id ?? null,
+          secondary_mood_ids: saved.secondary_mood_ids ?? [],
+        }
+        const created =
+          (await entryDb.insert({ draftKey: saved.id, fields: draftFields })) ??
+          (await entryDb.findByDraftKey(saved.id))
+        if (created) {
+          await supabase.from('drafts').delete().eq('id', saved.id)
+        }
+      }
+    }
   } else if (table === 'achievements') {
     const sTitle = await decodeSourceText(saved.title, activeKeysMap)
     const sDetail = await decodeSourceText(saved.detail ?? '', activeKeysMap)
@@ -249,7 +277,7 @@ const TABLE_SPECS = [
   ['entry_versions', 'id, title, content, content_text', 'id'],
   ['answers', 'id, content', 'id'],
   ['letters', 'id, title, reply', 'id'],
-  ['drafts', 'id, title, content', 'id'],
+  ['drafts', 'id, kind, question_date, letter_id, title, content, mood_id, secondary_mood_ids, archived_key_id, updated_at', 'id'],
   ['notes', 'id, content', 'id'],
   ['achievements', 'id, title, detail', 'id'],
 ]
@@ -306,13 +334,36 @@ async function runMigrationPass({ targetArchivedKeyId = null, oldKeyPair = null,
 
   for (const task of tasks) {
     if (signal?.aborted) return { aborted: true, done, total }
-    await reencryptSingleRow(task.table, task.row, {
-      activeKeyId,
-      activeKeyPair,
-      activeKeysMap,
-      oldKeysMap,
-      targetArchivedKeyId,
-    })
+    let currentRow = task.row
+    const spec = TABLE_SPECS.find(([t]) => t === task.table)
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await reencryptSingleRow(task.table, currentRow, {
+          activeKeyId,
+          activeKeyPair,
+          activeKeysMap,
+          oldKeysMap,
+          targetArchivedKeyId,
+        })
+        break
+      } catch (err) {
+        // Nếu dòng vừa đổi ở máy khác -> tự đọc lại bản mới nhất và thử lại, không dừng cả quá trình.
+        if (/Dòng vừa thay đổi/i.test(err?.message ?? '') && attempt < 2 && spec) {
+          const { data: fresh } = await supabase
+            .from(task.table)
+            .select(spec[1])
+            .eq('id', currentRow.id)
+            .maybeSingle()
+          if (!fresh || !needsLock(task.table, fresh, targetArchivedKeyId)) break
+          currentRow = fresh
+          continue
+        }
+        const wrapped = new Error(err?.message || 'Lỗi khóa dữ liệu')
+        wrapped.tableName = task.table
+        wrapped.isNetwork = isNetworkError(err)
+        throw wrapped
+      }
+    }
     done += 1
     onProgress?.({ done, total })
   }

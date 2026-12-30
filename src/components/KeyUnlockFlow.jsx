@@ -1,5 +1,5 @@
 // Màn mở khóa khi máy chưa có chìa (bật khóa ở máy khác hoặc vừa đặt lại mật khẩu)
-// và luồng "Thử thêm hai cách này" -> "Bắt đầu nhật ký mới".
+// và luồng "Tôi không mở được" -> "Thử thêm hai cách này" -> "Bắt đầu nhật ký mới".
 import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { generateRecoveryCode, normalizeRecoveryCode } from '../lib/crypto.js'
@@ -7,16 +7,18 @@ import { useKeys } from '../lib/KeyContext.jsx'
 import { supabase } from '../lib/supabase.js'
 import AuthLayout from './AuthLayout.jsx'
 import Button from './Button.jsx'
+import { KeyGateSignOut } from './KeyGate.jsx'
 import RecoveryCodeBox, { RECOVERY_LOSS_WARNING } from './RecoveryCodeBox.jsx'
 import TextField from './TextField.jsx'
 
 export default function KeyUnlockFlow() {
   const { user } = useAuth()
-  const { unlockReason, unlockWithSecret, startFreshJournal } = useKeys()
+  const { unlockReason, unlockWithSecret, verifySetupPassword, startFreshJournal } = useKeys()
 
-  // mode: 'pw' | 'code' | 'reset' | 'lost' | 'fresh' | 'fresh_code' | 'fresh_confirm'
+  // mode: 'pw' | 'code' | 'cant_open' | 'reset' | 'lost' | 'fresh' | 'fresh_code' | 'fresh_confirm'
   const [mode, setMode] = useState(unlockReason === 'password_reset' ? 'reset' : 'pw')
   const [password, setPassword] = useState('')
+  const [currentPw, setCurrentPw] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -74,6 +76,27 @@ export default function KeyUnlockFlow() {
     } finally {
       setBusy(false)
     }
+  }
+
+  // Khi người dùng tải lại trang sau khi đặt lại mật khẩu và chọn "Tôi không mở được":
+  // xác nhận mật khẩu đang đăng nhập với Supabase trước khi sang màn có mật khẩu cũ / mã / "Tôi không còn cả hai".
+  async function handleConfirmCurrentPw(e) {
+    e.preventDefault()
+    if (!currentPw) {
+      setError('Hãy nhập mật khẩu đang đăng nhập.')
+      return
+    }
+    setError('')
+    setBusy(true)
+    const err = await verifySetupPassword(currentPw)
+    setBusy(false)
+    if (err) {
+      setError(err)
+      return
+    }
+    setPassword('')
+    setCode('')
+    setMode('reset')
   }
 
   async function handleUnlockReset(e) {
@@ -140,16 +163,30 @@ export default function KeyUnlockFlow() {
           <Button type="submit" kind="main" disabled={busy} className="w-full">
             {busy ? 'Đang mở khóa…' : 'Mở khóa'}
           </Button>
-          <button
-            type="button"
-            onClick={() => {
-              setError('')
-              setMode('code')
-            }}
-            className="min-h-11 self-start font-semibold underline"
-          >
-            Dùng mã khôi phục
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setError('')
+                setMode('code')
+              }}
+              className="min-h-11 font-semibold underline"
+            >
+              Dùng mã khôi phục
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError('')
+                setCurrentPw('')
+                setMode('cant_open')
+              }}
+              className="min-h-11 font-semibold underline"
+            >
+              Tôi không mở được
+            </button>
+          </div>
+          <KeyGateSignOut />
         </form>
       </AuthLayout>
     )
@@ -176,6 +213,60 @@ export default function KeyUnlockFlow() {
           <Button type="submit" kind="main" disabled={busy} className="w-full">
             {busy ? 'Đang mở khóa…' : 'Mở khóa'}
           </Button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setError('')
+                setMode('pw')
+              }}
+              className="min-h-11 font-semibold underline"
+            >
+              Dùng mật khẩu
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError('')
+                setCurrentPw('')
+                setMode('cant_open')
+              }}
+              className="min-h-11 font-semibold underline"
+            >
+              Tôi không mở được
+            </button>
+          </div>
+          <KeyGateSignOut />
+        </form>
+      </AuthLayout>
+    )
+  }
+
+  if (mode === 'cant_open') {
+    return (
+      <AuthLayout>
+        <form onSubmit={handleConfirmCurrentPw} noValidate className="flex flex-col gap-4">
+          <h1 className="text-[27px] leading-[1.3] font-semibold text-balance">Xác nhận mật khẩu hiện tại</h1>
+          <p className="text-ink-soft">
+            Nhập mật khẩu bạn đang dùng để đăng nhập (hoặc mật khẩu tạm vừa được cấp) để tiếp tục mở khóa hoặc bắt đầu
+            nhật ký mới.
+          </p>
+          <TextField
+            label="Mật khẩu đang đăng nhập"
+            type="password"
+            name="currentLoginPassword"
+            autoComplete="current-password"
+            value={currentPw}
+            invalid={Boolean(error)}
+            error={error}
+            onChange={(e) => {
+              setCurrentPw(e.target.value)
+              setError('')
+            }}
+          />
+          <Button type="submit" kind="main" disabled={busy} className="w-full">
+            {busy ? 'Đang kiểm tra…' : 'Tiếp tục'}
+          </Button>
           <button
             type="button"
             onClick={() => {
@@ -184,8 +275,9 @@ export default function KeyUnlockFlow() {
             }}
             className="min-h-11 self-start font-semibold underline"
           >
-            Dùng mật khẩu
+            Quay lại
           </button>
+          <KeyGateSignOut />
         </form>
       </AuthLayout>
     )
@@ -222,6 +314,7 @@ export default function KeyUnlockFlow() {
           >
             Bắt đầu nhật ký mới
           </button>
+          <KeyGateSignOut />
         </div>
       </AuthLayout>
     )
@@ -245,6 +338,7 @@ export default function KeyUnlockFlow() {
           <Button onClick={() => setMode('lost')} className="w-full">
             Quay lại
           </Button>
+          <KeyGateSignOut />
         </div>
       </AuthLayout>
     )
@@ -262,6 +356,7 @@ export default function KeyUnlockFlow() {
           <Button kind="main" onClick={() => setMode('fresh_confirm')} className="w-full">
             Tôi đã cất mã
           </Button>
+          <KeyGateSignOut />
         </div>
       </AuthLayout>
     )
@@ -300,6 +395,7 @@ export default function KeyUnlockFlow() {
           >
             Xem lại mã
           </button>
+          <KeyGateSignOut />
         </form>
       </AuthLayout>
     )
@@ -351,6 +447,7 @@ export default function KeyUnlockFlow() {
         >
           Tôi không còn cả hai
         </button>
+        <KeyGateSignOut />
       </form>
     </AuthLayout>
   )

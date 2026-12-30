@@ -183,21 +183,82 @@ export async function countLockedEntries() {
   return locked
 }
 
-// Tìm và lọc bài đã hoàn thành, trên toàn bộ bài. offset là số bài đã tải.
-// Không có từ khóa: phân trang như cũ. Có từ khóa: tải lần lượt theo bộ lọc, mở khóa và tìm trên máy.
+// Tìm và lọc bài đã hoàn thành, trên toàn bộ bài. offset là số dòng đã đọc từ database.
+// Không có từ khóa: phân trang theo offset thật từ database, bỏ qua bài khóa bằng chìa archived và đọc tiếp
+// tới khi đủ PAGE_SIZE bài đọc được hoặc hết bảng. Số bài khi đang lọc không tính bài khóa.
 export async function searchEntries({ text, category, month, mood }, offset, { onProgress, signal } = {}) {
   const cleanText = normalize(String(text ?? '').trim()).toLowerCase()
+  const hasArchived = getVaultState().archivedKeyIds.size > 0
 
   if (!cleanText) {
-    const { data, count } = await run(
-      buildFilteredDoneQuery({ category, month, mood }, LIST_COLUMNS, { count: 'exact' }).range(
-        offset,
-        offset + PAGE_SIZE - 1,
-      ),
-    )
-    // Bài khóa bằng chìa archived không hiện trong danh sách.
-    const visible = (data ?? []).filter((e) => !e._locked)
-    return { entries: visible, count: count ?? visible.length }
+    if (!hasArchived) {
+      const { data, count } = await run(
+        buildFilteredDoneQuery({ category, month, mood }, LIST_COLUMNS, { count: 'exact' }).range(
+          offset,
+          offset + PAGE_SIZE - 1,
+        ),
+      )
+      const list = data ?? []
+      const nextOffset = offset + list.length
+      return { entries: list, count: count ?? list.length, nextOffset, hasMore: nextOffset < (count ?? 0) }
+    }
+
+    // Khi có chìa archived: đọc từng lô từ offset cho tới khi gom đủ PAGE_SIZE bài đọc được hoặc hết bảng.
+    const visible = []
+    let cursor = offset
+    let reachedEnd = false
+    while (visible.length < PAGE_SIZE) {
+      if (signal?.aborted) throw new Error('Đã hủy')
+      const { data } = await run(
+        buildFilteredDoneQuery({ category, month, mood }, LIST_COLUMNS).range(cursor, cursor + PAGE_SIZE * 2 - 1),
+      )
+      const batch = data ?? []
+      if (batch.length === 0) {
+        reachedEnd = true
+        break
+      }
+      for (const row of batch) {
+        cursor += 1
+        if (!row._locked) {
+          visible.push(row)
+          if (visible.length >= PAGE_SIZE) break
+        }
+      }
+      if (batch.length < PAGE_SIZE * 2 && visible.length < PAGE_SIZE) {
+        reachedEnd = true
+        break
+      }
+    }
+
+    // Đếm chính xác số bài đọc được theo bộ lọc hiện tại (không tính bài khóa).
+    let readableCount = 0
+    for (let from = 0; ; from += 1000) {
+      const { data: raw } = await supabase
+        .from('entries')
+        .select('id, title, content_text')
+        .eq('status', 'done')
+        .is('deleted_at', null)
+        .match({
+          ...(category && { category_id: category }),
+          ...(mood && { mood_id: mood }),
+        })
+        .gte('entry_date', month ? `${month}-01` : '1900-01-01')
+        .lt('entry_date', month ? `${nextMonth(month)}-01` : '2999-01-01')
+        .order('id', { ascending: true })
+        .range(from, from + 999)
+      if (!raw || raw.length === 0) break
+      for (const r of raw) {
+        if (!isRowLockedByArchivedKey(r)) readableCount += 1
+      }
+      if (raw.length < 1000) break
+    }
+
+    return {
+      entries: visible,
+      count: readableCount,
+      nextOffset: cursor,
+      hasMore: !reachedEnd && visible.length === PAGE_SIZE && readableCount > visible.length,
+    }
   }
 
   const { userId } = getVaultState()
@@ -231,9 +292,12 @@ export async function searchEntries({ text, category, month, mood }, offset, { o
     const c = normalize(entry.content_text ?? '').toLowerCase()
     return t.includes(cleanText) || c.includes(cleanText)
   })
+  const slice = matched.slice(offset, offset + PAGE_SIZE)
   return {
-    entries: matched.slice(offset, offset + PAGE_SIZE),
+    entries: slice,
     count: matched.length,
+    nextOffset: offset + slice.length,
+    hasMore: offset + slice.length < matched.length,
   }
 }
 
@@ -325,7 +389,7 @@ export async function getLookbackEntries(today) {
       .in('entry_date', targetDays)
       .order('published_at', { ascending: false }),
   )
-  const rows = data ?? []
+  const rows = (data ?? []).filter((item) => !item._locked && !item._corrupted)
   const result = []
   const fromYear = yearAgo ? rows.find((item) => item.entry_date === yearAgo) : null
   if (fromYear) result.push({ kind: 'year', entry: fromYear })

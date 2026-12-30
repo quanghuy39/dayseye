@@ -1,19 +1,21 @@
 // Hook tìm bài theo từ khóa và bộ lọc, mỗi lần tải 30 bài.
 // Khi có từ khóa: tải lần lượt theo bộ lọc, mở khóa và tìm trên máy, báo tiến độ "Đang tìm X/Y bài".
+// Offset phân trang tính theo số dòng thật đã đọc từ database (nextOffset) để không bỏ sót khi có bài khóa bằng chìa cũ.
 import { useEffect, useState } from 'react'
 import { getDbErrorMessage } from './dbErrors.js'
 import { searchEntries } from './entries.js'
 
 export function useEntrySearch({ text, category, month, mood }) {
-  // entries là null khi chưa có kết quả nào.
   const [result, setResult] = useState({
     entries: null,
     count: 0,
+    nextOffset: 0,
+    hasMore: false,
     error: '',
     loading: true,
     searchProgress: null,
   })
-  const [loadCount, setLoadCount] = useState(0) // tăng lên thì tìm lại từ đầu
+  const [loadCount, setLoadCount] = useState(0)
 
   useEffect(() => {
     let ignore = false
@@ -25,12 +27,22 @@ export function useEntrySearch({ text, category, month, mood }) {
         if (!ignore) setResult((old) => ({ ...old, searchProgress: p }))
       },
     })
-      .then(({ entries, count }) => {
-        if (!ignore) setResult({ entries, count, error: '', loading: false, searchProgress: null })
+      .then(({ entries, count, nextOffset, hasMore }) => {
+        if (!ignore) {
+          setResult({ entries, count, nextOffset, hasMore: Boolean(hasMore), error: '', loading: false, searchProgress: null })
+        }
       })
       .catch((error) => {
         if (!ignore && !controller.signal.aborted) {
-          setResult({ entries: null, count: 0, error: getDbErrorMessage(error), loading: false, searchProgress: null })
+          setResult({
+            entries: null,
+            count: 0,
+            nextOffset: 0,
+            hasMore: false,
+            error: getDbErrorMessage(error),
+            loading: false,
+            searchProgress: null,
+          })
         }
       })
     return () => {
@@ -40,13 +52,21 @@ export function useEntrySearch({ text, category, month, mood }) {
   }, [text, category, month, mood, loadCount])
 
   async function loadMore() {
-    const { entries } = result
+    const { entries, nextOffset } = result
     setResult((old) => ({ ...old, loading: true, error: '' }))
     const update = (makeNew) => setResult((old) => (old.entries === entries ? makeNew(old) : old))
     try {
-      const more = await searchEntries({ text, category, month, mood }, entries.length)
+      const more = await searchEntries({ text, category, month, mood }, nextOffset)
       const newEntries = more.entries.filter((entry) => !entries.some((old) => old.id === entry.id))
-      update(() => ({ entries: [...entries, ...newEntries], count: more.count, error: '', loading: false, searchProgress: null }))
+      update(() => ({
+        entries: [...entries, ...newEntries],
+        count: more.count,
+        nextOffset: more.nextOffset,
+        hasMore: Boolean(more.hasMore) && entries.length + newEntries.length < more.count,
+        error: '',
+        loading: false,
+        searchProgress: null,
+      }))
     } catch (error) {
       update((old) => ({ ...old, error: getDbErrorMessage(error), loading: false }))
     }

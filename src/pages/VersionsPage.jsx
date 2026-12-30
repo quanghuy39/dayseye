@@ -16,7 +16,11 @@ import { fromRow } from '../lib/entryFields.js'
 import { goBack } from '../lib/goBack.js'
 import { useNow } from '../lib/useNow.js'
 
-const getTitle = (item) => item.title.trim() || 'Không có tiêu đề'
+const getTitle = (item) => {
+  if (item._locked) return 'Đang khóa bằng chìa cũ'
+  if (item._corrupted) return 'Không mở khóa được bản này'
+  return item.title.trim() || 'Không có tiêu đề'
+}
 
 export default function VersionsPage() {
   const { id } = useParams()
@@ -95,7 +99,13 @@ export default function VersionsPage() {
             >
               <span className="block font-semibold">{getTimeLabel(version)}</span>
               <span className="block truncate">{getTitle(version)}</span>
-              <span className="block truncate text-sm text-ink-soft">{version.content_text}</span>
+              <span className="block truncate text-sm text-ink-soft">
+                {version._locked
+                  ? 'Bản cũ này đang khóa bằng chìa cũ.'
+                  : version._corrupted
+                    ? 'Không mở khóa được bản cũ này.'
+                    : version.content_text}
+              </span>
             </button>
           </li>
         ))}
@@ -104,6 +114,7 @@ export default function VersionsPage() {
       {selected && (
         <PreviewDialog
           version={selected}
+          entryLocked={Boolean(entry?._locked || entry?._corrupted)}
           timeLabel={getTimeLabel(selected)}
           onRestore={handleRestore}
           onClose={() => setSelected(null)}
@@ -114,11 +125,13 @@ export default function VersionsPage() {
 }
 
 // Xem trước một bản. onRestore trả về câu báo lỗi, hoặc không trả về gì khi thành công.
-function PreviewDialog({ version, timeLabel, onRestore, onClose }) {
+function PreviewDialog({ version, entryLocked, timeLabel, onRestore, onClose }) {
   const [error, setError] = useState('')
   const [working, setWorking] = useState(false)
+  const blocked = Boolean(entryLocked || version._locked || version._corrupted)
 
   async function handleRestore() {
+    if (blocked) return
     setError('')
     setWorking(true)
     setError((await onRestore()) ?? '')
@@ -128,16 +141,26 @@ function PreviewDialog({ version, timeLabel, onRestore, onClose }) {
   return (
     <Dialog title={getTitle(version)} onClose={onClose}>
       <p className="text-ink-soft">Bản viết {timeLabel.toLowerCase()}</p>
-      <div className="max-h-[45dvh] overflow-y-auto rounded-[18px] bg-page px-4.5 py-4 text-[17px] leading-[1.7]">
-        <EntryContent content={fromRow(version).fields.content} />
-      </div>
-      <p className="text-sm text-ink-soft">Khi khôi phục, bản đang có của bài cũng được cất vào “Bản cũ”.</p>
+      {version._locked ? (
+        <p className="text-ink-soft">Bản cũ này đang khóa bằng chìa cũ, không thể xem hay khôi phục.</p>
+      ) : version._corrupted ? (
+        <p className="text-ink-soft">Không mở khóa được bản cũ này. Bản vẫn được giữ nguyên.</p>
+      ) : (
+        <div className="max-h-[45dvh] overflow-y-auto rounded-[18px] bg-page px-4.5 py-4 text-[17px] leading-[1.7]">
+          <EntryContent content={fromRow(version).fields.content} />
+        </div>
+      )}
+      {!blocked && (
+        <p className="text-sm text-ink-soft">Khi khôi phục, bản đang có của bài cũng được cất vào “Bản cũ”.</p>
+      )}
       <ErrorText>{error}</ErrorText>
       <DialogButtons>
         <Button onClick={onClose}>Đóng</Button>
-        <Button kind="main" onClick={handleRestore} disabled={working}>
-          Khôi phục bản này
-        </Button>
+        {!blocked && (
+          <Button kind="main" onClick={handleRestore} disabled={working}>
+            Khôi phục bản này
+          </Button>
+        )}
       </DialogButtons>
     </Dialog>
   )

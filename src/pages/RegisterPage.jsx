@@ -50,7 +50,7 @@ export default function RegisterPage() {
       return ''
     }
 
-    setPendingLoginPassword(email, form.password)
+    setPendingLoginPassword(email, form.password, { fromRegister: true })
     const { error } = await supabase.auth.signUp({
       email,
       password: form.password,

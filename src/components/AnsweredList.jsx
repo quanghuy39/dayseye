@@ -78,18 +78,24 @@ export default function AnsweredList({ savedCount, today, onEdit }) {
         <Dialog title={viewing.question.text} onClose={() => setViewing(null)}>
           <p className="-mt-1 text-ink-soft">{formatDayLabel(viewing.question_date, today)}</p>
           <p className="max-h-[50dvh] overflow-y-auto text-base leading-[1.7] whitespace-pre-wrap wrap-anywhere">
-            {viewing.content}
+            {viewing._locked
+              ? 'Câu trả lời này đang khóa bằng chìa cũ.'
+              : viewing._corrupted
+                ? 'Không mở khóa được câu trả lời này.'
+                : viewing.content}
           </p>
           <DialogButtons>
-            <Button
-              onClick={() => {
-                setViewing(null)
-                onEdit(viewing.question_date)
-              }}
-            >
-              <Icon name="edit" size={18} />
-              Sửa câu trả lời
-            </Button>
+            {!viewing._locked && !viewing._corrupted && (
+              <Button
+                onClick={() => {
+                  setViewing(null)
+                  onEdit(viewing.question_date)
+                }}
+              >
+                <Icon name="edit" size={18} />
+                Sửa câu trả lời
+              </Button>
+            )}
             <Button kind="main" autoFocus onClick={() => setViewing(null)}>
               Đóng
             </Button>

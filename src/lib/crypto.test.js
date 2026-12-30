@@ -39,6 +39,16 @@ test('mã hóa và giải mã tiếng Việt, emoji, chuỗi rỗng và null', a
   assert.equal(parseEncrypted(c1).keyId, keyId)
   assert.equal(await decryptText(c1, keys), sample)
   assert.equal(await decryptText(c2, keys), sample)
+
+  // Chuỗi có ký tự U+FEFF (BOM) ở đầu phải giữ nguyên đúng ký tự đầu tiên.
+  const bomText = '\uFEFFBài viết có BOM ở đầu 🌸'
+  const encBom = await encryptText(bomText, keyId, key.aesKey)
+  assert.equal(await decryptText(encBom, keys), bomText)
+
+  // Ký tự Unicode lẻ cặp (lone surrogate) được chuẩn hóa an toàn, không mất các ký tự xung quanh.
+  const lone = 'Trước \uD800 sau'
+  const encLone = await encryptText(lone, keyId, key.aesKey)
+  assert.equal(await decryptText(encLone, keys), 'Trước \uFFFD sau')
 })
 
 test('mã hóa và giải mã bài dài hơn 1 MB không lỗi tràn stack', async () => {

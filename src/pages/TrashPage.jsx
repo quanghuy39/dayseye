@@ -51,13 +51,37 @@ export default function TrashPage() {
   const [purging, setPurging] = useState(null) // { item, kind, title }
   const [restoring, setRestoring] = useState(false)
 
+  const formatTrashRow = (row, isLetter) => {
+    if (row._locked) {
+      return {
+        ...row,
+        title: isLetter ? 'Thư đang khóa bằng chìa cũ' : 'Bài đang khóa bằng chìa cũ',
+        content_text: 'Mở lại bằng mã khôi phục cũ để đọc nội dung.',
+      }
+    }
+    if (row._corrupted) {
+      return {
+        ...row,
+        title: isLetter ? 'Không mở khóa được thư này' : 'Không mở khóa được bài này',
+        content_text: 'Dữ liệu vẫn được giữ nguyên. Hãy báo người quản lý web.',
+      }
+    }
+    return row
+  }
+
   const loadEntries = useCallback(() => {
     setEntryError('')
-    getTrash().then(setEntries, (err) => setEntryError(getDbErrorMessage(err)))
+    getTrash().then(
+      (rows) => setEntries((rows ?? []).map((r) => formatTrashRow(r, false))),
+      (err) => setEntryError(getDbErrorMessage(err)),
+    )
   }, [])
   const loadLetters = useCallback(() => {
     setLetterError('')
-    getTrashedLetters().then(setLetters, (err) => setLetterError(getDbErrorMessage(err)))
+    getTrashedLetters().then(
+      (rows) => setLetters((rows ?? []).map((r) => formatTrashRow(r, true))),
+      (err) => setLetterError(getDbErrorMessage(err)),
+    )
   }, [])
 
   useEffect(() => {

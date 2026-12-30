@@ -14,9 +14,10 @@ import {
   wrapKeyWithRecovery,
 } from './crypto.js'
 import { addDays, toDay } from './dates.js'
-import { getDbErrorMessage } from './dbErrors.js'
+import { getDbErrorMessage, isNetworkError } from './dbErrors.js'
 import {
   clearPendingLoginPassword,
+  isPendingFromRegister,
   loadLocalKey,
   peekPendingLoginPassword,
   saveLocalKey,
@@ -75,6 +76,7 @@ export function KeyProvider({ children }) {
   // | 'password_reset' (vừa đăng nhập bằng mật khẩu nhưng không mở được chìa -> đã đặt lại mật khẩu)
   const [unlockReason, setUnlockReason] = useState('other_device')
   const [setupHasPassword, setSetupHasPassword] = useState(false)
+  const [isNewAccount, setIsNewAccount] = useState(false)
   const [archivedDataVersion, setArchivedDataVersion] = useState(0)
   const [snoozeTick, setSnoozeTick] = useState(0)
   // Giữ tạm mật khẩu vừa đăng nhập trong phiên mở khóa (chỉ trong RAM, xóa ngay sau khi dùng xong).
@@ -135,6 +137,7 @@ export function KeyProvider({ children }) {
       setArchivedRows(archived)
 
       // Lấy mật khẩu tạm vừa gõ ở trang Đăng nhập / Đăng ký (nếu có).
+      const fromRegister = isPendingFromRegister()
       const pendingPw = takePendingLoginPassword(targetUser.email) ?? loginPwRef.current
       if (pendingPw) loginPwRef.current = pendingPw
 
@@ -143,6 +146,7 @@ export function KeyProvider({ children }) {
         clearVault()
         setKeyRow(null)
         setSetupHasPassword(Boolean(pendingPw))
+        setIsNewAccount(fromRegister)
         setStatus('setup')
         return
       }
@@ -155,29 +159,68 @@ export function KeyProvider({ children }) {
         const rawBytes = await exportDataKeyBytes(localPair.aesKey)
         let currentRow = active
 
-        // Nếu người dùng vừa đăng nhập bằng mật khẩu (vd sau khi đặt lại mật khẩu),
-        // kiểm tra xem pw_wrapped trên DB có còn khớp không; không khớp thì khóa lại bằng mật khẩu đang dùng.
+        // Nếu người dùng vừa đăng nhập bằng mật khẩu (vd sau đổi mật khẩu bị mất mạng hoặc đặt lại mật khẩu),
+        // kiểm tra bản chính & bản đang chờ rồi đồng bộ lại bản chính cho khớp mật khẩu thật.
         if (pendingPw) {
-          let matchesCurrentPw = false
+          let matchesMain = false
           try {
             await unwrapKeyWithPassword(active.pw_wrapped, active.pw_salt, active.pw_iterations, pendingPw)
-            matchesCurrentPw = true
+            matchesMain = true
           } catch {
-            matchesCurrentPw = false
+            matchesMain = false
           }
-          if (!matchesCurrentPw) {
-            try {
-              const wrapped = await wrapKeyWithPassword(rawBytes, pendingPw, PBKDF2_ITERATIONS)
-              const { data: updated } = await supabase.rpc('update_password_wrap', {
-                p_key_id: active.key_id,
-                p_expected_updated_at: active.updated_at,
-                p_pw_wrapped: wrapped.wrapped,
-                p_pw_salt: wrapped.salt,
-                p_pw_iterations: wrapped.iterations,
-              })
-              if (updated) currentRow = updated
-            } catch {
-              // Nếu cập nhật mạng lỗi thì vẫn cho vào web bằng chìa trên máy; lần sau thử lại.
+
+          if (matchesMain) {
+            if (active.pw_pending_wrapped) {
+              try {
+                const { data: cleared } = await supabase.rpc('clear_pending_password_wrap', {
+                  p_key_id: active.key_id,
+                  p_expected_updated_at: active.updated_at,
+                })
+                if (cleared) currentRow = cleared
+              } catch {
+                // Bỏ qua nếu mạng lỗi
+              }
+            }
+          } else {
+            let matchesPending = false
+            if (active.pw_pending_wrapped && active.pw_pending_salt && active.pw_pending_iterations) {
+              try {
+                await unwrapKeyWithPassword(
+                  active.pw_pending_wrapped,
+                  active.pw_pending_salt,
+                  active.pw_pending_iterations,
+                  pendingPw,
+                )
+                matchesPending = true
+              } catch {
+                matchesPending = false
+              }
+            }
+            if (matchesPending) {
+              try {
+                const { data: committed } = await supabase.rpc('commit_pending_password_wrap', {
+                  p_key_id: active.key_id,
+                  p_expected_updated_at: active.updated_at,
+                })
+                if (committed) currentRow = committed
+              } catch {
+                // Bỏ qua
+              }
+            } else {
+              try {
+                const wrapped = await wrapKeyWithPassword(rawBytes, pendingPw, PBKDF2_ITERATIONS)
+                const { data: updated } = await supabase.rpc('update_password_wrap', {
+                  p_key_id: active.key_id,
+                  p_expected_updated_at: active.updated_at,
+                  p_pw_wrapped: wrapped.wrapped,
+                  p_pw_salt: wrapped.salt,
+                  p_pw_iterations: wrapped.iterations,
+                })
+                if (updated) currentRow = updated
+              } catch {
+                // Nếu cập nhật mạng lỗi thì vẫn cho vào web bằng chìa trên máy; lần sau thử lại.
+              }
             }
           }
           loginPwRef.current = null
@@ -196,8 +239,20 @@ export function KeyProvider({ children }) {
             active.pw_iterations,
             pendingPw,
           )
+          let currentRow = active
+          if (active.pw_pending_wrapped) {
+            try {
+              const { data: cleared } = await supabase.rpc('clear_pending_password_wrap', {
+                p_key_id: active.key_id,
+                p_expected_updated_at: active.updated_at,
+              })
+              if (cleared) currentRow = cleared
+            } catch {
+              // Bỏ qua
+            }
+          }
           loginPwRef.current = null
-          await activateKey(targetUser.id, active, rawBytes, archived)
+          await activateKey(targetUser.id, currentRow, rawBytes, archived)
           return
         } catch {
           // Thử tiếp bản đang chờ (nếu lần đổi mật khẩu trước bị tắt giữa chừng)
@@ -248,7 +303,8 @@ export function KeyProvider({ children }) {
     initForUser(user)
   }, [authLoading, user, initForUser, status])
 
-  // Xác nhận mật khẩu hiện tại ở Bước 1 bật khóa (khi người dùng đang đăng nhập sẵn).
+  // Xác nhận mật khẩu hiện tại ở Bước 1 bật khóa (khi người dùng đang đăng nhập sẵn)
+  // hoặc ở màn "Tôi không mở được" (4b).
   const verifySetupPassword = useCallback(
     async (password) => {
       if (!user?.email) return 'Chưa đăng nhập.'
@@ -262,7 +318,8 @@ export function KeyProvider({ children }) {
   )
 
   // Hoàn tất bật khóa lần đầu (sau khi người dùng đã nhập lại đúng mã khôi phục).
-  // Nếu máy khác vừa tạo chìa active cùng lúc -> bỏ chìa mới, tải chìa đã có và mở bằng mật khẩu đang dùng.
+  // - Cùng key_id (mất trả lời mạng): đi tiếp như thường.
+  // - Khác key_id (máy khác đã tạo chìa trước): bỏ chìa máy này, mở bằng chìa đã có và hiện màn cảnh báo hai máy.
   const completeSetup = useCallback(
     async ({ keyId, rawBytes, recoveryCode }) => {
       if (!user) throw new Error('Chưa đăng nhập')
@@ -282,7 +339,6 @@ export function KeyProvider({ children }) {
       })
 
       if (error) {
-        // Hai máy bật khóa cùng lúc: máy sau bỏ chìa của nó, lấy chìa đã có và mở bằng mật khẩu!
         if (/đã có chìa/i.test(error.message ?? '')) {
           const { data: existingRows, error: fetchErr } = await supabase
             .from('user_keys')
@@ -300,7 +356,22 @@ export function KeyProvider({ children }) {
           )
           loginPwRef.current = null
           clearPendingLoginPassword()
-          await activateKey(user.id, existing, existingRaw, archived)
+          if (existing.key_id === keyId) {
+            await activateKey(user.id, existing, existingRaw, archived)
+            return
+          }
+          // Khác key_id: máy khác đã tạo chìa trước -> lưu chìa thật nhưng dừng ở màn cảnh báo hai máy!
+          const pair = await saveLocalKey(user.id, existing.key_id, existingRaw)
+          setVaultKeys({
+            userId: user.id,
+            keyId: existing.key_id,
+            keyPair: pair,
+            archivedIds: archived.map((r) => r.key_id),
+            hasKey: true,
+          })
+          setKeyRow(existing)
+          setArchivedRows(archived)
+          setStatus('other_device_setup')
           return
         }
         throw new Error(getDbErrorMessage(error))
@@ -312,6 +383,10 @@ export function KeyProvider({ children }) {
     },
     [user, archivedRows, activateKey],
   )
+
+  const acknowledgeOtherDeviceSetup = useCallback(() => {
+    setStatus(keyRow?.locked_at ? 'ready' : 'locking')
+  }, [keyRow])
 
   // Mở khóa bằng mật khẩu (mật khẩu đang dùng hoặc mật khẩu cũ trước khi đặt lại) hoặc mã khôi phục.
   const unlockWithSecret = useCallback(
@@ -454,17 +529,28 @@ export function KeyProvider({ children }) {
       })
 
       if (authErr) {
-        // Thất bại -> xóa bản đang chờ (nếu mạng lỗi không xóa được thì cũng không ảnh hưởng bản chính).
-        try {
-          const { data: cleared } = await supabase.rpc('clear_pending_password_wrap', {
-            p_key_id: pendingRow.key_id,
-            p_expected_updated_at: pendingRow.updated_at,
-          })
-          if (cleared) setKeyRow(cleared)
-        } catch {
-          // Bỏ qua
+        // Chỉ xóa bản đang chờ khi Supabase CHẮC CHẮN từ chối (có mã lỗi HTTP < 500 rõ ràng, như sai mật khẩu hiện tại).
+        const definitelyRejected = Boolean(authErr.status && authErr.status < 500 && authErr.code)
+        if (definitelyRejected) {
+          try {
+            const { data: cleared } = await supabase.rpc('clear_pending_password_wrap', {
+              p_key_id: pendingRow.key_id,
+              p_expected_updated_at: pendingRow.updated_at,
+            })
+            if (cleared) setKeyRow(cleared)
+          } catch {
+            // Bỏ qua
+          }
+          return { error: authErr }
         }
-        return { error: authErr }
+        // Lỗi mạng hoặc không rõ kết quả: GIỮ bản đang chờ để lần đăng nhập sau mở được bằng mật khẩu nào thật sự có hiệu lực.
+        return {
+          error: {
+            code: 'UNKNOWN_PASSWORD_CHANGE',
+            message:
+              'Chưa biết đã đổi được chưa. Hãy thử đăng nhập bằng mật khẩu mới, không được thì dùng mật khẩu cũ.',
+          },
+        }
       }
 
       // Bước 3: thành công -> chuyển bản đang chờ thành bản chính.
@@ -499,6 +585,34 @@ export function KeyProvider({ children }) {
   )
 
   // Tạo mã khôi phục mới: chỉ gọi sau khi người dùng đã nhập lại đúng mã mới.
+  // Lỗi mạng: tải lại user_keys, thử mở recovery_wrapped bằng mã mới để biết đã lưu chưa.
+  const recheckRotatedCode = useCallback(
+    async (newCode) => {
+      if (!user) return { status: 'unknown', message: 'Chưa đăng nhập.' }
+      const { data: latest, error } = await supabase
+        .from('user_keys')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('status', 'active')
+        .maybeSingle()
+      if (error || !latest) {
+        return {
+          status: 'unknown',
+          message:
+            'Chưa kiểm tra được vì vẫn mất kết nối. Hãy giữ CẢ mã cũ và mã mới, rồi bấm Kiểm tra lại khi có mạng.',
+        }
+      }
+      setKeyRow(latest)
+      try {
+        await unwrapKeyWithRecovery(latest.recovery_wrapped, latest.recovery_salt, newCode)
+        return { status: 'saved' }
+      } catch {
+        return { status: 'not_saved' }
+      }
+    },
+    [user],
+  )
+
   const rotateRecoveryCode = useCallback(
     async (newCode) => {
       if (!user || !keyRow) throw new Error('Chưa mở khóa nhật ký')
@@ -512,11 +626,24 @@ export function KeyProvider({ children }) {
         p_recovery_wrapped: recWrap.wrapped,
         p_recovery_salt: recWrap.salt,
       })
-      if (error) throw new Error(getDbErrorMessage(error))
+      if (error) {
+        if (isNetworkError(error)) {
+          const check = await recheckRotatedCode(newCode)
+          if (check.status === 'saved') return { status: 'ok' }
+          if (check.status === 'unknown') {
+            return {
+              status: 'unknown',
+              message:
+                'Chưa biết đã lưu được mã mới chưa vì mất mạng. Hãy giữ CẢ mã cũ và mã mới, rồi bấm “Kiểm tra lại”.',
+            }
+          }
+        }
+        throw new Error(getDbErrorMessage(error))
+      }
       setKeyRow(updated)
-      return updated
+      return { status: 'ok', row: updated }
     },
-    [user, keyRow],
+    [user, keyRow, recheckRotatedCode],
   )
 
   // Bắt đầu nhật ký mới khi mất hết mật khẩu cũ, mã cũ và máy cũ.
@@ -617,16 +744,19 @@ export function KeyProvider({ children }) {
         archivedRows,
         unlockReason,
         setupHasPassword,
+        isNewAccount,
         archivedDataVersion,
         retryLoad,
         verifySetupPassword,
         completeSetup,
+        acknowledgeOtherDeviceSetup,
         unlockWithSecret,
         runLockOldData,
         finishLockScreen,
         changePasswordWithKey,
         verifyRecoveryCode,
         rotateRecoveryCode,
+        recheckRotatedCode,
         startFreshJournal,
         unlockArchivedWithOldCode,
         snoozeRecoveryReminder,

@@ -21,11 +21,28 @@ export async function getQuestions(days) {
   )
 }
 
-// Câu trả lời của các ngày trong days. Trả về { '2026-12-25': 'nội dung', ... }, ngày chưa trả lời thì không có.
-export async function getAnswers(days) {
+// Câu trả lời kèm trạng thái của các ngày trong days:
+// { '2026-12-25': { content, locked, corrupted }, ... }. Ngày chưa trả lời thì không có.
+export async function getAnswerRecords(days) {
   if (days.length === 0) return {}
   const { data } = await run(supabase.from('answers').select('question_date, content').in('question_date', days))
-  return Object.fromEntries(data.map((answer) => [answer.question_date, answer.content]))
+  return Object.fromEntries(
+    data.map((answer) => [
+      answer.question_date,
+      {
+        content: answer.content,
+        locked: Boolean(answer._locked),
+        corrupted: Boolean(answer._corrupted),
+      },
+    ]),
+  )
+}
+
+// Câu trả lời của các ngày trong days. Trả về { '2026-12-25': 'nội dung', ... }, ngày chưa trả lời thì không có.
+// Dòng bị khóa/hỏng vẫn giữ khóa trong object (nhưng nơi ghi phải kiểm tra getAnswerRecords).
+export async function getAnswers(days) {
+  const records = await getAnswerRecords(days)
+  return Object.fromEntries(Object.entries(records).map(([d, rec]) => [d, rec.content]))
 }
 
 // Các ngày đã trả lời trong một tháng, cho khu vườn và Lịch viết.
@@ -57,7 +74,14 @@ export async function listAnswers(from, count) {
 // force là đã hỏi rồi, cứ ghi đè. isNew: đây là lần trả lời đầu tiên của ngày đó, answeredAt là giờ database ghi.
 export async function saveAnswer(day, content, known, force) {
   if (!String(content ?? '').trim()) throw { code: 'P0001', message: 'Câu trả lời đang trống' }
-  const current = (await getAnswers([day]))[day]
+  const record = (await getAnswerRecords([day]))[day]
+  if (record?.locked) {
+    throw { code: 'P0001', message: 'Câu trả lời này đang khóa bằng chìa cũ, không thể sửa' }
+  }
+  if (record?.corrupted) {
+    throw { code: 'P0001', message: 'Không mở khóa được câu trả lời này, không thể ghi đè' }
+  }
+  const current = record?.content
   if (current === undefined) {
     try {
       const encContent = await encryptField(content)

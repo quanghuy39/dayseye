@@ -47,9 +47,13 @@ export default function LettersPage() {
   }, [user.id, reloadDueLetters])
   useEffect(load, [load])
 
-  const due = letters?.filter((letter) => !letter.opened_at && letter.open_date <= today) ?? []
-  const sealed = letters?.filter((letter) => !letter.opened_at && letter.open_date > today) ?? []
-  const opened = letters?.filter((letter) => letter.opened_at) ?? []
+  const visibleLetters =
+    letters
+      ?.filter((letter) => !letter._locked)
+      .map((letter) => (letter._corrupted ? { ...letter, title: 'Không mở khóa được thư này' } : letter)) ?? null
+  const due = visibleLetters?.filter((letter) => !letter.opened_at && letter.open_date <= today) ?? []
+  const sealed = visibleLetters?.filter((letter) => !letter.opened_at && letter.open_date > today) ?? []
+  const opened = visibleLetters?.filter((letter) => letter.opened_at) ?? []
   opened.sort((a, b) => new Date(b.opened_at) - new Date(a.opened_at))
 
   const guideLetters = guide?.evaluateLettersGuide

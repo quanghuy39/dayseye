@@ -9,15 +9,17 @@ import { run, supabase } from './supabase.js'
 // Mỗi nháp có dạng { key, id, day, text, rowText, copyKeys }, rowText là chữ của nháp trên Supabase. rows là các nháp câu trả lời trên Supabase.
 // Bản tạm mới hơn nháp trên Supabase thì thay chỗ nháp đó. Bản tạm khác hẳn thì đứng riêng, để không mất chữ nào.
 export function mergeAnswerDrafts(rows, userId) {
-  const items = rows.map((row) => ({
-    key: row.id,
-    id: row.id,
-    day: row.question_date,
-    text: row.content,
-    rowText: row.content,
-    updatedAt: row.updated_at,
-    copyKeys: [],
-  }))
+  const items = rows
+    .filter((row) => !row._locked && !row._corrupted)
+    .map((row) => ({
+      key: row.id,
+      id: row.id,
+      day: row.question_date,
+      text: row.content,
+      rowText: row.content,
+      updatedAt: row.updated_at,
+      copyKeys: [],
+    }))
   for (const { slot, key, id, updatedAt, sent, fields } of listDraftCopies(userId)) {
     if (slot.kind !== 'answer') continue
     const item = items.find(
@@ -35,6 +37,9 @@ export function mergeAnswerDrafts(rows, userId) {
 // Nháp trên Supabase, phải còn đúng như lúc hiện ra. Nếu không thì sẽ xóa mất chữ người dùng chưa thấy.
 async function findUnchanged({ id, day, rowText }) {
   const row = await createDraftDb({ kind: 'answer', question_date: day }).find()
+  if (row?._locked || row?._corrupted) {
+    throw { code: 'P0001', message: 'Nháp này đang khóa hoặc bị hỏng, không thể thay đổi' }
+  }
   if (row?.id !== id) return undefined
   if (row.content !== rowText) throw { code: 'P0001', message: 'Nháp này vừa được sửa ở nơi khác, hãy tải lại trang' }
   return row

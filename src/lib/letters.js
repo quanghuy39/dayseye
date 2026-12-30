@@ -58,10 +58,14 @@ export async function getLetter(id) {
 }
 
 // Database chỉ trả nội dung khi thư đã đến ngày và chưa bị xóa.
+// Nếu nội dung đang khóa bằng chìa cũ hoặc hỏng, ném lỗi rõ thay vì trả chuỗi rỗng.
 export async function getLetterContent(id) {
   const { data } = await run(supabase.from('letter_contents').select('content').eq('letter_id', id))
   if (data.length === 0) throw { code: 'P0001', message: 'Không đọc được nội dung thư này' }
-  return data[0].content
+  const row = data[0]
+  if (row._locked) throw { code: 'LOCKED_OLD', message: 'Thư này đang khóa bằng chìa cũ' }
+  if (row._corrupted) throw { code: 'CORRUPTED', message: 'Không mở khóa được thư này' }
+  return row.content
 }
 
 // Gọi lại với cùng id thì không tạo thêm thư.
@@ -96,8 +100,14 @@ export async function openLetter(id) {
 // Nếu trên Supabase đã khác (vừa sửa ở máy khác) thì không ghi đè, trả về bản đó để hỏi người dùng.
 export async function saveReply(id, reply, known, force, moodId = null) {
   const nextMood = moodId ?? null
+  const letter = await getLetter(id)
+  if (letter?._locked) {
+    throw { code: 'P0001', message: 'Thư hoặc phản hồi này đang khóa bằng chìa cũ, không thể sửa' }
+  }
+  if (letter?._corrupted) {
+    throw { code: 'P0001', message: 'Không mở khóa được thư hoặc phản hồi này, không thể ghi đè' }
+  }
   if (!force) {
-    const letter = await getLetter(id)
     const currentText = letter?.reply ?? ''
     const currentMood = letter?.reply_mood_id ?? null
     const knownText = typeof known === 'object' && known !== null ? (known.content ?? '') : (known ?? '')

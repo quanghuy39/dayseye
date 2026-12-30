@@ -52,7 +52,10 @@ function Letter({ id }) {
         else if (found.opened_at) next = { kind: 'opened', letter: found, content: await getLetterContent(id) }
         if (!ignore) setPage(next)
       } catch (error) {
-        if (!ignore) setPage({ kind: 'error', message: getDbErrorMessage(error) })
+        if (ignore) return
+        if (error?.code === 'LOCKED_OLD') setPage({ kind: 'locked_old' })
+        else if (error?.code === 'CORRUPTED') setPage({ kind: 'corrupted' })
+        else setPage({ kind: 'error', message: getDbErrorMessage(error) })
       }
     }
     load()
@@ -70,6 +73,14 @@ function Letter({ id }) {
       checkSceneryUnlock?.()
       return { content }
     } catch (error) {
+      if (error?.code === 'LOCKED_OLD') {
+        setPage({ kind: 'locked_old' })
+        return { error: error.message }
+      }
+      if (error?.code === 'CORRUPTED') {
+        setPage({ kind: 'corrupted' })
+        return { error: error.message }
+      }
       return { error: getDbErrorMessage(error) }
     }
   }

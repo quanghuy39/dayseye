@@ -60,7 +60,23 @@ begin
   delete from public.user_keys where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.notes where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.achievements where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
-  -- File cũ chưa có note_kinds thì KHÔNG xóa 3 loại mặc định của tài khoản mới.
+  -- File cũ chưa có note_kinds thì giữ 3 loại mặc định, nhưng đặt lại tên chữ thường
+  -- phòng khi tài khoản mới đăng ký lại đã kịp bật khóa trước khi chạy restore.
+  update public.note_kinds nk
+  set name = case nk.position
+    when 1 then 'Nhắc mình'
+    when 2 then 'Động viên'
+    when 3 then 'Biết ơn'
+    else nk.name
+  end
+  where nk.user_id in (
+    select p.new_id from restore_tmp.people p
+    where p.result = 'đã khôi phục'
+      and not exists (
+        select 1 from restore_tmp.data d
+        where d.table_name = 'note_kinds' and d.item ->> 'user_id' = p.new_id::text
+      )
+  ) and nk.name like 'enc1:%';
   delete from public.note_kinds where user_id in (
     select p.new_id from restore_tmp.people p
     where p.result = 'đã khôi phục'

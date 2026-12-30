@@ -36,6 +36,10 @@ export default function PasswordForm() {
     const { error } = await changePasswordWithKey(form.current, form.password)
     setSaving(false)
     if (error) {
+      if (error.code === 'UNKNOWN_PASSWORD_CHANGE') {
+        setErrors({ form: error.message })
+        return
+      }
       const field = { current_password_invalid: 'current', same_password: 'password' }[error.code] ?? 'form'
       setErrors({ [field]: error.code ? getAuthErrorMessage(error) : (error.message || getAuthErrorMessage(error)) })
       return

@@ -18,7 +18,14 @@ export function cleanName(name) {
 }
 
 // category có id thì sửa, chưa có thì thêm. Trả về { error, id }.
-export async function saveCategory({ id, name, color }) {
+// keepName = true: giữ nguyên cột name (dùng khi tên đang khóa bằng chìa cũ và người dùng chỉ đổi màu).
+export async function saveCategory({ id, name, color, keepName = false }) {
+  if (id && keepName) {
+    const { data, error } = await supabase.from('categories').update({ color }).eq('id', id).select('id')
+    if (error) return { error: getDbErrorMessage(error) }
+    if (data.length === 0) return { error: 'Loại này không còn nữa. Hãy tải lại trang.' }
+    return { error: '', id: data[0].id }
+  }
   const newName = cleanName(name)
   if (!newName) return { error: 'Hãy nhập tên loại.' }
   if (newName.length > 50) return { error: 'Tên loại tối đa 50 ký tự.' }
@@ -52,7 +59,12 @@ export async function deleteCategory(id) {
   return error ? getDbErrorMessage(error) : ''
 }
 
-export async function saveMood({ id, name, flower, color, face }) {
+// keepName = true: giữ nguyên cột name (dùng khi tên đang khóa bằng chìa cũ và người dùng chỉ đổi màu/hoa/mặt).
+export async function saveMood({ id, name, flower, color, face, keepName = false }) {
+  if (id && keepName) {
+    const { error } = await supabase.from('moods').update({ flower, color, face }).eq('id', id)
+    return error ? getDbErrorMessage(error) : ''
+  }
   const clean = cleanName(name)
   if (!clean) return 'Hãy nhập tên cảm xúc.'
   if (clean.length > 50) return 'Tên cảm xúc tối đa 50 ký tự.'

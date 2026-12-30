@@ -11,12 +11,14 @@ import RecoveryCodeBox from './RecoveryCodeBox.jsx'
 import TextField from './TextField.jsx'
 
 // Hộp thoại tạo mã khôi phục mới: chỉ thay mã cũ sau khi nhập lại đúng mã mới.
+// Nếu mất mạng khi lưu: tự kiểm tra lại trên server; không rõ kết quả thì dặn giữ CẢ mã cũ và mã mới + nút "Kiểm tra lại".
 export function NewRecoveryCodeDialog({ onClose, onDone }) {
   const { user } = useAuth()
-  const { rotateRecoveryCode } = useKeys()
+  const { rotateRecoveryCode, recheckRotatedCode } = useKeys()
   const [newCode] = useState(() => generateRecoveryCode())
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
+  const [unknownNotice, setUnknownNotice] = useState('')
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(e) {
@@ -31,12 +33,35 @@ export function NewRecoveryCodeDialog({ onClose, onDone }) {
       return
     }
     setError('')
+    setUnknownNotice('')
     setSaving(true)
     try {
-      await rotateRecoveryCode(newCode)
+      const res = await rotateRecoveryCode(newCode)
+      if (res?.status === 'unknown') {
+        setUnknownNotice(res.message)
+        return
+      }
       onDone?.()
     } catch (err) {
       setError(err.message || 'Không lưu được mã mới. Hãy thử lại.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleRecheck() {
+    setError('')
+    setSaving(true)
+    try {
+      const res = await recheckRotatedCode(newCode)
+      if (res.status === 'saved') {
+        onDone?.()
+      } else if (res.status === 'not_saved') {
+        setUnknownNotice('')
+        setError('Mã mới chưa được lưu, mã cũ vẫn đang dùng. Hãy bấm Xác nhận để thử lại.')
+      } else {
+        setUnknownNotice(res.message)
+      }
     } finally {
       setSaving(false)
     }
@@ -47,26 +72,38 @@ export function NewRecoveryCodeDialog({ onClose, onDone }) {
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
         <RecoveryCodeBox code={newCode} email={user?.email} />
         <p className="text-sm text-ink-soft">Mã cũ hết dùng sau khi bạn nhập lại đúng mã mới.</p>
-        <TextField
-          label="Nhập lại mã mới"
-          name="newCode"
-          autoComplete="off"
-          placeholder="XXXX-XXXX-XXXX-…"
-          value={input}
-          invalid={Boolean(error)}
-          error={error}
-          onChange={(e) => {
-            setInput(e.target.value)
-            setError('')
-          }}
-        />
+        {unknownNotice ? (
+          <div role="alert" className="rounded-[18px] bg-(--soft-highlight) p-3.5 text-sm">
+            {unknownNotice}
+          </div>
+        ) : (
+          <TextField
+            label="Nhập lại mã mới"
+            name="newCode"
+            autoComplete="off"
+            placeholder="XXXX-XXXX-XXXX-…"
+            value={input}
+            invalid={Boolean(error)}
+            error={error}
+            onChange={(e) => {
+              setInput(e.target.value)
+              setError('')
+            }}
+          />
+        )}
         <DialogButtons>
           <Button type="button" onClick={onClose} disabled={saving}>
             Hủy
           </Button>
-          <Button type="submit" kind="main" disabled={saving}>
-            {saving ? 'Đang lưu…' : 'Xác nhận'}
-          </Button>
+          {unknownNotice ? (
+            <Button type="button" kind="main" onClick={handleRecheck} disabled={saving}>
+              {saving ? 'Đang kiểm tra…' : 'Kiểm tra lại'}
+            </Button>
+          ) : (
+            <Button type="submit" kind="main" disabled={saving}>
+              {saving ? 'Đang lưu…' : 'Xác nhận'}
+            </Button>
+          )}
         </DialogButtons>
       </form>
     </Dialog>
@@ -74,7 +111,8 @@ export function NewRecoveryCodeDialog({ onClose, onDone }) {
 }
 
 // Hộp thoại kiểm tra mã khôi phục (dùng ở trang Tài khoản).
-export function CheckRecoveryCodeDialog({ onClose }) {
+// Chỉ gọi onVerified khi kiểm tra đúng mã; bấm Đóng không được đánh dấu "Vừa kiểm tra xong".
+export function CheckRecoveryCodeDialog({ onClose, onVerified }) {
   const { verifyRecoveryCode } = useKeys()
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
@@ -91,8 +129,12 @@ export function CheckRecoveryCodeDialog({ onClose }) {
     setChecking(true)
     try {
       const valid = await verifyRecoveryCode(input)
-      if (valid) setOk(true)
-      else setError('Mã chưa đúng. Kiểm tra lại từng nhóm.')
+      if (valid) {
+        setOk(true)
+        onVerified?.()
+      } else {
+        setError('Mã chưa đúng. Kiểm tra lại từng nhóm.')
+      }
     } finally {
       setChecking(false)
     }

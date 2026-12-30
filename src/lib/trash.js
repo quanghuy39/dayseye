@@ -16,8 +16,11 @@ export async function moveToTrash(userId, { id, draftKey }) {
     )
 
     // Bản tạm có chữ chưa lưu thì đưa lên Supabase trước, để khôi phục lại có đủ chữ.
+    // Tuyệt đối không ghi đè lên dòng đang khóa bằng chìa cũ hoặc bị hỏng.
     let rowId = row?.id
-    if (copy && !isBlank(copy.fields)) rowId = await saveCopy(copy, row)
+    if (copy && !isBlank(copy.fields) && !row?._locked && !row?._corrupted) {
+      rowId = await saveCopy(copy, row)
+    }
 
     if (rowId) await trashEntry(rowId)
     if (copy) removeCopy(userId, copy)

@@ -261,6 +261,39 @@ export default function ReminderPage({ now, scene }) {
     )
   }
 
+  const visibleTreeNotes = useMemo(() => notes.filter((n) => !n._locked && !n._corrupted), [notes])
+  const visibleSoilNotes = useMemo(
+    () =>
+      notes
+        .filter((n) => !n._locked)
+        .map((n) => (n._corrupted ? { ...n, content: 'Không mở khóa được lời nhắc này.' } : n)),
+    [notes],
+  )
+  const visibleBasketAchievements = useMemo(
+    () => achievements.filter((a) => !a._locked && !a._corrupted),
+    [achievements],
+  )
+  const visibleSoilAchievements = useMemo(
+    () =>
+      achievements
+        .filter((a) => !a._locked)
+        .map((a) => (a._corrupted ? { ...a, title: 'Không mở khóa được thành tựu này.', detail: '' } : a)),
+    [achievements],
+  )
+
+  // Không gửi cột name khi tên loại đang khóa bằng chìa cũ và người dùng chỉ đổi màu.
+  const handleUpdateKindSafe = useCallback(
+    async (id, patch) => {
+      const existing = kinds.find((k) => k.id === id)
+      if (existing?._lockedName && patch.name === existing.name) {
+        const { name: _skip, ...rest } = patch
+        return handleUpdateKind(id, rest)
+      }
+      return handleUpdateKind(id, patch)
+    },
+    [kinds, handleUpdateKind],
+  )
+
   return (
     <main className="reminder-world relative h-dvh overflow-hidden bg-(--rm-sky)">
       <div className={`rm-cam h-[200%] ${view === 'soil' ? 'is-down' : ''}`}>
@@ -270,9 +303,9 @@ export default function ReminderPage({ now, scene }) {
             isNight={isNight}
             unlock={unlock}
             writtenCount={metrics.writtenCount}
-            notes={notes}
+            notes={visibleTreeNotes}
             kinds={kinds}
-            achievements={achievements}
+            achievements={visibleBasketAchievements}
             dailyNoteOn={profile?.daily_note_on !== false}
             dailyError={dailyError}
             onToggleDaily={handleToggleDaily}
@@ -299,9 +332,9 @@ export default function ReminderPage({ now, scene }) {
             tab={soilTab}
             onTabChange={(tab) => setParams(tab === 'a' ? { xem: 'duoi-dat', phan: 'thanh-tuu' } : { xem: 'duoi-dat' }, { replace: true })}
             onGoUp={() => setParams({})}
-            notes={notes}
+            notes={visibleSoilNotes}
             kinds={kinds}
-            achievements={achievements}
+            achievements={visibleSoilAchievements}
             basketOpen={Boolean(unlock.basketOpen)}
             streakDisplay={unlock.streakDisplay}
             onOpenNote={(note) => setDialog({ type: 'read-note', note })}
@@ -315,7 +348,7 @@ export default function ReminderPage({ now, scene }) {
         <ReminderBasket
           sceneRef={treeSceneRef}
           animateEnter={animateBasketEnter}
-          achievements={achievements}
+          achievements={visibleBasketAchievements}
           newestId={newestAchId}
           onSetHideBasket={setHideBasket}
           onBack={() => {
@@ -327,15 +360,25 @@ export default function ReminderPage({ now, scene }) {
         />
       )}
 
-      {dialog?.type === 'read-note' && (
-        <NoteReadDialog
-          note={dialog.note}
-          kind={kindMap.get(dialog.note.kind_id) ?? kinds[0]}
-          onEdit={(note) => setDialog({ type: 'write-note', initial: note, draft: null })}
-          onDelete={handleDeleteNote}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog?.type === 'read-note' &&
+        (dialog.note._corrupted ? (
+          <Dialog title="Không mở khóa được lời nhắc này" onClose={() => setDialog(null)}>
+            <p className="text-ink-soft">Lời nhắc vẫn được giữ nguyên. Hãy báo người quản lý web.</p>
+            <DialogButtons>
+              <Button kind="main" onClick={() => setDialog(null)}>
+                Đóng
+              </Button>
+            </DialogButtons>
+          </Dialog>
+        ) : (
+          <NoteReadDialog
+            note={dialog.note}
+            kind={kindMap.get(dialog.note.kind_id) ?? kinds[0]}
+            onEdit={(note) => setDialog({ type: 'write-note', initial: note, draft: null })}
+            onDelete={handleDeleteNote}
+            onClose={() => setDialog(null)}
+          />
+        ))}
       {dialog?.type === 'write-note' && (
         <NoteFormDialog
           initial={dialog.initial}
@@ -350,7 +393,7 @@ export default function ReminderPage({ now, scene }) {
         <KindsDialog
           kinds={kinds}
           onCreate={handleCreateKind}
-          onUpdate={handleUpdateKind}
+          onUpdate={handleUpdateKindSafe}
           onDelete={handleDeleteKind}
           onClose={() => {
             if (dialog.backTo !== undefined) {
@@ -361,14 +404,24 @@ export default function ReminderPage({ now, scene }) {
           }}
         />
       )}
-      {dialog?.type === 'read-ach' && (
-        <AchievementReadDialog
-          item={dialog.item}
-          onEdit={(item) => setDialog({ type: 'write-ach', initial: item })}
-          onDelete={handleDeleteAchievement}
-          onClose={() => setDialog(null)}
-        />
-      )}
+      {dialog?.type === 'read-ach' &&
+        (dialog.item._corrupted ? (
+          <Dialog title="Không mở khóa được thành tựu này" onClose={() => setDialog(null)}>
+            <p className="text-ink-soft">Thành tựu vẫn được giữ nguyên. Hãy báo người quản lý web.</p>
+            <DialogButtons>
+              <Button kind="main" onClick={() => setDialog(null)}>
+                Đóng
+              </Button>
+            </DialogButtons>
+          </Dialog>
+        ) : (
+          <AchievementReadDialog
+            item={dialog.item}
+            onEdit={(item) => setDialog({ type: 'write-ach', initial: item })}
+            onDelete={handleDeleteAchievement}
+            onClose={() => setDialog(null)}
+          />
+        ))}
       {dialog?.type === 'write-ach' && (
         <AchievementFormDialog
           initial={dialog.initial}

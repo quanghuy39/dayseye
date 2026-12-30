@@ -19,8 +19,9 @@ function fromLocalCopy({ id, draftKey, savedAt, fields }) {
 }
 
 // Mới nhất đứng trước. Bài có cả ở hai nơi thì lấy chữ của bản tạm, vì đó là phần chưa lưu xong.
+// Bỏ qua bản nháp đang khóa bằng chìa cũ hoặc hỏng.
 export function mergeDrafts(rows, copies) {
-  const drafts = rows.map(fromSupabase)
+  const drafts = rows.filter((row) => !row._locked && !row._corrupted).map(fromSupabase)
   for (const copy of copies) {
     if (copy.status !== 'draft') continue
     const index = drafts.findIndex((draft) => draft.id === copy.id || draft.draftKey === copy.draftKey)

@@ -1,23 +1,83 @@
 // Cổng kiểm tra chìa mã hóa: bọc ngoài mọi Provider đọc dữ liệu trong App.jsx.
 // Có user mà chưa có chìa (hoặc chưa khóa xong bài cũ) thì chỉ hiện màn bật khóa / mở khóa / khóa bài cũ.
-import { useEffect, useRef, useState } from 'react'
+// Mọi màn đều có nút chữ "Đăng xuất" để người dùng không bao giờ bị kẹt.
+import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { generateDataKeyBytes, generateRecoveryCode, normalizeRecoveryCode } from '../lib/crypto.js'
+import { removeAllDraftCopies } from '../lib/draftCopies.js'
 import { useKeys } from '../lib/KeyContext.jsx'
+import { removeAllCopies } from '../lib/localCopies.js'
+import { listUnsaved } from '../lib/unsaved.js'
 import AuthLayout from './AuthLayout.jsx'
 import Button from './Button.jsx'
+import Dialog, { DialogButtons } from './Dialog.jsx'
+import { NewRecoveryCodeDialog } from './KeyDialogs.jsx'
 import KeyUnlockFlow from './KeyUnlockFlow.jsx'
 import RecoveryCodeBox, { RECOVERY_LOSS_WARNING } from './RecoveryCodeBox.jsx'
 import TextField from './TextField.jsx'
+import UnsavedList from './UnsavedList.jsx'
+
+// Nút đăng xuất dùng trên mọi màn của KeyGate: không cần hộp hỏi mã, nhưng còn bản tạm chưa lưu thì vẫn cảnh báo.
+export function KeyGateSignOut() {
+  const { user, signingOut, signOut } = useAuth()
+  const [asking, setAsking] = useState(false)
+  const unsaved = asking && user ? listUnsaved(user.id) : []
+
+  async function doSignOut() {
+    const uid = user?.id
+    const err = await signOut()
+    if (!err && uid) {
+      removeAllCopies(uid)
+      removeAllDraftCopies(uid)
+    }
+    setAsking(false)
+  }
+
+  function handleClick() {
+    if (user && listUnsaved(user.id).length > 0) {
+      setAsking(true)
+    } else {
+      doSignOut()
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={signingOut}
+        onClick={handleClick}
+        className="min-h-11 self-start text-sm font-semibold text-ink-soft underline disabled:opacity-60"
+      >
+        {signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}
+      </button>
+      {asking && (
+        <Dialog title="Còn chữ chưa lưu xong" onClose={() => setAsking(false)}>
+          <p className="text-ink-soft">
+            Các phần dưới đây mới chỉ giữ tạm trên máy này. Đăng xuất bây giờ thì phần chữ chưa lưu sẽ mất hẳn.
+          </p>
+          <UnsavedList items={unsaved} onOpen={() => setAsking(false)} />
+          <DialogButtons>
+            <Button onClick={doSignOut} disabled={signingOut}>
+              {signingOut ? 'Đang đăng xuất…' : 'Vẫn đăng xuất'}
+            </Button>
+            <Button kind="main" onClick={() => setAsking(false)}>
+              Ở lại
+            </Button>
+          </DialogButtons>
+        </Dialog>
+      )}
+    </>
+  )
+}
 
 function SetupFlow() {
   const { user } = useAuth()
   const { setupHasPassword, verifySetupPassword, completeSetup } = useKeys()
 
-  // Người mới đăng ký đã có sẵn mật khẩu trong RAM -> 2 bước (Cất mã -> Nhập lại mã).
-  // Người cũ đang đăng nhập sẵn -> 3 bước (Nhập mật khẩu -> Cất mã -> Nhập lại mã).
-  const isTwoStep = setupHasPassword
-  const [step, setStep] = useState(isTwoStep ? 'code' : 'password')
+  // Nhớ cố định tổng số bước từ lúc mở màn hình để bước 1/3 không nhảy thành 1/2 sau khi nhập mật khẩu.
+  const [totalSteps] = useState(() => (setupHasPassword ? 2 : 3))
+  const [step, setStep] = useState(() => (setupHasPassword ? 'code' : 'password'))
   const [password, setPassword] = useState('')
   const [pwError, setPwError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -105,6 +165,7 @@ function SetupFlow() {
           ) : (
             <p className="text-sm text-ink-soft">Quên mật khẩu? Liên hệ người quản lý web để được đặt lại.</p>
           )}
+          <KeyGateSignOut />
         </form>
       </AuthLayout>
     )
@@ -114,7 +175,9 @@ function SetupFlow() {
     return (
       <AuthLayout>
         <div className="flex flex-col gap-4">
-          <p className="text-sm font-semibold text-(--date)">{isTwoStep ? 'Bước 1 trong 2' : 'Bước 2 trong 3'}</p>
+          <p className="text-sm font-semibold text-(--date)">
+            {totalSteps === 2 ? 'Bước 1 trong 2' : 'Bước 2 trong 3'}
+          </p>
           <h1 className="text-[27px] leading-[1.3] font-semibold text-balance">Cất mã khôi phục</h1>
           <p className="text-ink-soft">Dùng khi bạn quên mật khẩu. Web chỉ hiện mã này một lần.</p>
           <RecoveryCodeBox code={draftKey.recoveryCode} email={user?.email} />
@@ -122,6 +185,7 @@ function SetupFlow() {
           <Button kind="main" onClick={() => setStep('confirm')} className="w-full">
             Tôi đã cất mã
           </Button>
+          <KeyGateSignOut />
         </div>
       </AuthLayout>
     )
@@ -130,7 +194,9 @@ function SetupFlow() {
   return (
     <AuthLayout>
       <form onSubmit={handleConfirmCode} noValidate className="flex flex-col gap-4">
-        <p className="text-sm font-semibold text-(--date)">{isTwoStep ? 'Bước 2 trong 2' : 'Bước 3 trong 3'}</p>
+        <p className="text-sm font-semibold text-(--date)">
+          {totalSteps === 2 ? 'Bước 2 trong 2' : 'Bước 3 trong 3'}
+        </p>
         <h1 className="text-[27px] leading-[1.3] font-semibold text-balance">Nhập lại mã từ chỗ bạn vừa cất</h1>
         <p className="text-ink-soft">Để chắc chắn bạn đã cất đúng. Dán vào cũng được.</p>
         <TextField
@@ -159,50 +225,86 @@ function SetupFlow() {
         >
           Xem lại mã
         </button>
+        <KeyGateSignOut />
       </form>
     </AuthLayout>
   )
 }
 
+function OtherDeviceSetupFlow() {
+  const { acknowledgeOtherDeviceSetup } = useKeys()
+  const [creatingNew, setCreatingNew] = useState(false)
+
+  return (
+    <AuthLayout>
+      <div className="flex flex-col gap-4">
+        <h1 className="text-[27px] leading-[1.3] font-semibold text-balance">Bạn vừa bật khóa ở một máy khác</h1>
+        <p className="rounded-[18px] bg-card p-4 text-[14.5px]">
+          Bạn vừa bật khóa ở một máy khác. Mã vừa cất trên máy này không dùng được, hãy bỏ đi. Dùng mã trên máy kia,
+          hoặc tạo mã mới ngay bây giờ.
+        </p>
+        <Button kind="main" onClick={acknowledgeOtherDeviceSetup} className="w-full">
+          Tôi có mã trên máy kia
+        </Button>
+        <Button onClick={() => setCreatingNew(true)} className="w-full">
+          Tạo mã mới
+        </Button>
+        <KeyGateSignOut />
+      </div>
+      {creatingNew && (
+        <NewRecoveryCodeDialog
+          onClose={() => setCreatingNew(false)}
+          onDone={() => {
+            setCreatingNew(false)
+            acknowledgeOtherDeviceSetup()
+          }}
+        />
+      )}
+    </AuthLayout>
+  )
+}
+
 function LockProgressFlow() {
-  const { runLockOldData, finishLockScreen, setupHasPassword } = useKeys()
+  const { runLockOldData, finishLockScreen, isNewAccount } = useKeys()
   const [progress, setProgress] = useState({ done: 0, total: 0 })
-  const [paused, setPaused] = useState(false)
+  const [pauseInfo, setPauseInfo] = useState(null) // { isNetwork, tableName }
   const [doneScreen, setDoneScreen] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const totalEverRef = useRef(0)
 
   useEffect(() => {
     const controller = new AbortController()
     let ignore = false
-    setPaused(false)
+    setPauseInfo(null)
     runLockOldData({
       signal: controller.signal,
       onProgress: (p) => {
-        if (ignore) return
-        if (p.total > totalEverRef.current) totalEverRef.current = p.total
-        setProgress(p)
+        if (!ignore) setProgress(p)
       },
     })
       .then((res) => {
         if (ignore || res?.aborted) return
         if (res?.done) {
-          // Người mới đăng ký (chỉ có tên mặc định) vào thẳng trang chủ; người cũ hiện màn "Xong, nhật ký đã được khóa".
-          if (setupHasPassword && (res.total ?? 0) <= 15) {
+          // Chỉ tài khoản mới đăng ký mới vào thẳng trang chủ; tài khoản cũ luôn thấy màn "Xong, nhật ký đã được khóa".
+          if (isNewAccount) {
             finishLockScreen()
           } else {
             setDoneScreen(true)
           }
         }
       })
-      .catch(() => {
-        if (!ignore) setPaused(true)
+      .catch((err) => {
+        if (!ignore) {
+          setPauseInfo({
+            isNetwork: Boolean(err?.isNetwork),
+            tableName: err?.tableName || '',
+          })
+        }
       })
     return () => {
       ignore = true
       controller.abort()
     }
-  }, [runLockOldData, finishLockScreen, setupHasPassword, attempt])
+  }, [runLockOldData, finishLockScreen, isNewAccount, attempt])
 
   if (doneScreen) {
     return (
@@ -226,11 +328,17 @@ function LockProgressFlow() {
     <AuthLayout>
       <div className="flex flex-col gap-4">
         <h1 className="text-[27px] leading-[1.3] font-semibold text-balance">
-          {paused ? 'Đang tạm dừng vì mất mạng' : 'Đang khóa các bài cũ'}
+          {pauseInfo
+            ? pauseInfo.isNetwork
+              ? 'Đang tạm dừng vì mất mạng'
+              : 'Đang tạm dừng vì có lỗi'
+            : 'Đang khóa các bài cũ'}
         </h1>
         <p className="text-ink-soft">
-          {paused
-            ? `${progress.done} mục đã khóa xong. Các mục còn lại vẫn nguyên như cũ, không mất chữ nào.`
+          {pauseInfo
+            ? pauseInfo.isNetwork
+              ? `${progress.done} mục đã khóa xong. Các mục còn lại vẫn nguyên như cũ, không mất chữ nào.`
+              : `Có một mục chưa khóa được${pauseInfo.tableName ? ` (bảng ${pauseInfo.tableName})` : ''}. Chữ của mục đó vẫn nguyên.`
             : 'Mỗi bài được mở thử và so lại từng chữ trước khi thay. Bạn có thể tắt web, lần sau web làm tiếp.'}
         </p>
         <div className="h-3.5 overflow-hidden rounded-full bg-selected">
@@ -239,11 +347,12 @@ function LockProgressFlow() {
         <p aria-live="polite" className="font-semibold">
           Đã khóa {progress.done}/{progress.total}
         </p>
-        {paused && (
+        {pauseInfo && (
           <Button kind="main" onClick={() => setAttempt((n) => n + 1)} className="w-full">
             Thử lại
           </Button>
         )}
+        <KeyGateSignOut />
       </div>
     </AuthLayout>
   )
@@ -269,12 +378,14 @@ export default function KeyGate({ children }) {
           <Button kind="main" onClick={retryLoad} className="w-full">
             Thử lại
           </Button>
+          <KeyGateSignOut />
         </div>
       </AuthLayout>
     )
   }
 
   if (status === 'setup') return <SetupFlow />
+  if (status === 'other_device_setup') return <OtherDeviceSetupFlow />
   if (status === 'unlock') return <KeyUnlockFlow />
   if (status === 'locking') return <LockProgressFlow />
 
