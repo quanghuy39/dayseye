@@ -14,6 +14,8 @@ async function downloadAll() {
   const tables = {}
   let counts = null
   for (const table of TABLES) {
+    // Database bản cũ chưa có bảng mới (ví dụ user_keys trước khi đẩy migration): bỏ qua nếu server không liệt kê trong counts.
+    if (counts && !Object.hasOwn(counts, table)) continue
     const key = table === 'letter_contents' ? 'letter_id' : 'id'
     const rows = []
     let page
