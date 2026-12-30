@@ -455,6 +455,45 @@ async function checkFile(file, savedSettings) {
     }
     console.log('ĐẠT  6. Chạy restore lần 2 báo "tài khoản đã có dữ liệu", dữ liệu không đổi')
 
+    // 6b. Kiểm tra tài khoản mới nhưng đã tự thêm 1 cảm xúc (10 cảm xúc, 0 bài) vẫn bị coi là "đã có dữ liệu".
+    const sampleUser = users[0]
+    runSql(`delete from auth.users where id = ${sqlLiteral(sampleUser.newId)}`)
+    const freshClient = connect()
+    const freshPassword = randomBytes(16).toString('hex')
+    const { data: freshSignUp, error: freshErr } = await freshClient.auth.signUp({
+      email: sampleUser.email,
+      password: freshPassword,
+      options: { data: { display_name: 'Thử' } },
+    })
+    if (freshErr || !freshSignUp?.user) {
+      console.log(`LỖI  6b. Không tạo lại được tài khoản mới tinh để thử thêm cảm xúc: ${freshErr?.message ?? ''}`)
+      return false
+    }
+    sampleUser.newId = freshSignUp.user.id
+    const { error: addMoodErr } = await freshClient.from('moods').insert({
+      name: 'Cảm xúc thử',
+      flower: 'cuc',
+      color: '#FDBB2E',
+      face: 'cuoi',
+      position: 10,
+    })
+    if (addMoodErr) {
+      console.log(`LỖI  6b. Không thêm được cảm xúc thứ 10: ${addMoodErr.message}`)
+      return false
+    }
+    const beforeMoodSkip = countUserRows([sampleUser.newId])
+    const r3 = runRestore(file)
+    const afterMoodSkip = countUserRows([sampleUser.newId])
+    if (r3.status !== 2 || !r3.stdout.includes('tài khoản đã có dữ liệu')) {
+      console.log(`LỖI  6b. Tài khoản có 10 cảm xúc không bị bỏ qua (mã thoát ${r3.status})`)
+      return false
+    }
+    if (afterMoodSkip.moods !== 10 || afterMoodSkip.entries !== 0 || JSON.stringify(beforeMoodSkip) !== JSON.stringify(afterMoodSkip)) {
+      console.log('LỖI  6b. Tài khoản có 10 cảm xúc bị ghi đè dữ liệu khi restore')
+      return false
+    }
+    console.log('ĐẠT  6b. Tài khoản mới đã thêm cảm xúc thứ 10 vẫn bị bỏ qua ("tài khoản đã có dữ liệu"), không bị ghi đè')
+
     return true
   } finally {
     // 7. Luôn xóa tài khoản đã tạo, bảng tạm và trả lại app_settings ban đầu.

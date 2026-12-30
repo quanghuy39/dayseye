@@ -23,7 +23,7 @@ begin
         or exists (select 1 from public.notes where user_id = u.id)
         or exists (select 1 from public.achievements where user_id = u.id)
         or (select count(*) from public.categories where user_id = u.id) > 1
-        or (select count(*) from public.moods where user_id = u.id) > 5
+        or (select count(*) from public.moods where user_id = u.id) > 9
         or (select count(*) from public.note_kinds where user_id = u.id) > 3
         then 'tài khoản đã có dữ liệu'
       else 'đã khôi phục'
@@ -39,6 +39,12 @@ begin
   from restore_tmp.people p where d.item ->> 'user_id' = p.old_id;
   update restore_tmp.data d set item = (d.item - 'email') || jsonb_build_object('id', p.new_id)
   from restore_tmp.people p where d.table_name = 'profiles' and d.item ->> 'id' = p.old_id;
+
+  -- Bổ sung giá trị mặc định cho các cột NOT NULL mới thêm sau các bản sao lưu cũ.
+  update restore_tmp.data set item = jsonb_build_object('saved_gazette_ids', '[]'::jsonb) || item
+  where table_name = 'profiles';
+  update restore_tmp.data set item = jsonb_build_object('secondary_mood_ids', '[]'::jsonb) || item
+  where table_name in ('entries', 'letters', 'drafts');
 
   -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at
   --    và chặn câu trả lời quá 3 ngày. Khóa ngoại vẫn được kiểm tra.
