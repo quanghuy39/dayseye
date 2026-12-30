@@ -872,12 +872,12 @@ async function checkStreakCan(A, B, guest) {
     insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 100);
   end $$`)
 
-  // Mua 1 bình: trừ 20 hạt, is_shown = false, x = null, không bán lại được.
+  // Mua 1 bình: trừ 36 hạt, is_shown = false, x = null, không bán lại được.
   const canId = crypto.randomUUID()
   const boughtCan = await must(a.rpc('buy_item', { p_id: canId, p_kind: 'streak_can', p_is_shown: true, p_x: 0.5 }))
   report(
-    boughtCan.total === 80 && boughtCan.item.is_shown === false && boughtCan.item.x === null && boughtCan.item.used_day === null,
-    'Mua bình tưới trừ đúng 20 hạt, is_shown = false, x = null',
+    boughtCan.total === 64 && boughtCan.item.is_shown === false && boughtCan.item.x === null && boughtCan.item.used_day === null,
+    'Mua bình tưới trừ đúng 36 hạt, is_shown = false, x = null',
     JSON.stringify(boughtCan),
   )
   const sellCan = await a.rpc('sell_item', { p_id: canId })
@@ -905,14 +905,14 @@ async function checkStreakCan(A, B, guest) {
     report(Boolean(res.error), `rescue_day chặn ${label}`, res.error?.message ?? 'không chặn')
   }
 
-  // Ngày thứ 30 được cứu (dùng bình vừa mua -> còn 0 bình, hạt vẫn 80).
+  // Ngày thứ 30 được cứu (dùng bình vừa mua -> còn 0 bình, hạt vẫn 64).
   const day30 = day(-30)
   const r30 = await must(a.rpc('rescue_day', { p_day: day30, p_allow_buy: false }))
-  report(r30.already === false && r30.cans_left === 0 && r30.total === 80 && r30.used_day === day30, 'Cứu được ngày thứ 30 bằng bình có sẵn', JSON.stringify(r30))
+  report(r30.already === false && r30.cans_left === 0 && r30.total === 64 && r30.used_day === day30, 'Cứu được ngày thứ 30 bằng bình có sẵn', JSON.stringify(r30))
 
   // Gọi lại cùng ngày thứ 30: trả already = true, không trừ hạt/bình.
   const r30Dup = await must(a.rpc('rescue_day', { p_day: day30, p_allow_buy: true }))
-  report(r30Dup.already === true && r30Dup.total === 80 && r30Dup.cans_left === 0, 'Gọi rescue_day 2 lần cùng ngày chỉ trừ 1 lần', JSON.stringify(r30Dup))
+  report(r30Dup.already === true && r30Dup.total === 64 && r30Dup.cans_left === 0, 'Gọi rescue_day 2 lần cùng ngày chỉ trừ 1 lần', JSON.stringify(r30Dup))
 
   // get_written_days có saved chứa day30.
   const written = await must(a.rpc('get_written_days'))
@@ -921,9 +921,9 @@ async function checkStreakCan(A, B, guest) {
   // Hết bình và p_allow_buy = false thì không trừ hạt.
   const rNoAllow = await a.rpc('rescue_day', { p_day: day(-5), p_allow_buy: false })
   const balAfterNoAllow = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
-  report(Boolean(rNoAllow.error) && balAfterNoAllow === 80, 'Hết bình với p_allow_buy = false thì không trừ hạt')
+  report(Boolean(rNoAllow.error) && balAfterNoAllow === 64, 'Hết bình với p_allow_buy = false thì không trừ hạt')
 
-  // Hai lệnh rescue_day cùng lúc cho cùng ngày (p_allow_buy = true): chỉ trừ 20 hạt (80 -> 60).
+  // Hai lệnh rescue_day cùng lúc cho cùng ngày (p_allow_buy = true): chỉ trừ 36 hạt (64 -> 28).
   const sameDay = day(-5)
   const [p1, p2] = await Promise.all([
     a.rpc('rescue_day', { p_day: sameDay, p_allow_buy: true }),
@@ -932,16 +932,16 @@ async function checkStreakCan(A, B, guest) {
   const okBoth = !p1.error && !p2.error
   const alreadyCount = [p1.data?.already, p2.data?.already].filter(Boolean).length
   const balAfterRace = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
-  report(okBoth && alreadyCount === 1 && balAfterRace === 60, 'Hai lệnh rescue_day cùng lúc cho 1 ngày: chỉ trừ 1 lần (20 hạt)', JSON.stringify({ alreadyCount, balAfterRace }))
+  report(okBoth && alreadyCount === 1 && balAfterRace === 28, 'Hai lệnh rescue_day cùng lúc cho 1 ngày: chỉ trừ 1 lần (36 hạt)', JSON.stringify({ alreadyCount, balAfterRace }))
 
-  // Hạt không âm: đặt 19 hạt, mua và dùng phải bị từ chối.
+  // Hạt không âm: đặt 35 hạt, mua và dùng phải bị từ chối.
   runSql(`do $$ begin
     delete from public.seed_log where user_id = '${A.id}';
-    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 19);
+    insert into public.seed_log (user_id, reason, ref, amount) values ('${A.id}', 'entry', '2026-01-01', 35);
   end $$`)
   const rPoor = await a.rpc('rescue_day', { p_day: day(-4), p_allow_buy: true })
   const balPoor = runSql(`select coalesce(sum(amount), 0)::int as total from public.seed_log where user_id = '${A.id}'`)[0].total
-  report(Boolean(rPoor.error) && balPoor === 19, 'Thiếu hạt (19 < 20) khi mua và dùng thì bị chặn, hạt không âm')
+  report(Boolean(rPoor.error) && balPoor === 35, 'Thiếu hạt (35 < 36) khi mua và dùng thì bị chặn, hạt không âm')
 
   // Dọn sạch A để snapshot cuối khớp ban đầu.
   runSql(`do $$ begin

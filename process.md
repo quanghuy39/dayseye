@@ -4,6 +4,8 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã tăng giá Bình tưới hòa hôi (`streak_can`) lên 36 hạt (30/12/2026)**: cập nhật `src/lib/streakCan.js` (`STREAK_CAN_PRICE = 36`), thêm migration `supabase/migrations/20261231130000_streak_can_price_36.sql` (`shop_items.price = 36`), cập nhật `docs/thiet-ke-web-nhat-ky.md` và `scripts/check-db.mjs`, đã sao lưu + đẩy migration lên Supabase thật + push lên Vercel.
+
 - **Đã hoàn thành & đưa lên Supabase thật + Vercel: Xóa tài khoản + nâng `max_users = 20` + cập nhật trang Câu hỏi mỗi ngày (Mẫu 2C chậu gốm bo mềm & chuyển "Đã trả lời" xuống dưới, 30/12/2026)**:
   - **Database**: đã `npm run backup` (`backups/dayseye-2026-12-30_184759.json.gz`, 16/16 bảng) và đẩy `supabase/migrations/20261231120000_delete_account_and_max_users.sql` lên Supabase thật (`max_users = 20, profiles = 4, entries = 13`, `db advisors --remote` 0 lỗi `ERROR`, `delete_my_account` đã thu hồi quyền `anon`).
   - **Xóa tài khoản**: `src/components/DeleteAccountCard.jsx` (thẻ riêng cuối trang Tài khoản, có nút gợi ý tải bản sao lưu, hộp thoại 2 bước yêu cầu nhập lại mật khẩu hiện tại + gõ `XOA TAI KHOAN`, gọi `delete_my_account()`, dọn sạch chìa IndexedDB + nháp tạm + cache và đăng xuất cục bộ), gắn vào `src/pages/AccountPage.jsx` và hiện thông báo đã xóa ở `src/pages/LoginPage.jsx`.

@@ -2,7 +2,7 @@
 import { supabase } from './supabase.js'
 
 export const STREAK_CAN_KIND = 'streak_can'
-export const STREAK_CAN_PRICE = 20
+export const STREAK_CAN_PRICE = 36
 
 // Đọc các bình chưa dùng của người đang đăng nhập (used_day trống).
 export async function getUnusedStreakCans() {
