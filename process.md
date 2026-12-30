@@ -4,7 +4,26 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
-- **Đã hoàn tất đợt Sửa lỗi Giai đoạn 14 (30/12/2026) — vẫn đang dừng sau Phần E, chờ người dùng đồng ý mới làm Phần F**:
+- **Đã HOÀN THÀNH Giai đoạn 14 (phiên bản 31 — Mã hóa đầu cuối, 30/12/2026) và đưa lên Supabase thật + Vercel**:
+  - **Sửa 2 lỗi cuối (`64a4ce3`, `68960b1`)**:
+    - `src/lib/lockMigration.js` & `src/lib/KeyContext.jsx`: tách `promoteReencryptedArchivedDrafts()`, tự chạy sau khi mở lại bài cũ và khi đăng nhập lại (không bắt nhập lại mã cũ) để chuyển nốt mọi dòng `drafts` có `archived_key_id != null` nhưng đã mã hóa bằng chìa đang dùng thành bài nháp nhật ký (dùng `draftKey = draft.id` chống trùng, kiểm tra khớp chữ trước khi xóa, kiểm tra `error` ở mọi lệnh, không đụng nháp còn khóa bằng chìa `archived`).
+    - `src/pages/ReminderPage.jsx`: chuyển toàn bộ `useMemo`/`useCallback` lên trước `if (error) return` để không lỗi React hooks khi mất mạng.
+    - `scripts/backup/download.mjs`: bỏ qua bảng chưa có trong `counts` khi tải từ database bản cũ trước khi đẩy migration (sau migration tự tải đủ 16 bảng).
+  - **Kiểm tra Bước 2 trên Docker**: `npm test` (219/219), `npm run lint` (0 lỗi), `npm run build` sạch, `npm run test:db` (ĐẠT phần 1–20), Chrome CDP (7/7 ĐẠT, 0 lỗi console: ngắt mạng giữa khóa bài cũ hiện `"Đang tạm dừng vì mất mạng"` và bấm Thử lại đủ 15/15 bài; `/nhac-nho` mất mạng hiện thông báo + nút Thử lại không lỗi console; ngắt mạng lúc xóa nháp cũ sau khi tạo bài nháp rồi tải lại tự dọn còn đúng 1 bài nháp + nháp mới nguyên vẹn).
+  - **Bước 3 (Database thật)**:
+    - `git fetch`: `origin/main` không có commit lạ.
+    - `npm run backup`: lưu thành công `backups/dayseye-2026-12-30_175643.json.gz` (15/15 bảng); chạy `npm run test:restore -- backups/dayseye-2026-12-30_175643.json.gz` ĐẠT TẤT CẢ.
+    - `db push --remote --dry-run`: đúng duy nhất `20261231000000_e2e_encryption.sql`.
+    - Đẩy migration thành công lên `znmfomwvqteitubvhulx`. Số dòng trước và sau khớp 100% ở cả 17 bảng cũ (`achievements=0, answers=7, app_settings=1, categories=5, characters=2, drafts=0, entries=13, entry_versions=9, garden_items=1, letter_contents=1, letters=1, moods=45, note_kinds=12, notes=0, profiles=4, questions=365, seed_log=14`), `user_keys = 0`.
+    - `db advisors --remote`: 0 lỗi `ERROR`; chỉ có các `WARN` quen thuộc (`anon_security_definer_function_executable`: `backup_rows`, `signup_open`; `authenticated_security_definer_function_executable`: 37 hàm gồm 12 hàm RPC mới có kiểm tra `auth.uid()`; `auth_leaked_password_protection`).
+    - Bản web cũ đang chạy (`assets/index-CxYcYFiD.js`) tại `https://dayseye.vercel.app/dang-nhap` vẫn lên bình thường, 0 lỗi console.
+  - **Bước 4 (Web mới)**:
+    - `git push origin main` (`7e3195a..68960b1`), Vercel build xong bundle mới `/assets/index-gVudFiJr.js`.
+    - Mở ẩn danh `https://dayseye.vercel.app/dang-nhap` và `/dang-ky`: lên đúng bản mới, 0 lỗi console.
+    - `npm run lock-status`: 4/4 tài khoản (`hhuy`, `Hung`, `Hungcute`, `Stella`) ở trạng thái `'Chưa bật khóa'` với đủ số dòng chữ thường.
+  - **Việc người dùng cần làm**: dán lại `scripts/backup/Code.gs` vào Google Apps Script để lịch sao lưu tự động lấy thêm bảng `user_keys`; thử bật khóa trên web thật.
+
+- **Đợt Sửa lỗi Giai đoạn 14 (30/12/2026, `1348483`)**:
   - **Migration (`supabase/migrations/20261231000000_e2e_encryption.sql`, đã `db reset` trên Docker)**: thêm `drafts.archived_key_id` + 3 partial unique index (`archived_key_id is null`) để viết được nháp mới bên cạnh nháp cũ đang khóa; thêm trigger `zz_protect_archived` chặn UPDATE trực tiếp đổi chữ của dòng khóa bằng chìa `archived` (trừ `reencrypt_row`, vẫn cho xóa vào Đã xóa gần đây / đổi loại / đổi tên mới); thêm `jsonb_null_to_sql` sửa `reencrypt_row` với `entries.content = null`; `create_user_key` idempotent khi gọi lại cùng `key_id`.
   - **Phần 1 (Bảo vệ `_locked`/`_corrupted`)**: `textDrafts.js`, `draftSaver.js`, `expiredDrafts.js`, `lockMigration.js` (mở lại nháp cũ trùng ô thì chuyển sang bài nháp nhật ký, giữ cả hai), `questions.js` (`getAnswerRecords`), `QuestionPage.jsx`, `AnsweredList.jsx`, `letters.js`, `LetterPage.jsx`, `ReminderPage.jsx`, `categoriesMoods.js` + `MoodForm.jsx` + `CategoryDialog.jsx` (`keepName`), `drafts.js`, `trash.js`, `VersionsPage.jsx`, `LettersPage.jsx`, `TrashPage.jsx`, `entries.js` (`getLookbackEntries`).
   - **Phần 2 & 3 (Mã khôi phục, 2 máy bật khóa, đổi mật khẩu mất mạng)**: `KeyContext.jsx`, `KeyGate.jsx` (màn cảnh báo 2 máy bật khóa cùng lúc), `KeyDialogs.jsx` (mất mạng khi tạo mã mới tự kiểm tra lại hoặc dặn giữ CẢ mã cũ và mã mới + nút "Kiểm tra lại"), `KeyCard.jsx` (bấm Đóng không hiện "Vừa kiểm tra xong"), `PasswordForm.jsx` (giữ `pw_pending` khi lỗi mạng đổi mật khẩu, lần đăng nhập sau tự chọn bản khớp làm bản chính).
