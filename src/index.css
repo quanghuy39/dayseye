@@ -304,6 +304,14 @@
   --question-bubble-2: #bba8f0;
   --answer-leaf: #9fbe5a; /* cây lá của ngày đã trả lời */
   --answer-field: #f6f0dd; /* ô viết nằm trong thẻ: câu trả lời, phản hồi thư */
+  /* Màu chậu gốm men kem và tấm lót mây ở Báo vườn trang Câu hỏi (Mẫu 2C) */
+  --gazette-pot: #d9745d;
+  --gazette-pot-rim: #ec927c;
+  --gazette-pot-glaze: #f6f0dd;
+  --gazette-soil: #6c4635;
+  --gazette-mat: #e6d5b2;
+  --gazette-mat-line: #c7b185;
+  --gazette-badge: #d9745d;
 
   --letter-sky: #9cc3f5;
   --letter-cloud: #ebf1f8;
@@ -400,6 +408,13 @@
   --question-bubble-1: #3a3263;
   --question-bubble-2: #272045;
   --answer-field: #1d2a40;
+  --gazette-pot: #c46854;
+  --gazette-pot-rim: #dc8672;
+  --gazette-pot-glaze: #3a4d68;
+  --gazette-soil: #462d26;
+  --gazette-mat: #475871;
+  --gazette-mat-line: #61748f;
+  --gazette-badge: #c46854;
 
   --letter-sky: #12333d;
   --letter-cloud: #1d4853;

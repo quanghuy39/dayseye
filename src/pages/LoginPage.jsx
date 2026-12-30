@@ -2,13 +2,25 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
+import { DELETED_NOTICE_KEY } from '../components/DeleteAccountCard.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage } from '../lib/authErrors.js'
 import { clearPendingLoginPassword, setPendingLoginPassword } from '../lib/keyStore.js'
 import { supabase } from '../lib/supabase.js'
 
+function consumeDeletedNotice() {
+  try {
+    if (sessionStorage.getItem(DELETED_NOTICE_KEY) !== '1') return false
+    sessionStorage.removeItem(DELETED_NOTICE_KEY)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export default function LoginPage() {
   const location = useLocation()
+  const [deletedNotice] = useState(() => consumeDeletedNotice())
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -37,6 +49,11 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4.5">
+        {deletedNotice && (
+          <p role="status" className="rounded-[20px] bg-(--soft-highlight) px-4.5 py-3.5 text-sm font-medium">
+            Tài khoản của bạn đã được xóa vĩnh viễn. Cảm ơn bạn đã đồng hành cùng khu vườn.
+          </p>
+        )}
         <h1 className="mb-1.5 text-[30px] leading-[1.3] font-semibold">Đăng nhập</h1>
         <TextField
           label="Email"

@@ -188,9 +188,10 @@ function QuestionOfDay({ day, today }) {
         </p>
       )}
 
-      <div className="flex flex-1 flex-col gap-4 md:gap-5 lg:flex-row lg:items-start">
-        {/* Cao vừa màn hình, không kéo dài theo danh sách bên cạnh, để nút lưu luôn ở gần. */}
-        <div className="flex min-w-0 flex-1 flex-col gap-4 lg:min-h-[calc(100dvh-234px)] md:gap-5">
+      {/* Lưới 2 cột từ lg: trái là Câu hỏi + Ô trả lời + (lướt xuống) Đã trả lời; phải là Bông hoa trong chậu gốm + Báo vườn. */}
+      <div className="grid flex-1 grid-cols-1 items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_18.125rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* Cao vừa màn hình, không kéo dài theo cột bên cạnh, để nút lưu luôn ở gần. */}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:min-h-[calc(100dvh-234px)] md:gap-5">
           {!question && !error && <p>Đang tải…</p>}
           {question && (
             <>
@@ -239,10 +240,16 @@ function QuestionOfDay({ day, today }) {
             </>
           )}
         </div>
-        <div className="lg:w-72.5 lg:shrink-0 xl:w-80">
-          <AskingFlower className="mx-auto -mb-1 hidden w-46 lg:block" />
+
+        {/* Cột phải trên desktop: Bông hoa mọc từ chậu gốm men kem + Báo vườn. */}
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <AskingFlower className="relative z-20 mx-auto -mb-4.5 hidden w-44 lg:block" />
+          <GazetteScrollButton today={today} onOpen={() => setGazetteOpen(true)} />
+        </div>
+
+        {/* Đã trả lời: nằm dưới "Câu trả lời của bạn" để lướt xuống mới thấy. */}
+        <div className="min-w-0 lg:col-start-1">
           <AnsweredList savedCount={savedCount} today={today} onEdit={choose} />
-          <GazetteScrollButton onOpen={() => setGazetteOpen(true)} />
         </div>
       </div>
 

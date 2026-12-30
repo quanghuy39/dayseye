@@ -1333,8 +1333,30 @@ try {
   await Promise.all([cleanUp(A), cleanUp(B)])
   const [endA, endB] = await Promise.all([snapshot(A), snapshot(B)])
   report(startA === endA && startB === endB, 'Dữ liệu của A và B trở lại như trước khi kiểm tra')
+
+  console.log('\n21. Tự xóa tài khoản (delete_my_account) và giới hạn max_users = 20')
+  const [settingsRow] = runSql('select max_users from public.app_settings where id = 1')
+  report(settingsRow?.max_users === 20, 'app_settings.max_users đã nâng lên 20', JSON.stringify(settingsRow))
+
+  const guest = createClient(docker.apiUrl, docker.anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  await checkBlocked('Người chưa đăng nhập không gọi được delete_my_account', guest.rpc('delete_my_account'), '42501', [])
+
+  const C = await signUp('thu-c@example.com', 'Thử C')
+  const [catC] = await must(C.client.from('categories').select('id').eq('is_default', true))
+  await must(C.client.from('entries').insert({ category_id: catC.id, title: 'Sắp xóa', content_text: 'Nội dung thử' }).select())
+  await must(C.client.rpc('delete_my_account'))
+  const [leftUsers] = runSql(`select count(*)::int as c from auth.users where id = '${C.id}'`)
+  const [leftProfiles] = runSql(`select count(*)::int as c from public.profiles where id = '${C.id}'`)
+  const [leftEntries] = runSql(`select count(*)::int as c from public.entries where user_id = '${C.id}'`)
+  const [keepAB] = runSql(`select count(*)::int as c from auth.users where id in ('${A.id}', '${B.id}')`)
+  report(
+    leftUsers.c === 0 && leftProfiles.c === 0 && leftEntries.c === 0 && keepAB.c === 2,
+    'delete_my_account xóa sạch tài khoản C và toàn bộ dữ liệu liên quan, giữ nguyên A và B',
+    JSON.stringify({ leftUsers, leftProfiles, leftEntries, keepAB }),
+  )
 } finally {
   deleteTestUsers()
+  runSql(`delete from auth.users where email = 'thu-c@example.com'`)
   runSql('delete from public.backup_access where id = 1') // không còn mã nào lấy được dữ liệu trong Docker
 }
 

@@ -32,9 +32,10 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 ### 2.1 Tài khoản
 
 - Ai có link đều đăng ký được, bằng email và mật khẩu (ít nhất 8 ký tự). Không cần xác nhận email.
-- Có giới hạn số tài khoản, lưu trong bảng `app_settings`, mặc định 10. Đủ số thì trang đăng ký báo "Web đã đủ người dùng".
+- Có giới hạn số tài khoản, lưu trong bảng `app_settings`, mặc định 20. Đủ số thì trang đăng ký báo "Web đã đủ người dùng".
 - Mỗi người chỉ đọc, sửa, xóa được dữ liệu của mình.
-- Trang Tài khoản: thẻ "Khóa nhật ký" (kiểm tra mã khôi phục, tạo mã mới), đổi ảnh đại diện, tên và mật khẩu. Email chỉ để xem. Chưa có xóa tài khoản và đăng xuất mọi thiết bị.
+- Trang Tài khoản: thẻ "Khóa nhật ký" (kiểm tra mã khôi phục, tạo mã mới), đổi ảnh đại diện, tên, mật khẩu và xóa tài khoản. Email chỉ để xem. Chưa có đăng xuất mọi thiết bị.
+- Xóa tài khoản: nằm ở thẻ riêng cuối trang Tài khoản, có nút gợi ý tải bản sao lưu trước. Xác nhận 2 bước (cảnh báo dữ liệu mất vĩnh viễn không vào Đã xóa gần đây → nhập lại mật khẩu hiện tại và gõ `XOA TAI KHOAN`), gọi hàm RPC `delete_my_account()` (`security definer`, chỉ xóa `auth.uid()`), dọn sạch chìa trên máy + nháp tạm + cache rồi chuyển về `/dang-nhap` kèm thông báo.
 - Đổi mật khẩu (giai đoạn 14): khóa chìa dữ liệu bằng mật khẩu mới vào cột đang chờ (`pw_pending_*`), đổi mật khẩu với Supabase, thành công mới chuyển thành bản chính để tắt web giữa chừng vẫn mở được.
 - Đăng xuất: lần nào cũng hỏi "Bạn còn giữ mã khôi phục không?" (nếu còn chữ chưa lưu thì hộp cảnh báo chữ chưa lưu hiện trước). Tự bấm đăng xuất xóa chìa khỏi máy này; bị đăng xuất do hết phiên hoặc đặt lại mật khẩu thì giữ chìa trên máy.
 - Quên mật khẩu: sau khi chủ dự án đặt lại bằng `npm run reset-password -- <email>`, người dùng đăng nhập bằng mật khẩu tạm. Nếu dùng máy còn chìa thì tự mở được và tự khóa lại bằng mật khẩu mới; nếu máy khác thì cần mật khẩu cũ hoặc mã khôi phục; mất hết thì có thể chọn "Bắt đầu nhật ký mới" (mục 2.30).

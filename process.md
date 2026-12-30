@@ -4,6 +4,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã hoàn thành & đưa lên Supabase thật + Vercel: Xóa tài khoản + nâng `max_users = 20` + cập nhật trang Câu hỏi mỗi ngày (Mẫu 2C chậu gốm bo mềm & chuyển "Đã trả lời" xuống dưới, 30/12/2026)**:
+  - **Database**: đã `npm run backup` (`backups/dayseye-2026-12-30_184759.json.gz`, 16/16 bảng) và đẩy `supabase/migrations/20261231120000_delete_account_and_max_users.sql` lên Supabase thật (`max_users = 20, profiles = 4, entries = 13`, `db advisors --remote` 0 lỗi `ERROR`, `delete_my_account` đã thu hồi quyền `anon`).
+  - **Xóa tài khoản**: `src/components/DeleteAccountCard.jsx` (thẻ riêng cuối trang Tài khoản, có nút gợi ý tải bản sao lưu, hộp thoại 2 bước yêu cầu nhập lại mật khẩu hiện tại + gõ `XOA TAI KHOAN`, gọi `delete_my_account()`, dọn sạch chìa IndexedDB + nháp tạm + cache và đăng xuất cục bộ), gắn vào `src/pages/AccountPage.jsx` và hiện thông báo đã xóa ở `src/pages/LoginPage.jsx`.
+  - **Trang Câu hỏi mỗi ngày (Mẫu 2C chậu gốm bo mềm)**: `src/index.css` (thêm biến màu `--gazette-*` cho cả bộ sáng và bộ tối), `src/components/GardenGazette.jsx` (chậu gốm 2 tông đất nung–kem bo tròn mềm đặt trên tấm lót đan mây + tờ báo mở hé có dấu mộc ngày và bài nổi bật theo ngày), `src/pages/QuestionPage.jsx` (dùng lưới 2 cột từ `lg:` đưa `AnsweredList` "Đã trả lời" xuống dưới "Câu trả lời của bạn" để lướt xuống mới thấy, đặt `GazetteScrollButton` ngay dưới `AskingFlower` ở cột phải).
+  - **Tài liệu & kiểm tra**: cập nhật `docs/thiet-ke-web-nhat-ky.md` (mục 2.1), `GEMINI.md` (quy tắc luôn chạy server local gửi link `http://localhost:...` xem trước giao diện), bổ sung phần 21 vào `scripts/check-db.mjs`. `npm test` (219/219 đạt), `npm run lint` (0 lỗi), `npm run build` sạch (`2.04s`).
+  - **Mẫu HTML đã lưu**: `docs/mau-giao-dien/xoa-tai-khoan/mau-xoa-tai-khoan.html`, `docs/mau-giao-dien/cau-hoi-bao-vuon/mau-bao-vuon-duoi-hoa.html`, `docs/mau-giao-dien/cau-hoi-bao-vuon/mau-2-nang-cap.html`.
+
 - **Đã kiểm tra sau khi chủ dự án bật khóa tài khoản `hhuy` trên web thật (30/12/2026) — ĐẠT TẤT CẢ**:
   1. `npm run lock-status`: `hhuy` = **`Đã khóa xong`** (0 dòng chữ thường trên toàn bộ 11 bảng); `Hung`, `Hungcute`, `Stella` = `Chưa bật khóa`.
   2. `npm run backup`: lưu thành công `backups/dayseye-2026-12-30_181442.json.gz` đủ **16/16 bảng**, `user_keys = 1`.
