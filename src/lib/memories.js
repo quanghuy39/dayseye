@@ -11,6 +11,7 @@ import {
   pickNextMemory,
 } from './memoryMath.js'
 import { supabase } from './supabase.js'
+import { getVaultState, isRowLockedByArchivedKey, openData } from './vault.js'
 
 export { formatMemoryAge, makeMemoryKey, MAX_PINNED_NOTES, MEMORIES_OPEN_DAYS, parseMemoryKey, pickNextMemory }
 
@@ -59,16 +60,18 @@ export async function getAllMoods() {
     .order('position')
     .order('id')
   if (error) throw error
-  return data ?? []
+  return openData(data ?? [])
 }
 
 // Tải danh sách nhẹ (id, ngày, cảm xúc) của mọi bài hoàn thành và câu trả lời trước hôm nay.
+// Nếu tài khoản có chìa archived thì bỏ qua các dòng đang khóa bằng chìa cũ.
 export async function getMemoryIndex(today) {
+  const hasArchived = getVaultState().archivedKeyIds.size > 0
   const [entries, answers] = await Promise.all([
     fetchAllPages((from, to) =>
       supabase
         .from('entries')
-        .select('id, entry_date, mood_id')
+        .select(hasArchived ? 'id, entry_date, mood_id, title, content_text' : 'id, entry_date, mood_id')
         .eq('status', 'done')
         .is('deleted_at', null)
         .lt('entry_date', today)
@@ -79,7 +82,7 @@ export async function getMemoryIndex(today) {
     fetchAllPages((from, to) =>
       supabase
         .from('answers')
-        .select('id, question_date')
+        .select(hasArchived ? 'id, question_date, content' : 'id, question_date')
         .lt('question_date', today)
         .order('question_date', { ascending: false })
         .order('id', { ascending: true })
@@ -87,20 +90,24 @@ export async function getMemoryIndex(today) {
     ),
   ])
 
-  const entryItems = entries.map((row) => ({
-    key: makeMemoryKey('entry', row.id),
-    kind: 'entry',
-    id: row.id,
-    date: row.entry_date,
-    mood_id: row.mood_id ?? null,
-  }))
-  const answerItems = answers.map((row) => ({
-    key: makeMemoryKey('answer', row.id),
-    kind: 'answer',
-    id: row.id,
-    date: row.question_date,
-    mood_id: null,
-  }))
+  const entryItems = entries
+    .filter((row) => !hasArchived || !isRowLockedByArchivedKey(row))
+    .map((row) => ({
+      key: makeMemoryKey('entry', row.id),
+      kind: 'entry',
+      id: row.id,
+      date: row.entry_date,
+      mood_id: row.mood_id ?? null,
+    }))
+  const answerItems = answers
+    .filter((row) => !hasArchived || !isRowLockedByArchivedKey(row))
+    .map((row) => ({
+      key: makeMemoryKey('answer', row.id),
+      kind: 'answer',
+      id: row.id,
+      date: row.question_date,
+      mood_id: null,
+    }))
   return [...entryItems, ...answerItems]
 }
 
@@ -110,7 +117,7 @@ export async function getMemoryDetail(key) {
   if (!parsed) return null
 
   if (parsed.kind === 'entry') {
-    const { data, error } = await supabase
+    const { data: raw, error } = await supabase
       .from('entries')
       .select('id, title, content_text, entry_date, published_at, mood:moods(id, name, flower, color, face, position)')
       .eq('id', parsed.id)
@@ -118,7 +125,9 @@ export async function getMemoryDetail(key) {
       .is('deleted_at', null)
       .maybeSingle()
     if (error) throw error
-    if (!data) return null
+    if (!raw) return null
+    const data = await openData(raw)
+    if (data._locked || data._corrupted) return null
     return {
       key: makeMemoryKey('entry', data.id),
       kind: 'entry',
@@ -131,13 +140,15 @@ export async function getMemoryDetail(key) {
     }
   }
 
-  const { data, error } = await supabase
+  const { data: raw, error } = await supabase
     .from('answers')
     .select('id, question_date, question_position, content')
     .eq('id', parsed.id)
     .maybeSingle()
   if (error) throw error
-  if (!data) return null
+  if (!raw) return null
+  const data = await openData(raw)
+  if (data._locked || data._corrupted) return null
 
   const { data: q } = await supabase
     .from('questions')

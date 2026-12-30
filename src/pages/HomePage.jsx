@@ -14,6 +14,7 @@ import DayDialog from '../components/DayDialog.jsx'
 import GardenScene from '../components/GardenScene.jsx'
 import HomeGarden from '../components/HomeGarden.jsx'
 import HomeSky from '../components/HomeSky.jsx'
+import { RecoveryReminderDialog } from '../components/KeyDialogs.jsx'
 import MonthGreetingDialog from '../components/MonthGreetingDialog.jsx'
 import PanoramaHills from '../components/PanoramaHills.jsx'
 import HomeQuestion from '../components/HomeQuestion.jsx'
@@ -25,6 +26,7 @@ import { getInvitedMonth, getStems } from '../lib/bouquet.js'
 import { toDay } from '../lib/dates.js'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
 import { useGuide } from '../lib/GuideContext.jsx'
+import { useKeys } from '../lib/KeyContext.jsx'
 import { ANIMAL_SHOP } from '../lib/gardenInventory.js'
 import { pickDraggableSceneryKey } from '../lib/guideList.js'
 import { consumeNewGuests } from '../lib/newGuestNotice.js'
@@ -75,6 +77,7 @@ export default function HomePage({ now, greeting, scene }) {
   const { user, profile, profileState, saveProfile } = useAuth()
   const { dueIds } = useDueLetters()
   const guide = useGuide()
+  const { checkReminderDue } = useKeys() ?? {}
   const name = profile.display_name
   const today = toDay(now)
   const month = today.slice(0, 7)
@@ -95,6 +98,8 @@ export default function HomePage({ now, greeting, scene }) {
   const [dailyNoteChecked, setDailyNoteChecked] = useState(false)
   const [monthGreetingOpen, setMonthGreetingOpen] = useState(false)
   const [monthGreetingChecked, setMonthGreetingChecked] = useState(false)
+  const [recoveryRemindOpen, setRecoveryRemindOpen] = useState(false)
+  const [recoveryRemindChecked, setRecoveryRemindChecked] = useState(false)
   const [retryTick, setRetryTick] = useState(0)
   const claimMountedRef = useRef(true)
   const dailyClaimRef = useRef(false)
@@ -113,6 +118,7 @@ export default function HomePage({ now, greeting, scene }) {
     dailyClaimRef.current = false
     setMonthGreetingChecked(false)
     monthClaimRef.current = false
+    setRecoveryRemindChecked(false)
   }, [today])
 
   const prevMonthReady = Boolean(prevMonthGarden.days)
@@ -144,7 +150,8 @@ export default function HomePage({ now, greeting, scene }) {
     dailyClaimRef.current = true
     Promise.all([getNotes(), getNoteKinds()])
       .then(async ([notes, kinds]) => {
-        const picked = pickDailyNote(notes)
+        const readable = (notes ?? []).filter((n) => !n._locked && !n._corrupted)
+        const picked = pickDailyNote(readable)
         if (!picked) {
           if (claimMountedRef.current) setDailyNoteChecked(true)
           return
@@ -196,7 +203,48 @@ export default function HomePage({ now, greeting, scene }) {
     return undefined
   }, [profileState, dailyNoteChecked, dailyNotePopup, monthGreetingChecked, invitedMonth, today, profile?.month_greeted, prevMonthReady, prevMonthHasStems, retryTick])
 
-  const overlaysBusy = !dailyNoteChecked || Boolean(dailyNotePopup) || !monthGreetingChecked || monthGreetingOpen
+  // 3. Nhắc kiểm tra mã khôi phục sau 90 ngày (xếp sau lời nhắc mỗi ngày và hộp chào tháng mới, trước chỉ dẫn).
+  useEffect(() => {
+    if (
+      profileState !== 'ready' ||
+      !dailyNoteChecked ||
+      dailyNotePopup ||
+      !monthGreetingChecked ||
+      monthGreetingOpen ||
+      recoveryRemindChecked
+    ) {
+      return undefined
+    }
+    if (!checkReminderDue?.(today)) {
+      setRecoveryRemindChecked(true)
+      return undefined
+    }
+    if (isUserTyping() || hasOpenDialog()) {
+      const timer = setTimeout(() => setRetryTick((t) => t + 1), 600)
+      return () => clearTimeout(timer)
+    }
+    setRecoveryRemindOpen(true)
+    setRecoveryRemindChecked(true)
+    return undefined
+  }, [
+    profileState,
+    dailyNoteChecked,
+    dailyNotePopup,
+    monthGreetingChecked,
+    monthGreetingOpen,
+    recoveryRemindChecked,
+    checkReminderDue,
+    today,
+    retryTick,
+  ])
+
+  const overlaysBusy =
+    !dailyNoteChecked ||
+    Boolean(dailyNotePopup) ||
+    !monthGreetingChecked ||
+    monthGreetingOpen ||
+    !recoveryRemindChecked ||
+    recoveryRemindOpen
 
   const [searchParams, setSearchParams] = useSearchParams()
   const view = searchParams.get('xem') === 'vuon' ? 'garden' : 'month'
@@ -677,6 +725,10 @@ export default function HomePage({ now, greeting, scene }) {
           name={name}
           onClose={() => setMonthGreetingOpen(false)}
         />
+      )}
+
+      {recoveryRemindOpen && (
+        <RecoveryReminderDialog today={today} onClose={() => setRecoveryRemindOpen(false)} />
       )}
 
       {isCharactersOpen && (

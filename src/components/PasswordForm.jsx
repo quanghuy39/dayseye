@@ -3,8 +3,8 @@
 import { useState } from 'react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { getAuthErrorMessage } from '../lib/authErrors.js'
+import { useKeys } from '../lib/KeyContext.jsx'
 import { checkNewPassword } from '../lib/password.js'
-import { supabase } from '../lib/supabase.js'
 import Button from './Button.jsx'
 import ErrorText from './ErrorText.jsx'
 import TextField from './TextField.jsx'
@@ -13,6 +13,7 @@ const EMPTY = { current: '', password: '', confirm: '' }
 
 export default function PasswordForm() {
   const { user } = useAuth()
+  const { changePasswordWithKey } = useKeys()
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({}) // lỗi theo tên ô, form là lỗi chung
   const [message, setMessage] = useState('')
@@ -32,11 +33,11 @@ export default function PasswordForm() {
     if (Object.keys(newErrors).length > 0) return
 
     setSaving(true)
-    const { error } = await supabase.auth.updateUser({ password: form.password, current_password: form.current })
+    const { error } = await changePasswordWithKey(form.current, form.password)
     setSaving(false)
     if (error) {
       const field = { current_password_invalid: 'current', same_password: 'password' }[error.code] ?? 'form'
-      setErrors({ [field]: getAuthErrorMessage(error) })
+      setErrors({ [field]: error.code ? getAuthErrorMessage(error) : (error.message || getAuthErrorMessage(error)) })
       return
     }
     setForm(EMPTY)

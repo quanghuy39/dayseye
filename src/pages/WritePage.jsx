@@ -52,6 +52,14 @@ export default function WritePage() {
       try {
         const row = await entryDb.get(id)
         if (ignore) return
+        if (row?._locked) {
+          setPage({ kind: 'locked' })
+          return
+        }
+        if (row?._corrupted) {
+          setPage({ kind: 'corrupted' })
+          return
+        }
         const copy = findCopy(user.id, id, row && fromRow(row).draftKey)
         const hasUnsaved = copy && !isBlank(copy.fields) && !(row && compareWithRow(copy, row) === 'same')
         if (row?.deleted_at && !hasUnsaved) {
@@ -121,6 +129,31 @@ export default function WritePage() {
   }
   if (page.kind === 'missing') return <Message><NotFoundEntry /></Message>
   if (page.kind === 'deleted') return <Message><DeletedEntry /></Message>
+  if (page.kind === 'locked') {
+    return (
+      <Message>
+        <div className="max-w-md rounded-3xl bg-card p-6">
+          <h1 className="text-[22px] font-semibold">Bài này đang khóa bằng chìa cũ</h1>
+          <p className="mt-2 text-ink-soft">
+            Không thể sửa bài đang khóa bằng chìa cũ. Tìm thấy mã khôi phục cũ thì vào Nhật ký bấm “Nhập mã cũ” để mở
+            lại.
+          </p>
+        </div>
+      </Message>
+    )
+  }
+  if (page.kind === 'corrupted') {
+    return (
+      <Message>
+        <div className="max-w-md rounded-3xl bg-card p-6">
+          <h1 className="text-[22px] font-semibold">Không mở khóa được bài này</h1>
+          <p className="mt-2 text-ink-soft">
+            Bài vẫn được giữ nguyên và đã chặn tự lưu để tránh ghi đè. Hãy báo người quản lý web.
+          </p>
+        </div>
+      </Message>
+    )
+  }
   if (page.kind === 'loading' || !lists) return <Message><p className="text-ink-soft">Đang mở bài…</p></Message>
 
   return (

@@ -5,8 +5,44 @@
 import { normalize, toRow } from './entryFields.js'
 import { getLookbackDays, nextMonth } from './dates.js'
 import { run, supabase } from './supabase.js'
+import {
+  buildEntryCryptoMeta,
+  encryptEntryContent,
+  encryptField,
+  getVaultState,
+  isRowLockedByArchivedKey,
+} from './vault.js'
 
 export const PAGE_SIZE = 30
+const SEARCH_BATCH_SIZE = 200
+
+// Cache danh sách bài đã mở khóa để tìm kiếm nhanh trên máy. Xóa khi bài đổi hoặc đăng xuất.
+let searchCache = { userId: null, key: '', entries: null }
+
+export function clearEntrySearchCache() {
+  searchCache = { userId: null, key: '', entries: null }
+}
+
+async function encryptEntryRow(fields, draftKey, status) {
+  const base = toRow(fields, draftKey)
+  if ((base.title ?? '').length > 200) {
+    throw { code: 'P0001', message: 'Tiêu đề tối đa 200 ký tự' }
+  }
+  const meta = await buildEntryCryptoMeta(base.title, base.content, base.content_text)
+  const [title, content_text, content] = await Promise.all([
+    encryptField(base.title),
+    encryptField(base.content_text),
+    encryptEntryContent(base.content),
+  ])
+  return {
+    ...base,
+    title,
+    content_text,
+    content,
+    ...meta,
+    ...(status && { status }),
+  }
+}
 
 const SAVED_COLUMNS =
   'id, title, content, content_text, entry_date, category_id, mood_id, secondary_mood_ids, status, published_at, updated_at, deleted_at'
@@ -35,9 +71,10 @@ export const entryDb = {
   },
 
   async insert({ draftKey, fields, status }) {
-    const row = { ...toRow(fields, draftKey), ...(status && { status }) }
+    const row = await encryptEntryRow(fields, draftKey, status)
     try {
       const { data } = await run(supabase.from('entries').insert(row).select(SAVED_COLUMNS))
+      clearEntrySearchCache()
       return data[0]
     } catch (error) {
       if (error.code === '23505') return undefined // đã có bài mang draftKey này, bộ tự lưu sẽ tìm lại bài đó
@@ -48,10 +85,11 @@ export const entryDb = {
   // Chỉ sửa khi updated_at vẫn như lần cuối máy này biết. Nếu bài vừa bị sửa ở máy khác
   // thì không dòng nào khớp, hàm trả về undefined và không ghi đè.
   async update({ id, draftKey, updatedAt, fields, status }) {
-    const row = { ...toRow(fields, draftKey), ...(status && { status }) }
+    const row = await encryptEntryRow(fields, draftKey, status)
     const { data } = await run(
       supabase.from('entries').update(row).eq('id', id).eq('updated_at', updatedAt).select(SAVED_COLUMNS),
     )
+    if (data[0]) clearEntrySearchCache()
     return data[0]
   },
 
@@ -65,14 +103,17 @@ export const entryDb = {
 
 export async function trashEntry(id) {
   await run(supabase.rpc('trash_entry', { p_id: id }))
+  clearEntrySearchCache()
 }
 
 export async function restoreEntry(id) {
   await run(supabase.rpc('restore_entry', { p_id: id }))
+  clearEntrySearchCache()
 }
 
 export async function purgeEntry(id) {
   await run(supabase.rpc('purge_entry', { p_id: id }))
+  clearEntrySearchCache()
 }
 
 export async function getTrash() {
@@ -101,26 +142,99 @@ export async function getVersions(entryId) {
 
 export async function restoreVersion(id) {
   await run(supabase.rpc('restore_version', { p_version_id: id }))
+  clearEntrySearchCache()
 }
 
-// Tìm và lọc bài đã hoàn thành, trên toàn bộ bài. offset là số bài đã tải.
-export async function searchEntries({ text, category, month, mood }, offset) {
-  let query = supabase.from('entries').select(LIST_COLUMNS, { count: 'exact' }).eq('status', 'done').is('deleted_at', null)
+function buildFilteredDoneQuery({ category, month, mood }, selectCols = LIST_COLUMNS, selectOpts = undefined) {
+  let query = supabase
+    .from('entries')
+    .select(selectCols, selectOpts)
+    .eq('status', 'done')
+    .is('deleted_at', null)
   if (category) query = query.eq('category_id', category)
   if (mood) query = query.eq('mood_id', mood)
   if (month) query = query.gte('entry_date', `${month}-01`).lt('entry_date', `${nextMonth(month)}-01`)
-  if (text) {
-    const pattern = toPattern(text)
-    query = query.or(`title.imatch.${pattern},content_text.imatch.${pattern}`)
+  return query
+    .order('entry_date', { ascending: false })
+    .order('published_at', { ascending: false })
+    .order('id', { ascending: false })
+}
+
+// Đếm số bài hoàn thành đang bị khóa bằng chìa cũ (archived) để hiện khung "X bài cũ đang khóa".
+export async function countLockedEntries() {
+  const { archivedKeyIds } = getVaultState()
+  if (archivedKeyIds.size === 0) return 0
+  let locked = 0
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from('entries')
+      .select('id, title, content_text')
+      .eq('status', 'done')
+      .is('deleted_at', null)
+      .order('id', { ascending: true })
+      .range(from, from + 999)
+    if (error) throw error
+    if (!data || data.length === 0) break
+    for (const row of data) {
+      if (isRowLockedByArchivedKey(row)) locked += 1
+    }
+    if (data.length < 1000) break
   }
-  const { data, count } = await run(
-    query
-      .order('entry_date', { ascending: false })
-      .order('published_at', { ascending: false })
-      .order('id', { ascending: false }) // hai bài trùng cả ngày lẫn giờ vẫn luôn theo một thứ tự
-      .range(offset, offset + PAGE_SIZE - 1),
-  )
-  return { entries: data, count }
+  return locked
+}
+
+// Tìm và lọc bài đã hoàn thành, trên toàn bộ bài. offset là số bài đã tải.
+// Không có từ khóa: phân trang như cũ. Có từ khóa: tải lần lượt theo bộ lọc, mở khóa và tìm trên máy.
+export async function searchEntries({ text, category, month, mood }, offset, { onProgress, signal } = {}) {
+  const cleanText = normalize(String(text ?? '').trim()).toLowerCase()
+
+  if (!cleanText) {
+    const { data, count } = await run(
+      buildFilteredDoneQuery({ category, month, mood }, LIST_COLUMNS, { count: 'exact' }).range(
+        offset,
+        offset + PAGE_SIZE - 1,
+      ),
+    )
+    // Bài khóa bằng chìa archived không hiện trong danh sách.
+    const visible = (data ?? []).filter((e) => !e._locked)
+    return { entries: visible, count: count ?? visible.length }
+  }
+
+  const { userId } = getVaultState()
+  const filterKey = JSON.stringify({ category: category || '', month: month || '', mood: mood || '' })
+  let pool = searchCache.userId === userId && searchCache.key === filterKey ? searchCache.entries : null
+
+  if (!pool) {
+    const { count: totalCount } = await run(
+      buildFilteredDoneQuery({ category, month, mood }, 'id', { count: 'exact', head: true }),
+    )
+    const total = totalCount ?? 0
+    pool = []
+    onProgress?.({ loaded: 0, total })
+
+    for (let from = 0; ; from += SEARCH_BATCH_SIZE) {
+      if (signal?.aborted) throw new Error('Đã hủy')
+      const { data } = await run(
+        buildFilteredDoneQuery({ category, month, mood }, LIST_COLUMNS).range(from, from + SEARCH_BATCH_SIZE - 1),
+      )
+      if (!data || data.length === 0) break
+      pool.push(...data)
+      onProgress?.({ loaded: Math.min(pool.length, total || pool.length), total: total || pool.length })
+      if (data.length < SEARCH_BATCH_SIZE) break
+    }
+    searchCache = { userId, key: filterKey, entries: pool }
+  }
+
+  const matched = pool.filter((entry) => {
+    if (entry._locked || entry._corrupted) return false
+    const t = normalize(entry.title ?? '').toLowerCase()
+    const c = normalize(entry.content_text ?? '').toLowerCase()
+    return t.includes(cleanText) || c.includes(cleanText)
+  })
+  return {
+    entries: matched.slice(offset, offset + PAGE_SIZE),
+    count: matched.length,
+  }
 }
 
 // Đổi từ khóa thành mẫu tìm kiếm (biểu thức chính quy), không phân biệt chữ hoa và chữ thường.

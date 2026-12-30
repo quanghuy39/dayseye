@@ -1,5 +1,6 @@
 // Kết nối tới Supabase. Mọi nơi cần đọc, ghi dữ liệu đều dùng biến supabase ở đây.
 import { createClient } from '@supabase/supabase-js'
+import { openData } from './vault.js'
 
 // Hai giá trị này công khai được. Quyền truy cập do database kiểm soát.
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -14,5 +15,6 @@ export const supabase = isConfigured ? createClient(url, key) : null
 export async function run(query) {
   const { data, error, count } = await query.abortSignal(AbortSignal.timeout(15000))
   if (error) throw error
-  return { data, count }
+  const opened = await openData(data)
+  return { data: opened, count }
 }

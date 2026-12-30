@@ -37,6 +37,7 @@ if (!backup.tables.characters) {
 // Bảng seed_log, garden_items (giai đoạn 9A) và note_kinds, notes, achievements (giai đoạn 13).
 // File cũ hơn không có các bảng này.
 for (const [table, label] of [
+  ['user_keys', 'chìa khóa nhật ký'],
   ['seed_log', 'dòng sổ hạt giống'],
   ['garden_items', 'đồ vườn và ao'],
   ['note_kinds', 'loại lời nhắc'],
@@ -116,6 +117,7 @@ try {
     'Email': email,
     'Kết quả': result,
     'Bài': countOf('entries', old_id),
+    'Chìa': countOf('user_keys', old_id),
     'Câu trả lời': countOf('answers', old_id),
     'Thư': countOf('letters', old_id),
     'Nháp trả lời, thư': countOf('drafts', old_id),

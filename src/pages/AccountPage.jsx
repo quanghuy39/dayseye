@@ -1,5 +1,6 @@
 // Trang Tài khoản: ảnh đại diện, tên, email và mật khẩu của chính mình.
 import AvatarForm from '../components/AvatarForm.jsx'
+import KeyCard from '../components/KeyCard.jsx'
 import LoadError from '../components/LoadError.jsx'
 import NameForm from '../components/NameForm.jsx'
 import PasswordForm from '../components/PasswordForm.jsx'
@@ -15,7 +16,10 @@ export default function AccountPage() {
       {profileState === 'error' && <LoadError message="Không tải được thông tin tài khoản." onRetry={reloadProfile} />}
       {profileState === 'ready' && (
         <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
-          <AvatarForm />
+          <div className="flex flex-col gap-4">
+            <KeyCard />
+            <AvatarForm />
+          </div>
           <div className="flex flex-col gap-4">
             <NameForm />
             <PasswordForm />

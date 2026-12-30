@@ -4,11 +4,18 @@ import { listDraftCopies, removeDraftCopy } from './draftCopies.js'
 import { sameDraft, startDraft } from './draftSaver.js'
 import { sealLetter } from './letters.js'
 import { run, supabase } from './supabase.js'
+import { encryptField } from './vault.js'
 
 const COLUMNS = 'id, question_date, letter_id, title, content, open_date, mood_id, secondary_mood_ids, updated_at'
 
-function toRow(slot, fields) {
-  return slot.kind === 'answer' ? { ...fields, mood_id: null, secondary_mood_ids: [] } : fields
+async function toEncryptedRow(slot, fields) {
+  const base = slot.kind === 'answer' ? { ...fields, mood_id: null, secondary_mood_ids: [] } : { ...fields }
+  if (base.title !== undefined && String(base.title).length > 200) {
+    throw { code: 'P0001', message: 'Tiêu đề tối đa 200 ký tự' }
+  }
+  if (base.title !== undefined) base.title = await encryptField(base.title)
+  if (base.content !== undefined) base.content = await encryptField(base.content)
+  return base
 }
 
 // Các lệnh mà bộ tự lưu (draftSaver.js) cần cho một ô viết.
@@ -22,9 +29,10 @@ export function createDraftDb(slot) {
     // Không thêm được vì đã có nháp cho ô này (23505) hoặc thư đã niêm phong (P0001) thì trả về undefined,
     // bộ tự lưu sẽ tự xem lại.
     async insert({ id, fields }) {
+      const row = await toEncryptedRow(slot, fields)
       try {
         const { data } = await run(
-          supabase.from('drafts').insert({ id, ...slot, ...toRow(slot, fields) }).select(COLUMNS),
+          supabase.from('drafts').insert({ id, ...slot, ...row }).select(COLUMNS),
         )
         return data[0]
       } catch (error) {
@@ -36,8 +44,9 @@ export function createDraftDb(slot) {
 
     // Chỉ ghi đè khi updated_at vẫn như lần cuối máy này biết. Khác thì không dòng nào khớp, trả về undefined.
     async update({ id, updatedAt, fields }) {
+      const row = await toEncryptedRow(slot, fields)
       const { data } = await run(
-        supabase.from('drafts').update(toRow(slot, fields)).eq('id', id).eq('updated_at', updatedAt).select(COLUMNS),
+        supabase.from('drafts').update(row).eq('id', id).eq('updated_at', updatedAt).select(COLUMNS),
       )
       return data[0]
     },

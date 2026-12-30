@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage } from '../lib/authErrors.js'
+import { clearPendingLoginPassword, setPendingLoginPassword } from '../lib/keyStore.js'
 import { supabase } from '../lib/supabase.js'
 
 export default function LoginPage() {
@@ -22,9 +23,14 @@ export default function LoginPage() {
 
     setError('')
     setSending(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    const cleanEmail = email.trim()
+    setPendingLoginPassword(cleanEmail, password)
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
     // Thành công thì GuestOnly tự chuyển sang trang định mở.
-    if (error) setError(getAuthErrorMessage(error))
+    if (error) {
+      clearPendingLoginPassword()
+      setError(getAuthErrorMessage(error))
+    }
     setSending(false)
   }
 

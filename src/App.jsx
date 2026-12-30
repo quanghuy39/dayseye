@@ -2,12 +2,14 @@
 import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import GuideLayer from './components/GuideLayer.jsx'
+import KeyGate from './components/KeyGate.jsx'
 import Layout from './components/Layout.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import { useAuth } from './lib/AuthContext.jsx'
 import { getGreeting, getScene, toDay } from './lib/dates.js'
 import { DueLettersProvider } from './lib/DueLettersContext.jsx'
 import { GuideProvider } from './lib/GuideContext.jsx'
+import { KeyProvider } from './lib/KeyContext.jsx'
 import { MemoriesBadgeProvider } from './lib/MemoriesBadgeContext.jsx'
 import { SceneryProvider } from './lib/SceneryContext.jsx'
 import { SeedsProvider } from './lib/SeedsContext.jsx'
@@ -55,7 +57,9 @@ export default function App() {
   if (loading) return <p className="p-6 text-ink-soft">Đang mở…</p>
 
   return (
-    <DueLettersProvider today={toDay(now)}>
+    <KeyProvider>
+      <KeyGate>
+        <DueLettersProvider today={toDay(now)}>
       <MemoriesBadgeProvider today={toDay(now)}>
         <SeedsProvider>
           <SceneryProvider>
@@ -107,5 +111,7 @@ export default function App() {
         </SeedsProvider>
       </MemoriesBadgeProvider>
     </DueLettersProvider>
+      </KeyGate>
+    </KeyProvider>
   )
 }

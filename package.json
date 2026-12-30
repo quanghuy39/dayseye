@@ -14,6 +14,7 @@
     "backup:token": "node --env-file=.env.local scripts/backup/set-token.mjs",
     "restore": "node scripts/backup/restore.mjs",
     "test:restore": "node scripts/backup/check-restore.mjs",
+    "lock-status": "node scripts/lock-status.mjs",
     "reset-password": "node --env-file=.env.local scripts/reset-password.mjs"
   },
   "dependencies": {

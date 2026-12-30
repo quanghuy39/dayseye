@@ -4,6 +4,7 @@
 import { toDay } from './dates.js'
 import { isId } from './entries.js'
 import { run, supabase } from './supabase.js'
+import { encryptField } from './vault.js'
 
 const MOOD_COLUMNS =
   'mood:moods!letters_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden), reply_mood:moods!letters_reply_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden)'
@@ -65,11 +66,21 @@ export async function getLetterContent(id) {
 
 // Gọi lại với cùng id thì không tạo thêm thư.
 export async function sealLetter({ id, fields }) {
+  const cleanTitle = String(fields.title ?? '').trim()
+  const cleanContent = String(fields.content ?? '').trim()
+  if (!cleanTitle) throw { code: 'P0001', message: 'Hãy nhập tiêu đề thư' }
+  if (cleanTitle.length > 200) throw { code: 'P0001', message: 'Tiêu đề thư tối đa 200 ký tự' }
+  if (!cleanContent) throw { code: 'P0001', message: 'Hãy viết nội dung thư' }
+
+  const [encTitle, encContent] = await Promise.all([
+    encryptField(cleanTitle),
+    encryptField(fields.content),
+  ])
   await run(
     supabase.rpc('seal_letter', {
       p_id: id,
-      p_title: fields.title,
-      p_content: fields.content,
+      p_title: encTitle,
+      p_content: encContent,
       p_open_date: fields.open_date,
       p_mood_id: fields.mood_id ?? null,
       p_secondary_mood_ids: fields.secondary_mood_ids ?? [],
@@ -95,7 +106,9 @@ export async function saveReply(id, reply, known, force, moodId = null) {
     const matchesMine = currentText === reply && currentMood === nextMood
     if (!matchesKnown && !matchesMine) return { other: currentText, otherMoodId: currentMood }
   }
-  await run(supabase.rpc('save_reply', { p_letter_id: id, p_reply: reply, p_mood_id: nextMood }))
+  if (!String(reply ?? '').trim()) throw { code: 'P0001', message: 'Phản hồi đang trống' }
+  const encReply = await encryptField(reply)
+  await run(supabase.rpc('save_reply', { p_letter_id: id, p_reply: encReply, p_mood_id: nextMood }))
   return { saved: true }
 }
 

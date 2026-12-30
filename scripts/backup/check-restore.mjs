@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js'
 const ALL_TABLES = [
   'app_settings',
   'profiles',
+  'user_keys',
   'characters',
   'seed_log',
   'garden_items',
@@ -27,7 +28,16 @@ const ALL_TABLES = [
   'notes',
   'achievements',
 ]
-const OPTIONAL_OLD_TABLES = new Set(['drafts', 'characters', 'seed_log', 'garden_items', 'note_kinds', 'notes', 'achievements'])
+const OPTIONAL_OLD_TABLES = new Set([
+  'user_keys',
+  'drafts',
+  'characters',
+  'seed_log',
+  'garden_items',
+  'note_kinds',
+  'notes',
+  'achievements',
+])
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/
 
 const files = process.argv.slice(2)
@@ -373,7 +383,13 @@ async function checkFile(file, savedSettings) {
     console.log(`ĐẠT  4. Đăng nhập API & phân quyền cho ${clients.length} tài khoản: đủ số lượng, cách ly người dùng, khóa thư chưa đến ngày`)
 
     // 5. Sau khôi phục: viết bài mới, sửa, xóa, khôi phục; collect_seeds gọi 2 lần.
+    // Nếu tài khoản trong file đã bật khóa (có user_keys), bài thử dùng định dạng enc1: để khớp trigger.
     const tester = clients[0].client
+    const testerHasKey = (backup.tables.user_keys ?? []).some((k) => k.user_id === clients[0].oldId)
+    const testTitle = testerHasKey ? 'enc1:00000000-0000-0000-0000-000000000000:dGVzdA==' : '[test:restore] Bài thử'
+    const testEdited = testerHasKey ? 'enc1:00000000-0000-0000-0000-000000000000:ZWRpdGVk' : '[test:restore] Đã sửa'
+    const testBody = testerHasKey ? 'enc1:00000000-0000-0000-0000-000000000000:Ym9keQ==' : 'nội dung thử'
+    const testBody2 = testerHasKey ? 'enc1:00000000-0000-0000-0000-000000000000:Ym9keTI=' : 'nội dung đã sửa'
     const { data: cats, error: catErr } = await tester.from('categories').select('id').limit(1)
     if (catErr || !cats?.length) {
       console.log('LỖI  5. Không tìm thấy loại nhật ký để thử viết bài mới')
@@ -381,7 +397,7 @@ async function checkFile(file, savedSettings) {
     }
     const { data: created, error: createErr } = await tester
       .from('entries')
-      .insert({ category_id: cats[0].id, title: '[test:restore] Bài thử', content_text: 'nội dung thử' })
+      .insert({ category_id: cats[0].id, title: testTitle, content_text: testBody })
       .select()
       .single()
     if (createErr || !created || created.published_at !== null) {
@@ -400,11 +416,11 @@ async function checkFile(file, savedSettings) {
     }
     const { data: edited, error: editErr } = await tester
       .from('entries')
-      .update({ title: '[test:restore] Đã sửa', content_text: 'nội dung đã sửa' })
+      .update({ title: testEdited, content_text: testBody2 })
       .eq('id', created.id)
       .select()
       .single()
-    if (editErr || edited.published_at !== published.published_at || edited.title !== '[test:restore] Đã sửa') {
+    if (editErr || edited.published_at !== published.published_at || edited.title !== testEdited) {
       console.log(`LỖI  5. Sửa bài sau khôi phục lỗi hoặc đổi published_at: ${editErr?.message ?? ''}`)
       return false
     }

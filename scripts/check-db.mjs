@@ -137,7 +137,11 @@ async function run(A, B) {
   console.log('\n7. Dữ liệu ban đầu của tài khoản')
   report(categoryA.name === 'Cá nhân' && categoryB.name === 'Cá nhân', 'Có loại mặc định "Cá nhân"')
   const names = moodsA.map((mood) => mood.name).join(', ')
-  report(names === 'Vui, Bình yên, Bình thường, Buồn, Lo lắng', 'Có đúng 5 cảm xúc', names)
+  report(
+    names === 'Vui vẻ, Buồn bã, Tức giận, Sợ hãi, Khó chịu, Lo âu, Ghen tị, Xấu hổ, Chán nản',
+    'Có đúng 9 cảm xúc mặc định',
+    names,
+  )
 
   console.log('\n3. A dùng được dữ liệu của mình')
   const [entry] = await checkAllowed('Thêm bài nháp, published_at trống',
@@ -318,7 +322,7 @@ async function run(A, B) {
   await checkBlocked('Người đã đăng nhập không gọi được hàm sao lưu', b.rpc('backup_rows', { p_token: 'x', p_table: 'entries' }), '42501', [])
   await checkBlocked('Không đọc được bản băm của mã', a.from('backup_access').select(), '42501', [])
   await checkAllowed('Đúng mã thì lấy được, chỉ xem số dòng', guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'entries' }),
-    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 15)
+    ({ rows, counts }) => rows.length === Math.min(500, counts.entries) && Object.keys(counts).length === 16)
   await checkBlocked('Đúng mã cũng không lấy được bảng ngoài danh sách',
     guest.rpc('backup_rows', { p_token: BACKUP_TOKEN, p_table: 'backup_access' }), 'P0001', [])
 
@@ -1110,6 +1114,156 @@ async function checkClusterAndLetterMoods(A, B, guest) {
     delete from public.notes where id = '${noteAId}';
     delete from public.achievements where id = '${achAId}';
     update public.profiles set daily_note_day = null, month_greeted = null where id = '${A.id}';
+  end $$`)
+
+  console.log('\n20. Mã hóa đầu cuối: user_keys, chặn chữ thường trên từng bảng và khóa thư niêm phong (Giai đoạn 14)')
+  const keyIdB = crypto.randomUUID()
+  const keyIdB2 = crypto.randomUUID()
+  const enc = (txt) => `enc1:${keyIdB}:${Buffer.from(txt).toString('base64')}`
+
+  // Tạo sẵn 1 thư niêm phong chữ thường cho B trước khi bật khóa.
+  const sealedId = crypto.randomUUID()
+  await must(b.rpc('seal_letter', {
+    p_id: sealedId,
+    p_title: `${MARK} thư niêm phong`,
+    p_content: `${MARK} mật thư chưa đến ngày`,
+    p_open_date: day(30),
+  }))
+
+  // B tạo chìa active bằng create_user_key.
+  const createdKey = await must(b.rpc('create_user_key', {
+    p_key_id: keyIdB,
+    p_pw_wrapped: 'pwWrap1',
+    p_pw_salt: 'pwSalt1',
+    p_pw_iterations: 600000,
+    p_recovery_wrapped: 'recWrap1',
+    p_recovery_salt: 'recSalt1',
+  }))
+  report(createdKey?.key_id === keyIdB && createdKey?.status === 'active' && createdKey?.locked_at === null,
+    'B tạo được chìa active bằng create_user_key')
+
+  // Không ghi đè được chìa active.
+  const dupKey = await b.rpc('create_user_key', {
+    p_key_id: keyIdB2,
+    p_pw_wrapped: 'pwWrap2',
+    p_pw_salt: 'pwSalt2',
+    p_pw_iterations: 600000,
+    p_recovery_wrapped: 'recWrap2',
+    p_recovery_salt: 'recSalt2',
+  })
+  report(Boolean(dupKey.error), 'Không ghi đè được chìa active bằng create_user_key lần 2')
+
+  // A không đọc, thêm, sửa, xóa được chìa của B; B cũng không tự insert/update/delete thẳng user_keys.
+  const aReadKey = await must(a.from('user_keys').select('*').eq('user_id', B.id))
+  const aDelKey = await a.from('user_keys').delete().eq('id', createdKey.id)
+  const bDirectUpd = await b.from('user_keys').update({ pw_wrapped: 'hack' }).eq('id', createdKey.id)
+  const bDirectDel = await b.from('user_keys').delete().eq('id', createdKey.id)
+  report(
+    aReadKey.length === 0 && aDelKey.error?.code === '42501' && bDirectUpd.error?.code === '42501' && bDirectDel.error?.code === '42501',
+    'A không đọc/ghi được chìa của B, không ai xóa hay sửa thẳng được user_keys',
+  )
+
+  // Kiểm tra hàm đổi bản khóa phải khớp updated_at.
+  const badTs = await b.rpc('set_pending_password_wrap', {
+    p_key_id: keyIdB,
+    p_expected_updated_at: '2020-01-01T00:00:00Z',
+    p_pw_wrapped: 'pwWrapNew',
+    p_pw_salt: 'pwSaltNew',
+    p_pw_iterations: 600000,
+  })
+  report(Boolean(badTs.error), 'Hàm đổi bản khóa từ chối khi sai updated_at')
+
+  // B đã có user_keys -> KHÔNG ghi được chữ thường ở TỪNG bảng (phải báo "Web vừa có bản mới, hãy tải lại trang").
+  const [e2eCatB] = await must(b.from('categories').select('id').limit(1))
+  const [e2eNkB] = await must(b.from('note_kinds').select('id').limit(1))
+  const plainChecks = [
+    ['entries', b.from('entries').insert({ category_id: e2eCatB.id, title: 'chữ thường', content_text: '' })],
+    ['answers', b.from('answers').insert({ question_date: day(-1), content: 'chữ thường' })],
+    ['letters/seal_letter', b.rpc('seal_letter', { p_id: crypto.randomUUID(), p_title: 'chữ thường', p_content: 'chữ thường', p_open_date: day(10) })],
+    ['drafts', b.from('drafts').insert({ id: crypto.randomUUID(), kind: 'letter', title: 'chữ thường', content: 'chữ thường' })],
+    ['notes', b.from('notes').insert({ id: crypto.randomUUID(), kind_id: e2eNkB.id, content: 'chữ thường' })],
+    ['achievements', b.from('achievements').insert({ id: crypto.randomUUID(), title: 'chữ thường', happened_on: day(0), detail: '' })],
+    ['categories', b.from('categories').insert({ name: 'chữ thường', color: '#C9DDF5' })],
+    ['moods', b.from('moods').insert({ name: 'chữ thường', flower: 'cuc', color: '#FDBB2E', face: 'cuoi', position: 20 })],
+    ['note_kinds', b.from('note_kinds').insert({ name: 'chữ thường', color: '#FFE09A', position: 10 })],
+  ]
+  for (const [tbl, query] of plainChecks) {
+    const res = await query
+    report(
+      res.error?.code === 'P0001' && /Web vừa có bản mới/i.test(res.error?.message ?? ''),
+      `Người đã bật khóa không ghi được chữ thường ở bảng ${tbl}`,
+      res.error?.message,
+    )
+  }
+
+  // Lúc chưa khóa xong (locked_at is null): get_sealed_letter_for_lock trả nội dung cho chính chủ B, từ chối A.
+  const gotForLock = await must(b.rpc('get_sealed_letter_for_lock', { p_letter_id: sealedId }))
+  const aGotForLock = await a.rpc('get_sealed_letter_for_lock', { p_letter_id: sealedId })
+  report(gotForLock === `${MARK} mật thư chưa đến ngày` && Boolean(aGotForLock.error),
+    'get_sealed_letter_for_lock chỉ trả nội dung thư niêm phong chữ thường cho chính chủ khi chưa khóa xong')
+
+  // finish_lock từ chối đặt locked_at khi vẫn còn dòng chữ thường.
+  const notDoneYet = await must(b.rpc('finish_lock'))
+  report(notDoneYet.done === false && notDoneYet.remaining > 0, 'finish_lock không đặt locked_at khi còn chữ thường')
+
+  // Khóa thư niêm phong và mọi dòng mặc định của B qua reencrypt_row.
+  await must(b.rpc('reencrypt_row', {
+    p_table: 'letters',
+    p_id: sealedId,
+    p_expected: { title: `${MARK} thư niêm phong`, reply: null },
+    p_new: { title: enc('t'), reply: null },
+  }))
+  await must(b.rpc('reencrypt_row', {
+    p_table: 'letter_contents',
+    p_id: sealedId,
+    p_expected: { content: `${MARK} mật thư chưa đến ngày` },
+    p_new: { content: enc('c') },
+  }))
+  for (const row of await must(b.from('categories').select('id, name'))) {
+    if (!row.name.startsWith('enc1:')) {
+      await must(b.rpc('reencrypt_row', { p_table: 'categories', p_id: row.id, p_expected: { name: row.name }, p_new: { name: enc(row.name) } }))
+    }
+  }
+  for (const row of await must(b.from('moods').select('id, name'))) {
+    if (!row.name.startsWith('enc1:')) {
+      await must(b.rpc('reencrypt_row', { p_table: 'moods', p_id: row.id, p_expected: { name: row.name }, p_new: { name: enc(row.name) } }))
+    }
+  }
+  for (const row of await must(b.from('note_kinds').select('id, name'))) {
+    if (!row.name.startsWith('enc1:')) {
+      await must(b.rpc('reencrypt_row', { p_table: 'note_kinds', p_id: row.id, p_expected: { name: row.name }, p_new: { name: enc(row.name) } }))
+    }
+  }
+  const doneLock = await must(b.rpc('finish_lock'))
+  report(doneLock.done === true && doneLock.remaining === 0, 'finish_lock ghi locked_at khi không còn chữ thường', doneLock)
+
+  // Sau khi khóa xong: thư chưa tới ngày không đọc được qua letter_contents lẫn get_sealed_letter_for_lock.
+  const directSealed = await must(b.from('letter_contents').select('content').eq('letter_id', sealedId))
+  const rpcSealedAfter = await b.rpc('get_sealed_letter_for_lock', { p_letter_id: sealedId })
+  report(directSealed.length === 0 && rpcSealedAfter.error?.code === '42501',
+    'Sau khi khóa xong, thư chưa tới ngày không lấy được nội dung qua API hay hàm khóa')
+
+  // Dọn dữ liệu thử của phần 20 để trả B về trạng thái ban đầu.
+  runSql(`do $$ begin
+    alter table public.categories disable trigger user;
+    alter table public.moods disable trigger user;
+    alter table public.note_kinds disable trigger user;
+    delete from public.letters where id = '${sealedId}';
+    delete from public.user_keys where user_id = '${B.id}';
+    update public.categories set name = 'Cá nhân' where user_id = '${B.id}' and is_default;
+    update public.moods set name = case position
+      when 1 then 'Vui vẻ' when 2 then 'Buồn bã' when 3 then 'Tức giận'
+      when 4 then 'Sợ hãi' when 5 then 'Khó chịu' when 6 then 'Lo âu'
+      when 7 then 'Ghen tị' when 8 then 'Xấu hổ' when 9 then 'Chán nản'
+      else name end
+    where user_id = '${B.id}';
+    update public.note_kinds set name = case position
+      when 1 then 'Nhắc mình' when 2 then 'Động viên' when 3 then 'Biết ơn'
+      else name end
+    where user_id = '${B.id}';
+    alter table public.categories enable trigger user;
+    alter table public.moods enable trigger user;
+    alter table public.note_kinds enable trigger user;
   end $$`)
 }
 

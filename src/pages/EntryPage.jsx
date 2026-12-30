@@ -44,9 +44,12 @@ export default function EntryPage() {
         const entry = await getEntryToRead(id)
         if (ignore) return
         if (!entry) setPage({ kind: 'missing' })
-        else setPage({ kind: entry.deleted_at ? 'deleted' : 'ready', entry })
+        else if (entry.deleted_at) setPage({ kind: 'deleted', entry })
+        else if (entry._locked) setPage({ kind: 'locked', entry })
+        else if (entry._corrupted) setPage({ kind: 'corrupted', entry })
+        else setPage({ kind: 'ready', entry })
         window.scrollTo(0, 0)
-        if (entry?.status !== 'done' || entry.deleted_at) return
+        if (entry?.status !== 'done' || entry.deleted_at || entry._locked || entry._corrupted) return
         const found = await getNeighbors(entry).catch(() => null) // lỗi thì chỉ thiếu hai nút dưới cùng
         if (!ignore) setNeighbors(found)
       } catch (error) {
@@ -132,6 +135,21 @@ export default function EntryPage() {
       {kind === 'deleted' && (
         <div>
           <DeletedEntry />
+        </div>
+      )}
+      {kind === 'locked' && (
+        <div className="max-w-160 rounded-[28px] bg-card p-6 md:p-8">
+          <h1 className="text-[24px] leading-[1.3] font-semibold">Bài này đang khóa bằng chìa cũ</h1>
+          <p className="mt-2 text-ink-soft">
+            Bài vẫn được giữ nguyên ở dạng đã khóa và không thể sửa. Tìm thấy mã khôi phục cũ thì vào Nhật ký bấm “Nhập
+            mã cũ” để mở lại.
+          </p>
+        </div>
+      )}
+      {kind === 'corrupted' && (
+        <div className="max-w-160 rounded-[28px] bg-card p-6 md:p-8">
+          <h1 className="text-[24px] leading-[1.3] font-semibold">Không mở khóa được bài này</h1>
+          <p className="mt-2 text-ink-soft">Bài vẫn được giữ nguyên. Hãy báo người quản lý web.</p>
         </div>
       )}
       {kind === 'ready' && (

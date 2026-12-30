@@ -96,6 +96,8 @@ File nằm trong thư mục `backups/`, không bị đưa lên GitHub. Nên ch�
 5. Nạp mã sao lưu vào dự án mới: `npm run backup:token -- <mã dự án>`.
 6. Nhờ mọi người mở web và **đăng ký lại bằng đúng email cũ**, chưa viết gì vội. Mật khẩu đặt mới, vì file sao lưu không có mật khẩu.
 7. Khôi phục: `npm run restore -- backups/<tên file> <mã dự án>`
+   - Với **file sao lưu đã mã hóa** (có bảng `user_keys`): lệnh khôi phục tự bỏ chìa của tài khoản vừa đăng ký lại và khôi phục chìa cũ trong file (kể cả chìa `archived`). Khi người dùng đăng nhập bằng mật khẩu mới vừa đặt, web sẽ hỏi **mật khẩu cũ** (trước khi mất dự án) hoặc **mã khôi phục** đúng một lần, sau đó tự khóa lại chìa bằng mật khẩu mới.
+   - Với **file sao lưu cũ** chưa có bảng `user_keys`: lệnh khôi phục bỏ chìa mới tạo, để lần đăng nhập sau web tự chạy lại màn bật khóa.
 8. Đọc bảng kết quả:
    - `đã khôi phục`: xong, từng dòng đã được so khớp với file.
    - `chưa đăng ký lại`: nhờ người đó đăng ký, rồi chạy lại lệnh ở bước 7.
@@ -121,3 +123,11 @@ Làm khi nghi mã bị lộ:
 1. Xóa dòng `BACKUP_TOKEN=` trong `.env.local`.
 2. Chạy `npm run backup:token -- znmfomwvqteitubvhulx`. Mã cũ hết tác dụng ngay.
 3. Copy mã mới từ `.env.local` vào `BACKUP_TOKEN` trong Script Properties, rồi chạy `setup` để thử.
+
+## 7. Khi nào được xóa các file sao lưu cũ chưa mã hóa?
+
+Các file sao lưu chụp trước Giai đoạn 14 vẫn còn chứa chữ thường. Tuyệt đối **không xóa vội** để còn đường quay lại nếu có sự cố. Chỉ xóa các file sao lưu cũ trên máy và trên Google Drive khi thỏa mãn **đủ cả 3 điều kiện**:
+
+1. Mọi người dùng đã bật khóa xong (kiểm tra bằng `npm run lock-status`, mọi bảng đều còn `0` dòng chữ thường).
+2. Ít nhất một file sao lưu mới (đã mã hóa, có bảng `user_keys`) đã chạy `npm run test:restore` thành công.
+3. Đã qua thêm **ít nhất 30 ngày** dùng ổn định kể từ ngày mọi người khóa xong.

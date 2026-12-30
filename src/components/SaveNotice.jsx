@@ -7,11 +7,20 @@ export default function SaveNotice({ state, onRetry, onChoose, onSaveAsNew, onDi
   let buttons = null
 
   if (kind === 'error') {
-    text = isNetwork ? 'Mất kết nối mạng. ' : `Chưa lưu được. ${message} `
-    text += copyKept
-      ? 'Bài đang được giữ tạm trên máy này và sẽ tự lưu lại.'
-      : 'Trình duyệt không cho giữ tạm, đừng đóng trang này.'
-    buttons = <Button onClick={onRetry}>Thử lưu lại</Button>
+    if (/Web vừa có bản mới/i.test(message ?? '')) {
+      text = 'Web vừa có bản mới, hãy tải lại trang. Chữ bạn vừa gõ vẫn giữ trên máy này.'
+      buttons = (
+        <Button kind="main" onClick={() => window.location.reload()}>
+          Tải lại trang
+        </Button>
+      )
+    } else {
+      text = isNetwork ? 'Mất kết nối mạng. ' : `Chưa lưu được. ${message} `
+      text += copyKept
+        ? 'Bài đang được giữ tạm trên máy này và sẽ tự lưu lại.'
+        : 'Trình duyệt không cho giữ tạm, đừng đóng trang này.'
+      buttons = <Button onClick={onRetry}>Thử lưu lại</Button>
+    }
   } else if (kind === 'blank') {
     text = 'Chưa lưu. Bài đã hoàn thành phải có tiêu đề hoặc nội dung. Muốn bỏ bài này thì dùng nút xóa ở trang đọc bài.'
   } else if (kind === 'conflict') {

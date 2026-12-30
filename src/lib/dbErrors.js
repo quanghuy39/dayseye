@@ -9,15 +9,18 @@ const MESSAGES = {
 
 // Lỗi của database luôn có mã 5 ký tự hoặc bắt đầu bằng PGRST. Không có mã nghĩa là chưa tới được Supabase.
 export function isNetworkError(error) {
+  if (error?.code === 'MISSING_KEY') return false
   return !/^([0-9A-Z]{5}|PGRST\w*)$/.test(String(error.code ?? ''))
 }
 
 // Lỗi do dữ liệu sai thì gửi lại y như cũ vẫn sai, nên không tự thử lại.
 export function canRetry(error) {
+  if (error?.code === 'MISSING_KEY') return false
   return !/^(P0001|22...|23...)$/.test(String(error.code ?? ''))
 }
 
 export function getDbErrorMessage(error) {
+  if (error?.code === 'MISSING_KEY') return error.message
   if (isNetworkError(error)) return NETWORK_ERROR
   if (error.code === 'P0001') return `${error.message}.` // câu tiếng Việt viết sẵn trong trigger
   if (/^PGRST30/.test(error.code)) return MESSAGES[42501]

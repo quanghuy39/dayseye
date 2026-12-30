@@ -91,3 +91,4 @@ if (changedCount !== 1) {
 
 console.log(`\nMật khẩu tạm: ${password}`)
 console.log('Mật khẩu này chỉ hiện một lần. Gửi riêng cho người đó, nhắc họ đăng nhập rồi đổi ở trang Tài khoản.')
+console.log('LƯU Ý KHÓA NHẬT KÝ: Để đọc lại nhật ký sau khi đăng nhập bằng mật khẩu tạm, người đó cần dùng máy từng đăng nhập (còn chìa), hoặc nhập mật khẩu cũ trước khi đặt lại, hoặc nhập mã khôi phục.')

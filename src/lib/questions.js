@@ -2,6 +2,7 @@
 // Số câu và giờ trả lời do database ghi, web chỉ gửi ngày và nội dung.
 import { getQuestionPosition, nextMonth } from './dates.js'
 import { run, supabase } from './supabase.js'
+import { encryptField } from './vault.js'
 
 export const ANSWER_PAGE_SIZE = 20
 
@@ -55,11 +56,13 @@ export async function listAnswers(from, count) {
 // (vừa trả lời hoặc sửa ở máy khác) thì không ghi đè, trả về bản đó để hỏi người dùng.
 // force là đã hỏi rồi, cứ ghi đè. isNew: đây là lần trả lời đầu tiên của ngày đó, answeredAt là giờ database ghi.
 export async function saveAnswer(day, content, known, force) {
+  if (!String(content ?? '').trim()) throw { code: 'P0001', message: 'Câu trả lời đang trống' }
   const current = (await getAnswers([day]))[day]
   if (current === undefined) {
     try {
+      const encContent = await encryptField(content)
       const { data } = await run(
-        supabase.from('answers').insert({ question_date: day, content }).select('answered_at'),
+        supabase.from('answers').insert({ question_date: day, content: encContent }).select('answered_at'),
       )
       return { saved: true, isNew: true, answeredAt: data[0].answered_at }
     } catch (error) {
@@ -68,7 +71,10 @@ export async function saveAnswer(day, content, known, force) {
     }
   }
   if (current !== known && current !== content && !force) return { other: current }
-  if (current !== content) await run(supabase.from('answers').update({ content }).eq('question_date', day))
+  if (current !== content) {
+    const encContent = await encryptField(content)
+    await run(supabase.from('answers').update({ content: encContent }).eq('question_date', day))
+  }
   return { saved: true, isNew: false }
 }
 

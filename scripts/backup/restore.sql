@@ -46,13 +46,18 @@ begin
   update restore_tmp.data set item = jsonb_build_object('secondary_mood_ids', '[]'::jsonb) || item
   where table_name in ('entries', 'letters', 'drafts');
 
-  -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at
-  --    và chặn câu trả lời quá 3 ngày. Khóa ngoại vẫn được kiểm tra.
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts', 'note_kinds', 'notes', 'achievements'] loop
+  -- 3. Tắt trigger của mình trong lúc ghi, vì chúng tự đổi published_at, updated_at, answered_at,
+  --    chặn câu trả lời quá 3 ngày và chặn chữ thường khi đã có chìa. Khóa ngoại vẫn được kiểm tra.
+  foreach t in array array[
+    'profiles', 'categories', 'moods', 'entries', 'answers',
+    'letters', 'letter_contents', 'drafts', 'note_kinds', 'notes', 'achievements'
+  ] loop
     execute format('alter table public.%I disable trigger user', t);
   end loop;
 
-  -- 4. Tài khoản mới có sẵn loại, cảm xúc mặc định (và có thể đã tự sinh characters, seed_log, garden_items). Bỏ đi để lấy đúng bản trong file, không bị trùng.
+  -- 4. Tài khoản mới có sẵn loại, cảm xúc mặc định (và có thể đã bật khóa hoặc có characters, seed_log, garden_items).
+  --    Bỏ đi để lấy đúng bản trong file (file cũ chưa có user_keys cũng bỏ chìa mới để lần sau chạy lại màn bật khóa).
+  delete from public.user_keys where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.notes where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   delete from public.achievements where user_id in (select new_id from restore_tmp.people where result = 'đã khôi phục');
   -- File cũ chưa có note_kinds thì KHÔNG xóa 3 loại mặc định của tài khoản mới.
@@ -74,7 +79,7 @@ begin
 
   -- 5. Ghi từng bảng, bảng được tham chiếu đứng trước. Ghi xong so lại từng dòng với file.
   foreach t in array array[
-    'app_settings', 'profiles', 'characters', 'seed_log', 'garden_items', 'categories', 'moods',
+    'app_settings', 'profiles', 'user_keys', 'characters', 'seed_log', 'garden_items', 'categories', 'moods',
     'entries', 'answers', 'letters', 'letter_contents', 'drafts',
     'note_kinds', 'notes', 'achievements'
   ] loop
@@ -91,7 +96,10 @@ begin
     end if;
   end loop;
 
-  foreach t in array array['profiles', 'categories', 'moods', 'entries', 'answers', 'drafts', 'note_kinds', 'notes', 'achievements'] loop
+  foreach t in array array[
+    'profiles', 'categories', 'moods', 'entries', 'answers',
+    'letters', 'letter_contents', 'drafts', 'note_kinds', 'notes', 'achievements'
+  ] loop
     execute format('alter table public.%I enable trigger user', t);
   end loop;
 end $$;

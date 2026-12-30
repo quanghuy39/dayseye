@@ -52,6 +52,7 @@ Khi yêu cầu trái với bản thiết kế, nêu điểm khác nhau và hỏi
 - Trước khi đẩy migration hoặc xóa, sửa dữ liệu hàng loạt, chạy `npm run backup`.
 - Mọi câu lệnh hiện hoặc đếm bài từ `entries`, thư từ `letters` phải có điều kiện `deleted_at` trống. Chỉ trang "Đã xóa gần đây" và trang báo "đang ở Đã xóa gần đây" được đọc dòng đã xóa.
 - `BACKUP_TOKEN` và file trong `backups/` đọc được nhật ký của mọi người: không in ra, không commit, không mở xem nội dung.
+- **Mã hóa đầu cuối:** mọi cột mới chứa chữ người dùng viết phải được khóa bằng `encryptField` / `openData` trước khi gửi lên Supabase và kiểm tra trong trigger `zz_require_encrypted`. Các migration về sau **không được dựa vào cột `name`** của `categories`, `moods`, `note_kinds` (vì `name` đã bị mã hóa thành `enc1:...`), mà phải dựa vào `is_default`, `position`, `id` hoặc các cột không mã hóa khác.
 
 ## Kết thúc một giai đoạn
 
@@ -77,6 +78,8 @@ Cập nhật `process.md` cả khi phải dừng giữa chừng, để phiên sa
 - `npx supabase config diff`: so cấu hình đăng nhập trong `supabase/config.jsonc` với Supabase. Đẩy lên bằng `config push`
 - `npm run backup`: tải một bản sao lưu về `backups/` (không nằm trong git)
 - `npm run restore -- <file>`: khôi phục vào Supabase trong Docker. Thêm mã dự án ở cuối để khôi phục vào dự án thật, chỉ làm khi người dùng yêu cầu
+- `npm run test:restore`: kiểm tra khôi phục sao lưu trên Docker
+- `npm run lock-status`: xem trạng thái khóa nhật ký và số dòng chữ thường còn lại ở từng bảng (chế độ chỉ đọc, không in nội dung)
 - `npm run reset-password -- <email>`: đặt lại mật khẩu cho người quên, làm trên dự án thật. Người dùng tự chạy. Claude chỉ thử với `--docker` ở cuối, không in mật khẩu tạm trong câu trả lời
 - `npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`: bật Supabase trong Docker để thử, tắt bằng `npx supabase stop`
 - Không chạy `vercel env pull`, vì sẽ ghi đè `.env.local`

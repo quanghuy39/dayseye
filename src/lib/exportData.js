@@ -78,22 +78,52 @@ export async function gatherData({ signal, onProgress }) {
   const notes = await load('notes')
   const achievements = await load('achievements')
 
+  // Gặp dòng HỎNG (_corrupted) -> báo lỗi, không cho tải file thiếu.
+  const allRows = [
+    ...allEntries,
+    ...answers,
+    ...letters,
+    ...drafts,
+    ...notes,
+    ...achievements,
+    ...categories.data,
+    ...moods.data,
+    ...noteKinds.data,
+  ]
+  if (allRows.some((row) => row?._corrupted)) {
+    throw { code: 'P0001', message: 'Có dữ liệu bị hỏng không mở khóa được. Không thể tạo file đầy đủ' }
+  }
+
+  // Bài/thư đang khóa bằng chìa cũ (_locked): bỏ khỏi file nhưng đếm rõ để báo người dùng.
+  const doneEntries = allEntries.filter((entry) => entry.status === 'done')
+  const draftEntries = allEntries.filter((entry) => entry.status === 'draft')
+  const lockedCounts = {
+    entries: doneEntries.filter((e) => e._locked).length,
+    letters: letters.filter((l) => l._locked).length,
+    answers: answers.filter((a) => a._locked).length,
+    notes: notes.filter((n) => n._locked).length,
+    achievements: achievements.filter((a) => a._locked).length,
+  }
+
   return {
-    entries: allEntries.filter((entry) => entry.status === 'done'),
-    entryDrafts: allEntries.filter((entry) => entry.status === 'draft'),
-    answers,
-    letters,
-    textDrafts: drafts.map((draft) => ({
-      ...draft,
-      question: questions[draft.question_date] ?? null,
-      letter_title: letterTitles.get(draft.letter_id) ?? null,
-    })),
+    entries: doneEntries.filter((entry) => !entry._locked),
+    entryDrafts: draftEntries.filter((entry) => !entry._locked),
+    answers: answers.filter((a) => !a._locked),
+    letters: letters.filter((l) => !l._locked),
+    textDrafts: drafts
+      .filter((d) => !d._locked)
+      .map((draft) => ({
+        ...draft,
+        question: questions[draft.question_date] ?? null,
+        letter_title: letterTitles.get(draft.letter_id) ?? null,
+      })),
     unopenedCount: unopened.length,
+    lockedCounts,
     categories: categories.data,
     moods: moods.data,
     noteKinds: noteKinds.data,
-    notes,
-    achievements,
+    notes: notes.filter((n) => !n._locked),
+    achievements: achievements.filter((a) => !a._locked),
   }
 }
 
@@ -102,6 +132,7 @@ export async function gatherData({ signal, onProgress }) {
 function readContent(joined) {
   const row = Array.isArray(joined) ? joined[0] : joined
   if (!row) throw { code: 'P0001', message: 'Có một lá thư không đọc được nội dung. Hãy thử lại' }
+  if (row._corrupted) throw { code: 'P0001', message: 'Có một lá thư bị hỏng không mở khóa được. Không thể tạo file đầy đủ' }
   return row.content
 }
 

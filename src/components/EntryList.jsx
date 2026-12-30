@@ -108,6 +108,21 @@ function EntryLinkContent({ entry, moodMap }) {
 }
 
 function EntryRow({ entry, moodMap, listSearch, noTopBorder }) {
+  if (entry._corrupted) {
+    return (
+      <li className={noTopBorder ? '' : 'border-t border-line'}>
+        <div className="flex min-h-23.5 items-center gap-3 py-2.5 md:gap-5.5">
+          <DayNumber day={entry.entry_date} />
+          <span className="min-w-0 flex-1">
+            <strong className="block font-semibold md:text-[17px]">Không mở khóa được bài này</strong>
+            <span className="mt-0.5 block text-[13.5px] text-ink-soft md:text-sm">
+              Bài vẫn được giữ nguyên. Hãy báo người quản lý web.
+            </span>
+          </span>
+        </div>
+      </li>
+    )
+  }
   return (
     <li className={noTopBorder ? '' : 'border-t border-line'}>
       {/* listSearch: từ khóa và bộ lọc đang dùng, để đọc bài xong quay lại vẫn còn. */}
@@ -133,18 +148,34 @@ function DayGroupRow({ day, entries, moodMap, listSearch }) {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        {entries.map((entry, idx) => (
-          <Link
-            key={entry.id}
-            to={`/nhat-ky/${entry.id}`}
-            state={{ listSearch }}
-            className={`flex min-h-20 items-center gap-3 py-2 md:gap-5.5 ${
-              idx > 0 ? 'border-t border-dashed border-[#cdbf97] in-data-[scene=toi]:border-line' : ''
-            }`}
-          >
-            <EntryLinkContent entry={entry} moodMap={moodMap} />
-          </Link>
-        ))}
+        {entries.map((entry, idx) =>
+          entry._corrupted ? (
+            <div
+              key={entry.id}
+              className={`flex min-h-20 items-center gap-3 py-2 md:gap-5.5 ${
+                idx > 0 ? 'border-t border-dashed border-[#cdbf97] in-data-[scene=toi]:border-line' : ''
+              }`}
+            >
+              <span className="min-w-0 flex-1">
+                <strong className="block font-semibold md:text-[17px]">Không mở khóa được bài này</strong>
+                <span className="mt-0.5 block text-[13.5px] text-ink-soft md:text-sm">
+                  Bài vẫn được giữ nguyên. Hãy báo người quản lý web.
+                </span>
+              </span>
+            </div>
+          ) : (
+            <Link
+              key={entry.id}
+              to={`/nhat-ky/${entry.id}`}
+              state={{ listSearch }}
+              className={`flex min-h-20 items-center gap-3 py-2 md:gap-5.5 ${
+                idx > 0 ? 'border-t border-dashed border-[#cdbf97] in-data-[scene=toi]:border-line' : ''
+              }`}
+            >
+              <EntryLinkContent entry={entry} moodMap={moodMap} />
+            </Link>
+          ),
+        )}
       </div>
     </li>
   )

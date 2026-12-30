@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from './AuthContext.jsx'
 import { getDbErrorMessage } from './dbErrors.js'
 import { supabase } from './supabase.js'
+import { openData } from './vault.js'
 
 let cache = { userId: null, lists: null }
 
@@ -17,7 +18,7 @@ async function loadLists() {
       .eq('done.status', 'done')
       .eq('drafts.status', 'draft')
       .order('is_default', { ascending: false }) // "Cá nhân" luôn đứng đầu
-      .order('name'),
+      .order('id'),
     supabase
       .from('moods')
       .select(`id, name, flower, color, face, position, is_hidden, ${counts}`)
@@ -29,8 +30,14 @@ async function loadLists() {
   const error = categories.error ?? moods.error
   if (error) throw error
 
+  const [openCategories, openMoods] = await Promise.all([openData(categories.data), openData(moods.data)])
   const readCounts = (row) => ({ ...row, done: row.done[0].count, drafts: row.drafts[0].count })
-  return { categories: categories.data.map(readCounts), moods: moods.data.map(readCounts) }
+  // Xếp loại nhật ký trên máy theo tiếng Việt (vì name đã mã hóa ở database), "Cá nhân" luôn đứng đầu.
+  const sortedCategories = openCategories.map(readCounts).sort((a, b) => {
+    if (a.is_default !== b.is_default) return a.is_default ? -1 : 1
+    return (a.name ?? '').localeCompare(b.name ?? '', 'vi')
+  })
+  return { categories: sortedCategories, moods: openMoods.map(readCounts) }
 }
 
 // lists là null khi chưa lấy được lần nào.

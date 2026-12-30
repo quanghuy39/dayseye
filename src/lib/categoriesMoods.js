@@ -3,6 +3,7 @@ import { getDbErrorMessage } from './dbErrors.js'
 import { normalize } from './entryFields.js'
 import { MAX_ACTIVE_MOODS } from './options.js'
 import { run, supabase } from './supabase.js'
+import { encryptField, openData } from './vault.js'
 
 export async function getMoods() {
   const { data } = await run(
@@ -20,16 +21,24 @@ export function cleanName(name) {
 export async function saveCategory({ id, name, color }) {
   const newName = cleanName(name)
   if (!newName) return { error: 'Hãy nhập tên loại.' }
+  if (newName.length > 50) return { error: 'Tên loại tối đa 50 ký tự.' }
 
-  // Lấy danh sách mới nhất để so tên, phòng khi vừa thêm loại ở máy khác.
-  const { data: categories, error: loadError } = await supabase.from('categories').select('id, name')
+  // Lấy danh sách mới nhất để so tên (mở khóa trước khi so), phòng khi vừa thêm loại ở máy khác.
+  const { data: rawCategories, error: loadError } = await supabase.from('categories').select('id, name, is_default')
   if (loadError) return { error: getDbErrorMessage(loadError) }
+  const categories = await openData(rawCategories)
   const toCompare = (text) => cleanName(text).toLowerCase()
-  if (categories.some((item) => item.id !== id && toCompare(item.name) === toCompare(newName))) {
+  if (categories.some((item) => item.id !== id && !item._lockedName && toCompare(item.name) === toCompare(newName))) {
     return { error: `Đã có loại “${newName}”. Hãy đặt tên khác.` }
   }
 
-  const row = { name: newName, color }
+  let encName
+  try {
+    encName = await encryptField(newName)
+  } catch (err) {
+    return { error: getDbErrorMessage(err) }
+  }
+  const row = { name: encName, color }
   const table = supabase.from('categories')
   const { data, error } = await (id ? table.update(row).eq('id', id) : table.insert(row)).select('id')
   if (error) return { error: getDbErrorMessage(error) }
@@ -44,8 +53,17 @@ export async function deleteCategory(id) {
 }
 
 export async function saveMood({ id, name, flower, color, face }) {
-  const row = { name: cleanName(name), flower, color, face }
-  if (!row.name) return 'Hãy nhập tên cảm xúc.'
+  const clean = cleanName(name)
+  if (!clean) return 'Hãy nhập tên cảm xúc.'
+  if (clean.length > 50) return 'Tên cảm xúc tối đa 50 ký tự.'
+
+  let encName
+  try {
+    encName = await encryptField(clean)
+  } catch (err) {
+    return getDbErrorMessage(err)
+  }
+  const row = { name: encName, flower, color, face }
 
   if (id) {
     const { error } = await supabase.from('moods').update(row).eq('id', id)

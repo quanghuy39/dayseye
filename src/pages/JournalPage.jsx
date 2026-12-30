@@ -10,14 +10,16 @@ import EntryList from '../components/EntryList.jsx'
 import Icon from '../components/Icon.jsx'
 import JournalFilters from '../components/JournalFilters.jsx'
 import JournalScene from '../components/JournalScene.jsx'
+import { UnlockOldEntriesDialog } from '../components/KeyDialogs.jsx'
 import LoadError from '../components/LoadError.jsx'
 import Notebook from '../components/Notebook.jsx'
 import SimplePage from '../components/SimplePage.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { isMonth, listMonths, toDay } from '../lib/dates.js'
 import { getAllDrafts } from '../lib/drafts.js'
-import { getOldestDay, isId } from '../lib/entries.js'
+import { countLockedEntries, getOldestDay, isId } from '../lib/entries.js'
 import { useGuide } from '../lib/GuideContext.jsx'
+import { useKeys } from '../lib/KeyContext.jsx'
 import { useEntrySearch } from '../lib/useEntrySearch.js'
 import { useLists } from '../lib/useLists.js'
 import { useNow } from '../lib/useNow.js'
@@ -25,12 +27,15 @@ import { useNow } from '../lib/useNow.js'
 export default function JournalPage() {
   const { user } = useAuth()
   const guide = useGuide()
+  const { archivedDataVersion } = useKeys() ?? {}
   const today = toDay(useNow())
   const [params, setParams] = useSearchParams()
   const { lists, error: listsError, reload: reloadLists } = useLists()
   const [drafts, setDrafts] = useState([])
   const [oldestDay, setOldestDay] = useState(null)
   const [addingCategory, setAddingCategory] = useState(false)
+  const [lockedCount, setLockedCount] = useState(0)
+  const [unlockOpen, setUnlockOpen] = useState(false)
 
   // Địa chỉ do người dùng sửa được, nên giá trị sai dạng thì coi như không lọc.
   const read = (name, isValid) => (isValid(params.get(name) ?? '') ? params.get(name) : '')
@@ -42,14 +47,15 @@ export default function JournalPage() {
   }
   const isFiltering = Boolean(filters.text || filters.category || filters.month || filters.mood)
   const showDrafts = params.has('nhap')
-  const { entries, count, loading, error, loadMore, reload } = useEntrySearch(filters)
+  const { entries, count, loading, error, searchProgress, loadMore, reload } = useEntrySearch(filters)
 
   // Phần phụ: lỗi thì chỉ thiếu dòng nháp và danh sách tháng, danh sách bài vẫn dùng được.
   const loadExtras = useCallback(() => {
     getAllDrafts(user.id).then(setDrafts, () => {})
     getOldestDay().then(setOldestDay, () => {})
+    countLockedEntries().then(setLockedCount, () => {})
   }, [user.id])
-  useEffect(loadExtras, [loadExtras])
+  useEffect(loadExtras, [loadExtras, archivedDataVersion])
 
   // Chỉ dẫn khối gom bài cùng ngày khi trang Nhật ký có ít nhất 1 ngày từ 2 bài.
   const evaluateJournalGuide = guide?.evaluateJournalGuide
@@ -126,10 +132,33 @@ export default function JournalPage() {
     </div>
   )
 
+  const headerMessage =
+    loading && searchProgress
+      ? `Đang tìm ${searchProgress.loaded}/${searchProgress.total} bài`
+      : loading && filters.text
+        ? 'Đang tìm…'
+        : entries
+          ? isFiltering
+            ? `Tìm thấy ${count} bài`
+            : lockedCount > 0
+              ? `${Math.max(0, count - lockedCount)} bài đọc được`
+              : `${count} bài viết`
+          : '\u00a0'
+
+  const lockedBanner = lockedCount > 0 && (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border-[1.5px] border-brand bg-card px-4 py-3.5">
+      <div>
+        <p className="font-semibold">{lockedCount} bài cũ đang khóa</p>
+        <p className="text-sm text-ink-soft">Tìm thấy mã khôi phục cũ thì mở lại được.</p>
+      </div>
+      <Button onClick={() => setUnlockOpen(true)}>Nhập mã cũ</Button>
+    </div>
+  )
+
   return (
     <SimplePage
       title="Nhật ký của tôi"
-      message={entries ? (isFiltering ? `Tìm thấy ${count} bài` : `${count} bài viết`) : '\u00a0'}
+      message={headerMessage}
       scene={<JournalScene />}
       sceneText="text-cream"
     >
@@ -143,6 +172,7 @@ export default function JournalPage() {
           onAddCategory={() => setAddingCategory(true)}
         />
       )}
+      {lockedBanner}
 
       {/* Đang tìm lại thì làm mờ danh sách cũ, không xóa trắng trang. */}
       <div aria-busy={loading} className={loading && entries ? 'opacity-60' : ''}>
@@ -160,7 +190,11 @@ export default function JournalPage() {
       {!entries?.length && (
         <Notebook aside={links}>
           <div className="flex flex-col items-start gap-3 pb-3">
-            {loading && <p>Đang tải…</p>}
+            {loading && (
+              <p className="text-ink-soft">
+                {filters.text ? 'Đang mở khóa các bài để tìm.' : 'Đang tải…'}
+              </p>
+            )}
             {error && <LoadError message={error} onRetry={entries ? loadMore : reload} />}
             {!loading && entries && isFiltering && (
               <>
@@ -170,7 +204,11 @@ export default function JournalPage() {
             )}
             {!loading && entries && !isFiltering && (
               <>
-                <p>Bạn chưa có bài nào. Viết bài đầu tiên để bông hoa đầu tiên nở.</p>
+                <p>
+                  {lockedCount > 0
+                    ? 'Viết bài đầu tiên với chìa mới nhé.'
+                    : 'Bạn chưa có bài nào. Viết bài đầu tiên để bông hoa đầu tiên nở.'}
+                </p>
                 {writeLink('inline-flex md:hidden')}
               </>
             )}
@@ -178,7 +216,7 @@ export default function JournalPage() {
         </Notebook>
       )}
       {error && entries?.length > 0 && <LoadError message={error} onRetry={loadMore} inCard />}
-      {entries && entries.length < count && !error && (
+      {entries && entries.length > 0 && entries.length < (isFiltering ? count : Math.max(0, count - lockedCount)) && !error && (
         <div className="mt-5 text-center">
           <Button onClick={loadMore} disabled={loading}>
             {loading ? 'Đang tải…' : 'Xem thêm'}
@@ -193,6 +231,16 @@ export default function JournalPage() {
             reloadLists()
           }}
           onClose={() => setAddingCategory(false)}
+        />
+      )}
+      {unlockOpen && (
+        <UnlockOldEntriesDialog
+          onClose={() => setUnlockOpen(false)}
+          onUnlocked={() => {
+            reload()
+            reloadLists()
+            loadExtras()
+          }}
         />
       )}
     </SimplePage>

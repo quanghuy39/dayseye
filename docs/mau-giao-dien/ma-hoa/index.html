@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi" data-scene="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mẫu khóa nhật ký Dayseye</title>
+<meta name="claude:search" content="Bản mẫu bấm thử được của phần khóa nhật ký trong web Dayseye. Người xem chọn một trường hợp, đổi cỡ máy và nền sáng tối, rồi bấm qua từng màn hình như dùng thật. Nền xanh lá, thẻ màu kem, hoa mặt cười. Còn gọi là prototype, mockup mã hóa đầu cuối.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--back:#3f6826;--leaf:#4d7a31;--page:#f1f0eb;--card:#fffdf6;--field:#f6f0dd;--ink:#23211d;--soft:#6b675f;--sel:#f1eddd;--line:#dad7cd;--err:#a5301f;--stem:#1f3d10;--date:#8a4a12;--time:#4a6b24;--hi:#fff1cf;--group:#f6f0dd;--sheet:#ead7b2;--sky:#cbe4e6;--sun:#fdbb2e;--h0:#dbedec;--h1:#ebf5f1;--g1:#cfe09a;--g2:#9fbe5a;--g3:#5f8a35;--g4:#3f6826;--q:#2f5219;--tag:#4a6b24}
+:root[data-scene=toi]{color-scheme:dark;--back:#16291f;--leaf:#1f382a;--page:#1d2a40;--card:#26364d;--field:#26364d;--ink:#f8f2e2;--soft:#b9c2cf;--sel:#3a4d68;--line:#4b5e7a;--err:#f0957f;--stem:#7fa27b;--date:#fdbb2e;--time:#c9db6a;--hi:#3a4d68;--group:#2e4059;--sky:#1d2a40;--sun:#fbefc9;--h0:#24334c;--h1:#2d3e59;--g1:#35506a;--g2:#2a4256;--g3:#1f3342;--g4:#15242f;--q:#fdbb2e;--tag:#3d4c8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--back);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #fdbb2e;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1320px;margin:auto;padding:26px 20px 18px;color:#fffdf6;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:34px;line-height:1.1;font-weight:700}
+.top p{margin-top:8px;max-width:62ch}
+.sets{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;background:var(--card);color:var(--ink);border-radius:999px;padding:4px}
+.seg button{border:0;background:none;border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fdbb2e;color:#23211d}
+.wrap{max-width:1320px;margin:auto;padding:0 20px 48px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+.list{background:var(--card);border-radius:28px;padding:18px 12px}
+.list h2{font-size:15px;font-weight:700;color:var(--date);padding:10px 10px 6px}
+.list button{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;text-align:left;border:0;background:none;border-radius:16px;min-height:46px;padding:8px 10px;font-weight:500;line-height:1.35;font-size:15px}
+.list button:hover{background:var(--sel)}.list button[aria-current]{background:#fdbb2e;color:#23211d;font-weight:700}
+.list em{font-style:normal;font-size:13px;white-space:nowrap;color:var(--soft);font-weight:600}.list button[aria-current] em{color:#23211d}
+.pick{display:none}
+.info{background:var(--card);border-radius:28px;padding:20px 24px;margin-bottom:18px}
+.info h2{font-size:22px;line-height:1.3}
+.info dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 22px}
+.info dt{font-size:13px;color:var(--soft);font-weight:600}.info dd{margin:2px 0 0;font-size:15px}
+.step{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;color:#fffdf6;font-weight:600}
+.step button{border:0;border-radius:999px;background:var(--card);color:var(--ink);min-height:44px;padding:0 18px;font-weight:600}.step button:disabled{opacity:.45;cursor:default}
+.fit{margin:auto;position:relative}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr);padding:0 14px 40px}.list{display:none}.pick{display:block;background:var(--card);border-radius:20px;padding:12px 14px;margin-bottom:0}.pick label{font-size:13px;font-weight:600;color:var(--soft)}.pick select{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px;font-weight:600;margin-top:4px}.info dl{grid-template-columns:minmax(0,1fr)}.top{padding:22px 16px 14px}.top h1{font-size:29px}}
+</style>
+<header class="top">
+  <div><h1>Khóa nhật ký, xem trước</h1><p>Chọn một trường hợp rồi bấm như dùng thật. Ô nhập đã điền sẵn chữ mẫu, đừng gõ mật khẩu thật. Tên, bài viết và số liệu là ví dụ.</p></div>
+  <div class="sets">
+    <div class="seg" id="devs" role="group" aria-label="Cỡ máy"><button data-d="phone">Điện thoại</button><button data-d="pad">iPad</button><button data-d="lap">Laptop</button></div>
+    <div class="seg" id="scenes" role="group" aria-label="Nền"><button data-s="sang">Sáng</button><button data-s="toi">Tối</button></div>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="list" id="list" aria-label="Các trường hợp"></nav>
+  <div class="pick"><label for="pick">Trường hợp</label><select id="pick"></select></div>
+  <main>
+    <section class="info" id="info"></section>
+    <div class="step"><button id="prev">Màn trước</button><span id="pos" aria-live="polite"></span><button id="next">Màn sau</button></div>
+    <div class="fit" id="fit"><div class="dev" id="dev"></div></div>
+  </main>
+</div>
+<style>
+.dev{position:absolute;left:0;top:0;transform-origin:0 0;border:10px solid #14210f;border-radius:44px;overflow:hidden;background:var(--page);container-type:inline-size}
+.lap{border-radius:22px}.scr{height:100%;overflow-y:auto;overflow-x:hidden;position:relative;background:var(--page)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;padding:0 22px;font-weight:600;border:1.5px solid var(--line);background:var(--card);transition:background-color .15s}
+.b:hover{background:var(--sel);border-color:var(--soft)}.b.m{background:#fdbb2e;border-color:#fdbb2e;color:#23211d}.b.m:hover{background:#f0a81a}.b:disabled{opacity:.6}
+.b.w{width:100%}.ln{border:0;background:none;font-weight:600;text-decoration:underline;min-height:44px;padding:0;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row.e{justify-content:flex-end;margin-top:6px}
+.s{color:var(--soft)}.sm{font-size:14px}.er{color:var(--err);font-weight:500;font-size:14px}
+.f{display:flex;flex-direction:column;gap:6px}.f label,.f b{font-size:14px;font-weight:600}
+.f input{height:50px;width:100%;border-radius:16px;border:1.5px solid var(--line);background:var(--card);padding:0 18px;font-size:16px}.f input.bad{border-color:var(--err)}
+.f input.code{letter-spacing:.06em;font-weight:600}
+.auth{min-height:100%;display:flex;flex-direction:column;background:var(--page)}
+.art{height:170px;flex:none;position:relative;overflow:hidden;background:var(--sky)}.art svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
+.art p{display:none}.con{flex:1;display:flex;justify-content:center;padding:24px 20px 30px}.con>div{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.con h1{font-size:27px;line-height:1.3;font-weight:600;text-wrap:balance}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--date)}
+.st{font-size:14px;font-weight:600;color:var(--date)}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--hi);border-radius:20px;padding:16px;text-align:center;font-weight:700;font-size:20px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.key span{background:var(--card);border-radius:12px;padding:8px 0}
+.warn{background:var(--card);border-radius:18px;padding:14px 16px;font-size:14.5px}
+.bar{height:14px;border-radius:99px;background:var(--sel);overflow:hidden}.bar i{display:block;height:100%;background:#fdbb2e;border-radius:99px}
+.ov{position:absolute;inset:0;background:#0007;display:flex;padding:16px;overflow:auto;z-index:5}.dlg{margin:auto;width:100%;max-width:460px;background:var(--card);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.dlg h2{font-size:22px;line-height:1.35;font-weight:700;text-wrap:balance}
+.toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:99px;padding:10px 18px;font-size:14px;font-weight:600;z-index:9;width:max-content;max-width:90%}
+.app{min-height:100%;position:relative;padding:24px 18px 110px}.app h1{font-size:28px;line-height:1.3;font-weight:600}
+.side{display:none}.bot{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:26px 26px 0 0;display:flex;align-items:center;justify-content:space-around;height:78px;font-size:12px;font-weight:500;color:var(--soft);z-index:2}
+.bot b{color:var(--ink)}.bot .plus{width:54px;height:54px;border-radius:50%;background:#fdbb2e;color:#23211d;font-size:30px;font-weight:400;display:grid;place-items:center}
+.home{position:absolute;inset:0;background:var(--sky);overflow:hidden}.home>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.home .txt{position:relative;padding:34px 20px;max-width:640px}.home .hello{display:inline-block;background:#fff1cf;color:var(--tag);font-weight:600;border-radius:12px;padding:6px 14px}
+.home h1{color:var(--q);font-size:28px;margin:14px 0 18px;text-wrap:balance}
+.jr{background:var(--back)}.jr h1,.jr h1+p{color:#fffdf6}.srch{display:flex;align-items:center;gap:10px;height:48px;border-radius:99px;background:var(--card);padding:0 18px;margin-top:16px}.srch input{border:0;background:none;outline:0;flex:1;font-size:16px}
+.srch:focus-within{outline:3px solid #fdbb2e}
+.book{margin-top:20px;background:var(--card);border-radius:12px 24px 24px 12px;padding:14px 18px 16px;box-shadow:6px 7px 0 var(--sheet)}:root[data-scene=toi] .book{box-shadow:6px 7px 0 #33476270}
+.book h2{font-size:18px}.en{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:13px 0}.en:first-of-type{margin-top:8px}
+.en .d{color:var(--date);font-weight:700;font-size:23px;line-height:1.1;text-align:center;width:42px;flex:none}.en .d small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.en .t{flex:1}.en time{color:var(--time);font-weight:700}.en strong{display:block;font-weight:600}.en p{font-size:14px;color:var(--soft)}.en svg{flex:none}
+mark{background:#ffe09a;color:#23211d;border-radius:4px}
+.panel{background:var(--card);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px}.panel h2{font-size:17px;font-weight:600}.grid{display:grid;gap:16px;margin-top:16px;align-items:start}
+.menu{position:absolute;right:18px;top:78px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:6px;z-index:3;width:230px;box-shadow:0 8px 24px #0002}
+.menu button{display:block;width:100%;border:0;background:none;text-align:left;min-height:46px;padding:0 14px;border-radius:16px;font-weight:500}.menu button:hover{background:var(--sel)}
+.av{position:absolute;right:18px;top:24px;width:46px;height:46px;border-radius:50%;border:0;background:#fdbb2e;color:#23211d;font-weight:700;z-index:2}
+.wr{min-height:100%;padding:18px;background:color-mix(in srgb,#fdbb2e 20%,#fffdf6)}:root[data-scene=toi] .wr{background:color-mix(in srgb,#fdbb2e 9%,#1d2a40)}
+.wr .pap{background:var(--card);border-radius:24px;padding:22px;max-width:720px;margin:14px auto 0;min-height:360px}.wr .hd{display:flex;justify-content:space-between;align-items:center;max-width:720px;margin:auto;gap:10px}
+.wr h2{font-size:22px;margin-bottom:10px}.strip{max-width:720px;margin:14px auto 0;background:var(--card);border:1.5px solid #fdbb2e;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.imgcard{background:#fff1cf;color:#23211d;border-radius:18px;padding:20px;text-align:center}.imgcard .key{background:none;padding:12px 0 0}.imgcard .key span{background:#fffdf6}
+.sw{animation:sw 5s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@container (min-width:768px){.side{display:flex;flex-direction:column;gap:4px;position:absolute;left:16px;top:16px;bottom:16px;width:216px;background:var(--card);border-radius:28px;padding:22px 14px 16px;z-index:2;font-weight:500;font-size:15px}.side span{padding:9px 14px;border-radius:16px}.side span.on{background:var(--sel);font-weight:700}.side .b{margin:12px 0}.side .who{margin-top:auto;border:0;background:none;text-align:left;font-weight:600;min-height:52px;padding:0 10px;border-radius:16px}.side .who:hover{background:var(--sel)}.bot,.av{display:none}.app{padding:30px 32px 28px 264px}.home .txt{padding:56px 32px 0 272px;max-width:none}.home h1{font-size:40px;max-width:15em}.menu{right:auto;left:30px;top:auto;bottom:84px}.art{height:360px}.con{align-items:center;padding:36px}}
+@container (min-width:1024px){.auth{flex-direction:row}.art{width:44%;height:auto}.art p{display:block;position:relative;font-size:36px;line-height:1.3;font-weight:600;padding:50px 48px;max-width:12em}.grid{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+{
+const $=i=>document.getElementById(i),CODE=['7K3M','9QXD','2FHT','W8RB','5NVC','J4GP'],FULL=CODE.join('-');
+// Hoa: cùng cánh, mặt và thân như Flower.jsx
+const P={cuc:[8,'<circle cy="-17" r="8.5"/>'],mai:[5,'<circle cy="-14.5" r="11.5"/>'],sen:[8,'<path d="M0 0Q8.6-15.8 0-29Q-8.6-15.8 0 0z"/>'],sao:[12,'<path d="M0 0Q4.6-17.4 0-29Q-4.6-17.4 0 0z"/>']};
+const M={cuoi:'M-4 2c1.5 3 6.5 3 8 0',nhe:'M-3.5 2.5c2 1.5 5 1.5 7 0',buon:'M-3.5 4c2-2 5-2 7 0',lo:'M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5'};
+const head=(f,c,m)=>`<g fill="${c}">${Array.from({length:P[f][0]},(_,i)=>`<g transform="rotate(${360/P[f][0]*i})">${P[f][1]}</g>`).join('')}</g><circle r="11.5" fill="#fff6dd"/><g fill="#23211d"><circle cx="-3.5" cy="-1.5" r="1.3"/><circle cx="3.5" cy="-1.5" r="1.3"/></g><path d="${M[m]}" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`;
+const icon=(f,c,m,s=48)=>`<svg width="${s}" height="${s}" viewBox="-30 -30 60 60" aria-hidden="true">${head(f,c,m)}</svg>`;
+const plant=(x,y,k,f,c,m,i)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="sw" style="animation-delay:${-i*.9}s"><path d="M0 2C-3-22 3-37 0-54" fill="none" stroke="var(--stem)" stroke-width="4" stroke-linecap="round"/><path d="M0-12C-16-12-20-22-21-28C-9-27-2-22 0-12zM0-20C13-20 18-29 19-35C8-34 2-30 0-20z" fill="var(--stem)"/><g transform="translate(0 -62)">${head(f,c,m)}</g></g></g>`;
+const FL=[[70,619,.9,'cuc','#fdbb2e','cuoi'],[190,601,.9,'mai','#c6b5f5','nhe'],[430,612,.9,'sen','#8fb6ea','buon'],[110,713,1.25,'mai','#f3b8c6','nhe'],[260,725,1.25,'cuc','#fdbb2e','cuoi'],[410,736,1.25,'sao','#f0957f','lo']];
+const garden=(vb,sun=[350,400,100])=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]*1.9}" fill="var(--h0)"/><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]*1.45}" fill="var(--h1)"/><circle cx="${sun[0]}" cy="${sun[1]}" r="${sun[2]}" fill="var(--sun)"/><path d="M0 520C50 532 95 540 140 540C240 540 320 500 420 500C455 500 490 504 520 510H540V820H0z" fill="var(--g1)"/><path d="M0 624C90 620 170 594 270 594C360 594 430 616 520 623H540V820H0z" fill="var(--g2)"/><path d="M0 711C30 708 60 708 80 708C190 708 310 732 420 732C455 732 490 730 520 728H540V820H0z" fill="var(--g3)"/>${FL.map((a,i)=>plant(...a,i)).join('')}</svg>`;
+const homeArt=()=>{const w=dev==='phone'?390:dev==='pad'?820:1280,h=dev==='phone'?780:dev==='pad'?1080:760,n=dev==='phone'?5:dev==='pad'?8:11,off=dev==='phone'?0:230,g=(w-off)/n;
+ let s=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><circle cx="${w*.82}" cy="${h*.42}" r="${h*.13}" fill="var(--h1)"/><circle cx="${w*.82}" cy="${h*.42}" r="${h*.09}" fill="var(--sun)"/>`;
+ [[.55,1],[.67,2],[.8,3]].forEach(([y,c])=>s+=`<path d="M0 ${h*y}Q${w*.3} ${h*(y-.05)} ${w*.6} ${h*y}T${w} ${h*(y-.01)}V${h}H0z" fill="var(--g${c})"/>`);
+ const T=Object.values(FL);[.68,.82].forEach((y,r)=>{for(let i=0;i<n;i++){const t=T[(i*2+r)%6];s+=plant(off+g*(i+.5),h*y+(i%2)*8,dev==='phone'?.8:1,t[3],t[4],t[5],i)}});return s+'</svg>'};
+const logo=`<div class="logo">${icon('cuc','#fdbb2e','cuoi',36)}<span>Days<i>eye</i></span></div>`;
+const auth=h=>`<div class="auth"><div class="art">${garden(dev==='lap'?'0 180 520 640':'0 420 520 330',dev==='lap'?[430,450,130]:undefined)}<p>Một chỗ riêng để viết mỗi ngày</p></div><div class="con"><div>${logo}${h}</div></div></div>`;
+const btn=(t,go,k='')=>`<button class="b ${k}" data-go="${go}">${t}</button>`;
+const pw=(id,l,v='matkhaumau',e='',ty='password')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${ty}" autocomplete="off" value="${v}" class="${e?'bad':''}">${e?`<span class="er">${e}</span>`:''}</div>`;
+const codeIn=(id='c',l='Mã khôi phục')=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" class="code" autocomplete="off" placeholder="XXXX-XXXX-XXXX-…"><button class="ln sm" data-fill="${id}">Điền mã mẫu (chỉ có trong bản xem thử)</button><span class="er" id="ce" role="alert"></span></div>`;
+const keyBox=()=>`<div class="key" aria-label="Mã khôi phục mẫu">${CODE.map(x=>`<span>${x}</span>`).join('')}</div>`;
+const keyBtns=`<div class="row"><button class="b" data-copy>Chép</button><button class="b" data-img>Tải ảnh</button><button class="b" data-say="Bản thật sẽ mở hộp in của máy">In</button></div>`;
+const LOSS='Mất cả mật khẩu và mã này thì không ai lấy lại được nhật ký, kể cả người quản lý web. Hãy cất ở 2 nơi, đừng gửi cho người quản lý web.';
+// Khung trang có menu
+const side=(on)=>`<div class="side">${logo}<span class="b m">+ Viết nhật ký</span>${['Trang chủ','Nhật ký của tôi','Câu hỏi mỗi ngày','Thư tương lai','Lịch viết','Kỷ niệm','Cây nhắc nhở','Cửa hàng'].map(t=>`<span class="${t===on?'on':''}">${t}</span>`).join('')}<button class="who" data-menu>Huy</button></div>`;
+const bot=on=>`<div class="bot">${['Trang chủ','Nhật ký','+','Thư','Kỷ niệm'].map(t=>t==='+'?'<span class="plus">+</span>':t===on?`<b>${t}</b>`:`<span>${t}</span>`).join('')}</div>`;
+const home=(x='')=>`<div class="home">${homeArt()}<div class="txt"><span class="hello">Chào buổi ${scene==='toi'?'tối':'sáng'}, Huy</span><h1>Hôm nay điều gì khiến bạn thấy nhẹ lòng?</h1><span class="b m">Trả lời</span></div></div><button class="av" data-menu aria-label="Menu tài khoản">H</button>${side('Trang chủ')}${bot('Trang chủ')}${x}`;
+const E=[[29,'Th 3','21:40','Đi bộ quanh hồ','Trời lạnh, hai mẹ con uống trà nóng rồi đi một vòng hồ.','cuc','#fdbb2e','cuoi'],[27,'CN','08:15','Buổi sáng chậm','Dậy muộn, pha trà và đọc nốt cuốn sách dở.','mai','#c6b5f5','nhe'],[24,'Th 5','22:05','Hơi mệt','Nhiều việc quá, nhưng cũng xong được một nửa.','sen','#8fb6ea','buon']];
+const ent=(a,hl)=>{const h=t=>hl?t.replace(/trà/g,'<mark>trà</mark>'):t;return `<div class="en"><div class="d">${a[0]}<small>${a[1]}</small></div><div class="t"><time>${a[2]}</time><strong>${h(a[3])}</strong><p>${h(a[4])}</p></div>${icon(a[5],a[6],a[7],46)}</div>`};
+const journal=(sub,rows,q='')=>`<div class="app jr"><h1>Nhật ký của tôi</h1><p>${sub}</p><div class="srch"><input id="q" aria-label="Tìm trong nhật ký" placeholder="Tìm trong nhật ký" value="${q}"></div><div class="book"><h2>Tháng 12</h2>${rows}</div></div>${side('Nhật ký của tôi')}${bot('Nhật ký')}`;
+const dlg=(t,h)=>`<div class="ov"><section class="dlg" role="dialog" aria-label="${t}"><h2>${t}</h2>${h}</section></div>`;
+const account=(x='',when='Kiểm tra gần nhất: 30/12/2026')=>`<div class="app"><h1>Tài khoản</h1><div class="grid"><div class="panel"><h2>Khóa nhật ký</h2><p class="s sm">Người quản lý web mở database cũng không đọc được nội dung bạn viết. Quên mật khẩu thì cần mã khôi phục để mở lại.</p><p class="sm"><b>Đang khóa.</b> ${when}</p><div class="row">${btn('Kiểm tra mã',1)}${btn('Tạo mã mới',3)}</div></div><div class="panel"><h2>Thông tin</h2><div class="f"><b>Tên hiển thị</b><input value="Huy" aria-label="Tên hiển thị"></div><div><b class="sm">Email</b><p class="s">huy@example.com</p></div></div></div></div>${side('')}${bot('')}${x}`;
+const writing=(strip,note,)=>`<div class="wr"><div class="hd"><span class="b">Quay lại</span><span class="s sm">${note}</span><span class="b m">Hoàn thành</span></div>${strip}<div class="pap"><h2>Bữa tối cuối năm</h2><p>Cả nhà ăn lẩu, bố kể chuyện hồi đi bộ đội. Mình chưa nghe chuyện này bao giờ, định mai hỏi thêm…</p></div></div>`;
+// Các màn dùng lại
+const scrCode=(n,st='Bước 2 trong 3')=>auth(`<p class="st">${st}</p><h1>Cất mã khôi phục</h1><p class="s">Dùng khi bạn quên mật khẩu. Web chỉ hiện mã này một lần.</p>${keyBox()}${keyBtns}<p class="warn">${LOSS}</p>${btn('Tôi đã cất mã',n,'m w')}`);
+const scrConfirm=(n,st='Bước 3 trong 3')=>auth(`<p class="st">${st}</p><h1>Nhập lại mã từ chỗ bạn vừa cất</h1><p class="s">Để chắc chắn bạn đã cất đúng. Dán vào cũng được.</p>${codeIn()}<button class="b m w" data-check="${n}">Xác nhận</button><button class="ln" data-go="${n-2}">Xem lại mã</button>`);
+const scrLock=(n,fail)=>auth(`<h1 id="lt">Đang khóa các bài cũ</h1><p class="s" id="ls">Mỗi bài được mở thử và so lại từng chữ trước khi thay. Bạn có thể tắt web, lần sau web làm tiếp.</p><div class="bar"><i id="lb" style="width:0"></i></div><p id="lc" aria-live="polite"><b>Đã khóa 0/40</b></p><div id="le"></div><span data-run="${n}" ${fail?'data-fail':''}></span>`);
+const login=(n,l='Mật khẩu')=>auth(`<h1>Đăng nhập</h1><div class="f"><label for="em">Email</label><input id="em" value="huy@example.com" autocomplete="off"></div>${pw('p1',l)}${btn('Đăng nhập',n,'m w')}`);
+const unlock=(n,lost)=>auth(`<h1>Mở khóa nhật ký</h1><p class="s">Mật khẩu của bạn vừa được đặt lại và máy này chưa có chìa. Nhập một trong hai thứ dưới đây, chỉ cần làm một lần.</p>${pw('p2','Mật khẩu cũ, trước khi đặt lại','')}<p class="s sm" style="text-align:center">hoặc</p>${codeIn('c2')}<button class="b m w" data-any="${n}">Mở khóa</button><button class="ln" data-go="${lost}">Tôi không còn cả hai</button>`);
+const lost=()=>auth(`<h1>Thử thêm hai cách này</h1><p class="warn"><b>Tìm máy từng mở nhật ký.</b><br>Điện thoại, iPad hay máy tính từng đăng nhập có thể còn chìa. Đăng nhập trên máy đó là đọc lại được.</p><p class="warn"><b>Hỏi người bạn từng nhờ giữ mã.</b><br>Xem cả thư viện ảnh và chỗ bạn hay cất giấy tờ.</p><p class="s">Không còn cách nào thì nhật ký cũ không mở lại được, kể cả người quản lý web cũng không giúp được.</p>${btn('Quay lại nhập mã',1,'m w')}<button class="ln" data-go="4">Bắt đầu nhật ký mới</button>`);
+const fresh=()=>auth(`<h1>Bắt đầu nhật ký mới?</h1><p class="s">Bạn viết tiếp trên chính tài khoản này, với chìa và mã khôi phục mới.</p><p class="warn"><b>Vẫn còn:</b> hoa, chuỗi ngày, hạt giống, con vật.<br><b>Tạm không đọc được:</b> chữ trong 40 bài, thư và lời nhắc cũ. Web giữ nguyên ở dạng đã khóa. Sau này tìm thấy mã cũ thì mở lại được.</p>${btn('Bắt đầu mới',5,'m w')}${btn('Quay lại',2,'w')}`);
+const oldBox=`<div class="strip" style="margin:16px 0 0;max-width:none"><span><b>40 bài cũ đang khóa</b><br><span class="s sm">Tìm thấy mã khôi phục cũ thì mở lại được.</span></span>${btn('Nhập mã cũ',8)}</div>`;
+const jNew=(x='')=>journal('0 bài đọc được',`<p style="padding:14px 0">Viết bài đầu tiên với chìa mới nhé.</p>${oldBox}`)+x;
+const C=[
+['Lần đầu sau khi cập nhật',[
+ ['bat-khoa','Tài khoản cũ bật khóa','+3 bước','Mọi người đang dùng web','Một lần duy nhất','Phải dừng lại cất mã rồi mới viết tiếp được. Đây là chỗ ảnh hưởng nhiều nhất.',[
+  ()=>auth(`<p class="st">Bước 1 trong 3</p><h1>Nhật ký của bạn sắp có khóa riêng</h1><p class="s">Khóa xong, người quản lý web mở database cũng không đọc được nội dung bạn viết. Bài cũ, hoa và chuỗi ngày giữ nguyên.</p>${pw('p0','Mật khẩu đang dùng')}${btn('Tiếp tục',1,'m w')}<p class="s sm">Quên mật khẩu? Liên hệ người quản lý web để được đặt lại.</p>`),
+  ()=>scrCode(2),()=>scrConfirm(3),()=>scrLock(4),
+  ()=>auth(`<h1>Xong, nhật ký đã được khóa</h1><p class="s">Từ giờ bạn dùng web như bình thường. Muốn xem lại phần khóa thì vào Tài khoản.</p>${btn('Vào nhật ký',5,'m w')}`),()=>home()]],
+ ['sai-mat-khau','Quên mật khẩu lúc bật khóa','+1 lần nhờ bạn','Ai đang đăng nhập sẵn nhưng quên mật khẩu','Hiếm, một lần','Bị dừng ở bước 1 cho tới khi bạn đặt lại mật khẩu. Chưa mất gì vì bài chưa khóa.',[
+  ()=>auth(`<p class="st">Bước 1 trong 3</p><h1>Nhật ký của bạn sắp có khóa riêng</h1><p class="s">Khóa xong, người quản lý web mở database cũng không đọc được nội dung bạn viết. Bài cũ, hoa và chuỗi ngày giữ nguyên.</p>${pw('p0','Mật khẩu đang dùng','saimatkhau','Mật khẩu chưa đúng.')}${btn('Tiếp tục',0,'m w')}<p class="warn"><b>Quên mật khẩu?</b><br>Liên hệ người quản lý web để được đặt lại. Các bài của bạn vẫn còn nguyên.</p>`)]],
+ ['mat-mang','Mất mạng khi đang khóa bài cũ','+1 lần bấm','Ai mạng yếu lúc bật khóa','Hiếm','Bấm Thử lại là làm tiếp từ chỗ dở, không phải nhập lại mã.',[()=>scrLock(1,1),()=>home()]],
+ ['nguoi-moi','Người mới đăng ký','+2 bước','Tài khoản tạo sau khi cập nhật','Một lần duy nhất','Đăng ký xong phải cất mã rồi mới vào vườn.',[
+  ()=>auth(`<h1>Tạo tài khoản</h1><div class="f"><label for="n">Tên hiển thị</label><input id="n" value="Lan" autocomplete="off"></div><div class="f"><label for="em">Email</label><input id="em" value="lan@example.com" autocomplete="off"></div>${pw('p1','Mật khẩu')}${pw('p2','Nhập lại mật khẩu')}${btn('Tạo tài khoản',1,'m w')}`),
+  ()=>scrCode(2,'Bước 1 trong 2'),()=>scrConfirm(3,'Bước 2 trong 2'),()=>home()]]]],
+['Dùng hằng ngày',[
+ ['hang-ngay','Mở web như mọi ngày','không đổi','Mọi người, trên máy đã mở khóa','Mỗi ngày','Không thêm bước nào. Viết, đọc, thư, vườn đều như cũ.',[()=>home(),()=>journal('86 bài viết',E.map(a=>ent(a)).join(''))]],
+ ['tim-kiem','Tìm trong nhật ký','chờ thêm chút','Ai hay tìm bài cũ','Lần tìm đầu mỗi khi mở web','Nhiều bài thì thấy dòng đếm trong lúc tìm. Những lần sau tìm ngay.',[
+  ()=>journal('86 bài viết',E.map(a=>ent(a)).join('')+btn('Tìm thử chữ “trà”',1,'m')),
+  ()=>journal('<span id="sc">Đang tìm…</span>','<div id="sr"><p class="s" style="padding:16px 0">Đang mở khóa các bài để tìm.</p></div><span data-search></span>','trà')]],
+ ['tab-cu','Đang viết dở lúc web đổi bản','+1 lần bấm','Ai mở web sẵn ở một tab trong khi bật khóa ở tab khác','Hiếm, một lần','Có dải báo tải lại trang. Chữ đang gõ không mất.',[
+  ()=>writing(`<div class="strip"><span><b>Web vừa có bản mới, hãy tải lại trang.</b><br><span class="s sm">Chữ bạn vừa gõ vẫn giữ trên máy này.</span></span>${btn('Tải lại trang',1,'m')}</div>`,'Chưa lưu được'),()=>writing('','Đã lưu lúc 20:14')]],
+ ['bai-loi','Một bài không mở khóa được','rất hiếm','Khi dữ liệu của bài bị hỏng','Có thể không bao giờ gặp','Chỉ bài đó báo lỗi, các bài khác vẫn đọc được. Web không cho sửa để tránh ghi đè.',[
+  ()=>journal('86 bài viết',ent(E[0])+`<div class="en"><div class="d">28<small>Th 2</small></div><div class="t"><strong>Không mở khóa được bài này</strong><p>Bài vẫn được giữ nguyên. Hãy báo người quản lý web.</p></div></div>`+ent(E[1]))]]]],
+['Đổi máy và quên mật khẩu',[
+ ['may-moi','Đăng nhập trên máy mới','không đổi','Ai dùng thêm điện thoại, iPad','Mỗi máy một lần','Mật khẩu đăng nhập tự mở khóa luôn, không hỏi gì thêm.',[()=>login(1),()=>home()]],
+ ['may-khac','Máy khác đang đăng nhập sẵn','+1 bước','Ai dùng nhiều máy, sau khi đã bật khóa ở một máy','Mỗi máy một lần','Nhập mật khẩu một lần rồi thôi.',[
+  ()=>auth(`<h1>Mở khóa nhật ký</h1><p class="s">Bạn đã bật khóa ở một máy khác. Nhập mật khẩu để máy này đọc được, chỉ cần làm một lần.</p>${pw('p0','Mật khẩu')}${btn('Mở khóa',1,'m w')}<button class="ln" data-go="2">Dùng mã khôi phục</button>`),()=>home(),
+  ()=>auth(`<h1>Mở khóa bằng mã khôi phục</h1>${codeIn()}<button class="b m w" data-check="1">Mở khóa</button><button class="ln" data-go="0">Dùng mật khẩu</button>`)]],
+ ['dat-lai-may-cu','Quên mật khẩu, máy cũ còn chìa','như bây giờ','Ai được bạn đặt lại mật khẩu','Hiếm','Đăng nhập bằng mật khẩu tạm trên máy từng dùng là đọc được, không cần mã.',[()=>login(1,'Mật khẩu tạm'),()=>home()]],
+ ['dat-lai-may-khac','Quên mật khẩu, máy không còn chìa','+1 bước','Ai được bạn đặt lại mật khẩu và dùng máy khác','Hiếm','Phải có mật khẩu cũ hoặc mã khôi phục. Mất hết thì bắt đầu nhật ký mới, bài cũ giữ ở dạng đã khóa.',[()=>login(1,'Mật khẩu tạm'),()=>unlock(3,2),lost,()=>home(),fresh,()=>scrCode(6,'Bước 1 trong 2'),()=>scrConfirm(7,'Bước 2 trong 2'),()=>jNew(),()=>jNew(dlg('Mở lại các bài cũ',`<p class="s">Nhập mã khôi phục cũ. Mở được thì web khóa lại các bài này bằng chìa mới.</p>${codeIn('c4','Mã khôi phục cũ')}<div class="row e">${btn('Hủy',7)}<button class="b m" data-check="9">Mở lại</button></div>`)),()=>journal('40 bài viết',E.map(a=>ent(a)).join(''))]]]],
+['Thỉnh thoảng',[
+ ['dang-xuat','Đăng xuất','+1 lần bấm','Ai tự bấm đăng xuất','Mỗi lần đăng xuất','Thêm một câu hỏi, vì đăng xuất sẽ xóa chìa trên máy đó.',[
+  ()=>home(`<div class="menu"><button>Tài khoản</button><button>Cảm xúc của tôi</button><button>Đã xóa gần đây</button><button>Cài đặt</button><button data-go="1"><b>Đăng xuất</b></button></div>`),
+  ()=>home(dlg('Bạn còn giữ mã khôi phục không?',`<p class="s">Đăng xuất sẽ xóa chìa trên máy này. Lần sau đăng nhập bằng mật khẩu là vào lại được. Quên mật khẩu thì mới cần mã.</p><div class="row e">${btn('Tạo mã mới',3)}${btn('Ở lại',0)}${btn('Đăng xuất',2,'m')}</div>`)),
+  ()=>login(0),
+  ()=>home(dlg('Mã khôi phục mới',`${keyBox()}${keyBtns}<p class="s sm">Mã cũ hết dùng sau khi bạn nhập lại đúng mã mới.</p>${codeIn('c3','Nhập lại mã mới')}<div class="row e">${btn('Hủy',1)}<button class="b m" data-check="1">Xác nhận</button></div>`))]],
+ ['ba-thang','Nhắc kiểm tra mã','+1 bước, bỏ qua được','Mọi người','3 tháng một lần','Một hộp ở trang chủ. Bấm Để sau thì 7 ngày nữa nhắc lại.',[
+  ()=>home(dlg('Mã khôi phục của bạn còn đó chứ?',`<p class="s">Đã 3 tháng từ lần kiểm tra trước. Tìm mã bạn đã cất và nhập vào đây để chắc chắn vẫn dùng được.</p>${codeIn()}<div class="row e">${btn('Để sau',2)}${btn('Tạo mã mới',3)}<button class="b m" data-check="1">Kiểm tra</button></div>`)),
+  ()=>home(dlg('Mã vẫn đúng',`<p class="s">Cất lại chỗ cũ nhé. 3 tháng nữa web sẽ nhắc lại.</p><div class="row e">${btn('Xong',2,'m')}</div>`)),()=>home(),
+  ()=>home(dlg('Mã khôi phục mới',`${keyBox()}${keyBtns}<p class="s sm">Mã cũ hết dùng sau khi bạn nhập lại đúng mã mới.</p>${codeIn('c3','Nhập lại mã mới')}<div class="row e">${btn('Hủy',0)}<button class="b m" data-check="2">Xác nhận</button></div>`))]],
+ ['tai-khoan','Trang Tài khoản','thêm 1 thẻ','Ai muốn xem lại hoặc đổi mã','Khi cần','Thêm một thẻ “Khóa nhật ký”. Đổi mật khẩu vẫn làm như cũ, mã khôi phục giữ nguyên.',[
+  ()=>account(),
+  ()=>account(dlg('Kiểm tra mã khôi phục',`${codeIn()}<div class="row e">${btn('Đóng',0)}<button class="b m" data-check="2">Kiểm tra</button></div>`)),
+  ()=>account(dlg('Mã đúng',`<p class="s">Mã bạn đang giữ vẫn mở được nhật ký.</p><div class="row e">${btn('Xong',0,'m')}</div>`),'Vừa kiểm tra xong'),
+  ()=>account(dlg('Mã khôi phục mới',`${keyBox()}${keyBtns}<p class="s sm">Mã cũ hết dùng sau khi bạn nhập lại đúng mã mới.</p>${codeIn('c3','Nhập lại mã mới')}<div class="row e">${btn('Hủy',0)}<button class="b m" data-check="2">Xác nhận</button></div>`))]]]]];
+const ALL=C.flatMap(g=>g[1]);let cur=ALL[0],step=0,dev=innerWidth<700?'phone':'pad',scene='sang',timer,tt;
+if(innerWidth>=961)dev='phone';
+$('list').innerHTML=C.map(g=>`<h2>${g[0]}</h2>`+g[1].map(c=>`<button data-c="${c[0]}"><span>${c[1]}</span><em>${c[2]}</em></button>`).join('')).join('');
+$('pick').innerHTML=C.map(g=>`<optgroup label="${g[0]}">`+g[1].map(c=>`<option value="${c[0]}">${c[1]} (${c[2]})</option>`).join('')+'</optgroup>').join('');
+function fit(){const[w,h]={phone:[410,800],pad:[840,1100],lap:[1300,780]}[dev],k=Math.min(1,$('fit').parentElement.clientWidth/w),d=$('dev');d.style.cssText=`width:${w}px;height:${h}px;transform:scale(${k})`;$('fit').style.width=w*k+'px';$('fit').style.height=h*k+'px'}
+function say(t){clearTimeout(tt);$('dev').querySelector('.toast')?.remove();$('dev').insertAdjacentHTML('beforeend',`<div class="toast" role="status">${t}</div>`);tt=setTimeout(()=>$('dev').querySelector('.toast')?.remove(),2200)}
+function draw(){clearInterval(timer);document.documentElement.dataset.scene=scene;$('dev').className='dev '+dev;$('dev').innerHTML=`<div class="scr">${cur[6][step]()}</div>`;
+ const c=cur;$('info').innerHTML=`<h2>${c[1]}</h2><dl><div><dt>Ai gặp</dt><dd>${c[3]}</dd></div><div><dt>Bao lâu một lần</dt><dd>${c[4]}</dd></div><div><dt>Khác bây giờ thế nào</dt><dd>${c[5]}</dd></div></dl>`;
+ $('pos').textContent=`Màn ${step+1}/${c[6].length}`;$('prev').disabled=!step;$('next').disabled=step>=c[6].length-1;$('pick').value=c[0];
+ document.querySelectorAll('#list button').forEach(b=>b.dataset.c===c[0]?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+ document.querySelectorAll('#devs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dev));document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scene));fit();
+ const run=$('dev').querySelector('[data-run]');if(run)lockRun(0,+run.dataset.run,run.hasAttribute('data-fail'));
+ if($('dev').querySelector('[data-search]')){let n=0;timer=setInterval(()=>{n=Math.min(86,n+9);$('sc').textContent=`Đang tìm ${n}/86 bài`;if(n===86){clearInterval(timer);$('sc').textContent='Tìm thấy 2 bài';$('sr').innerHTML=ent(E[0],1)+ent(E[1],1)}},130)}}
+function lockRun(n,go,fail){clearInterval(timer);timer=setInterval(()=>{n++;$('lb').style.width=n*2.5+'%';$('lc').innerHTML=`<b>Đã khóa ${n}/40</b>`;
+ if(fail&&n===17){clearInterval(timer);$('lt').textContent='Đang tạm dừng vì mất mạng';$('ls').textContent='17 bài đã khóa xong. Các bài còn lại vẫn nguyên như cũ, không mất chữ nào.';$('le').innerHTML='<button class="b m w" id="again">Thử lại</button>';$('again').onclick=()=>{$('le').innerHTML='';$('lt').textContent='Đang khóa các bài cũ';lockRun(17,go,0)}}
+ else if(n>=40){clearInterval(timer);timer=setTimeout(()=>to(go),600)}},90)}
+function to(n){step=n;draw()}
+function open(id){cur=ALL.find(c=>c[0]===id)||ALL[0];step=0;draw()}
+$('list').onclick=e=>{const b=e.target.closest('[data-c]');if(b)location.hash=b.dataset.c;if(b&&b.dataset.c===cur[0])to(0)};
+$('pick').onchange=e=>location.hash=e.target.value;
+$('devs').onclick=e=>{if(e.target.dataset.d){dev=e.target.dataset.d;draw()}};$('scenes').onclick=e=>{if(e.target.dataset.s){scene=e.target.dataset.s;draw()}};
+$('prev').onclick=()=>to(step-1);$('next').onclick=()=>to(step+1);
+const clean=s=>s.toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),good=clean(FULL);
+$('dev').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go!==undefined)to(+d.go);
+ else if(d.fill)$(d.fill).value=FULL;
+ else if(d.check!==undefined){const i=$('dev').querySelector('input.code'),v=clean(i.value);if(v===good)to(+d.check);else{i.classList.add('bad');$('ce').textContent=v?'Mã chưa đúng. Kiểm tra lại từng nhóm.':'Hãy nhập mã khôi phục.';i.focus()}}
+ else if(d.any!==undefined){if($('p2').value||clean($('c2').value)===good)to(+d.any);else{$('ce').textContent='Hãy nhập mật khẩu cũ hoặc đúng mã khôi phục.'}}
+ else if('copy'in d){try{navigator.clipboard.writeText(FULL).then(()=>say('Đã chép mã mẫu'),()=>say('Trình duyệt không cho chép trong bản xem thử'))}catch{say('Trình duyệt không cho chép trong bản xem thử')}}
+ else if('img'in d){$('dev').querySelector('.scr').insertAdjacentHTML('afterend',dlg('Ảnh sẽ được tải về',`<div class="imgcard"><b>Mã khôi phục Dayseye</b><p style="font-size:14px">huy@example.com, tạo ngày 30/12/2026</p>${keyBox()}<p style="font-size:14px;margin-top:8px">Đừng gửi ảnh này cho người quản lý web.</p></div><p class="s sm">Bản xem thử không tải ảnh thật.</p><div class="row e"><button class="b m" data-close>Đóng</button></div>`))}
+ else if('close'in d)b.closest('.ov').remove();
+ else if(d.say)say(d.say);
+ else if('menu'in d){if(cur[0]!=='dang-xuat')say('Xem trường hợp “Đăng xuất” để thử menu này')}};
+$('dev').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('dev').querySelector('.b.m')?.click()};
+addEventListener('hashchange',()=>open(location.hash.slice(1)));const ro=new ResizeObserver(fit);ro.observe($('fit').parentElement);
+open(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

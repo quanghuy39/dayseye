@@ -116,6 +116,8 @@ export default function BackupDialog({ onClose }) {
           )}
           <p className="text-sm text-ink-soft">
             {state.data.unopenedCount > 0 && `${state.data.unopenedCount} thư chưa mở không có nội dung trong file. `}
+            {((state.data.lockedCounts?.entries ?? 0) > 0 || (state.data.lockedCounts?.letters ?? 0) > 0) &&
+              `${state.data.lockedCounts.entries} bài và ${state.data.lockedCounts.letters} thư không có trong file vì đang khóa bằng chìa cũ. `}
             Ai có file đều đọc được, hãy cất ở chỗ riêng tư.
           </p>
           <Button kind="main" autoFocus onClick={() => handleDownload('html')}>

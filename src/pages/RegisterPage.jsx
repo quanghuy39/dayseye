@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage, NETWORK_ERROR } from '../lib/authErrors.js'
+import { clearPendingLoginPassword, setPendingLoginPassword } from '../lib/keyStore.js'
 import { checkNewPassword } from '../lib/password.js'
 import { supabase } from '../lib/supabase.js'
 
@@ -49,12 +50,14 @@ export default function RegisterPage() {
       return ''
     }
 
+    setPendingLoginPassword(email, form.password)
     const { error } = await supabase.auth.signUp({
       email,
       password: form.password,
       options: { data: { display_name: name } },
     })
     if (!error) return '' // GuestOnly tự chuyển sang trang chủ
+    clearPendingLoginPassword()
 
     // Có thể người khác vừa lấy chỗ cuối cùng, nên hỏi lại để báo đúng lý do.
     if ((await checkSignupOpen()) === false) setIsFull(true)

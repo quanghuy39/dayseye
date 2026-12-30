@@ -1,6 +1,6 @@
 # Thiết kế web nhật ký
 
-Phiên bản 30, ngày 27/12/2026. Đã duyệt: Cây nhắc nhở, rổ táo thành tựu, lòng đất (mục 2.29), kéo từng bông hoa, hoa dỗi, nhật ký gom theo ngày, lời chào kiểu nhãn cây, hộp chào tháng mới, Đã xóa gần đây bản mới (mục 2.28), khóm hoa, cảm xúc của thư, hòm thư đếm thư đang chờ, trang "Đã xóa gần đây" kiểu vườn mùa thu (mục 2.27), phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
+Phiên bản 31, ngày 30/12/2026. Đã duyệt: Khóa nhật ký — mã hóa đầu cuối bằng Web Crypto (mục 2.30, giai đoạn 14), Cây nhắc nhở, rổ táo thành tựu, lòng đất (mục 2.29), kéo từng bông hoa, hoa dỗi, nhật ký gom theo ngày, lời chào kiểu nhãn cây, hộp chào tháng mới, Đã xóa gần đây bản mới (mục 2.28), khóm hoa, cảm xúc của thư, hòm thư đếm thư đang chờ, trang "Đã xóa gần đây" kiểu vườn mùa thu (mục 2.27), phong cách Khu vườn, bộ câu hỏi, quy tắc cây lá, gộp 7 giai đoạn thành 5, menu tài khoản, cách tự lưu và khôi phục nháp, cách tìm kiếm, hiệu ứng nút, trang Tài khoản, "Đã xóa gần đây", bản cũ của bài, sao lưu hằng đêm, nháp câu trả lời và nháp thư lưu trên Supabase, xóa thư vào "Đã xóa gần đây", nền riêng cho Nhật ký, Câu hỏi, Thư, Lịch viết, nền tương tác, hộp của ngày, lịch chọn ngày tự vẽ, trang Thông báo, tải về máy, mục cảm xúc đã ẩn, kéo hình ở nền, hòm thư mở cửa, đặt lại mật khẩu bằng lệnh, mặt trăng lớn ở trang đăng nhập, khách ghé vườn, bó hoa của tháng, chỉnh giao diện giai đoạn 7 (màu chữ trang chủ, phụ kiện cây cỏ, trang viết và trang đọc theo cảm xúc), tưới cây, thanh mốc, nhân vật, khu vườn lớn, nhà kính (giai đoạn 8), hạt giống, ao sen, cửa hàng, bán lại, 8 cảnh vật mở bằng điều kiện (thay cho nhân vật đặc biệt), khu vườn lớn lướt ngang trên điện thoại (giai đoạn 9), cảnh cặp, màu hiếm, nhìn lại ngày này (giai đoạn 10), cửa hàng dạng sạp gỗ, trang Kỷ niệm, kéo cảnh vật, côn trùng ở bụi cỏ (giai đoạn 11), chỉ dẫn trong web (giai đoạn 12), tương tác con vật và đồ vật trong vườn (27/12/2026), kéo và ghép cặp con vật ở "Tháng này" và nới mức rung tay cảm ứng 10px ở Khu vườn lớn (27/12/2026), Bình tưới hòa hôi (mục 2.26).
 
 Mẫu giao diện: https://claude.ai/artifact/Jx1XEBK1PNTQ4PK6fGXPU8
 Mẫu nền mới (hàng D, E, F, G), thay mẫu cũ của 4 trang này: https://claude.ai/artifact/CnMNNPJ4X3vrNjypHBoWQB, trên máy nằm ở `docs/mau-giao-dien/nen-moi/`
@@ -15,6 +15,7 @@ Mẫu giai đoạn 11, thay mẫu cũ của khu vườn lớn và cửa hàng: k
 Mẫu giai đoạn 12: bản thử bấm được https://claude.ai/artifact/WT9qGbY5TQhMLMv5poHYJM, trên máy là `docs/mau-giao-dien/giai-doan-12/chi-dan.html`. Hình khu vườn, ao, thư trong đó vẽ đơn giản, chỉ lấy lớp làm tối, khung sáng, thẻ chỉ dẫn, câu chữ và thứ tự bước
 Mẫu khóm hoa, tem thư, hòm thư, Đã xóa gần đây (mục 2.27): bản thử bấm được https://claude.ai/artifact/K8q9x4dG3XPT2QoUWH918d, trên máy là `docs/mau-giao-dien/khom-hoa-tem-thu-da-xoa.html`. Bài, thư và ngày trong đó là ví dụ
 Mẫu phiên bản 30 (trang chủ, nhật ký gom ngày, Đã xóa gần đây, Cây nhắc nhở): bản thử bấm được https://claude.ai/artifact/4A25TYCJ1axJh7X6hPMeuU, trên máy là `docs/mau-giao-dien/cay-nhac-nho-da-xoa-trang-chu.html`. Thay phần Đã xóa gần đây của mẫu 2.27 và lời chào của mẫu giai đoạn 7. Số liệu, tên, lời nhắc trong đó là ví dụ, các nút "Xem thử" chỉ để thử mẫu
+Mẫu phiên bản 31 (Khóa nhật ký — giai đoạn 14): bản thử bấm được https://claude.ai/artifact/MCfa1FxsP2NmfoKSPoy6Fn, trên máy là `docs/mau-giao-dien/ma-hoa/index.html` (15 trường hợp). Trang chủ, danh sách nhật ký và trang viết trong mẫu chỉ vẽ đơn giản để làm nền
 Bộ câu hỏi: file `cau-hoi-365.csv`
 
 ## 1. Tổng quan
@@ -33,7 +34,10 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 - Ai có link đều đăng ký được, bằng email và mật khẩu (ít nhất 8 ký tự). Không cần xác nhận email.
 - Có giới hạn số tài khoản, lưu trong bảng `app_settings`, mặc định 10. Đủ số thì trang đăng ký báo "Web đã đủ người dùng".
 - Mỗi người chỉ đọc, sửa, xóa được dữ liệu của mình.
-- Trang Tài khoản: đổi ảnh đại diện, tên và mật khẩu. Email chỉ để xem. Chưa có xóa tài khoản và đăng xuất mọi thiết bị.
+- Trang Tài khoản: thẻ "Khóa nhật ký" (kiểm tra mã khôi phục, tạo mã mới), đổi ảnh đại diện, tên và mật khẩu. Email chỉ để xem. Chưa có xóa tài khoản và đăng xuất mọi thiết bị.
+- Đổi mật khẩu (giai đoạn 14): khóa chìa dữ liệu bằng mật khẩu mới vào cột đang chờ (`pw_pending_*`), đổi mật khẩu với Supabase, thành công mới chuyển thành bản chính để tắt web giữa chừng vẫn mở được.
+- Đăng xuất: lần nào cũng hỏi "Bạn còn giữ mã khôi phục không?" (nếu còn chữ chưa lưu thì hộp cảnh báo chữ chưa lưu hiện trước). Tự bấm đăng xuất xóa chìa khỏi máy này; bị đăng xuất do hết phiên hoặc đặt lại mật khẩu thì giữ chìa trên máy.
+- Quên mật khẩu: sau khi chủ dự án đặt lại bằng `npm run reset-password -- <email>`, người dùng đăng nhập bằng mật khẩu tạm. Nếu dùng máy còn chìa thì tự mở được và tự khóa lại bằng mật khẩu mới; nếu máy khác thì cần mật khẩu cũ hoặc mã khôi phục; mất hết thì có thể chọn "Bắt đầu nhật ký mới" (mục 2.30).
 - Ảnh đại diện có 3 kiểu: chữ cái đầu của tên (mặc định), hoa (chọn loài hoa, màu hoa, màu nền), ảnh tải lên. Ảnh tải lên được cắt vuông lấy phần giữa, thu về 256x256 và nén JPEG ngay trên trình duyệt, ảnh gốc không gửi lên mạng. File gốc tối đa 20 MB.
 - Tên từ 1 đến 50 ký tự, bỏ khoảng trắng thừa.
 - Đổi mật khẩu phải nhập đúng mật khẩu hiện tại, do Supabase kiểm tra. Đổi xong thì thiết bị đang dùng vẫn đăng nhập, các thiết bị khác phải đăng nhập lại.
@@ -51,7 +55,7 @@ Không làm trong phiên bản này: tải ảnh vào bài viết (chỉ cho t�
 - Bấm "Hoàn thành" thì bài mới được tính là đã viết. Bài nháp không làm hoa nở.
 - Sửa bài đã hoàn thành thì tự lưu thẳng vào bài, bài vẫn là đã hoàn thành.
 - Được chọn ngày cũ để viết bù, không giới hạn số ngày. Không được chọn ngày tương lai.
-- Tìm theo tiêu đề và nội dung, phải gõ đúng dấu, không phân biệt chữ hoa và chữ thường. Lọc theo loại, tháng, cảm xúc.
+- Tìm theo tiêu đề và nội dung, phải gõ đúng dấu, không phân biệt chữ hoa và chữ thường. Từ giai đoạn 14, khi có từ khóa, web tải lần lượt các bài hoàn thành theo bộ lọc, mở khóa và tìm trên máy (hiện tiến độ "Đang tìm X/Y bài"), giữ tạm trong bộ nhớ cho tới khi bài đổi hoặc đăng xuất. Lọc theo loại, tháng, cảm xúc. Loại nhật ký xếp trên máy theo tiếng Việt (`localeCompare('vi')`), "Cá nhân" đứng đầu.
 - Xóa phải hỏi lại. Bài bị xóa (cả bản nháp) chuyển vào "Đã xóa gần đây", giữ 30 ngày rồi database tự xóa hẳn. Trong 30 ngày đó khôi phục được, nội dung, loại, cảm xúc và giờ hoàn thành như cũ. Xóa hẳn sớm hơn thì phải hỏi lại lần nữa.
 - Bài đã xóa không tính vào danh sách, tìm kiếm, số bài, bản nháp, bài trước, bài sau. **Mọi phần làm sau này có đọc `entries` (khu vườn, lịch viết, chuỗi ngày, thông báo, tải về máy) phải bỏ qua bài có `deleted_at`.**
 - Bản nháp bị xóa trắng rồi quay lại thì cũng vào "Đã xóa gần đây", khôi phục sẽ có lại chữ trước lúc xóa trắng. Nháp chưa từng có chữ thì xóa luôn.
@@ -165,7 +169,7 @@ Chấm báo trên chuông và số trên menu chỉ dùng cho mục 1. Số trê
 
 File sao lưu gồm cả bản nháp (nhật ký, câu trả lời, thư), bài và thư đã xóa gần đây, thư còn niêm phong. Không gồm mật khẩu và bản cũ của bài.
 
-**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời, thư đã mở kèm phản hồi, lời nhắc và thành tựu (mục 2.29). Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu hoặc mất mạng giữa chừng thì báo lỗi, không cho tải file thiếu.
+**Người dùng tự tải** (giai đoạn 5). Nút "Tải về máy" mở một hộp: gom dữ liệu, hiện số bài, số câu trả lời, số thư đã mở, số bản nháp để đối chiếu, rồi có 2 nút tải riêng: `.html` để đọc (mở không cần mạng, in được, xếp từ cũ đến mới) và `.json` để lưu trữ. Gồm nhật ký, câu trả lời, thư đã mở kèm phản hồi, lời nhắc và thành tựu (mục 2.29). Bản nháp (nhật ký, câu trả lời, thư, phản hồi) cũng có, nằm ở phần riêng ghi rõ "Bản nháp". Không gồm nội dung thư chưa mở và mọi thứ đã xóa. Phải tải đủ mọi dòng, không dừng ở 1.000 dòng. Thiếu dữ liệu, mất mạng giữa chừng hoặc gặp dòng hỏng không giải mã được thì báo lỗi, không cho tải file thiếu. Nếu có bài/thư đang khóa bằng chìa cũ (mục 2.30), tải phần đọc được và ghi rõ số bài, thư chưa có trong file.
 
 ### 2.10 Khách ghé vườn
 
@@ -617,6 +621,19 @@ Trang `/nhac-nho`, có sidebar và menu dưới. Nơi treo lời nhắc cho mìn
 
 Bật "Giảm chuyển động": giấy đứng yên, đổi cảnh ngay, tờ lời nhắc hiện ngay. Mọi phần dùng được bằng bàn phím.
 
+### 2.30 Khóa nhật ký (mã hóa đầu cuối, giai đoạn 14)
+
+Mẫu giao diện: https://claude.ai/artifact/MCfa1FxsP2NmfoKSPoy6Fn (`docs/mau-giao-dien/ma-hoa/index.html`).
+
+- Dùng Web Crypto API của trình duyệt (không thêm thư viện mã hóa): mỗi tài khoản có một chìa dữ liệu AES-GCM 256-bit ngẫu nhiên, mỗi lần khóa dùng IV 12 byte ngẫu nhiên mới, định dạng `enc1:<key_id>:<base64(IV + dữ liệu)>`. Chuỗi rỗng và null giữ nguyên. Không gắn `user_id` vào dữ liệu khóa để khôi phục sao lưu (đổi `user_id`) vẫn mở được.
+- Khóa chìa dữ liệu bằng mật khẩu (PBKDF2-SHA-256, 600.000 vòng, salt 16 byte, normalize NFC) và bằng mã khôi phục 24 ký tự Crockford Base32 (120 bit, HKDF-SHA-256 có salt; khi nhập bỏ dấu cách/gạch, không phân biệt hoa thường, `O→0`, `I/L→1`).
+- Các cột được khóa: `entries`/`entry_versions` (`title`, `content` dạng `{"draftKey", "enc"}`, `content_text`), `answers` (`content`), `letters` (`title`, `reply`), `letter_contents` (`content`), `drafts` (`title`, `content`), `notes` (`content`), `achievements` (`title`, `detail`), `categories`/`moods`/`note_kinds` (`name`). Không khóa ngày giờ, trạng thái, màu, hoa, mặt, thứ tự, tên hiển thị, email.
+- `KeyGate` bọc ngoài mọi Provider đọc dữ liệu: máy đã mở giữ chìa trong IndexedDB theo `user_id` và `key_id` (bị chặn thì giữ trong RAM). Mở khóa theo thứ tự: chìa trên máy -> mật khẩu vừa đăng nhập (thử cả bản đang chờ) -> hỏi mật khẩu hoặc mã.
+- Khóa bài cũ an toàn: đọc từng dòng -> khóa -> mở thử và so khớp từng chữ với bản gốc -> gọi `reencrypt_row` (kiểm tra khớp bản gốc, không đổi timestamp, không sinh bản cũ) -> so lại bản trả về. Thư niêm phong chỉ lấy qua `get_sealed_letter_for_lock` khi chưa khóa xong hoặc đang mở lại chìa cũ. `finish_lock` chỉ ghi `locked_at` khi database đếm 0 dòng chữ thường còn lại.
+- Nhắc kiểm tra mã khôi phục sau 90 ngày ở trang chủ (xếp sau lời nhắc mỗi ngày và hộp chào tháng mới, trước chỉ dẫn); bấm "Để sau" thì 7 ngày sau nhắc lại.
+- Mất hết mật khẩu cũ, mã cũ và máy cũ: chọn "Bắt đầu nhật ký mới" chuyển chìa cũ thành `archived` và tạo chìa `active` mới; hoa, chuỗi ngày, hạt giống, con vật giữ nguyên; bài cũ giữ nguyên ở dạng đã khóa, trang Nhật ký hiện khung "X bài cũ đang khóa" + nút "Nhập mã cũ" để mở và khóa lại bằng chìa mới khi tìm thấy.
+- Bài bị hỏng dữ liệu không mở khóa được: danh sách hiện "Không mở khóa được bài này", bài khác vẫn đọc được; trang sửa chặn tự lưu tuyệt đối không ghi đè.
+
 ## 3. Các màn hình
 
 | Màn hình | Đường dẫn | Nội dung chính |
@@ -853,8 +870,9 @@ process.md      nhật ký tiến độ
 | `garden_items` | `id` (do web đặt), `user_id`, `kind`, `is_gift`, `is_shown`, `x` (0 đến 1, chỉ cho phụ kiện của ao), `used_day` (ngày đã cứu bằng Bình tưới hòa hôi, có thể trống), `created_at`. Nhân vật mua thêm, bình tưới hòa hôi và mọi đồ dưới ao. Con được tặng theo mốc vẫn nằm ở `characters` |
 | `categories` | `id`, `user_id`, `name`, `color`, `is_default` |
 | `moods` | `id`, `user_id`, `name`, `flower`, `color`, `face`, `position`, `is_hidden` |
-| `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap), `content_text` (để tìm kiếm), `mood_id` (có thể trống), `status` (`draft`/`done`), `published_at`, `updated_at`, `deleted_at` (trống nghĩa là chưa xóa) |
-| `entry_versions` | `id`, `entry_id`, `user_id`, `title`, `content`, `content_text`, `saved_at` (lúc bản này được viết), `created_at` (lúc bị thay) |
+| `user_keys` | `id`, `user_id`, `key_id`, `status` (`active`/`archived`), `pw_wrapped`, `pw_salt`, `pw_iterations`, `pw_pending_wrapped`, `pw_pending_salt`, `pw_pending_iterations`, `recovery_wrapped`, `recovery_salt`, `recovery_checked_at`, `locked_at`, `created_at`, `updated_at`; mỗi người đúng một chìa `active` |
+| `entries` | `id`, `user_id`, `category_id`, `entry_date`, `title`, `content` (jsonb của TipTap hoặc `{"draftKey", "enc"}`), `content_text` (để tìm kiếm), `text_size`, `is_empty`, `text_mark` (HMAC-SHA-256), `mood_id` (có thể trống), `secondary_mood_ids`, `status` (`draft`/`done`), `published_at`, `updated_at`, `deleted_at` (trống nghĩa là chưa xóa) |
+| `entry_versions` | `id`, `entry_id`, `user_id`, `title`, `content`, `content_text`, `text_size`, `is_empty`, `text_mark`, `saved_at` (lúc bản này được viết), `created_at` (lúc bị thay) |
 | `backup_access` | `id` (=1), `token_hash` (bản băm SHA-256 của mã sao lưu) |
 | `questions` | `position` (1–365), `topic`, `level`, `text`, `follow_up` (theo cột `so_thu_tu`, `chu_de`, `muc_do`, `cau_hoi`, `goi_mo` của file CSV) |
 | `answers` | `id`, `user_id`, `question_date`, `question_position`, `content`, `answered_at`; mỗi người một dòng cho mỗi `question_date` |
@@ -906,6 +924,10 @@ Quy tắc bắt buộc ở database, không chỉ ở giao diện:
 34. `delete_note_kind(p_id)`: trong một lần gọi, chuyển lời nhắc của loại đó sang loại đứng đầu còn lại rồi xóa loại. Từ chối khi chỉ còn một loại. Không ai xóa thẳng được `note_kinds`.
 35. Hiện lời nhắc mỗi ngày: web gọi `claim_daily_note()`, hàm so `daily_note_day` với ngày hôm nay (giờ Việt Nam), chưa có thì ghi và trả về đúng. Hai máy mở cùng lúc thì chỉ một máy được hiện. `claim_month_greeting()` làm tương tự với `month_greeted`.
 36. Ba bảng mới có trong `backup_rows`, `Code.gs`, `download.mjs`, `restore.mjs`, `restore.sql`. Khôi phục file cũ chưa có `note_kinds` thì giữ lại 3 loại mặc định của tài khoản mới.
+37. `user_keys`: bật RLS, chỉ đọc dòng của mình, không sửa/xóa trực tiếp; mọi ghi đi qua hàm RPC (`create_user_key` từ chối ghi đè chìa `active`, các hàm đổi bản khóa kiểm tra `key_id` và `updated_at`, không có hàm xóa chìa).
+38. Trigger `zz_require_encrypted` trên 11 bảng văn bản: khi tài khoản đã có dòng trong `user_keys`, mọi lần ghi cột văn bản phải là `enc1:` hoặc rỗng (lỗi `"Web vừa có bản mới, hãy tải lại trang"`).
+39. `entries` và `entry_versions` có `text_size`, `is_empty`, `text_mark` để `text_length`, `keep_old_version`, `stash_version`, `restore_version`, `trash_entry` hoạt động mà không cần đọc chữ.
+40. `get_sealed_letter_for_lock`, `reencrypt_row`, `finish_lock` phục vụ khóa bài cũ và mở lại chìa `archived` an toàn. `backup_rows` và bộ sao lưu/khôi phục có thêm bảng `user_keys` (16 bảng).
 
 Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư và phản hồi lưu trong `drafts`. Phần chữ chưa gửi được lên Supabase thì giữ tạm trên trình duyệt, đăng xuất khi còn phần này thì phải hỏi lại. Nháp không có bản cũ, bỏ nháp là mất hẳn.
 
@@ -917,7 +939,12 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 - **Dung lượng 500 MB.** Ước lượng: 5 KB mỗi bài, 2 bài mỗi ngày thì mỗi người dùng khoảng 4 MB một năm. 10 người dùng được hơn 10 năm, nên dung lượng không phải là điểm nghẽn.
 - **Email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án, nên chưa làm được "quên mật khẩu" tự động. Thay vào đó chủ dự án đặt lại bằng lệnh (mục 2.1), chỉ chạy được trên máy đã đăng nhập Supabase CLI. Muốn tự động thì cần nối thêm một dịch vụ gửi email.
 - **Đăng xuất sau khi đặt lại mật khẩu không tức thì:** thiết bị đang mở web giữ một khóa dùng được tối đa 1 giờ, Supabase không thu hồi sớm được. Hết hạn thì web tự về trang đăng nhập.
-- **Quyền riêng tư:** chủ dự án có quyền quản lý database nên về kỹ thuật vẫn đọc được dữ liệu của mọi người, kể cả thư còn niêm phong. Ai vào được tài khoản Google chứa bản sao lưu hoặc có mã sao lưu cũng đọc được như vậy, nên tài khoản đó phải bật xác minh 2 bước. Bài đã xóa hẳn vẫn còn trong các file sao lưu cũ. Trang đăng ký không ghi điều này (chủ dự án chọn bỏ ngày 27/12/2026), chủ dự án tự nói với người dùng.
+- **Quyền riêng tư (từ giai đoạn 14):** nội dung nhật ký, câu trả lời, thư, nháp, lời nhắc, thành tựu, tên loại và cảm xúc được mã hóa đầu cuối trên máy người viết trước khi gửi lên Supabase; người quản lý database và file sao lưu mới không đọc được phần chữ này. Tuy nhiên:
+  - Người quản lý web vẫn thấy **email, tên hiển thị, ngày giờ, số bài, độ dài bài (`text_size`), hoa/màu/mặt cảm xúc, chuỗi ngày, hạt giống, con vật**.
+  - **Mật khẩu yếu** có thể bị dò nếu dữ liệu `user_keys` bị lộ (dù đã dùng PBKDF2 600.000 vòng).
+  - **Người sửa được code web** về lý thuyết vẫn có thể cài mã lấy chữ khi người dùng mở web.
+  - Các file sao lưu **cũ** chụp trước khi người dùng bật khóa vẫn còn chữ thường (xem quy tắc xóa file cũ trong `docs/huong-dan-sao-luu.md`).
+  - Mất cả mật khẩu, mã khôi phục và máy còn chìa thì không ai mở lại được nhật ký cũ.
 - **Hạt giống và nhân vật:** database tự kiểm tra hạt, giá và số ngày viết. Riêng số lần chạm hoa, táo rụng, việc mở khóa con vật, cảnh vật và màu hiếm do trình duyệt báo lên, nên người rành kỹ thuật có thể tự mở. Web dưới 5 người nên chấp nhận.
 - **Khóa bí mật:** chỉ đưa khóa công khai của Supabase (publishable/anon key) vào giao diện. Không bao giờ đưa `service_role` hoặc secret key vào code hay GitHub.
 
@@ -938,6 +965,7 @@ Nháp của nhật ký lưu trong `entries`. Nháp của câu trả lời, thư 
 | 11 | Sửa lỗi 9B và 10; khu vườn lớn: bầu trời, xích đu, đèn, bụi cỏ, kéo cảnh vật (mục 2.15, 2.16, 2.20); cửa hàng mới (mục 2.19); Kỷ niệm (mục 2.24) | Đạt các dòng của giai đoạn 11 ở mục 9 |
 | 12 | Chỉ dẫn trong web: người mới, tài khoản đang dùng, từng trang, chức năng mới mở, xem lại (mục 2.25) | Đạt các dòng của giai đoạn 12 ở mục 9 |
 | 13 | Phiên bản 30: sửa phần còn lại của mục 2.27, mục 2.28, Cây nhắc nhở (mục 2.29), chỉ dẫn mới (mục 2.25) | Đạt các dòng của giai đoạn 13 ở mục 9 |
+| 14 | Phiên bản 31: sửa lỗi khôi phục sao lưu (9 cảm xúc), mã hóa đầu cuối (mục 2.30), khóa bài cũ an toàn, sao lưu có `user_keys` | Đạt các dòng của giai đoạn 14 ở mục 9, kiểm tra 0 chữ thường trong DB và file sao lưu |
 
 Làm xong và kiểm tra từng giai đoạn rồi mới sang giai đoạn tiếp theo. Tiến độ ghi trong `process.md`.
 
@@ -1205,3 +1233,12 @@ Giai đoạn 13 (phiên bản 30):
 - [x] Hai tài khoản không đọc, sửa được lời nhắc, loại, thành tựu của nhau (`test:db` phần 19 đạt 100%). Sao lưu và khôi phục có đủ 15/15 bảng (`dayseye-2026-12-25_130143.json.gz`, `dayseye-2026-12-27_181025.json.gz`, `docker-full-s13.json.gz`). Đã đẩy migration lên Supabase thật và sao lưu mới (`backups/dayseye-2026-12-27_211540.json.gz`).
 - [x] Chỉ dẫn mới (7 mã): tài khoản đang dùng không bị tự đánh dấu đã xem (`V30_GUIDE_IDS`), `feat_reminder` (laptop & mobile), `feat_flower_drag`, `page_reminder` (3 bước, tờ giấy đứng yên khi chiếu), `feat_daily_note`, `page_trash`, `feat_day_group` ("Gom theo ngày"), lời nhắc mỗi ngày chặn chỉ dẫn trên `/`, "Xem lại chỉ dẫn" bật lại cả `reminder` và `trash`.
 - [ ] Thử trên iPad, điện thoại thật và kiểm tra trực tiếp một số tình huống biên (mất mạng khi đang lưu lời nhắc trên UI, 2 cửa sổ xung đột phản hồi thư trên UI).
+
+Giai đoạn 14 (phiên bản 31 — Mã hóa đầu cuối):
+
+- [x] Sửa lỗi khôi phục sao lưu với 9 cảm xúc mặc định và cột `NOT NULL` mới (`scripts/backup/restore.sql`, `check-restore.mjs`), đạt trên file cũ nhất và mới nhất.
+- [x] Unit test `src/lib/crypto.test.js`: tiếng Việt, emoji, chuỗi rỗng, bài > 1 MB, sai chìa, dữ liệu sửa 1 ký tự, mật khẩu normalize NFC, mã khôi phục 24 ký tự Crockford Base32, `text_mark`.
+- [x] `npm run test:db` (phần 20): B không đọc/ghi được chìa của A, không ghi đè được chìa active, không xóa/sửa thẳng được `user_keys`, hàm đổi bản khóa kiểm tra `updated_at`, người đã bật khóa không ghi được chữ thường ở TỪNG bảng, thư niêm phong không lấy được nội dung sau khi khóa xong (`locked_at is not null`).
+- [x] Kiểm tra trình duyệt Chrome CDP nối Docker (chạy một lèo): tài khoản cũ 1.010 bài + đủ 11 bảng bật khóa xong, quét mọi bảng `public` và file sao lưu Docker tìm chuỗi đánh dấu ra `0`; đối chiếu từng chữ bài #1010; tìm kiếm > 1.000 bài đúng; trang Tài khoản thẻ Khóa nhật ký + Kiểm tra mã; đổi mật khẩu 2 bước; đăng xuất hỏi mã khôi phục; đăng nhập lại bằng mật khẩu mới tự mở; bài hỏng chặn tự lưu; đặt lại mật khẩu -> bắt đầu nhật ký mới -> khung "5 bài cũ đang khóa" -> nhập mã cũ mở lại đủ 5 bài cũ; 0 lỗi console.
+- [x] Chụp và mở xem ảnh ở 2 cỡ chính (`1440x900`, `390x844`, sáng và tối) tại `docs/mau-giao-dien/ma-hoa/kiem-tra/`.
+- [ ] Chưa chụp ảnh ở 3 cỡ phụ (`1180x820`, `820x1180`, `1920x1080`), chưa thử trên iPad/điện thoại thật, và chưa giả lập ngắt mạng trực tiếp giữa lúc đang khóa/mở lại hoặc 2 máy bật khóa cùng lúc trên UI trình duyệt (logic trùng chìa & ngắt giữa chừng đã cài và kiểm tra ở `test:db`).

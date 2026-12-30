@@ -47,6 +47,8 @@ function Letter({ id }) {
         let next = { kind: 'sealed', letter: found }
         if (!found) next = { kind: 'missing' }
         else if (found.deleted_at) next = { kind: 'deleted' }
+        else if (found._locked) next = { kind: 'locked_old', letter: found }
+        else if (found._corrupted) next = { kind: 'corrupted', letter: found }
         else if (found.opened_at) next = { kind: 'opened', letter: found, content: await getLetterContent(id) }
         if (!ignore) setPage(next)
       } catch (error) {
@@ -109,6 +111,27 @@ function Letter({ id }) {
               <p className="mt-1 mb-5 text-ink-soft">Khôi phục thư rồi mới xem được.</p>
               <LinkButton to="/da-xoa?phan=thu" kind="main">
                 Mở “Đã xóa gần đây”
+              </LinkButton>
+            </div>
+          )}
+          {kind === 'locked_old' && (
+            <div className={cardClass}>
+              <h1 className="text-[28px] leading-[1.3] font-semibold">Thư này đang khóa bằng chìa cũ</h1>
+              <p className="mt-1 mb-5 text-ink-soft">
+                Thư được giữ nguyên ở dạng đã khóa và không thể sửa. Tìm thấy mã khôi phục cũ thì vào Nhật ký bấm “Nhập
+                mã cũ” để mở lại.
+              </p>
+              <LinkButton to="/thu" kind="main">
+                Về danh sách thư
+              </LinkButton>
+            </div>
+          )}
+          {kind === 'corrupted' && (
+            <div className={cardClass}>
+              <h1 className="text-[28px] leading-[1.3] font-semibold">Không mở khóa được thư này</h1>
+              <p className="mt-1 mb-5 text-ink-soft">Thư vẫn được giữ nguyên. Hãy báo người quản lý web.</p>
+              <LinkButton to="/thu" kind="main">
+                Về danh sách thư
               </LinkButton>
             </div>
           )}
