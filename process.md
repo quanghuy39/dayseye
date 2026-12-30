@@ -4,6 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã kiểm tra sau khi chủ dự án bật khóa tài khoản `hhuy` trên web thật (30/12/2026) — ĐẠT TẤT CẢ**:
+  1. `npm run lock-status`: `hhuy` = **`Đã khóa xong`** (0 dòng chữ thường trên toàn bộ 11 bảng); `Hung`, `Hungcute`, `Stella` = `Chưa bật khóa`.
+  2. `npm run backup`: lưu thành công `backups/dayseye-2026-12-30_181442.json.gz` đủ **16/16 bảng**, `user_keys = 1`.
+  3. `npm run test:restore -- backups/dayseye-2026-12-30_181442.json.gz` trên Docker: **ĐẠT TẤT CẢ** (khớp từng dòng từng cột 16/16 bảng gồm `user_keys = 1`, đăng nhập API & phân quyền 4 tài khoản, viết/sửa/xóa/khôi phục & `collect_seeds`, restore lần 2 và bước 6b đều đạt).
+  4. Đếm số dòng trên Supabase thật (`--read-only`, chỉ đếm): khớp 100% với báo cáo Giai đoạn 14 (`entries=13, entry_versions=9, answers=7, letters=1, letter_contents=1, moods=45, categories=5, note_kinds=12, profiles=4, questions=365, seed_log=14, characters=2, garden_items=1, app_settings=1, drafts=0, notes=0, achievements=0`) và `user_keys = 1`. Không mất bất kỳ dòng nào.
+
 - **Đã HOÀN THÀNH Giai đoạn 14 (phiên bản 31 — Mã hóa đầu cuối, 30/12/2026) và đưa lên Supabase thật + Vercel**:
   - **Sửa 2 lỗi cuối (`64a4ce3`, `68960b1`)**:
     - `src/lib/lockMigration.js` & `src/lib/KeyContext.jsx`: tách `promoteReencryptedArchivedDrafts()`, tự chạy sau khi mở lại bài cũ và khi đăng nhập lại (không bắt nhập lại mã cũ) để chuyển nốt mọi dòng `drafts` có `archived_key_id != null` nhưng đã mã hóa bằng chìa đang dùng thành bài nháp nhật ký (dùng `draftKey = draft.id` chống trùng, kiểm tra khớp chữ trước khi xóa, kiểm tra `error` ở mọi lệnh, không đụng nháp còn khóa bằng chìa `archived`).
