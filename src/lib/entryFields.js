@@ -1,9 +1,23 @@
 // Các hàm so sánh và chuyển đổi nội dung một bài. Không gọi Supabase nên kiểm tra được bằng npm test.
 //
 // "fields" là phần người dùng sửa được của một bài:
-//   title, content (JSON của TipTap), content_text, entry_date, category_id, mood_id
+//   title, content (JSON của TipTap), content_text, entry_date, category_id, mood_id, secondary_mood_ids
 
-const NAMES = ['title', 'content', 'content_text', 'entry_date', 'category_id', 'mood_id']
+const NAMES = ['title', 'content', 'content_text', 'entry_date', 'category_id', 'mood_id', 'secondary_mood_ids']
+
+// Chuẩn hóa danh sách cảm xúc phụ: bỏ trùng và bỏ phần tử trùng cảm xúc chủ đạo.
+export function cleanSecondaryMoods(list, primaryId) {
+  if (!primaryId || !Array.isArray(list)) return []
+  const seen = new Set([primaryId])
+  const out = []
+  for (const id of list) {
+    if (id && !seen.has(id)) {
+      seen.add(id)
+      out.push(id)
+    }
+  }
+  return out
+}
 
 export const EMPTY_CONTENT = { type: 'doc', content: [{ type: 'paragraph' }] }
 
@@ -21,13 +35,15 @@ export function isBlank(fields) {
 // Khi mất mạng đúng lúc tạo bài, web dựa vào mã này để biết bài đã được tạo hay chưa,
 // nhờ vậy không tạo hai dòng cho cùng một bài.
 export function toRow(fields, draftKey) {
-  return { ...fields, content: { ...fields.content, draftKey } }
+  const secondary_mood_ids = cleanSecondaryMoods(fields.secondary_mood_ids, fields.mood_id)
+  return { ...fields, secondary_mood_ids, content: { ...fields.content, draftKey } }
 }
 
 export function fromRow(row) {
   const { draftKey, ...content } = row.content ?? EMPTY_CONTENT
   const fields = {}
   for (const name of NAMES) fields[name] = row[name]
+  fields.secondary_mood_ids = cleanSecondaryMoods(row.secondary_mood_ids, row.mood_id)
   return { draftKey, fields: { ...fields, content } }
 }
 
@@ -41,7 +57,15 @@ function toSortedText(value) {
 }
 
 export function sameFields(a, b) {
-  return NAMES.every((name) => toSortedText(a[name]) === toSortedText(b[name]))
+  return NAMES.every((name) => {
+    if (name === 'secondary_mood_ids') {
+      return (
+        toSortedText(cleanSecondaryMoods(a.secondary_mood_ids, a.mood_id)) ===
+        toSortedText(cleanSecondaryMoods(b.secondary_mood_ids, b.mood_id))
+      )
+    }
+    return toSortedText(a[name]) === toSortedText(b[name])
+  })
 }
 
 // So bản trên máy này với bài đang có trên Supabase (row).

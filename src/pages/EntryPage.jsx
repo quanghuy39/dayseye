@@ -19,11 +19,13 @@ import { fromRow } from '../lib/entryFields.js'
 import { findCopy } from '../lib/localCopies.js'
 import { useMemoriesBadge } from '../lib/MemoriesBadgeContext.jsx'
 import { moveToTrash } from '../lib/trash.js'
+import { useLists } from '../lib/useLists.js'
 
 const getTitle = (entry) => entry.title.trim() || 'Không có tiêu đề'
 
 export default function EntryPage() {
   const { user } = useAuth()
+  const { lists } = useLists()
   const { refresh: refreshMemories } = useMemoriesBadge()
   const { id } = useParams()
   const navigate = useNavigate()
@@ -67,6 +69,11 @@ export default function EntryPage() {
   const { kind, entry } = page
   if (kind === 'ready' && entry.status === 'draft') return <Navigate to={`/nhat-ky/${id}/sua`} replace />
   const mood = kind === 'ready' ? entry.mood : null
+  const moodMap = new Map((lists?.moods ?? []).map((item) => [item.id, item]))
+  const secondaryMoods =
+    kind === 'ready'
+      ? (entry.secondary_mood_ids ?? []).map((mid) => moodMap.get(mid)).filter((m) => m && m.id !== mood?.id)
+      : []
 
   return (
     <main
@@ -74,7 +81,7 @@ export default function EntryPage() {
       style={getMoodTintStyle(mood)}
       className="mood-read relative isolate flex min-h-dvh flex-col gap-4 px-4.5 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] md:gap-5 md:pt-7.5 md:pr-8 md:pb-7 md:pl-[calc(272px+var(--safe-left))]"
     >
-      <MoodScene mood={mood} variant="read" />
+      <MoodScene mood={mood} secondaryMoods={secondaryMoods} variant="read" />
       <header className="flex items-center gap-2">
         <ActionTag
           variant="back"

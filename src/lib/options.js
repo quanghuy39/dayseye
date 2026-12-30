@@ -47,6 +47,7 @@ export const MOOD_COLORS = [
   { value: '#A5C9F7', label: 'Xanh trời' },
   { value: '#B5A08B', label: 'Nâu sữa' },
   { value: '#88B874', label: 'Xanh dịu' },
+  { value: '#9B95C9', label: 'Tím xám' },
 ]
 
 export const FACES = [

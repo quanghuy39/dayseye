@@ -2,6 +2,7 @@
 // Mỗi dây có 1 thư trên điện thoại, 2 thư trên iPad dọc, 3 thư từ 1024px. Hết chỗ thì thêm dây bên dưới.
 import { countDays, formatFullDay, toDay } from '../lib/dates.js'
 import { play } from '../lib/scenePlay.js'
+import { FlowerIcon } from './Flower.jsx'
 import { SealIcon } from './Seal.jsx'
 import Stamp from './Stamp.jsx'
 
@@ -54,7 +55,16 @@ function handleEnter(event) {
   if (x >= left && x <= right && y >= top && y <= bottom) play(frame, SWING_TIME)
 }
 
-function Envelope({ letter, index, today, onChoose }) {
+function Envelope({ letter, index, today, moodMap, onChoose }) {
+  const hasTitle = Boolean(letter.title?.trim())
+  // Tem vẽ cảm xúc chủ đạo; bên cạnh chỉ hiện logo hoa các cảm xúc phụ (bỏ chữ) khi thư có tiêu đề.
+  const secondaryMoods =
+    hasTitle && letter.mood && moodMap
+      ? (letter.secondary_mood_ids ?? [])
+          .map((id) => moodMap.get(id))
+          .filter((item) => item && item.id !== letter.mood.id)
+      : []
+
   return (
     <button
       type="button"
@@ -75,13 +85,29 @@ function Envelope({ letter, index, today, onChoose }) {
         </strong>
         <span className="mt-0.5 block">Viết {formatFullDay(toDay(new Date(letter.created_at)))}</span>
         <span className="block">Mở {formatFullDay(letter.open_date)}</span>
-        <strong className="block text-on-brand">Còn {countDays(today, letter.open_date)} ngày</strong>
+        <span className="flex items-center gap-2">
+          <strong className="text-on-brand">Còn {countDays(today, letter.open_date)} ngày</strong>
+          {secondaryMoods.length > 0 && (
+            <span className="inline-flex items-center gap-1" aria-label={`Cảm xúc đi kèm: ${secondaryMoods.map((m) => m.name).join(', ')}`}>
+              {secondaryMoods.slice(0, 4).map((m) => (
+                <span
+                  key={m.id}
+                  title={m.name}
+                  className="inline-flex size-6 items-center justify-center rounded-full bg-[#fffdf6]/85"
+                >
+                  <FlowerIcon {...m} size={20} />
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
       </span>
     </button>
   )
 }
 
-export default function SealedLetters({ letters, today, onChoose }) {
+export default function SealedLetters({ letters, moods, today, onChoose }) {
+  const moodMap = moods ? new Map(moods.map((item) => [item.id, item])) : null
   return (
     <div className="relative">
       {SIZES.map(({ perString, className }) => (
@@ -95,7 +121,7 @@ export default function SealedLetters({ letters, today, onChoose }) {
         {letters.map((letter, index) => (
           <li key={letter.id} className="flex justify-center" style={{ height: ROW_HEIGHT }}>
             <div className="h-49 w-full max-w-85" onPointerEnter={handleEnter}>
-              <Envelope letter={letter} index={index} today={today} onChoose={onChoose} />
+              <Envelope letter={letter} index={index} today={today} moodMap={moodMap} onChoose={onChoose} />
             </div>
           </li>
         ))}

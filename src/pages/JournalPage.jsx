@@ -146,7 +146,15 @@ export default function JournalPage() {
 
       {/* Đang tìm lại thì làm mờ danh sách cũ, không xóa trắng trang. */}
       <div aria-busy={loading} className={loading && entries ? 'opacity-60' : ''}>
-        {entries && <EntryList entries={entries} today={today} listSearch={params.toString()} links={links} />}
+        {entries && (
+          <EntryList
+            entries={entries}
+            moods={lists?.moods}
+            today={today}
+            listSearch={params.toString()}
+            links={links}
+          />
+        )}
       </div>
       {/* Chưa có bài nào để hiện thì vẫn có một trang sổ, câu báo nằm trong đó. */}
       {!entries?.length && (

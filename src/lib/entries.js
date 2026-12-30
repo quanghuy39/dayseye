@@ -9,9 +9,9 @@ import { run, supabase } from './supabase.js'
 export const PAGE_SIZE = 30
 
 const SAVED_COLUMNS =
-  'id, title, content, content_text, entry_date, category_id, mood_id, status, published_at, updated_at, deleted_at'
+  'id, title, content, content_text, entry_date, category_id, mood_id, secondary_mood_ids, status, published_at, updated_at, deleted_at'
 const LIST_COLUMNS =
-  'id, title, content_text, entry_date, published_at, updated_at, category:categories(name, color), mood:moods(name, flower, color, face)'
+  'id, title, content_text, entry_date, published_at, updated_at, secondary_mood_ids, category:categories(name, color), mood:moods(id, name, flower, color, face)'
 
 // Id trên địa chỉ trang do người dùng gõ được, sai dạng thì khỏi hỏi database.
 export function isId(text) {

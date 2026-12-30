@@ -71,7 +71,7 @@ export default function WritePage() {
         open(startFromCopy(copy, null))
         return
       }
-      const blank = { title: '', content: EMPTY_CONTENT, content_text: '', mood_id: null }
+      const blank = { title: '', content: EMPTY_CONTENT, content_text: '', mood_id: null, secondary_mood_ids: [] }
       const today = toDay(new Date())
       const day = isAllowedDay(wantedDay, today) ? wantedDay : today
       // Ngày chọn sẵn chỉ dùng cho bài mới. Bên dưới vẫn hỏi về bản nháp, chọn "Viết tiếp" thì nháp giữ ngày của nó.

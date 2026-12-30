@@ -17,6 +17,7 @@ const STAMP_BG_BY_COLOR = {
   '#A5C9F7': 'var(--stamp-yellow)',
   '#B5A08B': 'var(--stamp-green)',
   '#88B874': 'var(--stamp-pink)',
+  '#9B95C9': 'var(--stamp-yellow)',
 }
 
 export function getStampBackground(mood) {

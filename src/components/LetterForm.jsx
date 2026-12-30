@@ -15,6 +15,7 @@ import Icon from './Icon.jsx'
 import { SealDialog } from './LetterDialogs.jsx'
 import LetterMoodPicker from './LetterMoodPicker.jsx'
 import LetterPaper from './LetterPaper.jsx'
+import LetterPromptDialog from './LetterPromptDialog.jsx'
 import { CountingMailbox } from './Mailbox.jsx'
 import { Notice } from './SaveNotice.jsx'
 
@@ -30,7 +31,7 @@ export default function LetterForm({ start, onReopen }) {
   const today = toDay(useNow())
   const { saver, saveState, fields, change, applySaved } = useDraftSaver({ kind: 'letter' }, start)
   const [message, setMessage] = useState('')
-  const [dialog, setDialog] = useState(null) // 'seal' hoặc 'discard'
+  const [dialog, setDialog] = useState(null) // 'seal', 'discard' hoặc 'prompts'
   // Đã gửi lệnh niêm phong mà chưa biết kết quả. Lúc này khóa ô chữ: nếu thư đã niêm phong rồi
   // thì phần sửa thêm sẽ mất mà không ai biết.
   const [unknown, setUnknown] = useState(Boolean(start.sealing))
@@ -56,6 +57,16 @@ export default function LetterForm({ start, onReopen }) {
     // Lấy giờ ngay lúc chọn, phòng khi vừa qua 00:00 mà lịch chưa kịp khóa ngày.
     if (isAllowedOpenDay(value, toDay(new Date()))) edit({ open_date: value })
     else setMessage('Ngày mở sớm nhất là ngày mai.')
+  }
+
+  function handlePickPrompt(prompt) {
+    const nextTitle = fields.title.trim() ? fields.title : prompt.title
+    const nextContent = fields.content.trim()
+      ? `${fields.content.trimEnd()}\n\n${prompt.text}`
+      : prompt.text
+    const nextDay = addMonths(today, prompt.months)
+    edit({ title: nextTitle, content: nextContent, open_date: nextDay })
+    setDialog(null)
   }
 
   function handleAskSeal() {
@@ -101,10 +112,15 @@ export default function LetterForm({ start, onReopen }) {
           {status}
         </p>
         {!unknown && (
-          <Button kind="main" data-guide="letter-seal" onClick={handleAskSeal} disabled={working} className="px-5 whitespace-nowrap md:px-6">
-            <Icon name="lock" size={18} />
-            Niêm phong<span className="-ml-1 hidden md:inline">thư</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={() => setDialog('prompts')} disabled={working} className="whitespace-nowrap">
+              Gợi ý viết thư
+            </Button>
+            <Button kind="main" data-guide="letter-seal" onClick={handleAskSeal} disabled={working} className="px-5 whitespace-nowrap md:px-6">
+              <Icon name="lock" size={18} />
+              Niêm phong<span className="-ml-1 hidden md:inline">thư</span>
+            </Button>
+          </div>
         )}
       </header>
 
@@ -180,9 +196,10 @@ export default function LetterForm({ start, onReopen }) {
             <div className="mt-1 border-t border-line pt-3">
               <LetterMoodPicker
                 value={fields.mood_id ?? null}
-                onChange={(moodId) => edit({ mood_id: moodId })}
+                secondaryValue={fields.secondary_mood_ids ?? []}
+                onChangeMulti={(next) => edit(next)}
                 disabled={unknown || working}
-                label="Cảm xúc lúc viết (không bắt buộc)"
+                label="Cảm xúc lúc viết (chọn 1 chính, tùy thêm phụ)"
               />
             </div>
           </div>
@@ -201,6 +218,7 @@ export default function LetterForm({ start, onReopen }) {
         </aside>
       </div>
 
+      {dialog === 'prompts' && <LetterPromptDialog onPick={handlePickPrompt} onClose={() => setDialog(null)} />}
       {dialog === 'seal' && <SealDialog openDay={openDay} onSeal={handleSeal} onClose={() => setDialog(null)} />}
       {dialog === 'discard' && (
         <ConfirmDialog

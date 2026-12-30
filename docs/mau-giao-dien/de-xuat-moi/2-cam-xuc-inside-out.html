@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="vi" data-scene="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt Mục 2 (Mẫu 3): Viết nhật ký nền Viên bi ký ức & Thư tương lai — Dayseye</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --page: #f1f0eb; --card: #fffdf6; --field: #f6f0dd; --ink: #23211d; --ink-soft: #6b675f;
+    --selected: #f1eddd; --line: #dad7cd; --brand: #fdbb2e; --on-brand: #23211d;
+    --mood-selected: #ffe09a; --soft-highlight: #fff1cf; --date: #8a4a12; --entry-time: #4a6b24;
+    --stem: #1f3d10; --envelope: #fff1cf; --envelope-flap: #ffe09a; --envelope-note: #54402f;
+    --base-bg: #fffdf6;
+  }
+  [data-scene='toi'] {
+    --page: #1d2a40; --card: #26364d; --field: #2e4059; --ink: #f8f2e2; --ink-soft: #b9c2cf;
+    --selected: #3a4d68; --line: #4b5e7a; --mood-selected: #3a4d68; --soft-highlight: #3a4d68;
+    --date: #fdbb2e; --entry-time: #c9db6a; --stem: #7fa27b; --base-bg: #1d2a40;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--base-bg); color: var(--ink);
+    font: 400 15px/1.55 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh; padding-top: 64px;
+    transition: background-color 400ms;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .preview-bar {
+    position: fixed; top: 0; inset-x: 0; z-index: 120;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 16px; background: #23211d; color: #f8f2e2; font-size: 13px;
+  }
+  .preview-bar .title { font-weight: 700; margin-right: 6px; color: #fdbb2e; }
+  .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ptab {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+    background: transparent; color: #f8f2e2; font-weight: 600; transition: background-color 150ms;
+  }
+  .ptab.active { background: #fdbb2e; color: #23211d; border-color: transparent; }
+  .preview-right { margin-left: auto; display: flex; gap: 6px; }
+
+  /* Nền động Viên bi ký ức (Memory Orb) */
+  .mood-bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: var(--base-bg); transition: background 500ms ease;
+  }
+  .orb-glow-layer {
+    position: absolute; inset: 0; transition: background 550ms ease, opacity 400ms ease;
+  }
+  .mood-hills { position: absolute; inset-x: 0; bottom: 0; width: 100%; height: 220px; }
+  .mood-weather {
+    position: absolute; top: 94px; right: 5%; width: 210px;
+    transition: opacity 300ms;
+  }
+  .mood-flowers-left { position: absolute; left: 4%; bottom: 84px; height: 175px; overflow: visible; }
+  .mood-flowers-right { position: absolute; right: 4%; bottom: 84px; height: 170px; overflow: visible; }
+
+  .stage { max-width: 1060px; margin: 16px auto 52px; padding: 0 20px; transition: max-width 200ms; }
+  .stage.mobile { max-width: 390px; padding: 0 12px; }
+  .stage.mobile .mood-flowers-left, .stage.mobile .mood-flowers-right, .stage.mobile .mood-weather { display: none; }
+  .stage.mobile .two-col { grid-template-columns: 1fr; }
+  .stage.mobile .write-sheet { padding: 18px 16px; }
+
+  /* Trang viết nhật ký mô phỏng thật */
+  .write-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 999px; border: none;
+    background: var(--card); display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn {
+    min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--ink); font-weight: 600; font-size: 14.5px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn.main { background: var(--brand); border-color: transparent; color: var(--on-brand); }
+  .btn.sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+
+  .write-sheet {
+    border-radius: 28px; background: var(--card); padding: 26px 32px;
+    margin-bottom: 16px; border: 1.5px solid rgba(0,0,0,0.04);
+  }
+  [data-scene='toi'] .write-sheet { border-color: rgba(255,255,255,0.06); }
+  .write-title-in {
+    width: 100%; border: none; background: transparent; color: var(--ink);
+    font: 600 26px/1.3 'Plus Jakarta Sans', sans-serif; outline: none; margin-bottom: 10px;
+  }
+  .write-body-in {
+    width: 100%; min-height: 150px; border: none; background: transparent; color: var(--ink);
+    font: 400 17.5px/1.75 'Plus Jakarta Sans', sans-serif; outline: none; resize: vertical;
+  }
+
+  /* Thanh chọn cảm xúc Mẫu 3 (Ký ức pha cảm xúc) */
+  .dock-card {
+    border-radius: 28px; background: var(--card); padding: 18px 22px; margin-bottom: 18px;
+  }
+  .orb-summary {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: 22px; background: var(--field); margin-bottom: 14px;
+  }
+  .memory-orb-badge {
+    width: 48px; height: 48px; border-radius: 999px; flex-shrink: 0;
+    border: 2.5px solid var(--card); position: relative;
+    transition: background 450ms ease;
+  }
+  .orb-cluster { display: flex; align-items: center; }
+  .orb-item {
+    margin-left: -8px; border-radius: 999px; background: var(--card); padding: 2px;
+    border: 2px solid var(--card); cursor: pointer; display: inline-flex;
+    transition: background-color 150ms;
+  }
+  .orb-item:first-child { margin-left: 0; border-color: var(--brand); z-index: 4; }
+  .orb-item:hover { background: var(--selected); }
+
+  .picker-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mood-btn {
+    position: relative; width: 88px; min-height: 84px; padding: 8px 6px;
+    border-radius: 20px; border: 2px solid transparent; background: var(--field);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    font-size: 12.5px; font-weight: 600; transition: background-color 150ms, border-color 150ms;
+  }
+  .mood-btn:hover { background: var(--selected); }
+  .mood-btn.primary { background: var(--mood-selected); border-color: var(--ink); }
+  .mood-btn.secondary { background: var(--selected); border-color: var(--ink-soft); border-style: dashed; }
+  .role-pill {
+    position: absolute; top: -8px; padding: 1px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; line-height: 16px;
+  }
+  .mood-btn.primary .role-pill { background: var(--brand); color: var(--on-brand); }
+  .mood-btn.secondary .role-pill { background: var(--ink); color: var(--card); }
+
+  /* Phần xem trước bên ngoài (Nhật ký + Thư tương lai) */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { border-radius: 28px; background: var(--card); padding: 22px 24px; }
+  h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .sub { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 14px; }
+
+  .entry-row {
+    display: flex; align-items: center; gap: 12px; padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry-row:first-child { border-top: none; }
+  .day-num { width: 40px; text-align: center; flex-shrink: 0; }
+  .day-num strong { display: block; font-size: 24px; line-height: 1.1; color: var(--date); }
+  .day-num span { font-size: 12px; color: var(--ink-soft); }
+  .entry-main { flex: 1; min-width: 0; }
+  .entry-time { font-size: 16px; font-weight: 700; color: var(--entry-time); font-variant-numeric: tabular-nums; }
+  .entry-title { display: block; font-size: 15.5px; font-weight: 600; margin-top: 2px; }
+  .entry-excerpt { display: block; font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flower-stack { display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+  .flower-stack .sub-f { margin-left: -12px; }
+
+  /* Phong bì thư tương lai: tem = chủ đạo, bên cạnh CHỈ hiện logo hoa cảm xúc phụ (không chữ) */
+  .env-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .envelope {
+    position: relative; width: 266px; height: 186px; border-radius: 16px;
+    background: var(--envelope); color: var(--on-brand); padding: 72px 66px 14px 18px;
+    box-shadow: 5px 8px 0 rgba(29, 42, 64, 0.22); overflow: hidden;
+  }
+  .env-flap { position: absolute; top: 0; left: 0; width: 100%; height: 60px; }
+  .env-stamp {
+    position: absolute; right: 12px; bottom: 12px; width: 46px; height: 56px;
+    background: #fffdf6; border-radius: 3px; padding: 4px;
+  }
+  .env-stamp-inner { width: 100%; height: 100%; border-radius: 1px; background: #e3daff; display: flex; align-items: center; justify-content: center; }
+  .env-sec-logos {
+    display: flex; align-items: center; gap: 4px; margin-top: 8px;
+  }
+  .env-sec-dot {
+    width: 26px; height: 26px; border-radius: 999px; background: rgba(255,253,246,0.85);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <span class="title">Duyệt Mục 2 (Mẫu 3)</span>
+  <div class="preview-tabs">
+    <button class="ptab active" onclick="setView('write', this)">1. Màn hình Viết nhật ký (Nền Viên bi ký ức)</button>
+    <button class="ptab" onclick="setView('outside', this)">2. Hiển thị bên ngoài (Nhật ký & Thư tương lai)</button>
+  </div>
+  <div class="preview-right">
+    <button class="ptab" onclick="preset('single')">Thử 1 cảm xúc</button>
+    <button class="ptab" onclick="preset('mix3')">Thử 3 cảm xúc pha</button>
+    <button class="ptab" id="btnView" onclick="toggleViewport()">Xem Mobile (390px)</button>
+    <button class="ptab" onclick="toggleTheme()">Ngày / Tối</button>
+  </div>
+</div>
+
+<!-- NỀN ĐỘNG VIÊN BI KÝ ỨC -->
+<div class="mood-bg" id="moodBg" aria-hidden="true">
+  <div class="orb-glow-layer" id="orbGlow"></div>
+  <div class="mood-weather" id="weatherBox"></div>
+  <svg class="mood-hills" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <path id="hillPath1" d="M0 92Q280 56 620 96T1260 66T1440 82V220H0Z" fill="#f1eddd"/>
+    <path id="hillPath2" d="M0 142Q360 112 760 146T1440 120V220H0Z" fill="#e6dfc7" opacity="0.55"/>
+  </svg>
+  <svg class="mood-flowers-left" id="flowersLeft" viewBox="-50 -115 210 125"></svg>
+  <svg class="mood-flowers-right" id="flowersRight" viewBox="-140 -115 200 125"></svg>
+</div>
+
+<div class="stage" id="stage">
+  <!-- ===== PHẦN 1: MÀN HÌNH VIẾT NHẬT KÝ ===== -->
+  <section id="secWrite">
+    <header class="write-header">
+      <button class="icon-btn" aria-label="Quay lại">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <div style="flex:1;">
+        <strong style="font-size:16px;">Viết nhật ký</strong>
+        <span style="display:block;font-size:12.5px;color:var(--ink-soft);">Thời tiết theo <strong>Cảm xúc chủ đạo</strong> · Màu nền hòa trộn từ <strong>tất cả cảm xúc đã chọn</strong></span>
+      </div>
+      <button class="btn main">Lưu bài</button>
+    </header>
+
+    <div class="write-sheet">
+      <input class="write-title-in" value="Một ngày vừa hồi hộp vừa rất vui" aria-label="Tiêu đề bài viết" />
+      <textarea class="write-body-in">Sáng nay nhận tin dự án được duyệt nên mừng lắm, nhưng chiều lại hơi lo không biết tuần sau xoay xở kịp không. Kể ra lớn rồi ít khi nào một ngày chỉ có đúng một cảm xúc duy nhất…</textarea>
+    </div>
+
+    <div class="dock-card">
+      <div class="orb-summary" id="orbSummary"></div>
+      <div class="picker-row" id="pickerRow"></div>
+    </div>
+  </section>
+
+  <!-- ===== PHẦN 2: HIỂN THỊ BÊN NGOÀI ===== -->
+  <section id="secOutside">
+    <div class="two-col">
+      <div class="card">
+        <h2>Hiển thị ở “Nhật ký của tôi”</h2>
+        <p class="sub">Bài <strong>có tiêu đề</strong> hiện đủ cụm hoa đã chọn. Bài <strong>không có tiêu đề</strong> chỉ hiện 1 bông chủ đạo.</p>
+        <div id="journalPreview"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hiển thị ở “Thư tương lai”</h2>
+        <p class="sub">Con tem = <strong>cảm xúc chủ đạo</strong>. Bên cạnh chỉ hiện <strong>logo hoa cảm xúc phụ</strong> (bỏ tên chữ). Không tiêu đề chỉ hiện tem.</p>
+        <div class="env-grid" id="letterPreview"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const MOODS = [
+  { id:'vui', name:'Vui vẻ', flower:'cuc', color:'#FDBB2E', face:'cuoi' },
+  { id:'buon', name:'Buồn bã', flower:'sen', color:'#8FB6EA', face:'buon' },
+  { id:'gian', name:'Tức giận', flower:'sao', color:'#E06B68', face:'gian' },
+  { id:'so', name:'Sợ hãi', flower:'cam', color:'#C6B5F5', face:'ngac' },
+  { id:'kho', name:'Khó chịu', flower:'mai', color:'#88B874', face:'thang' },
+  { id:'lo', name:'Lo âu', flower:'sao', color:'#F59B42', face:'lo' },
+  { id:'ghen', name:'Ghen tị', flower:'cuc', color:'#7CC4B4', face:'nhe' },
+  { id:'xau', name:'Xấu hổ', flower:'mai', color:'#F3B8C6', face:'yeu' },
+  { id:'chan', name:'Chán nản', flower:'cam', color:'#9B95C9', face:'met' },
+];
+
+let primaryId = 'vui';
+let secondaryIds = ['lo', 'buon'];
+
+function petalsSvg(flower) {
+  if (flower === 'cuc') return Array.from({length:8}, (_,i) => `<circle cy="-17" r="8.5" transform="rotate(${i*45})"/>`).join('');
+  if (flower === 'mai') return Array.from({length:5}, (_,i) => `<circle cy="-14.5" r="11.5" transform="rotate(${i*72})"/>`).join('');
+  if (flower === 'cam') return Array.from({length:13}, (_,i) => `<circle cy="-18" r="6.5" transform="rotate(${(360/13)*i})"/>`).join('') + '<circle r="15"/>';
+  if (flower === 'sen') return Array.from({length:8}, (_,i) => `<path d="M0 0Q8.6 -15.8 0 -29Q-8.6 -15.8 0 0z" transform="rotate(${i*45})"/>`).join('');
+  return Array.from({length:12}, (_,i) => `<path d="M0 0Q4.6 -17.4 0 -29Q-4.6 -17.4 0 0z" transform="rotate(${i*30})"/>`).join('');
+}
+
+function faceSvg(face) {
+  const f = {
+    cuoi: `<circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-4 2c1.5 3 6.5 3 8 0" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    nhe: `<circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-3.5 2.5c2 1.5 5 1.5 7 0" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    thang: `<circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-3.5 3h7" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    buon: `<circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-3.5 4c2-2 5-2 7 0" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    lo: `<circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    yeu: `<circle cx="-6.6" cy="1.8" r="2" fill="#f3b8c6" opacity=".75"/><circle cx="6.6" cy="1.8" r="2" fill="#f3b8c6" opacity=".75"/><path d="M-5.5 -1.6q1.8 2 3.6 0M1.9 -1.6q1.8 2 3.6 0" fill="none" stroke="#23211d" stroke-width="1.5" stroke-linecap="round"/><path d="M-3 2.5c1.5 1.6 4.5 1.6 6 0" fill="none" stroke="#23211d" stroke-width="1.55" stroke-linecap="round"/>`,
+    met: `<path d="M-5.2 -1.4h3.2M2 -1.4h3.2" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/><path d="M-2.2 3.2h4.4" fill="none" stroke="#23211d" stroke-width="1.5" stroke-linecap="round"/>`,
+    gian: `<path d="M-5.8 -4.4L-2 -3M5.8 -4.4L2 -3" fill="none" stroke="#23211d" stroke-width="1.5" stroke-linecap="round"/><circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><path d="M-3.4 4.2c1.8-2 5-2 6.8 0" fill="none" stroke="#23211d" stroke-width="1.6" stroke-linecap="round"/>`,
+    ngac: `<path d="M-5.4 -4.5q1.8 -1.2 3.6 0M1.8 -4.5q1.8 -1.2 3.6 0" fill="none" stroke="#23211d" stroke-width="1.4" stroke-linecap="round"/><circle cx="-3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="3.5" cy="-1.5" r="1.3" fill="#23211d"/><circle cx="0" cy="3.4" r="1.7" fill="none" stroke="#23211d" stroke-width="1.5"/>`,
+  };
+  return f[face] || f.cuoi;
+}
+
+function flowerIcon(m, size = 40) {
+  return `<svg width="${size}" height="${size}" viewBox="-31 -31 62 62" aria-hidden="true">
+    <g fill="${m.color}">${petalsSvg(m.flower)}</g>
+    <circle r="11.5" fill="#fff6dd"/>
+    ${faceSvg(m.face)}
+  </svg>`;
+}
+
+function plantGroup(m, x, y, scale) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <path d="M0 2C-3 -22 3 -37 0 -54" fill="none" stroke="var(--stem)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 -12C-16 -12 -20 -22 -21 -28C-9 -27 -2 -22 0 -12zM0 -20C13 -20 18 -29 19 -35C8 -34 2 -30 0 -20z" fill="var(--stem)"/>
+    <g transform="translate(0 -62)">
+      <g fill="${m.color}">${petalsSvg(m.flower)}</g>
+      <circle r="11.5" fill="#fff6dd"/>
+      ${faceSvg(m.face)}
+    </g>
+  </g>`;
+}
+
+function weatherSvg(face, color) {
+  if (!face) return '';
+  if (face === 'cuoi' || face === 'rang') {
+    const rays = [0,40,80,120,160,200,240,280,320].map(a => `<path d="M0 -78V-104" transform="rotate(${a})"/>`).join('');
+    return `<svg viewBox="-114 -114 228 228"><g stroke="${color}" stroke-width="7" stroke-linecap="round">${rays}</g><circle r="58" fill="${color}"/></svg>`;
+  }
+  if (face === 'nhe' || face === 'yeu' || face === 'met') {
+    return `<svg viewBox="-116 -94 218 138"><path fill="${color}" d="M-80 30a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"/></svg>`;
+  }
+  if (face === 'thang' || face === 'ngac') {
+    return `<svg viewBox="-75 -106 162 178"><path transform="translate(-60 0) rotate(-20) scale(2.6)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="${color}"/><path transform="translate(10 40) rotate(30) scale(2.2)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="${color}"/><path transform="translate(20 -40) rotate(-60) scale(2.4)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill="${color}"/></svg>`;
+  }
+  if (face === 'buon') {
+    return `<svg viewBox="-116 -122 218 216"><path fill="${color}" d="M-80 0a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"/>
+      <path transform="translate(-55 22)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/><path transform="translate(-15 34)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/><path transform="translate(25 20)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/><path transform="translate(58 36)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/><path transform="translate(-35 62)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/></svg>`;
+  }
+  return `<svg viewBox="-100 -70 210 132"><g fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"><path d="M-90 -20H40a20 20 0 1 0 -20 -20M-60 8H76a22 22 0 1 1 -22 22M-90 36H4"/></g></svg>`;
+}
+
+function getMood(id) { return MOODS.find(m => m.id === id); }
+
+function tapMood(id) {
+  if (!primaryId) primaryId = id;
+  else if (primaryId === id) primaryId = secondaryIds.shift() || null;
+  else if (secondaryIds.includes(id)) secondaryIds = secondaryIds.filter(x => x !== id);
+  else secondaryIds.push(id);
+  render();
+}
+
+function promote(id) {
+  if (id === primaryId) return;
+  const old = primaryId;
+  primaryId = id;
+  secondaryIds = secondaryIds.filter(x => x !== id);
+  if (old) secondaryIds.unshift(old);
+  render();
+}
+
+function preset(kind) {
+  if (kind === 'single') { primaryId = 'buon'; secondaryIds = []; }
+  else { primaryId = 'vui'; secondaryIds = ['lo', 'buon']; }
+  render();
+}
+
+function setView(v, btn) {
+  document.querySelectorAll('.preview-tabs .ptab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('secWrite').classList.toggle('hidden', v !== 'write');
+  document.getElementById('secOutside').classList.toggle('hidden', v !== 'outside');
+}
+
+function render() {
+  const isDark = document.documentElement.dataset.scene === 'toi';
+  const p = getMood(primaryId);
+  const secs = secondaryIds.map(getMood).filter(Boolean);
+  const all = p ? [p, ...secs] : [];
+
+  // 1. Nền động Viên bi ký ức (pha màu từ tất cả cảm xúc đã chọn)
+  const glowEl = document.getElementById('orbGlow');
+  const hill1 = document.getElementById('hillPath1');
+  const hill2 = document.getElementById('hillPath2');
+  const weatherBox = document.getElementById('weatherBox');
+
+  if (!p) {
+    glowEl.style.background = 'none';
+    hill1.setAttribute('fill', isDark ? '#26364d' : '#f1eddd');
+    hill2.setAttribute('fill', isDark ? '#2e4059' : '#e6dfc7');
+    weatherBox.innerHTML = '';
+  } else {
+    const base = isDark ? '#1d2a40' : '#fffdf6';
+    const pctMain = isDark ? 20 : 28;
+    const pctSub = isDark ? 16 : 26;
+    const spots = [
+      { x: '18%', y: '22%', r: '58%' },
+      { x: '84%', y: '26%', r: '54%' },
+      { x: '52%', y: '86%', r: '60%' },
+      { x: '14%', y: '78%', r: '48%' },
+      { x: '86%', y: '76%', r: '48%' },
+    ];
+    if (all.length === 1) {
+      glowEl.style.background = `color-mix(in srgb, ${p.color} ${isDark ? 10 : 20}%, ${base})`;
+    } else {
+      const layers = all.slice(0, 5).map((m, i) => {
+        const sp = spots[i];
+        const strength = i === 0 ? pctMain : pctSub;
+        return `radial-gradient(circle at ${sp.x} ${sp.y}, color-mix(in srgb, ${m.color} ${strength}%, transparent) 0%, transparent ${sp.r})`;
+      });
+      glowEl.style.background = layers.join(', ');
+    }
+    hill1.setAttribute('fill', `color-mix(in srgb, ${p.color} ${isDark ? 18 : 34}%, ${base})`);
+    const h2Color = secs[0]?.color || p.color;
+    hill2.setAttribute('fill', `color-mix(in srgb, ${h2Color} ${isDark ? 14 : 28}%, ${base})`);
+    const wColor = `color-mix(in srgb, ${p.color} ${isDark ? 32 : 48}%, ${base})`;
+    weatherBox.innerHTML = weatherSvg(p.face, wColor);
+  }
+
+  // Hoa 2 bên đồi: nở bông chủ đạo + các bông phụ
+  const fl = document.getElementById('flowersLeft');
+  const fr = document.getElementById('flowersRight');
+  if (!p) {
+    fl.innerHTML = ''; fr.innerHTML = '';
+  } else {
+    const f2 = secs[0] || p;
+    const f3 = secs[1] || p;
+    fl.innerHTML = plantGroup(p, 0, 0, 1) + plantGroup(f2, 72, 6, 0.72);
+    fr.innerHTML = plantGroup(f3, 0, 0, 0.92) + (secs[2] ? plantGroup(secs[2], -68, 8, 0.65) : '');
+  }
+
+  // 2. Thanh tóm tắt Viên bi ký ức (Mẫu 3)
+  const orbColors = all.length ? all.map(m => m.color) : ['#dad7cd'];
+  const orbGrad = orbColors.length === 1
+    ? orbColors[0]
+    : `conic-gradient(${orbColors.map((c, i) => `${c} ${(i/orbColors.length)*100}% ${((i+1)/orbColors.length)*100}%`).join(', ')})`;
+
+  document.getElementById('orbSummary').innerHTML = !p
+    ? `<div class="memory-orb-badge" style="background:var(--line)"></div>
+       <div style="font-size:13.5px;color:var(--ink-soft);">Chạm một bông hoa bên dưới để chọn <strong>cảm xúc chủ đạo</strong> (nền và thời tiết sẽ đổi theo).</div>`
+    : `<div class="memory-orb-badge" title="Viên bi ký ức pha màu" style="background:${orbGrad}"></div>
+       <div class="orb-cluster">
+         <span class="orb-item" title="Chủ đạo: ${p.name}">${flowerIcon(p, 40)}</span>
+         ${secs.map(s => `<span class="orb-item" title="Bấm để đặt ${s.name} làm chính" onclick="promote('${s.id}')">${flowerIcon(s, 30)}</span>`).join('')}
+       </div>
+       <div style="font-size:13.5px;flex:1;min-width:180px;">
+         <div><strong>Chủ đạo:</strong> ${p.name} ${secs.length ? `· <strong>Đi kèm:</strong> ${secs.map(s=>s.name).join(', ')}` : ''}</div>
+         <small style="color:var(--ink-soft);">${secs.length ? 'Nền đang hòa trộn màu của cả ' + all.length + ' cảm xúc. Bấm vào bông hoa nhỏ để đổi làm chính.' : 'Chạm thêm bông hoa khác bên dưới để pha màu viên bi ký ức.'}</small>
+       </div>`;
+
+  // 3. Hàng chọn 9 cảm xúc
+  document.getElementById('pickerRow').innerHTML = MOODS.map(m => {
+    const isP = m.id === primaryId;
+    const isS = secondaryIds.includes(m.id);
+    const cls = isP ? 'primary' : isS ? 'secondary' : '';
+    const pill = isP ? '<span class="role-pill">Chính</span>' : isS ? '<span class="role-pill">+ Phụ</span>' : '';
+    return `<button type="button" class="mood-btn ${cls}" onclick="tapMood('${m.id}')">
+      ${pill}${flowerIcon(m, 40)}<span>${m.name}</span>
+    </button>`;
+  }).join('');
+
+  // 4. Hiển thị ở Nhật ký của tôi
+  const stack = (withSec) => {
+    if (!p) return '';
+    if (!withSec || secs.length === 0) return `<div class="flower-stack">${flowerIcon(p, 44)}</div>`;
+    return `<div class="flower-stack">
+      ${flowerIcon(p, 44)}
+      ${secs.slice(0, 3).map(s => `<span class="sub-f">${flowerIcon(s, 28)}</span>`).join('')}
+      ${secs.length > 3 ? `<span style="font-size:11.5px;font-weight:700;margin-left:3px;color:var(--ink-soft);">+${secs.length-3}</span>` : ''}
+    </div>`;
+  };
+  document.getElementById('journalPreview').innerHTML = `
+    <div class="entry-row">
+      <div class="day-num"><strong>30</strong><span>T4</span></div>
+      <div class="entry-main">
+        <span class="entry-time">21:15</span>
+        <strong class="entry-title">Một ngày vừa hồi hộp vừa rất vui</strong>
+        <span class="entry-excerpt">Sáng nay nhận tin dự án được duyệt nên mừng lắm…</span>
+      </div>
+      ${stack(true)}
+    </div>
+    <div class="entry-row">
+      <div class="day-num"><strong>29</strong><span>T3</span></div>
+      <div class="entry-main">
+        <span class="entry-time">18:40</span>
+        <span class="entry-excerpt"><em>(Bài không có tiêu đề — chỉ hiện cảm xúc chủ đạo)</em> Chiều nay đi bộ ngang công viên…</span>
+      </div>
+      ${stack(false)}
+    </div>
+  `;
+
+  // 5. Hiển thị ở Thư tương lai: Tem = chủ đạo, bên cạnh CHỈ có logo hoa phụ (không tên chữ)
+  const stampInner = p ? flowerIcon(p, 34) : '🌿';
+  document.getElementById('letterPreview').innerHTML = `
+    <div class="envelope">
+      <svg class="env-flap" viewBox="0 0 272 66" preserveAspectRatio="none"><path d="M0 18Q0 0 16 0H256Q272 0 272 18L148 62Q136 66 124 62z" fill="var(--envelope-flap)"/></svg>
+      <strong style="display:block;font-size:14.5px;line-height:1.3;">Gửi mình của mùa hè tới</strong>
+      <span style="display:block;font-size:12px;color:var(--envelope-note);margin-top:2px;">Mở 30/06/2027 · Còn 182 ngày</span>
+      ${secs.length ? `<div class="env-sec-logos" aria-label="Cảm xúc đi kèm">
+        ${secs.map(s => `<span class="env-sec-dot" title="${s.name}">${flowerIcon(s, 22)}</span>`).join('')}
+      </div>` : ''}
+      <div class="env-stamp"><div class="env-stamp-inner">${stampInner}</div></div>
+    </div>
+
+    <div class="envelope">
+      <svg class="env-flap" viewBox="0 0 272 66" preserveAspectRatio="none"><path d="M0 18Q0 0 16 0H256Q272 0 272 18L148 62Q136 66 124 62z" fill="var(--envelope-flap)"/></svg>
+      <span style="display:block;font-size:12.5px;color:var(--envelope-note);font-weight:600;">(Thư không có tiêu đề)</span>
+      <span style="display:block;font-size:12px;color:var(--envelope-note);margin-top:3px;">Chỉ hiện cảm xúc chủ đạo trên tem</span>
+      <span style="display:block;font-size:12px;color:var(--envelope-note);">Mở 30/01/2027 · Còn 31 ngày</span>
+      <div class="env-stamp"><div class="env-stamp-inner">${stampInner}</div></div>
+    </div>
+  `;
+}
+
+function toggleTheme() {
+  const r = document.documentElement;
+  r.dataset.scene = r.dataset.scene === 'toi' ? 'sang' : 'toi';
+  render();
+}
+function toggleViewport() {
+  const st = document.getElementById('stage');
+  const isMob = st.classList.toggle('mobile');
+  document.getElementById('btnView').textContent = isMob ? 'Xem Desktop (1440px)' : 'Xem Mobile (390px)';
+}
+render();
+</script>
+</body>
+</html>

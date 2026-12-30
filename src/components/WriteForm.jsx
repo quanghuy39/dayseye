@@ -145,7 +145,11 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
   }
 
   const toolbar = (className) => <EditorToolbar editor={editor} className={className} />
-  const selectedMood = lists.moods.find((mood) => mood.id === fields.mood_id) ?? null
+  const moodMap = new Map(lists.moods.map((mood) => [mood.id, mood]))
+  const selectedMood = fields.mood_id ? moodMap.get(fields.mood_id) ?? null : null
+  const secondaryMoods = (fields.secondary_mood_ids ?? [])
+    .map((id) => moodMap.get(id))
+    .filter((m) => m && m.id !== selectedMood?.id)
 
   return (
     <div
@@ -153,7 +157,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       style={getMoodTintStyle(selectedMood)}
       className="mood-write fixed inset-x-0 top-(--view-top) isolate flex h-(--view-height) flex-col pr-[env(safe-area-inset-right)] pl-(--safe-left)"
     >
-      <MoodScene mood={selectedMood} variant="write" />
+      <MoodScene mood={selectedMood} secondaryMoods={secondaryMoods} variant="write" />
       <header className="flex shrink-0 items-center gap-2.5 px-4.5 pt-[calc(20px+env(safe-area-inset-top))] md:gap-3.5 md:px-7">
         <IconButton label="Quay lại" onClick={handleBack} disabled={busy} className="mood-surface press-strong">
           <Icon name="back" />

@@ -2786,6 +2786,110 @@ body:has(.calendar-scene) {
 .rm-cam.is-down {
   transform: translateY(-50%);
 }
+/* Chuyển động nhẹ và tương tác sinh vật dưới lòng đất (Cây nhắc nhở) */
+.rm-critter {
+  cursor: pointer;
+}
+.rm-critter-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rm-idle-worm {
+  animation: rm-worm-idle 4.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.rm-idle-bug {
+  animation: rm-bug-idle 5.2s ease-in-out infinite;
+}
+.rm-idle-bulb {
+  animation: rm-bulb-idle 4.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.rm-idle-mole {
+  animation: rm-mole-idle 5.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+.rm-idle-ants {
+  animation: rm-ants-march 9s ease-in-out infinite;
+}
+.rm-critter.is-playing .rm-idle-worm {
+  animation: rm-worm-pop 1.8s ease-in-out;
+}
+.rm-critter.is-playing .rm-idle-bug {
+  animation: rm-bug-wiggle 1.4s ease-in-out;
+}
+.rm-critter.is-playing .rm-idle-bulb {
+  animation: rm-bulb-hop 1.3s ease-in-out;
+}
+.rm-critter.is-playing .rm-idle-mole {
+  animation: rm-mole-peek 1.9s ease-in-out;
+}
+.rm-critter.is-playing .rm-idle-fossil {
+  animation: rm-fossil-spin 1.2s ease-in-out;
+}
+.rm-critter.is-playing .rm-idle-ants {
+  animation: rm-ants-scurry 1.6s ease-in-out;
+}
+@keyframes rm-worm-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@keyframes rm-bug-idle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes rm-bulb-idle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes rm-mole-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+@keyframes rm-ants-march {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(26px); }
+}
+@keyframes rm-worm-pop {
+  0% { transform: translateY(0); }
+  28% { transform: translateY(46px); }
+  55% { transform: translateY(-10px) rotate(-5deg); }
+  75% { transform: translateY(-6px) rotate(4deg); }
+  100% { transform: translateY(0); }
+}
+@keyframes rm-bug-wiggle {
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-16deg) scale(1.08); }
+  45% { transform: rotate(16deg) scale(1.08); }
+  70% { transform: rotate(-10deg) scale(1.04); }
+}
+@keyframes rm-bulb-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.08, 0.94); }
+  55% { transform: translateY(2px) scale(0.95, 1.06); }
+  78% { transform: translateY(-6px) scale(1.02); }
+}
+@keyframes rm-mole-peek {
+  0% { transform: translateY(0); }
+  25% { transform: translateY(26px); }
+  55% { transform: translateY(-16px) rotate(-3deg); }
+  75% { transform: translateY(-12px) rotate(3deg); }
+  100% { transform: translateY(0); }
+}
+@keyframes rm-fossil-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes rm-ants-scurry {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(48px) translateY(-2px); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-idle-worm, .rm-idle-bug, .rm-idle-bulb, .rm-idle-mole, .rm-idle-ants, .rm-critter.is-playing * {
+    animation: none !important;
+  }
+}
 .rm-note,
 .rm-tap {
   cursor: pointer;

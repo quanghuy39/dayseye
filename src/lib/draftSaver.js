@@ -9,25 +9,28 @@
 //
 // db và copies được truyền từ ngoài vào để kiểm tra được bằng npm test.
 import { canRetry, getDbErrorMessage, isNetworkError } from './dbErrors.js'
-import { normalize } from './entryFields.js'
+import { cleanSecondaryMoods, normalize } from './entryFields.js'
 
 const SAVE_DELAY = 2000
 const RETRY_DELAY = 10000
 
-// "fields" là phần người dùng viết. Câu trả lời chỉ dùng content. Thư và phản hồi có thêm mood_id.
-export const EMPTY_DRAFT = { title: '', content: '', open_date: null, mood_id: null }
+// "fields" là phần người dùng viết. Câu trả lời chỉ dùng content. Thư và phản hồi có thêm mood_id và secondary_mood_ids.
+export const EMPTY_DRAFT = { title: '', content: '', open_date: null, mood_id: null, secondary_mood_ids: [] }
 
 export const isBlankDraft = ({ title, content }) => !title.trim() && !content.trim()
+const sameIds = (a = [], b = []) => a.length === b.length && a.every((item, idx) => item === b[idx])
 export const sameDraft = (a, b) =>
   a.title === b.title &&
   a.content === b.content &&
   a.open_date === b.open_date &&
-  (a.mood_id ?? null) === (b.mood_id ?? null)
-const pickFields = ({ title, content, open_date, mood_id }) => ({
+  (a.mood_id ?? null) === (b.mood_id ?? null) &&
+  sameIds(cleanSecondaryMoods(a.secondary_mood_ids, a.mood_id), cleanSecondaryMoods(b.secondary_mood_ids, b.mood_id))
+const pickFields = ({ title, content, open_date, mood_id, secondary_mood_ids }) => ({
   title,
   content,
   open_date,
   mood_id: mood_id ?? null,
+  secondary_mood_ids: cleanSecondaryMoods(secondary_mood_ids, mood_id ?? null),
 })
 const getLength = ({ title, content }) => title.length + content.length
 

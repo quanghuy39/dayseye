@@ -1,0 +1,85 @@
+// Danh sách gợi ý nội dung cho Thư tương lai, chia theo mốc thời gian và tâm trạng.
+// Mỗi gợi ý gồm tiêu đề mẫu, mô tả ngắn, khung mở đầu để chèn vào thư và số tháng gợi ý hẹn mở.
+
+export const LETTER_PROMPT_CATS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '1m', label: '1 tháng nữa' },
+  { id: '6m', label: '6 tháng nữa' },
+  { id: '1y', label: '1 năm nữa' },
+  { id: 'care', label: 'Vỗ về bản thân' },
+]
+
+export const LETTER_PROMPTS = [
+  {
+    id: 'one-month-small-step',
+    cat: '1m',
+    catLabel: '1 tháng nữa',
+    months: 1,
+    title: 'Nhắn mình của tháng sau',
+    preview: 'Điều nhỏ bé nào mình muốn hoàn thành trong 30 ngày tới?',
+    text: 'Gửi mình của 1 tháng nữa,\n\nHôm nay mình đang bận tâm nhất chuyện: …\nTrong tháng này, mình chỉ mong làm được một việc nhỏ là: …\nNếu đến lúc mở thư mà vẫn chưa xong, đừng trách mình nhé.',
+  },
+  {
+    id: 'six-months-after-worry',
+    cat: '6m',
+    catLabel: '6 tháng nữa',
+    months: 6,
+    title: 'Gửi mình khi chuyện này đã qua',
+    preview: 'Nỗi lo hôm nay liệu nửa năm sau nhìn lại còn lớn không?',
+    text: 'Gửi mình của nửa năm sau,\n\nLúc viết những dòng này, mình đang hơi lo về: …\nNhưng mình tin chuyện gì rồi cũng sẽ qua. Nửa năm sau đọc lại, bạn thấy mình lúc này có dễ thương không?',
+  },
+  {
+    id: 'one-year-snapshot',
+    cat: '1y',
+    catLabel: '1 năm nữa',
+    months: 12,
+    title: 'Bức ảnh chụp hôm nay bằng chữ',
+    preview: 'Ghi lại bài hát đang nghe, món hay ăn, người hay nói chuyện lúc này.',
+    text: 'Gửi mình của đúng 1 năm sau,\n\nHôm nay mình đang:\n- Nghe đi nghe lại bài: …\n- Thích nhất khoảng thời gian: …\n- Mong năm tới mình vẫn giữ được: …',
+  },
+  {
+    id: 'tired-day-hug',
+    cat: 'care',
+    catLabel: 'Vỗ về bản thân',
+    months: 1,
+    title: 'Mở ra vào một ngày thấy mệt',
+    preview: 'Viết vài lời dịu dàng phòng khi sau này có ngày xuống tinh thần.',
+    text: 'Gửi bạn — nếu hôm nay là một ngày hơi nặng nề,\n\nMình chỉ muốn nhắc rằng bạn đã vượt qua rất nhiều ngày khó trước đây rồi.\nHôm nay cho phép mình nghỉ sớm một chút, uống ly nước ấm và đừng tự tạo áp lực nữa nhé.',
+  },
+  {
+    id: 'people-to-keep',
+    cat: '6m',
+    catLabel: '6 tháng nữa',
+    months: 6,
+    title: 'Những người mình muốn giữ bên cạnh',
+    preview: 'Nhắc mình nhớ ai đang làm cuộc sống ấm hơn lúc này.',
+    text: 'Gửi mình của 6 tháng tới,\n\nDạo này có một người khiến mình thấy rất biết ơn là: …\nNếu lâu rồi bạn chưa nhắn tin hỏi thăm họ, mở thư xong nhắn ngay một câu nhé.',
+  },
+  {
+    id: 'growing-habit',
+    cat: '1y',
+    catLabel: '1 năm nữa',
+    months: 12,
+    title: 'Một thói quen muốn nuôi lớn',
+    preview: 'Hỏi thăm xem thói quen nhỏ hôm nay đã mọc rễ chưa.',
+    text: 'Gửi mình của năm sau,\n\nHôm nay mình vừa bắt đầu tập: …\nKhông cần hoàn hảo, chỉ cần bạn vẫn còn nhớ đến nó là vui rồi. Kể mình nghe xem nó đi đến đâu rồi nhé.',
+  },
+  {
+    id: 'thank-myself',
+    cat: 'care',
+    catLabel: 'Vỗ về bản thân',
+    months: 6,
+    title: 'Cảm ơn vì đã không bỏ cuộc',
+    preview: 'Ghi lại một cố gắng âm thầm mà ít ai biết của bạn dạo gần đây.',
+    text: 'Gửi mình của sau này,\n\nDạo này có một việc mình đã cố gắng rất nhiều dù không nói với ai: …\nDù kết quả sau này ra sao, cảm ơn bạn vì lúc đó đã kiên nhẫn bước tiếp.',
+  },
+  {
+    id: 'next-month-joy',
+    cat: '1m',
+    catLabel: '1 tháng nữa',
+    months: 1,
+    title: 'Điều mình đang mong chờ nhất',
+    preview: 'Kể về một kế hoạch, chuyến đi hay cuộc hẹn sắp tới.',
+    text: 'Gửi mình của tháng sau,\n\nLúc này mình đang rất háo hức chờ: …\nKhi bạn đọc thư này chắc chuyện đó đã diễn ra rồi. Nó có vui như mình tưởng tượng hôm nay không?',
+  },
+]

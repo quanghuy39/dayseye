@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="vi" data-scene="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt Mục 3 (Cách 1 + Tương tác lòng đất) — Dayseye</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --card: #fffdf6; --ink: #23211d; --ink-soft: #6b675f; --selected: #f1eddd; --line: #dad7cd;
+    --brand: #fdbb2e; --on-brand: #23211d;
+    --rm-g2: #5f8a35; --rm-t2: #74443a; --rm-wd: #c98a3c;
+    --rm-s1: #a9643f; --rm-s2: #8f5230; --rm-s3: #74443a; --rm-rt: #5d382e; --rm-sto: #cfc8b6;
+  }
+  [data-scene='toi'] {
+    --card: #26364d; --ink: #f8f2e2; --ink-soft: #b9c2cf; --selected: #3a4d68; --line: #4b5e7a;
+    --rm-g2: #2f5219; --rm-t2: #4a2c24; --rm-wd: #a8743f;
+    --rm-s1: #5a3a2e; --rm-s2: #472e27; --rm-s3: #382420; --rm-rt: #2a1a17; --rm-sto: #7b8796;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: #1a1815; color: var(--ink);
+    font: 400 15px/1.5 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh; padding-top: 64px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  .preview-bar {
+    position: fixed; top: 0; inset-x: 0; z-index: 100;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 16px; background: #23211d; color: #f8f2e2; font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .preview-bar .title { font-weight: 700; margin-right: 4px; color: #fdbb2e; }
+  .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ptab {
+    min-height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+    background: transparent; color: #f8f2e2; font-weight: 600; transition: background-color 150ms;
+  }
+  .ptab.active { background: #fdbb2e; color: #23211d; border-color: transparent; }
+  .preview-right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .info-strip {
+    width: min(1280px, calc(100% - 28px)); margin: 14px 0 12px;
+    padding: 12px 18px; border-radius: 18px; background: var(--card); color: var(--ink);
+    font-size: 13.5px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .viewport-shell { width: min(1280px, calc(100% - 28px)); margin-bottom: 28px; display: flex; justify-content: center; }
+  .soil-frame {
+    position: relative; overflow: hidden; border-radius: 22px;
+    border: 3px solid rgba(255,255,255,.18); background: var(--rm-s3);
+    transition: width 220ms, height 220ms;
+  }
+  .soil-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Chuyển động nhẹ lúc bình thường & tương tác khi chạm vào từng sinh vật */
+  .critter { cursor: pointer; }
+  .critter-inner { transform-box: fill-box; transform-origin: center; }
+
+  /* Nhịp thở/đung đưa nhẹ lúc đứng yên */
+  .idle-worm { animation: worm-idle 4.8s ease-in-out infinite; transform-origin: bottom center; }
+  .idle-bug { animation: bug-idle 5.2s ease-in-out infinite; }
+  .idle-bulb { animation: bulb-idle 4.4s ease-in-out infinite; transform-origin: bottom center; }
+  .idle-mole { animation: mole-idle 5.6s ease-in-out infinite; transform-origin: bottom center; }
+  .idle-ants { animation: ants-march 9s ease-in-out infinite; }
+
+  @keyframes worm-idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  @keyframes bug-idle { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes bulb-idle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes mole-idle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+  @keyframes ants-march { 0%,100% { transform: translateX(0); } 50% { transform: translateX(26px); } }
+
+  /* Phản ứng khi chạm vào sinh vật (kéo dài 1.5s - 2.2s rồi tự về bình thường) */
+  .critter.is-playing .idle-worm { animation: worm-pop 1.8s ease-in-out; }
+  .critter.is-playing .idle-bug { animation: bug-wiggle 1.4s ease-in-out; }
+  .critter.is-playing .idle-bulb { animation: bulb-hop 1.3s ease-in-out; }
+  .critter.is-playing .idle-mole { animation: mole-peek 1.9s ease-in-out; }
+  .critter.is-playing .idle-fossil { animation: fossil-spin 1.2s ease-in-out; }
+  .critter.is-playing .idle-ants { animation: ants-scurry 1.6s ease-in-out; }
+
+  @keyframes worm-pop {
+    0% { transform: translateY(0); }
+    28% { transform: translateY(46px); }
+    55% { transform: translateY(-10px) rotate(-5deg); }
+    75% { transform: translateY(-6px) rotate(4deg); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes bug-wiggle {
+    0%,100% { transform: rotate(0) scale(1); }
+    20% { transform: rotate(-16deg) scale(1.08); }
+    45% { transform: rotate(16deg) scale(1.08); }
+    70% { transform: rotate(-10deg) scale(1.04); }
+  }
+  @keyframes bulb-hop {
+    0%,100% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-14px) scale(1.08, 0.94); }
+    55% { transform: translateY(2px) scale(0.95, 1.06); }
+    78% { transform: translateY(-6px) scale(1.02); }
+  }
+  @keyframes mole-peek {
+    0% { transform: translateY(0); }
+    25% { transform: translateY(26px); }
+    55% { transform: translateY(-16px) rotate(-3deg); }
+    75% { transform: translateY(-12px) rotate(3deg); }
+    100% { transform: translateY(0); }
+  }
+  @keyframes fossil-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes ants-scurry {
+    0% { transform: translateX(0); }
+    45% { transform: translateX(48px) translateY(-2px); }
+    100% { transform: translateX(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .idle-worm,.idle-bug,.idle-bulb,.idle-mole,.idle-ants,.critter.is-playing * { animation: none !important; }
+  }
+
+  .mock-sidebar {
+    position: absolute; top: 14px; bottom: 14px; left: 14px; width: 200px; z-index: 20;
+    border-radius: 26px; background: var(--card); padding: 18px 12px;
+    display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; pointer-events: none;
+  }
+  .mock-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; padding: 0 8px 8px; }
+  .mock-write {
+    height: 40px; border-radius: 999px; background: var(--brand); color: var(--on-brand);
+    font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+  }
+  .mock-nav-item { height: 34px; border-radius: 12px; padding: 0 12px; display: flex; align-items: center; font-weight: 500; }
+  .mock-nav-item.active { background: var(--selected); font-weight: 700; }
+
+  .btn-up {
+    position: absolute; top: 20px; left: 234px; z-index: 20;
+    min-height: 44px; padding: 0 16px; border-radius: 12px; border: none;
+    background: var(--rm-wd); color: #23211d; font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .soil-board {
+    position: absolute; z-index: 15;
+    top: 84px; bottom: 24px;
+    left: calc(50% + 108px); transform: translateX(-50%);
+    width: min(700px, calc(100% - 310px));
+    border-radius: 38px; border: 11px solid var(--rm-rt);
+    background: var(--card); color: var(--ink);
+    padding: 16px 20px; display: flex; flex-direction: column;
+  }
+  .tab-pill { display: inline-flex; gap: 4px; align-self: flex-start; padding: 4px; border-radius: 999px; background: var(--selected); margin-bottom: 12px; }
+  .tab-btn { min-height: 40px; padding: 0 18px; border-radius: 999px; border: none; background: transparent; font-weight: 600; font-size: 14px; }
+  .tab-btn.active { background: var(--brand); color: var(--on-brand); }
+  .note-row { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .note-paper { width: 24px; height: 30px; border-radius: 2px 2px 8px 2px; justify-self: center; }
+
+  .soil-frame.is-phone .mock-sidebar { display: none; }
+  .soil-frame.is-phone .btn-up { left: 16px; top: 18px; }
+  .soil-frame.is-phone .soil-board { left: 14px; right: 14px; transform: none; width: auto; top: 126px; bottom: 22px; border-width: 10px; border-radius: 30px; }
+
+  .critter-toast {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 30;
+    background: rgba(35,33,29,0.9); color: #f8f2e2; padding: 7px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 180ms;
+  }
+  .critter-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <span class="title">Duyệt Mục 3 (Cách 1 + Tương tác sinh vật lòng đất)</span>
+  <div class="preview-right">
+    <button class="ptab active" data-size="1536x695" onclick="setSize('1536x695', this)">1536×695</button>
+    <button class="ptab" data-size="1920x1080" onclick="setSize('1920x1080', this)">1920×1080</button>
+    <button class="ptab" data-size="820x1180" onclick="setSize('820x1180', this)">820×1180</button>
+    <button class="ptab" data-size="390x844" onclick="setSize('390x844', this)">390×844</button>
+    <button class="ptab" onclick="toggleTheme()">Ngày / Tối</button>
+  </div>
+</div>
+
+<div class="info-strip">
+  <span><strong>Thử chạm trực tiếp vào các sinh vật ở hai bên đất:</strong> bạn giun hồng, bọ rùa đỏ, đoàn kiến tha lá, hóa thạch ốc xoắn, củ mầm tím và bạn chuột chũi! Nền đất phủ kín 100% ở mọi cỡ màn hình.</span>
+  <span id="sizeLabel" style="font-weight:700;color:var(--ink-soft);"></span>
+</div>
+
+<div class="viewport-shell">
+  <div class="soil-frame" id="soilFrame">
+    <svg class="soil-svg" id="soilSvg"></svg>
+
+    <div class="mock-sidebar">
+      <div class="mock-logo">Dayseye</div>
+      <div class="mock-write">+ Viết nhật ký</div>
+      <div class="mock-nav-item">Trang chủ</div>
+      <div class="mock-nav-item">Nhật ký của tôi</div>
+      <div class="mock-nav-item">Câu hỏi mỗi ngày</div>
+      <div class="mock-nav-item">Thư tương lai</div>
+      <div class="mock-nav-item active">Cây nhắc nhở</div>
+    </div>
+
+    <button class="btn-up" type="button">
+      <svg width="16" height="18" viewBox="0 0 18 20"><path d="M9 18V3M3 9l6-6 6 6" fill="none" stroke="#23211d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Lên mặt đất
+    </button>
+
+    <div class="soil-board">
+      <div class="tab-pill">
+        <button class="tab-btn active" id="tabN" onclick="setTab('n')">Lời nhắc</button>
+        <button class="tab-btn" id="tabA" onclick="setTab('a')">Thành tựu</button>
+      </div>
+      <div id="boardBody"></div>
+    </div>
+
+    <div class="critter-toast" id="cToast"></div>
+  </div>
+</div>
+
+<script>
+let sizeKey = '1536x695';
+let activeTab = 'n';
+
+const SIZES = {
+  '1536x695': { w: 1240, h: 560, phone: false, label: 'Laptop rộng thấp (1536×695)' },
+  '1920x1080': { w: 1240, h: 698, phone: false, label: 'Màn hình lớn (1920×1080)' },
+  '820x1180': { w: 720, h: 740, phone: false, label: 'iPad dọc (820×1180)' },
+  '390x844': { w: 390, h: 720, phone: true, label: 'Điện thoại (390×844)' },
+};
+
+function rootLimb(x0, y0, cx, cy, x1, y1, w0, w1) {
+  const L = [], R = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16, u = 1 - t;
+    const x = u*u*x0 + 2*u*t*cx + t*t*x1;
+    const y = u*u*y0 + 2*u*t*cy + t*t*y1;
+    const dx = 2*u*(cx-x0) + 2*t*(x1-cx);
+    const dy = 2*u*(cy-y0) + 2*t*(y1-cy);
+    const m = Math.hypot(dx, dy) || 1;
+    const w = (w0 + (w1 - w0) * t) / 2;
+    L.push(`${(x - (dy/m)*w).toFixed(1)} ${(y + (dx/m)*w).toFixed(1)}`);
+    R.unshift(`${(x + (dy/m)*w).toFixed(1)} ${(y - (dx/m)*w).toFixed(1)}`);
+  }
+  return `M${L.join('L')}L${R.join('L')}Z`;
+}
+
+function playCritter(el, msg, ms) {
+  el.classList.remove('is-playing');
+  void el.getBoundingClientRect();
+  el.classList.add('is-playing');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('is-playing'), ms);
+  const toast = document.getElementById('cToast');
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(window._ct);
+  window._ct = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function render() {
+  const s = SIZES[sizeKey];
+  const frame = document.getElementById('soilFrame');
+  frame.style.width = s.w + 'px';
+  frame.style.height = s.h + 'px';
+  frame.classList.toggle('is-phone', s.phone);
+  document.getElementById('sizeLabel').textContent = s.label;
+
+  const vw = s.w, vh = s.h, ph = s.phone;
+  const sidebarW = ph ? 0 : 216;
+  const contentCenter = ph ? vw / 2 : sidebarW + (vw - sidebarW) / 2;
+  const k = ph ? 0.62 : 1;
+  const leftMarginX = sidebarW + Math.max(46, (vw - sidebarW - 700) / 4);
+  const rightMarginX = vw - Math.max(58, (vw - sidebarW - 700) / 4);
+  const hasWideSides = !ph && (vw - sidebarW > 820);
+
+  const wave = (y, a, q) => {
+    let d = `M0 ${vh}V${y}`;
+    for (let x = 0; x <= vw + 20; x += 20) d += `L${x} ${y + Math.sin((x / vw) * 7 + q) * a}`;
+    return `${d}L${vw + 20} ${vh}Z`;
+  };
+  const stone = (x, y, sc, fill = 'var(--rm-sto)') =>
+    `<path transform="translate(${x} ${y}) scale(${sc})" d="M-22 8Q-26 -8 -10 -14Q6 -19 19 -9Q29 2 20 11Q0 17 -22 8z" fill="${fill}"/>`;
+  const eye = `<circle cx="-5" r="2" fill="#23211d"/><circle cx="5" r="2" fill="#23211d"/><path d="M-4 5q4 4 8 0" fill="none" stroke="#23211d" stroke-width="2" stroke-linecap="round"/>`;
+  const ant = (x, y) => `<g transform="translate(${x} ${y})">
+    <path d="M-7 5l-3 7M0 5v7M7 5l3 7M13 -5l5 -7" stroke="#23211d" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="-10" r="6" fill="#23211d"/><circle r="4.5" fill="#23211d"/><circle cx="10" cy="-1" r="5" fill="#23211d"/>
+  </g>`;
+
+  const grass = `M0 0H${vw}V16Q${vw*0.92} 34 ${vw*0.84} 18T${vw*0.68} 20T${vw*0.52} 18T${vw*0.36} 22T${vw*0.2} 18T0 20z`;
+  const roots = `
+    <path d="${rootLimb(contentCenter - 26*k, 0, contentCenter - 70*k, 85*k, contentCenter - (ph ? vw*0.44 : 430), ph ? 110 : 140, 44*k, 8)}" fill="var(--rm-t2)"/>
+    <path d="${rootLimb(contentCenter + 26*k, 0, contentCenter + 70*k, 85*k, contentCenter + (ph ? vw*0.44 : 440), ph ? 108 : 146, 44*k, 8)}" fill="var(--rm-t2)"/>
+    <path d="${rootLimb(contentCenter, 0, contentCenter - 14, 65, contentCenter - 30*k, 145, 52*k, 16)}" fill="var(--rm-t2)"/>
+    <path d="${rootLimb(contentCenter + 8, 0, contentCenter + 60*k, 65, contentCenter + 130*k, 145, 32*k, 12)}" fill="var(--rm-t2)"/>
+    <path d="${rootLimb(contentCenter - 8, 0, contentCenter - 70*k, 58, contentCenter - 170*k, 145, 32*k, 12)}" fill="var(--rm-t2)"/>
+  `;
+
+  const critters = ph ? `
+    ${stone(vw - 54, 70, 0.8)}
+    <g class="critter" onclick="playCritter(this,'Đoàn kiến chạy nhanh hơn một nhịp!',1700)">
+      <g class="critter-inner idle-ants">${ant(vw * 0.34, 96)}${ant(vw * 0.34 + 30, 94)}</g>
+    </g>
+    <g class="critter" transform="translate(${vw - 44} 112) scale(0.5)" onclick="playCritter(this,'Bạn giun thò thụt chào bạn!',1900)">
+      <ellipse cy="0" rx="30" ry="9" fill="var(--rm-rt)"/>
+      <g class="critter-inner idle-worm">
+        <path d="M0 4V-34Q0 -62 24 -56" fill="none" stroke="#f0957f" stroke-width="24" stroke-linecap="round"/>
+        <g transform="translate(22 -57)">${eye}</g>
+      </g>
+    </g>
+  ` : `
+    ${stone(leftMarginX - 6, vh * 0.30, 1.0)}
+    ${stone(leftMarginX + 36, vh * 0.33, 0.55, '#b8b09c')}
+    <g class="critter" transform="translate(${leftMarginX - 2} ${vh * 0.53}) scale(0.9)" onclick="playCritter(this,'Bạn giun hồng thò thụt chào bạn!',1900)">
+      <clipPath id="wc-main"><rect x="-50" y="-92" width="100" height="92"/></clipPath>
+      <ellipse cy="0" rx="30" ry="9" fill="var(--rm-rt)"/>
+      <g clip-path="url(#wc-main)">
+        <g class="critter-inner idle-worm">
+          <path d="M0 24V-34Q0 -62 24 -56" fill="none" stroke="#f0957f" stroke-width="24" stroke-linecap="round"/>
+          <path d="M-12 -14H12M-12 0H12" stroke="#d9745d" stroke-width="3"/>
+          <g transform="translate(22 -57)">${eye}</g>
+        </g>
+      </g>
+    </g>
+    <g class="critter" transform="translate(${leftMarginX + 16} ${vh * 0.72}) scale(0.86)" onclick="playCritter(this,'Bọ rùa lắc lư đôi cánh!',1500)">
+      <g class="critter-inner idle-bug">
+        <path d="M-20 6l-9 7M-22 -4l-10 -2M20 6l9 7M22 -4l10 -2M-14 12l-5 9M14 12l5 9" stroke="#23211d" stroke-width="3" stroke-linecap="round"/>
+        <circle cy="-17" r="11" fill="#23211d"/><ellipse rx="22" ry="20" fill="#d9745d"/><path d="M0 -20V20" stroke="#23211d" stroke-width="2.5"/>
+        <circle cx="-10" cy="-5" r="4" fill="#23211d"/><circle cx="10" cy="-5" r="4" fill="#23211d"/>
+        <circle cx="-9" cy="8" r="3.5" fill="#23211d"/><circle cx="9" cy="8" r="3.5" fill="#23211d"/>
+        <circle cx="-4" cy="-20" r="2.2" fill="#fff"/><circle cx="4" cy="-20" r="2.2" fill="#fff"/>
+      </g>
+    </g>
+    ${stone(leftMarginX - 18, vh * 0.89, 1.15, '#b8b09c')}
+    ${hasWideSides ? `
+      <g class="critter" transform="translate(${rightMarginX} ${vh * 0.30}) scale(1.0)" onclick="playCritter(this,'Hóa thạch ốc xoay nhẹ một vòng!',1300)">
+        <g class="critter-inner idle-fossil">
+          <circle r="24" fill="var(--rm-sto)"/>
+          <path d="M0 0a5 5 0 0 1 9 3a11 11 0 0 1 -20 1a16 16 0 0 1 29 -8" fill="none" stroke="var(--rm-s3)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g class="critter" transform="translate(${rightMarginX - 4} ${vh * 0.58}) scale(0.95)" onclick="playCritter(this,'Củ mầm tím nhún nhảy vui vẻ!',1400)">
+        <g class="critter-inner idle-bulb">
+          <path d="M0 -26Q-2 -44 -10 -52M0 -26Q3 -46 11 -50" fill="none" stroke="#9fbe5a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M0 -30C-22 -18 -26 12 0 16C26 12 22 -18 0 -30z" fill="#e3daff"/>
+          <path d="M-6 16l-4 12M0 16v14M6 16l4 12" stroke="#fff1cf" stroke-width="2.5" stroke-linecap="round"/>
+          <g transform="translate(0 -3)">${eye}</g>
+        </g>
+      </g>
+      <g class="critter" transform="translate(${rightMarginX} ${vh - 52}) scale(0.95)" onclick="playCritter(this,'Bạn chuột chũi ló đầu lên chào!',2000)">
+        <clipPath id="mc-main"><rect x="-60" y="-92" width="120" height="96"/></clipPath>
+        <ellipse rx="48" ry="12" fill="var(--rm-rt)"/>
+        <g clip-path="url(#mc-main)">
+          <g class="critter-inner idle-mole">
+            <path d="M-32 10V-28Q-32 -62 0 -62Q32 -62 32 -28V10z" fill="#6b5a66"/>
+            <ellipse cy="-32" rx="19" ry="14" fill="#f3d3cc"/><ellipse cy="-39" rx="8" ry="6" fill="#d9745d"/>
+            <circle cx="-13" cy="-49" r="2.5" fill="#23211d"/><circle cx="13" cy="-49" r="2.5" fill="#23211d"/>
+            <path d="M-6 -27q6 5 12 0" fill="none" stroke="#23211d" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="-30" cy="-4" rx="10" ry="8" fill="#f3d3cc"/><ellipse cx="30" cy="-4" rx="10" ry="8" fill="#f3d3cc"/>
+          </g>
+        </g>
+      </g>
+    ` : ''}
+    <g class="critter" onclick="playCritter(this,'Đoàn kiến tha lá chạy nhanh hơn!',1700)">
+      <g class="critter-inner idle-ants">
+        ${ant(contentCenter + 150, 62)}${ant(contentCenter + 186, 60)}${ant(contentCenter + 222, 62)}
+        <path d="M${contentCenter + 218} 48l12 -9l9 8z" fill="#9fbe5a"/>
+      </g>
+    </g>
+  `;
+
+  const svg = document.getElementById('soilSvg');
+  svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  svg.innerHTML = `
+    <rect width="${vw}" height="${vh}" fill="var(--rm-s1)"/>
+    <path d="${wave(vh * 0.34, 15, 1)}" fill="var(--rm-s2)"/>
+    <path d="${wave(vh * 0.68, 17, 3)}" fill="var(--rm-s3)"/>
+    <path d="${grass}" fill="var(--rm-g2)"/>
+    ${roots}
+    ${critters}
+  `;
+
+  renderBoard();
+}
+
+function renderBoard() {
+  document.getElementById('tabN').classList.toggle('active', activeTab === 'n');
+  document.getElementById('tabA').classList.toggle('active', activeTab === 'a');
+  document.getElementById('boardBody').innerHTML = activeTab === 'n'
+    ? `<div class="note-row"><i class="note-paper" style="background:#ffe09a"></i><div><strong>Hôm nay chỉ cần làm tốt một việc nhỏ thôi.</strong><small style="display:block;color:var(--ink-soft);">Dịu dàng · 28/12/2026</small></div><span style="font-size:13px;font-weight:600;text-decoration:underline;">Xem</span></div>
+       <div class="note-row"><i class="note-paper" style="background:#dde3b5"></i><div><strong>Uống đủ nước và đi ngủ trước 11 rưỡi nhé.</strong><small style="display:block;color:var(--ink-soft);">Sức khỏe · 26/12/2026</small></div><span style="font-size:13px;font-weight:600;text-decoration:underline;">Xem</span></div>`
+    : `<p style="padding:12px 0;color:var(--ink-soft);">Chưa có thành tựu nào. Chuyện nhỏ cũng tính.</p>`;
+}
+function setSize(k, btn) {
+  sizeKey = k;
+  document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function setTab(t) { activeTab = t; renderBoard(); }
+function toggleTheme() { const r = document.documentElement; r.dataset.scene = r.dataset.scene === 'toi' ? 'sang' : 'toi'; }
+render();
+</script>
+</body>
+</html>

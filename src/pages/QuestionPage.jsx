@@ -8,6 +8,7 @@ import AskingFlower from '../components/AskingFlower.jsx'
 import { IconButton } from '../components/Button.jsx'
 import ExpiredDraft from '../components/ExpiredDraft.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
+import GardenGazetteDialog, { GazetteScrollButton } from '../components/GardenGazette.jsx'
 import Icon from '../components/Icon.jsx'
 import { LeafDialog } from '../components/BloomDialogs.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -53,6 +54,7 @@ function QuestionOfDay({ day, today }) {
   const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
   const [leaf, setLeaf] = useState(null) // { day, answeredAt }: hộp "vừa mọc cây lá"
   const [savedSeedNote, setSavedSeedNote] = useState('') // dòng báo "+3 hạt giống" khi ngày đó đã có bài nhật ký
+  const [gazetteOpen, setGazetteOpen] = useState(false)
 
   useEffect(() => {
     let ignore = false
@@ -224,10 +226,12 @@ function QuestionOfDay({ day, today }) {
         <div className="lg:w-72.5 lg:shrink-0 xl:w-80">
           <AskingFlower className="mx-auto -mb-1 hidden w-46 lg:block" />
           <AnsweredList savedCount={savedCount} today={today} onEdit={choose} />
+          <GazetteScrollButton onOpen={() => setGazetteOpen(true)} />
         </div>
       </div>
 
       {leaf && <LeafDialog {...leaf} onClose={() => setLeaf(null)} />}
+      {gazetteOpen && <GardenGazetteDialog today={today} onClose={() => setGazetteOpen(false)} />}
     </main>
   )
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { formatMonth, formatWeekday, isOnTime } from '../lib/dates.js'
 import CategoryTag, { LateTag } from './CategoryTag.jsx'
 import EntryTitle, { formatEntryTime } from './EntryTitle.jsx'
+import { FlowerIcon } from './Flower.jsx'
 import Notebook from './Notebook.jsx'
 import PressedFlower from './PressedFlower.jsx'
 
@@ -37,11 +38,19 @@ export function DayNumber({ day }) {
   )
 }
 
-function EntryLinkContent({ entry }) {
+function EntryLinkContent({ entry, moodMap }) {
   const { category, mood } = entry
   const isLate = !isOnTime(entry.published_at, entry.entry_date)
   const time = formatEntryTime(entry.published_at)
   const cleanTitle = entry.title.trim()
+  // Chỉ hiển thị thêm các cảm xúc phụ khi bài có tiêu đề; bài không tiêu đề chỉ hiện cảm xúc chủ đạo.
+  const secondaryMoods =
+    cleanTitle && mood && moodMap
+      ? (entry.secondary_mood_ids ?? [])
+          .map((id) => moodMap.get(id))
+          .filter((item) => item && item.id !== mood.id)
+      : []
+  const moodNames = mood ? [mood.name, ...secondaryMoods.map((m) => m.name)].join(', ') : undefined
   return (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:gap-5">
@@ -70,11 +79,25 @@ function EntryLinkContent({ entry }) {
         </span>
       </span>
       {/* Bài không chọn cảm xúc thì chừa trống đúng chỗ của bông hoa. */}
-      <span title={mood?.name} className="w-13 shrink-0 md:w-19">
+      <span title={moodNames} className="flex w-13 shrink-0 items-center justify-end md:w-19">
         {mood && (
           <>
-            <PressedFlower id={entry.id} {...mood} />
-            <span className="sr-only">Cảm xúc {mood.name}</span>
+            {secondaryMoods.length > 0 && (
+              <span className="mr-0.5 flex items-center" aria-hidden="true">
+                {secondaryMoods.slice(0, 3).map((item) => (
+                  <span key={item.id} className="-ml-2 first:ml-0">
+                    <FlowerIcon {...item} size={22} />
+                  </span>
+                ))}
+                {secondaryMoods.length > 3 && (
+                  <span className="ml-0.5 text-[11px] font-bold text-ink-soft">+{secondaryMoods.length - 3}</span>
+                )}
+              </span>
+            )}
+            <span className="w-13 shrink-0 md:w-15">
+              <PressedFlower id={entry.id} {...mood} />
+            </span>
+            <span className="sr-only">Cảm xúc {moodNames}</span>
           </>
         )}
       </span>
@@ -82,7 +105,7 @@ function EntryLinkContent({ entry }) {
   )
 }
 
-function EntryRow({ entry, listSearch, noTopBorder }) {
+function EntryRow({ entry, moodMap, listSearch, noTopBorder }) {
   return (
     <li className={noTopBorder ? '' : 'border-t border-line'}>
       {/* listSearch: từ khóa và bộ lọc đang dùng, để đọc bài xong quay lại vẫn còn. */}
@@ -92,13 +115,13 @@ function EntryRow({ entry, listSearch, noTopBorder }) {
         className="flex min-h-23.5 items-center gap-3 py-2.5 md:gap-5.5 lg:py-0"
       >
         <DayNumber day={entry.entry_date} />
-        <EntryLinkContent entry={entry} />
+        <EntryLinkContent entry={entry} moodMap={moodMap} />
       </Link>
     </li>
   )
 }
 
-function DayGroupRow({ day, entries, listSearch }) {
+function DayGroupRow({ day, entries, moodMap, listSearch }) {
   return (
     <li data-guide="day-group" className="-mx-3 my-1.5 flex items-start gap-3 rounded-[18px] bg-(--journal-day-group) px-3 py-1.5 md:gap-5.5">
       <div className="flex w-8.5 shrink-0 flex-col items-center pt-3 md:w-14.5">
@@ -117,7 +140,7 @@ function DayGroupRow({ day, entries, listSearch }) {
               idx > 0 ? 'border-t border-dashed border-[#cdbf97] in-data-[scene=toi]:border-line' : ''
             }`}
           >
-            <EntryLinkContent entry={entry} />
+            <EntryLinkContent entry={entry} moodMap={moodMap} />
           </Link>
         ))}
       </div>
@@ -125,7 +148,8 @@ function DayGroupRow({ day, entries, listSearch }) {
   )
 }
 
-export default function EntryList({ entries, today, listSearch, links }) {
+export default function EntryList({ entries, moods, today, listSearch, links }) {
+  const moodMap = moods ? new Map(moods.map((item) => [item.id, item])) : null
   return groupByMonth(entries).map(({ month, entries: monthEntries }, index) => {
     const dayGroups = groupByDay(monthEntries)
     return (
@@ -138,11 +162,12 @@ export default function EntryList({ entries, today, listSearch, links }) {
         <ul>
           {dayGroups.map(({ day, entries: dayEntries }, groupIndex) =>
             dayEntries.length > 1 ? (
-              <DayGroupRow key={day} day={day} entries={dayEntries} listSearch={listSearch} />
+              <DayGroupRow key={day} day={day} entries={dayEntries} moodMap={moodMap} listSearch={listSearch} />
             ) : (
               <EntryRow
                 key={dayEntries[0].id}
                 entry={dayEntries[0]}
+                moodMap={moodMap}
                 listSearch={listSearch}
                 noTopBorder={groupIndex > 0 && dayGroups[groupIndex - 1].entries.length > 1}
               />

@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="vi" data-scene="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu duyệt 1: Gợi ý nội dung Thư tương lai — Dayseye</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --page: #f1f0eb; --card: #fffdf6; --field: #f6f0dd; --ink: #23211d; --ink-soft: #6b675f;
+    --selected: #f1eddd; --selected-strong: #e2d9ba; --line: #dad7cd; --brand: #fdbb2e;
+    --on-brand: #23211d; --soft-highlight: #fff1cf; --note: #e9e2d6; --error: #a5301f;
+    --letter-sky: #9cc3f5; --letter-cloud: #fffdf6; --letter-hill-1: #cfe09a; --letter-hill-2: #9fbe5a;
+    --paper-line: #dbe6ef; --paper-margin: #f0957f; --day-border: #23211d;
+    --envelope: #fff1cf; --envelope-flap: #ffe09a; --peg: #f0957f; --peg-dark: #d9745d;
+  }
+  [data-scene='toi'] {
+    --page: #1d2a40; --card: #26364d; --field: #26364d; --ink: #f8f2e2; --ink-soft: #b9c2cf;
+    --selected: #3a4d68; --selected-strong: #4b5e7a; --line: #4b5e7a;
+    --soft-highlight: #3a4d68; --note: #3a4d68; --error: #f0957f;
+    --letter-sky: #1d2a40; --letter-cloud: #2d3e59; --letter-hill-1: #35506a; --letter-hill-2: #2a4256;
+    --paper-line: #3a4d68; --paper-margin: #a06a5c; --day-border: #fdbb2e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--letter-sky); color: var(--ink);
+    font: 400 15px/1.5 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh; padding-top: 64px;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  /* Thanh điều khiển xem mẫu (không đưa lên web thật) */
+  .preview-bar {
+    position: fixed; top: 0; inset-x: 0; z-index: 100;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 16px; background: #23211d; color: #f8f2e2;
+    font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .preview-bar .title { font-weight: 700; margin-right: 6px; color: #fdbb2e; }
+  .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ptab {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+    background: transparent; color: #f8f2e2; font-weight: 600; transition: background-color 150ms;
+  }
+  .ptab.active { background: #fdbb2e; color: #23211d; border-color: transparent; }
+  .preview-right { margin-left: auto; display: flex; gap: 6px; }
+
+  /* Cảnh nền Thư */
+  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .scene svg { position: absolute; }
+  .cloud-1 { top: 16%; left: 10%; width: 120px; opacity: .88; }
+  .cloud-2 { top: 24%; right: 8%; width: 96px; opacity: .75; }
+  .hills { bottom: 0; left: 0; width: 100%; height: 28%; }
+
+  /* Khung mô phỏng Desktop / Mobile */
+  .stage {
+    max-width: 1180px; margin: 18px auto 40px; padding: 0 20px;
+    transition: max-width 200ms;
+  }
+  .stage.mobile {
+    max-width: 390px; padding: 0 12px;
+  }
+  .stage.mobile .letter-grid { flex-direction: column; }
+  .stage.mobile .right-col { width: 100%; }
+  .stage.mobile .paper-head { padding: 0 18px 16px 42px; }
+  .stage.mobile .paper-area { padding: 0 18px 24px 42px; }
+  .stage.mobile .paper-margin { left: 26px; }
+  .stage.mobile .header-title { font-size: 20px; }
+  .stage.mobile .hide-mobile { display: none; }
+
+  .desc-banner {
+    margin-bottom: 14px; padding: 12px 16px; border-radius: 18px;
+    background: var(--card); border: 1.5px solid var(--line);
+    font-size: 13.5px; color: var(--ink-soft);
+  }
+  .desc-banner strong { color: var(--ink); }
+
+  /* Header trang viết thư */
+  .top-header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 999px; border: none;
+    background: var(--card); display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color 150ms;
+  }
+  .icon-btn:hover { background: var(--selected); }
+  .header-title { flex: 1; min-width: 180px; font-size: 24px; font-weight: 600; }
+
+  .btn {
+    min-height: 44px; padding: 0 20px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    font-weight: 600; font-size: 14.5px; display: inline-flex; align-items: center; gap: 8px;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .btn:hover { background: var(--selected); }
+  .btn.main { background: var(--brand); border-color: transparent; color: var(--on-brand); min-height: 48px; padding: 0 24px; }
+  .btn.main:hover { background: #f0a81a; }
+  .btn.soft { background: var(--soft-highlight); border-color: transparent; color: var(--ink); }
+  .btn.soft:hover { background: var(--selected-strong); }
+  .btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
+
+  /* Bố cục 2 cột giống LetterForm.jsx */
+  .letter-grid { display: flex; gap: 20px; margin-top: 16px; align-items: flex-start; }
+
+  /* Tờ giấy viết thư */
+  .paper {
+    position: relative; flex: 1; min-width: 0; min-height: 520px;
+    border-radius: 28px; background: var(--card); overflow: hidden;
+    padding-top: 30px; display: flex; flex-direction: column;
+  }
+  .airmail {
+    position: absolute; top: 0; inset-x: 0; height: 13px;
+    background: repeating-linear-gradient(-45deg, #f0957f 0 14px, transparent 14px 22px, #8fb6ea 22px 36px, transparent 36px 44px);
+  }
+  .paper-margin {
+    position: absolute; top: 13px; bottom: 0; left: 56px; width: 2px;
+    background: var(--paper-margin); pointer-events: none;
+  }
+  .paper-head { padding: 0 36px 16px 80px; }
+  .paper-head label { display: block; font-size: 13px; color: var(--ink-soft); }
+  .paper-head input {
+    margin-top: 2px; width: 100%; border: none; background: transparent;
+    font: 600 24px/1.3 'Plus Jakarta Sans', sans-serif; color: var(--ink); outline: none;
+  }
+  .paper-area {
+    flex: 1; width: 100%; min-height: 320px; border: none; resize: none; outline: none;
+    background: transparent; color: var(--ink);
+    padding: 4px 36px 28px 80px; font: 400 17px/34px 'Plus Jakarta Sans', sans-serif;
+    background-image: repeating-linear-gradient(to bottom, transparent 0 33px, var(--paper-line) 33px 34px);
+  }
+  .paper-area::placeholder { color: var(--ink-soft); }
+
+  /* MẪU 1: Thanh gợi ý gấp gọn ngay trên tờ giấy */
+  .m1-strip {
+    margin: 0 32px 14px 76px; border-radius: 20px; background: var(--field);
+    border: 1.5px solid var(--line); padding: 12px 16px;
+  }
+  .stage.mobile .m1-strip { margin: 0 14px 12px 38px; padding: 10px 12px; }
+  .m1-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .m1-toggle {
+    display: inline-flex; align-items: center; gap: 8px; background: none; border: none;
+    font-weight: 600; font-size: 14px; color: var(--ink); padding: 4px 0;
+  }
+  .m1-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: var(--card); font-size: 13px; font-weight: 600; color: var(--ink-soft);
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .chip.active { background: var(--soft-highlight); border-color: var(--day-border); color: var(--ink); }
+  .m1-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+  .prompt-card {
+    text-align: left; padding: 12px 14px; border-radius: 18px;
+    border: 1.5px solid var(--line); background: var(--card);
+    display: flex; flex-direction: column; gap: 5px;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .prompt-card:hover { background: var(--selected); border-color: var(--ink-soft); }
+  .prompt-card b { font-size: 14px; line-height: 1.35; color: var(--ink); }
+  .prompt-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+  .prompt-meta {
+    margin-top: auto; padding-top: 4px; font-size: 12px; font-weight: 600; color: #8a4a12;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  [data-scene='toi'] .prompt-meta { color: #fdbb2e; }
+
+  /* Cột phải */
+  .right-col { width: 296px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+  .side-card { border-radius: 24px; background: var(--card); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .side-card h2 { font-size: 16px; font-weight: 600; }
+  .day-btn {
+    height: 44px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--card); display: flex; align-items: center; justify-content: space-between;
+    font-size: 14px; font-weight: 500; transition: background-color 150ms;
+  }
+  .day-btn.active { background: var(--soft-highlight); border-color: var(--day-border); font-weight: 600; }
+  .day-btn:hover { background: var(--selected); }
+
+  /* MẪU 3: Thẻ gợi ý ở cột phải */
+  .m3-card {
+    border-radius: 24px; background: var(--card); padding: 18px 20px;
+    border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 10px;
+  }
+  .m3-tag {
+    display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 999px;
+    background: var(--soft-highlight); font-size: 12px; font-weight: 600; color: var(--ink);
+  }
+  .m3-body { font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
+  .m3-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* MẪU 2: Dialog Sổ gợi ý */
+  .dialog-backdrop {
+    position: fixed; inset: 0; z-index: 200; background: rgba(29, 42, 64, 0.45);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .dialog-backdrop.open { display: flex; }
+  .dialog-box {
+    width: 100%; max-width: 620px; max-height: 85vh; overflow-y: auto;
+    border-radius: 28px; background: var(--card); padding: 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .dialog-head h2 { font-size: 21px; font-weight: 700; }
+  .dialog-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #23211d; color: #f8f2e2; padding: 10px 18px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; z-index: 300; opacity: 0; pointer-events: none;
+    transition: opacity 180ms;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <span class="title">Mục 1: Gợi ý Thư tương lai</span>
+  <div class="preview-tabs">
+    <button class="ptab active" onclick="setMode('m1', this)">Mẫu 1: Thanh gấp trên giấy</button>
+    <button class="ptab" onclick="setMode('m2', this)">Mẫu 2: Hộp thoại Sổ gợi ý</button>
+    <button class="ptab" onclick="setMode('m3', this)">Mẫu 3: Thẻ gợi ý ở cột phải</button>
+  </div>
+  <div class="preview-right">
+    <button class="ptab" id="btnView" onclick="toggleViewport()">Xem Mobile (390px)</button>
+    <button class="ptab" onclick="toggleTheme()">Ngày / Tối</button>
+  </div>
+</div>
+
+<div class="scene" aria-hidden="true">
+  <svg class="cloud-1" viewBox="-15 -20 132 71"><path d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" fill="var(--letter-cloud)"/></svg>
+  <svg class="cloud-2" viewBox="-15 -20 132 71"><path d="M0 50h96a20 20 0 0 0 0-40 34 34 0 0 0-64-10 25 25 0 0 0-32 50z" fill="var(--letter-cloud)"/></svg>
+  <svg class="hills" viewBox="0 0 1180 230" preserveAspectRatio="none">
+    <path d="M-540 0C-300 0-120 48 120 48S540 0 780 0S1200 48 1440 48V392H-540Z" fill="var(--letter-hill-1)"/>
+    <path d="M-267 48C-72 48 73 76 268 76S608 48 803 48S1143 76 1338 76V392H-267Z" fill="var(--letter-hill-2)"/>
+  </svg>
+</div>
+
+<div class="stage" id="stage">
+  <div class="desc-banner" id="modeDesc">
+    <strong>Mẫu 1 — Thanh “Chưa biết viết gì?” gấp gọn ngay đầu tờ giấy:</strong> Tự thu gọn khi không cần, bấm mở ra để lọc theo dịp (1 tháng, 6 tháng, 1 năm, ngày mệt) và bấm 1 thẻ là điền sẵn tiêu đề + gợi ý mở đầu vào thư (kèm tự chọn ngày mở gợi ý).
+  </div>
+
+  <header class="top-header">
+    <button class="icon-btn" aria-label="Quay lại">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <h1 class="header-title">Viết thư cho tương lai</h1>
+    <!-- Nút mở hộp thoại cho Mẫu 2 -->
+    <button class="btn hidden" id="m2OpenBtn" onclick="openDialog()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+      Gợi ý viết thư
+    </button>
+    <button class="btn main" onclick="showToast('Thư đã sẵn sàng để niêm phong!')">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Niêm phong <span class="hide-mobile">thư</span>
+    </button>
+  </header>
+
+  <div class="letter-grid">
+    <section class="paper">
+      <div class="airmail"></div>
+      <div class="paper-margin"></div>
+      <div class="paper-head">
+        <label for="inpTitle">Tiêu đề thư</label>
+        <input id="inpTitle" placeholder="Ví dụ: Gửi mình của mùa hè tới…" />
+      </div>
+
+      <!-- MẪU 1: Thanh gợi ý ngay trên tờ giấy -->
+      <div class="m1-strip" id="m1Box">
+        <div class="m1-top">
+          <button class="m1-toggle" onclick="toggleM1()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>Chưa biết viết gì? Thử một gợi ý</span>
+            <span id="m1Arrow">▴</span>
+          </button>
+          <button class="btn sm" onclick="shuffleM1()">Đổi gợi ý</button>
+        </div>
+        <div id="m1Content">
+          <div class="m1-chips" id="m1Chips"></div>
+          <div class="m1-cards" id="m1Cards"></div>
+        </div>
+      </div>
+
+      <textarea class="paper-area" id="inpBody" placeholder="Viết cho mình của sau này…"></textarea>
+    </section>
+
+    <aside class="right-col">
+      <!-- MẪU 3: Thẻ gợi ý ở cột phải -->
+      <div class="m3-card hidden" id="m3Box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <h2 style="font-size:15.5px;font-weight:600;">Gợi ý viết thư</h2>
+          <span class="m3-tag" id="m3Tag">6 tháng nữa</span>
+        </div>
+        <strong id="m3Title" style="font-size:15px;">Gửi mình khi chuyện này đã qua</strong>
+        <p class="m3-body" id="m3Body"></p>
+        <div class="m3-actions">
+          <button class="btn sm soft" onclick="applyM3()">Chèn vào thư</button>
+          <button class="btn sm" onclick="nextM3()">Câu khác</button>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h2>Ngày mở thư</h2>
+        <button class="day-btn" id="day-1" onclick="selectDay(1)"><span>1 tháng nữa</span><span>30/01/2027</span></button>
+        <button class="day-btn active" id="day-6" onclick="selectDay(6)"><span>6 tháng nữa</span><span>30/06/2027</span></button>
+        <button class="day-btn" id="day-12" onclick="selectDay(12)"><span>1 năm nữa</span><span>30/12/2027</span></button>
+        <button class="day-btn" style="border-style:dashed;color:var(--ink-soft);"><span>Chọn ngày khác</span><span>▾</span></button>
+        <p style="font-size:13px;color:var(--ink-soft);margin-top:4px;">
+          Sau khi niêm phong, bạn không xem hay sửa được thư cho đến ngày mở.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- MẪU 2: Dialog Sổ gợi ý -->
+<div class="dialog-backdrop" id="m2Dialog" onclick="if(event.target===this)closeDialog()">
+  <div class="dialog-box" role="dialog" aria-label="Gợi ý viết thư tương lai">
+    <div class="dialog-head">
+      <h2>Gợi ý viết thư tương lai</h2>
+      <button class="icon-btn" onclick="closeDialog()" aria-label="Đóng">✕</button>
+    </div>
+    <p style="font-size:14px;color:var(--ink-soft);">Chọn một chủ đề để lấy khung mở đầu. Nếu thư đang có chữ, gợi ý sẽ được thêm xuống bên dưới chứ không xóa chữ cũ.</p>
+    <div class="m1-chips" id="m2Chips"></div>
+    <div class="dialog-list" id="m2List"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
+      <button class="btn sm" onclick="pickRandomPrompt()">Chọn ngẫu nhiên 1 gợi ý</button>
+      <button class="btn sm" onclick="closeDialog()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PROMPTS = [
+  { cat: '1m', catLabel: '1 tháng nữa', months: 1, title: 'Nhắn mình của tháng sau',
+    preview: 'Điều nhỏ bé nào mình muốn hoàn thành trong 30 ngày tới?',
+    text: 'Gửi mình của 1 tháng nữa,\n\nHôm nay mình đang bận tâm nhất chuyện: …\nTrong tháng này, mình chỉ mong làm được một việc nhỏ là: …\nNếu đến lúc mở thư mà vẫn chưa xong, đừng trách mình nhé.' },
+  { cat: '6m', catLabel: '6 tháng nữa', months: 6, title: 'Gửi mình khi chuyện này đã qua',
+    preview: 'Nỗi lo hôm nay liệu nửa năm sau nhìn lại còn lớn không?',
+    text: 'Gửi mình của nửa năm sau,\n\nLúc viết những dòng này, mình đang hơi lo về: …\nNhưng mình tin chuyện gì rồi cũng sẽ qua. Nửa năm sau đọc lại, bạn thấy mình lúc này có dễ thương không?' },
+  { cat: '1y', catLabel: '1 năm nữa', months: 12, title: 'Bức ảnh chụp hôm nay bằng chữ',
+    preview: 'Ghi lại bài hát đang nghe, món hay ăn, người hay nói chuyện.',
+    text: 'Gửi mình của đúng 1 năm sau,\n\nHôm nay mình đang:\n- Nghe đi nghe lại bài: …\n- Thích nhất khoảng thời gian: …\n- Mong năm tới mình vẫn giữ được: …' },
+  { cat: 'care', catLabel: 'Vỗ về bản thân', months: 1, title: 'Mở ra vào một ngày thấy mệt',
+    preview: 'Viết vài lời dịu dàng phòng khi sau này có ngày xuống tinh thần.',
+    text: 'Gửi bạn — nếu hôm nay là một ngày hơi nặng nề,\n\nMình chỉ muốn nhắc rằng bạn đã vượt qua rất nhiều ngày khó trước đây rồi.\nHôm nay cho phép mình nghỉ sớm một chút, uống ly nước ấm và đừng tự tạo áp lực nữa nhé.' },
+  { cat: '6m', catLabel: '6 tháng nữa', months: 6, title: 'Những người mình muốn giữ bên cạnh',
+    preview: 'Nhắc mình nhớ ai đang làm cuộc sống ấm hơn lúc này.',
+    text: 'Gửi mình của 6 tháng tới,\n\nDạo này có một người khiến mình thấy rất biết ơn là: …\nNếu lâu rồi bạn chưa nhắn tin hỏi thăm họ, mở thư xong nhắn ngay một câu nhé.' },
+  { cat: '1y', catLabel: '1 năm nữa', months: 12, title: 'Một thói quen muốn nuôi lớn',
+    preview: 'Hỏi thăm xem thói quen nhỏ hôm nay đã mọc rễ chưa.',
+    text: 'Gửi mình của năm sau,\n\nHôm nay mình vừa bắt đầu tập: …\nKhông cần hoàn hảo, chỉ cần bạn vẫn còn nhớ đến nó là vui rồi. Kể mình nghe xem nó đi đến đâu rồi nhé.' },
+];
+
+const CATS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: '1m', label: '1 tháng nữa' },
+  { id: '6m', label: '6 tháng nữa' },
+  { id: '1y', label: '1 năm nữa' },
+  { id: 'care', label: 'Vỗ về bản thân' },
+];
+
+let curMode = 'm2';
+let curCat = 'all';
+let m1Open = true;
+let m1Offset = 0;
+let m3Index = 1;
+
+function setMode(mode, btn) {
+  curMode = mode;
+  document.querySelectorAll('.preview-tabs .ptab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('m1Box').classList.toggle('hidden', mode !== 'm1');
+  document.getElementById('m2OpenBtn').classList.toggle('hidden', mode !== 'm2');
+  document.getElementById('m3Box').classList.toggle('hidden', mode !== 'm3');
+  const desc = {
+    m1: '<strong>Mẫu 1 — Thanh “Chưa biết viết gì?” gấp gọn ngay đầu tờ giấy:</strong> Nằm ngay trong vùng nhìn khi bắt đầu viết, gấp gọn được, bấm thẻ là chèn luôn vào thư.',
+    m2: '<strong>Mẫu 2 — Nút “Gợi ý viết thư” mở Hộp thoại (Dialog):</strong> Giữ tờ giấy viết thư sạch sẽ 100% như cũ. Khi bí ý tưởng thì bấm nút trên đầu trang để mở sổ gợi ý rộng rãi.',
+    m3: '<strong>Mẫu 3 — Thẻ “Gợi ý viết thư” ở cột phải:</strong> Luôn hiện sẵn 1 gợi ý ở cột phải cạnh Ngày mở thư, bấm “Câu khác” để lật từng câu, bấm “Chèn vào thư” để dùng ngay.'
+  };
+  document.getElementById('modeDesc').innerHTML = desc[mode];
+}
+
+function renderChips(containerId) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = CATS.map(c => `<button class="chip ${curCat===c.id?'active':''}" onclick="setCat('${c.id}')">${c.label}</button>`).join('');
+}
+
+function setCat(cat) {
+  curCat = cat;
+  m1Offset = 0;
+  renderAll();
+setMode('m2', document.querySelectorAll('.preview-tabs .ptab')[1]);
+}
+
+function filtered() {
+  return curCat === 'all' ? PROMPTS : PROMPTS.filter(p => p.cat === curCat);
+}
+
+function renderAll() {
+  renderChips('m1Chips');
+  renderChips('m2Chips');
+  const list = filtered();
+  const shown = [];
+  for (let i = 0; i < Math.min(3, list.length); i++) shown.push(list[(m1Offset + i) % list.length]);
+  document.getElementById('m1Cards').innerHTML = shown.map(p => `
+    <button class="prompt-card" onclick="applyPrompt(${PROMPTS.indexOf(p)})">
+      <b>${p.title}</b>
+      <p>${p.preview}</p>
+      <span class="prompt-meta"><span>Gợi ý: ${p.catLabel}</span><span>Chèn vào thư →</span></span>
+    </button>
+  `).join('');
+
+  document.getElementById('m2List').innerHTML = list.map(p => `
+    <button class="prompt-card" onclick="applyPrompt(${PROMPTS.indexOf(p)}); closeDialog();">
+      <b>${p.title}</b>
+      <p>${p.preview}</p>
+      <span class="prompt-meta"><span>Gợi ý mở sau: ${p.catLabel}</span><span>Dùng gợi ý này →</span></span>
+    </button>
+  `).join('');
+
+  const p3 = PROMPTS[m3Index % PROMPTS.length];
+  document.getElementById('m3Tag').textContent = p3.catLabel;
+  document.getElementById('m3Title').textContent = p3.title;
+  document.getElementById('m3Body').textContent = p3.preview;
+}
+
+function applyPrompt(idx) {
+  const p = PROMPTS[idx];
+  const titleEl = document.getElementById('inpTitle');
+  const bodyEl = document.getElementById('inpBody');
+  if (!titleEl.value.trim()) titleEl.value = p.title;
+  bodyEl.value = bodyEl.value.trim() ? bodyEl.value.trimEnd() + '\n\n' + p.text : p.text;
+  selectDay(p.months);
+  bodyEl.focus();
+  showToast('Đã chèn gợi ý và chọn ngày mở ' + p.catLabel);
+}
+
+function toggleM1() {
+  m1Open = !m1Open;
+  document.getElementById('m1Content').classList.toggle('hidden', !m1Open);
+  document.getElementById('m1Arrow').textContent = m1Open ? '▴' : '▾';
+}
+function shuffleM1() { m1Offset += 1; renderAll();
+setMode('m2', document.querySelectorAll('.preview-tabs .ptab')[1]); }
+function nextM3() { m3Index = (m3Index + 1) % PROMPTS.length; renderAll();
+setMode('m2', document.querySelectorAll('.preview-tabs .ptab')[1]); }
+function applyM3() { applyPrompt(m3Index % PROMPTS.length); }
+function openDialog() { document.getElementById('m2Dialog').classList.add('open'); }
+function closeDialog() { document.getElementById('m2Dialog').classList.remove('open'); }
+function pickRandomPrompt() {
+  const idx = Math.floor(Math.random() * PROMPTS.length);
+  applyPrompt(idx);
+  closeDialog();
+}
+function selectDay(m) {
+  [1,6,12].forEach(x => document.getElementById('day-'+x).classList.toggle('active', x === m));
+}
+function toggleTheme() {
+  const r = document.documentElement;
+  r.dataset.scene = r.dataset.scene === 'toi' ? 'sang' : 'toi';
+}
+function toggleViewport() {
+  const st = document.getElementById('stage');
+  const isMob = st.classList.toggle('mobile');
+  document.getElementById('btnView').textContent = isMob ? 'Xem Desktop (1440px)' : 'Xem Mobile (390px)';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+renderAll();
+setMode('m2', document.querySelectorAll('.preview-tabs .ptab')[1]);
+</script>
+</body>
+</html>

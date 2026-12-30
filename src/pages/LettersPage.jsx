@@ -18,6 +18,7 @@ import { formatFullDay, toDay } from '../lib/dates.js'
 import { getDbErrorMessage } from '../lib/dbErrors.js'
 import { useGuide } from '../lib/GuideContext.jsx'
 import { useDueLetters } from '../lib/DueLettersContext.jsx'
+import { getMoods } from '../lib/categoriesMoods.js'
 import { getLetters } from '../lib/letters.js'
 import { hasLetterDraft } from '../lib/textDrafts.js'
 import { useNow } from '../lib/useNow.js'
@@ -31,6 +32,7 @@ export default function LettersPage() {
   const guide = useGuide()
   const message = useLocation().state?.message // câu báo từ trang vừa niêm phong hoặc xóa thư
   const [letters, setLetters] = useState(null) // null khi chưa tải xong
+  const [moods, setMoods] = useState([])
   const [error, setError] = useState('')
   const [hasDraft, setHasDraft] = useState(false)
   const [locked, setLocked] = useState(null) // thư chưa đến ngày vừa được bấm
@@ -39,6 +41,7 @@ export default function LettersPage() {
   const load = useCallback(() => {
     setError('')
     getLetters().then(setLetters, (loadError) => setError(getDbErrorMessage(loadError)))
+    getMoods().then(setMoods, () => {})
     hasLetterDraft(user.id).then(setHasDraft, () => {}) // phần phụ, lỗi thì chỉ thiếu dòng báo
     reloadDueLetters()
   }, [user.id, reloadDueLetters])
@@ -105,7 +108,7 @@ export default function LettersPage() {
         {letters?.length === 0 && <EmptyClothesLine />}
         {sealed.length > 0 && (
           <Group title="Đang niêm phong" className={hasDue ? 'mt-5' : 'mt-1 md:-mt-7'}>
-            <SealedLetters letters={sealed} today={today} onChoose={setLocked} />
+            <SealedLetters letters={sealed} moods={moods} today={today} onChoose={setLocked} />
           </Group>
         )}
         {opened.length > 0 && (

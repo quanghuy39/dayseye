@@ -7,13 +7,13 @@ import { run, supabase } from './supabase.js'
 
 const MOOD_COLUMNS =
   'mood:moods!letters_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden), reply_mood:moods!letters_reply_mood_id_user_id_fkey(id, name, flower, color, face, is_hidden)'
-const COLUMNS = `id, title, created_at, open_date, opened_at, reply, replied_at, deleted_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`
+const COLUMNS = `id, title, created_at, open_date, opened_at, reply, replied_at, deleted_at, mood_id, secondary_mood_ids, reply_mood_id, ${MOOD_COLUMNS}`
 
 export async function getLetters() {
   const { data } = await run(
     supabase
       .from('letters')
-      .select(`id, title, created_at, open_date, opened_at, replied_at, mood_id, reply_mood_id, ${MOOD_COLUMNS}`)
+      .select(`id, title, created_at, open_date, opened_at, replied_at, mood_id, secondary_mood_ids, reply_mood_id, ${MOOD_COLUMNS}`)
       .is('deleted_at', null)
       .order('open_date')
       .order('id'),
@@ -72,6 +72,7 @@ export async function sealLetter({ id, fields }) {
       p_content: fields.content,
       p_open_date: fields.open_date,
       p_mood_id: fields.mood_id ?? null,
+      p_secondary_mood_ids: fields.secondary_mood_ids ?? [],
     }),
   )
 }

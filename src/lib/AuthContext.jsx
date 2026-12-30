@@ -5,7 +5,7 @@ import { clearCache } from './pageCache.js'
 import { supabase } from './supabase.js'
 
 const PROFILE_COLUMNS =
-  'id, display_name, avatar_kind, avatar_flower, avatar_color, avatar_background, avatar_photo, show_characters, table_bouquet, pinned_notes, seen_guides, daily_note_on, daily_note_unlocked, daily_note_day, month_greeted'
+  'id, display_name, avatar_kind, avatar_flower, avatar_color, avatar_background, avatar_photo, show_characters, table_bouquet, pinned_notes, seen_guides, daily_note_on, daily_note_unlocked, daily_note_day, month_greeted, saved_gazette_ids'
 
 const AuthContext = createContext(null)
 

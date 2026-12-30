@@ -10,6 +10,30 @@ export function getMoodTintStyle(mood) {
   return { '--mood-tint-light': light, '--mood-tint-dark': mood.color }
 }
 
+// Tạo các lớp sáng tròn hòa màu dịu nhẹ (kiểu viên bi ký ức Inside Out) khi bài có nhiều cảm xúc.
+const ORB_SPOTS = [
+  ['18%', '22%', '58%'],
+  ['84%', '26%', '54%'],
+  ['52%', '86%', '60%'],
+  ['14%', '78%', '48%'],
+  ['86%', '76%', '48%'],
+]
+
+function buildOrbBackground(moods, isDark) {
+  if (!moods || moods.length <= 1) return undefined
+  const mainStrength = isDark ? 20 : 28
+  const subStrength = isDark ? 16 : 24
+  return moods
+    .slice(0, ORB_SPOTS.length)
+    .map((item, idx) => {
+      const [x, y, r] = ORB_SPOTS[idx]
+      const raw = item.color.toLowerCase() === '#f6ebcf' && !isDark ? '#d9c48a' : item.color
+      const strength = idx === 0 ? mainStrength : subStrength
+      return `radial-gradient(circle at ${x} ${y}, color-mix(in srgb, ${raw} ${strength}%, transparent) 0%, transparent ${r})`
+    })
+    .join(', ')
+}
+
 // Thời tiết theo khuôn mặt của cảm xúc. Không có cảm xúc thì không vẽ gì.
 function Weather({ face, color, className = '' }) {
   if (!face) return null
@@ -76,10 +100,18 @@ function Plant({ mood, stem, leaf }) {
   return <Leaf stem={stem} color={leaf} />
 }
 
-export default function MoodScene({ mood, variant = 'write' }) {
+export default function MoodScene({ mood, secondaryMoods = [], variant = 'write' }) {
+  const allMoods = mood ? [mood, ...secondaryMoods.filter((m) => m && m.id !== mood.id)] : []
+  const isDark = typeof document !== 'undefined' && document.documentElement.dataset.scene === 'toi'
+  const orbBg = buildOrbBackground(allMoods, isDark)
+  const leftSubMood = allMoods[1] ?? mood
+  const rightMainMood = allMoods[2] ?? mood
+  const rightSubMood = allMoods[3] ?? null
+
   if (variant === 'read') {
     return (
       <div className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none" aria-hidden="true">
+        {orbBg && <div className="absolute inset-0 transition-opacity duration-500" style={{ background: orbBg }} />}
         {/* Đồi nhỏ phía sau nút Bài trước / Bài sau trên điện thoại và iPad dọc. */}
         <svg
           viewBox="0 0 390 120"
@@ -131,6 +163,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
   // variant === 'write'
   return (
     <div className="mood-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none" aria-hidden="true">
+      {orbBg && <div className="absolute inset-0 transition-opacity duration-500" style={{ background: orbBg }} />}
       {/* Dưới 1024px: hai bông hoa nhỏ ló lên trên thanh dưới, ẩn khi bàn phím ảo mở. */}
       <div className="in-data-keyboard:hidden lg:hidden">
         <svg
@@ -138,7 +171,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
           className="absolute right-6 bottom-[calc(146px+env(safe-area-inset-bottom))] h-22 w-auto overflow-visible md:right-12 md:bottom-[calc(126px+env(safe-area-inset-bottom))] md:h-26"
         >
           <g transform="translate(-48 4) scale(0.62)">
-            <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
+            <Plant mood={leftSubMood} stem="var(--stem)" leaf="var(--leaf)" />
           </g>
           <g transform="translate(8 0) scale(0.9)">
             <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
@@ -146,7 +179,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
         </svg>
       </div>
 
-      {/* Từ 1024px: đồi màu pha ở đáy, 2 bông hoa bên trái, 1 bông hoa bên phải và thời tiết. */}
+      {/* Từ 1024px: đồi màu pha ở đáy, 2 bông hoa bên trái, 1–2 bông hoa bên phải và thời tiết theo cảm xúc chính. */}
       <div className="hidden lg:block">
         <svg
           viewBox="0 0 1440 220"
@@ -170,7 +203,7 @@ export default function MoodScene({ mood, variant = 'write' }) {
         >
           <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
           <g transform="translate(64 4) scale(0.66)">
-            <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
+            <Plant mood={leftSubMood} stem="var(--stem)" leaf="var(--leaf)" />
           </g>
           <GrassTuft x={98} y={6} scale={0.95} />
         </svg>
@@ -180,8 +213,13 @@ export default function MoodScene({ mood, variant = 'write' }) {
           className="absolute right-[5%] bottom-28 h-38 w-auto overflow-visible xl:right-[7%] xl:h-44"
         >
           <GrassTuft x={-64} y={6} scale={0.95} />
+          {rightSubMood && (
+            <g transform="translate(-62 6) scale(0.62)">
+              <Plant mood={rightSubMood} stem="var(--stem)" leaf="var(--leaf)" />
+            </g>
+          )}
           <g transform="translate(0 0) scale(0.92)">
-            <Plant mood={mood} stem="var(--stem)" leaf="var(--leaf)" />
+            <Plant mood={rightMainMood} stem="var(--stem)" leaf="var(--leaf)" />
           </g>
         </svg>
       </div>

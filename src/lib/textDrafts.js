@@ -5,10 +5,10 @@ import { sameDraft, startDraft } from './draftSaver.js'
 import { sealLetter } from './letters.js'
 import { run, supabase } from './supabase.js'
 
-const COLUMNS = 'id, question_date, letter_id, title, content, open_date, mood_id, updated_at'
+const COLUMNS = 'id, question_date, letter_id, title, content, open_date, mood_id, secondary_mood_ids, updated_at'
 
 function toRow(slot, fields) {
-  return slot.kind === 'answer' ? { ...fields, mood_id: null } : fields
+  return slot.kind === 'answer' ? { ...fields, mood_id: null, secondary_mood_ids: [] } : fields
 }
 
 // Các lệnh mà bộ tự lưu (draftSaver.js) cần cho một ô viết.
