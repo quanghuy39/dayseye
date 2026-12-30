@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-scene="sang">
+<html lang="vi" data-scene="toi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -118,10 +118,11 @@
 
 <div class="preview-bar">
   <span class="title">3 kiểu hòa trộn màu Viên bi ký ức</span>
-  <button class="ptab active" id="btnK1" onclick="setStyle('swirl', this)">Kiểu 1: Dải lụa xoáy đan xen</button>
+  <button class="ptab" id="btnK1" onclick="setStyle('swirl', this)">Kiểu 1: Dải lụa xoáy đan xen</button>
   <button class="ptab" id="btnK2" onclick="setStyle('clouds', this)">Kiểu 2: Vầng màu nước hòa tan</button>
-  <button class="ptab" id="btnK3" onclick="setStyle('waves', this)">Kiểu 3: Sóng lụa chéo nhiều tầng</button>
+  <button class="ptab active" id="btnK3" onclick="setStyle('waves', this)">Kiểu 3: Sóng lụa chéo (đã sáng hơn buổi tối)</button>
   <div class="preview-right">
+    <button class="ptab" onclick="setPreset('1m')">Thử 1 cảm xúc (đã sáng hơn)</button>
     <button class="ptab" onclick="setPreset('3m')">Thử Vàng+Đỏ+Xanh lá</button>
     <button class="ptab" onclick="setPreset('4m')">Thử 4 màu (Vàng+Xanh dương+Tím+Hồng)</button>
     <button class="ptab" onclick="toggleTheme()">Ngày / Tối</button>
@@ -187,7 +188,7 @@ const MOODS = [
   { id:'chan', name:'Chán nản', flower:'cam', color:'#9B95C9', face:'met' },
 ];
 
-let blendStyle = 'swirl';
+let blendStyle = 'waves';
 let primaryId = 'vui';
 let secondaryIds = ['gian', 'kho'];
 
@@ -273,14 +274,17 @@ function buildBlendHtml(colors, isDark) {
     return `<svg class="blend-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style="filter:blur(62px);">${shapes}</svg>`;
   }
 
-  // Kiểu 3: Sóng lụa chéo nhiều tầng mềm mượt (mỗi cảm xúc là một dải sóng màu uốn lượn song song và đan nhẹ ở biên)
+  // Kiểu 3: Sóng lụa chéo nhiều tầng mềm mượt. Bản tối làm sáng pastel nhẹ + hòa sáng (screen) để tươi sáng, không xỉn.
+  const baseOp = isDark ? 0.36 : 0.44;
+  const waveOp = isDark ? 0.32 : 0.36;
+  const getColor = (raw) => isDark ? `color-mix(in srgb, ${raw} 76%, #fffdf6)` : raw;
   const stops = [];
   const step = 100 / Math.max(1, n * 2);
   for (let i = 0; i < n * 2; i++) {
-    const c = colors[i % n];
-    stops.push(`<stop offset="${(i * step + step / 2).toFixed(1)}%" stop-color="${c}" stop-opacity="${op}"/>`);
+    const c = getColor(colors[i % n]);
+    stops.push(`<stop offset="${(i * step + step / 2).toFixed(1)}%" stop-color="${c}" stop-opacity="${baseOp}"/>`);
   }
-  return `<svg class="blend-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" style="filter:blur(36px);">
+  return `<svg class="blend-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" style="filter:blur(38px);mix-blend-mode:${isDark ? 'screen' : 'normal'};">
     <defs>
       <linearGradient id="waveDiag" x1="0%" y1="0%" x2="100%" y2="100%">
         ${stops.join('')}
@@ -289,7 +293,7 @@ function buildBlendHtml(colors, isDark) {
     <rect width="1440" height="900" fill="url(#waveDiag)"/>
     ${colors.map((c, i) => {
       const y = 120 + (i * 680) / Math.max(1, n);
-      return `<path d="M-120 ${y} Q 360 ${y - 140} 720 ${y + 40} T 1560 ${y - 60}" fill="none" stroke="${c}" stroke-width="190" opacity="${(op * 0.72).toFixed(2)}"/>`;
+      return `<path d="M-120 ${y} Q 360 ${y - 140} 720 ${y + 40} T 1560 ${y - 60}" fill="none" stroke="${getColor(c)}" stroke-width="195" opacity="${waveOp}"/>`;
     }).join('')}
   </svg>`;
 }
@@ -310,7 +314,8 @@ function setStyle(s, btn) {
 }
 
 function setPreset(k) {
-  if (k === '3m') { primaryId = 'vui'; secondaryIds = ['gian', 'kho']; }
+  if (k === '1m') { primaryId = 'vui'; secondaryIds = []; }
+  else if (k === '3m') { primaryId = 'vui'; secondaryIds = ['gian', 'kho']; }
   else { primaryId = 'vui'; secondaryIds = ['buon', 'so', 'xau']; }
   render();
 }
@@ -339,9 +344,10 @@ function render() {
     hg.innerHTML = `<stop offset="0%" stop-color="${isDark ? '#26364d' : '#f1eddd'}"/>`;
     wb.innerHTML = '';
   } else if (all.length === 1) {
-    host.innerHTML = `<div style="position:absolute;inset:0;background:color-mix(in srgb, ${p.color} ${isDark ? 12 : 22}%, ${base});"></div>`;
-    hg.innerHTML = `<stop offset="0%" stop-color="color-mix(in srgb, ${p.color} ${isDark ? 20 : 34}%, ${base})"/>`;
-    wb.innerHTML = weatherSvg(p.face, `color-mix(in srgb, ${p.color} ${isDark ? 34 : 52}%, ${base})`);
+    const singleCol = isDark ? `color-mix(in srgb, ${p.color} 78%, #fffdf6)` : p.color;
+    host.innerHTML = `<div style="position:absolute;inset:0;background:color-mix(in srgb, ${singleCol} ${isDark ? 24 : 22}%, ${base});"></div>`;
+    hg.innerHTML = `<stop offset="0%" stop-color="color-mix(in srgb, ${singleCol} ${isDark ? 32 : 34}%, ${base})"/>`;
+    wb.innerHTML = weatherSvg(p.face, `color-mix(in srgb, ${singleCol} ${isDark ? 46 : 52}%, ${base})`);
   } else {
     host.innerHTML = buildBlendHtml(all.map(m => m.color), isDark);
     hg.innerHTML = all.map((m, i) =>

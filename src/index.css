@@ -512,15 +512,18 @@
 .mood-read[data-has-mood='true'] .mood-bg {
   background: var(--mood-read-bg);
 }
+:root[data-scene='toi'] .mood-write {
+  --card: #2e415c;
+}
 :root[data-scene='toi'] .mood-write[data-has-mood='true'] {
-  --mood-write-bg: color-mix(in srgb, var(--mood-tint-dark) 9%, #1d2a40);
-  --mood-surface: color-mix(in srgb, var(--mood-tint-dark) 20%, #1d2a40);
-  --mood-hill: color-mix(in srgb, var(--mood-tint-dark) 14%, #1d2a40);
-  --mood-write-weather: color-mix(in srgb, var(--mood-tint-dark) 26%, #1d2a40);
+  --mood-write-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
+  --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 26%, #1d2a40);
+  --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 32%, #1d2a40);
+  --mood-write-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
 }
 :root[data-scene='toi'] .mood-read[data-has-mood='true'] {
-  --mood-read-bg: color-mix(in srgb, var(--mood-tint-dark) 16%, #1d2a40);
-  --mood-read-weather: color-mix(in srgb, var(--mood-tint-dark) 30%, #1d2a40);
+  --mood-read-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
+  --mood-read-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 42%, #1d2a40);
 }
 .mood-write .mood-surface {
   background: var(--mood-surface);
