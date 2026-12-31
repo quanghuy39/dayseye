@@ -4,6 +4,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong sửa màu khung chọn cảm xúc (Mẫu 1) và thiết kế lại 9 khuôn mặt cảm xúc (Bộ A, 31/12/2026)**:
+  - **Khung chọn cảm xúc trang viết (Mẫu 1)**: tách riêng `.mood-picker-surface` trong `src/index.css` và `src/components/WriteForm.jsx` với nền kem sáng trong (`#fffdf6` khi chưa chọn, pha `10%` màu hoa khi có cảm xúc) + viền mảnh `1.5px` đồng điệu (`#dad7cd` / pha `42%`) nổi rõ trên nền đồi đậm hơn (`#efe6cc` / `36%`); đồng bộ bản tối (`#2e415c` / `10%` + viền sáng mờ trên đồi `#213047` / `36%`).
+  - **9 khuôn mặt cảm xúc chính (Bộ A nét mảnh Dayseye)**: cập nhật `src/components/Flower.jsx`, `src/lib/options.js` và `src/components/MoodScene.jsx` bổ sung 5 khuôn mặt riêng (`so`, `kho`, `ghen`, `xauho`, `chan`) cùng biểu cảm tương tác `PlayfulFace` và chỉnh nét `cuoi`, `buon`, `gian`, `lo` (giữ nguyên các mặt cũ cho hoa trang trí & cảm xúc tự tạo).
+  - **Database**: đã `npm run backup` (`backups/dayseye-2026-12-31_115833.json.gz`, 16/16 bảng) và đẩy `supabase/migrations/20261231140000_inside_out_mood_faces.sql` lên Supabase thật (cập nhật bằng các cột không mã hóa, xác minh đủ 4/4 tài khoản có đúng 9 khuôn mặt mới: `buon, chan, cuoi, ghen, gian, kho, lo, so, xauho`).
+  - **Mẫu duyệt lưu tại**: `docs/mau-giao-dien/trang-viet/mau-khung-cam-xuc.html`.
+  - **Kiểm tra**: `npm test` (220/220 đạt), `npm run lint` (0 lỗi), `npm run build` sạch (`968ms`). Đã commit cục bộ, **chưa push** (chờ người dùng đồng ý).
+
 - **Đã hoàn thiện Phòng đọc "Vườn tâm trí" theo Mẫu 1 đã duyệt (31/12/2026)**:
   - **Thanh đỉnh Trang nhất**: xóa chữ `"Vườn tâm trí"` thừa cạnh nút `← Về Câu hỏi` trong `src/pages/GazettePage.jsx` (chỉ hiện tiêu đề số báo khi đang đọc chi tiết).
   - **Tải tức thì 0ms cho mọi bìa báo**: thêm `prefetchCategory` (chống tải trùng), `prefetchAllGazetteCategories` (tải ngầm sẵn cả 4 phân loại ở lúc rảnh ngay khi mở `/vuon-tam-tri`) và `getCachedGazetteArticle` đồng bộ trong `src/lib/gazetteData.js`, kết hợp prefetch khi hover/focus ở `src/components/GazetteFront.jsx` để mở bìa chưa từng đọc cũng tức thì không nháy `"Đang mở số báo..."`.

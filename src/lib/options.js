@@ -51,14 +51,19 @@ export const MOOD_COLORS = [
 ]
 
 export const FACES = [
-  { value: 'cuoi', label: 'Cười' },
+  { value: 'cuoi', label: 'Vui vẻ' },
+  { value: 'buon', label: 'Buồn bã' },
+  { value: 'gian', label: 'Tức giận' },
+  { value: 'so', label: 'Sợ hãi' },
+  { value: 'kho', label: 'Khó chịu' },
+  { value: 'lo', label: 'Lo âu' },
+  { value: 'ghen', label: 'Ghen tị' },
+  { value: 'xauho', label: 'Xấu hổ' },
+  { value: 'chan', label: 'Chán nản' },
   { value: 'nhe', label: 'Cười nhẹ' },
   { value: 'thang', label: 'Bình thản' },
-  { value: 'buon', label: 'Buồn' },
-  { value: 'lo', label: 'Lo' },
   { value: 'rang', label: 'Rạng rỡ' },
   { value: 'yeu', label: 'Yêu thương' },
   { value: 'met', label: 'Mệt mỏi' },
-  { value: 'gian', label: 'Bực mình' },
   { value: 'ngac', label: 'Ngạc nhiên' },
 ]

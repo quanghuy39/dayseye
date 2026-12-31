@@ -167,6 +167,58 @@ function PlayfulFace({ face, color }) {
       </g>
     )
   }
+  if (face === 'so') {
+    return (
+      <g className="face-anim-shiver">
+        <path d="M-6.2 -5q2.1 -2.3 4.2 -0.6M6.2 -5q-2.1 -2.3 -4.2 -0.6" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
+        <circle cx="-3.8" cy="-1" r="2.3" fill="#fffdf6" stroke={color} strokeWidth="1.35" />
+        <circle cx="3.8" cy="-1" r="2.3" fill="#fffdf6" stroke={color} strokeWidth="1.35" />
+        <circle cx="-3.8" cy="-1" r="0.95" fill={color} />
+        <circle cx="3.8" cy="-1" r="0.95" fill={color} />
+        <ellipse cx="0" cy="4.4" rx="2.5" ry="1.8" fill="none" stroke={color} strokeWidth="1.55" />
+      </g>
+    )
+  }
+  if (face === 'kho') {
+    return (
+      <g className="face-anim-jitter">
+        <path d="M-6.2 -4.8L-2 -3.2M1.8 -5.2q2.2 -1.4 4.4 0.2" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M-5.6 -1.2h3.6M2 -1.2h3.6" fill="none" stroke={color} strokeWidth="1.55" strokeLinecap="round" />
+        <circle cx="-3.2" cy="-0.4" r="1.2" fill={color} />
+        <circle cx="4.2" cy="-0.4" r="1.2" fill={color} />
+        <path d="M-4 4.4c2.3-2 4.8-0.4 8-2.1" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+      </g>
+    )
+  }
+  if (face === 'ghen') {
+    return (
+      <g className="face-anim-bounce">
+        <path d="M-6.2 -2.8h4.4M1.8 -2.8h4.4" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="-2.2" cy="-1.2" r="1.45" fill={color} />
+        <circle cx="5.4" cy="-1.2" r="1.45" fill={color} />
+        <path d="M-2.4 4q2.8 -1.8 5.6 0.2" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    )
+  }
+  if (face === 'xauho') {
+    return (
+      <g className="face-anim-bounce">
+        <circle cx="-6.8" cy="2" r="3" fill="#f0957f" opacity="0.82" />
+        <circle cx="6.8" cy="2" r="3" fill="#f0957f" opacity="0.82" />
+        <path d="M-5.6 -1.6q1.9 2.3 3.8 0M1.8 -1.6q1.9 2.3 3.8 0" fill="none" stroke={color} strokeWidth="1.55" strokeLinecap="round" />
+        <path d="M-2.8 3.6q1.4 -1.4 2.8 0t2.8 0" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+      </g>
+    )
+  }
+  if (face === 'chan') {
+    return (
+      <g className="face-anim-sleepy">
+        <path d="M-6 -2.1h4.4M1.6 -2.1h4.4" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+        <path d="M-5.3 -2.1a1.8 1.8 0 0 0 3.4 0M2.1 -2.1a1.8 1.8 0 0 0 3.4 0" fill={color} />
+        <path d="M-3.6 4q3.6 -1 7.2 0.5" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    )
+  }
   return (
     <g className="face-anim-bounce">
       <path d="M-5.8 -5.4q2 -1.6 4 0M1.8 -5.4q2 -1.6 4 0" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
@@ -179,7 +231,7 @@ function PlayfulFace({ face, color }) {
   )
 }
 
-// Khuôn mặt gốc (10 kiểu thuần nét mảnh Dayseye).
+// Khuôn mặt gốc (Bộ A nét mảnh Dayseye cho 9 cảm xúc chính + các mặt cũ cho hoa trang trí & cảm xúc tự tạo).
 function UsualFace({ face, color }) {
   const dots = (
     <g fill={color}>
@@ -187,6 +239,50 @@ function UsualFace({ face, color }) {
       <circle cx="3.5" cy="-1.5" r="1.3" />
     </g>
   )
+  if (face === 'cuoi') {
+    return (
+      <>
+        <circle cx="-6.8" cy="1.8" r="2.1" fill="#f3b8c6" opacity="0.6" />
+        <circle cx="6.8" cy="1.8" r="2.1" fill="#f3b8c6" opacity="0.6" />
+        <g fill={color}>
+          <circle cx="-3.6" cy="-1.6" r="1.4" />
+          <circle cx="3.6" cy="-1.6" r="1.4" />
+        </g>
+        <path d="M-4.3 1.8c1.5 3.3 7.1 3.3 8.6 0" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'buon') {
+    return (
+      <>
+        <path d="M-5.8 -3.6L-2.2 -5M5.8 -3.6L2.2 -5" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+        <g fill={color}>
+          <circle cx="-3.6" cy="-1" r="1.35" />
+          <circle cx="3.6" cy="-1" r="1.35" />
+        </g>
+        <path d="M-3.6 4.5c2-2.2 5.2-2.2 7.2 0" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'lo') {
+    return (
+      <>
+        <path d="M-5.8 -3.8q2 -1.8 3.8 -0.9M5.8 -3.8q-2 -1.8 -3.8 -0.9" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+        <g fill={color}>
+          <circle cx="-3.4" cy="-1" r="1.3" />
+          <circle cx="3.4" cy="-1" r="1.3" />
+        </g>
+        <path
+          d="M-4.6 3.8l1.85-1.6 1.85 1.6 1.85-1.6 1.85 1.6 1.85-1.6"
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </>
+    )
+  }
   if (MOUTHS[face]) {
     return (
       <>
@@ -224,9 +320,64 @@ function UsualFace({ face, color }) {
   if (face === 'gian') {
     return (
       <>
-        <path d="M-5.8 -4.4L-2 -3M5.8 -4.4L2 -3" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
-        {dots}
-        <path d="M-3.4 4.2c1.8-2 5-2 6.8 0" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M-6 -4.8L-1.8 -2.8M6 -4.8L1.8 -2.8" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+        <g fill={color}>
+          <circle cx="-3.6" cy="-0.8" r="1.35" />
+          <circle cx="3.6" cy="-0.8" r="1.35" />
+        </g>
+        <path d="M-3.8 4.6c2-2.4 5.6-2.4 7.6 0" fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'so') {
+    return (
+      <>
+        <path d="M-6 -4.5q2 -2.1 4 -0.6M6 -4.5q-2 -2.1 -4 -0.6" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="-3.8" cy="-1" r="2.1" fill="#fffdf6" stroke={color} strokeWidth="1.3" />
+        <circle cx="3.8" cy="-1" r="2.1" fill="#fffdf6" stroke={color} strokeWidth="1.3" />
+        <circle cx="-3.8" cy="-1" r="0.9" fill={color} />
+        <circle cx="3.8" cy="-1" r="0.9" fill={color} />
+        <ellipse cx="0" cy="4.2" rx="2.3" ry="1.6" fill="none" stroke={color} strokeWidth="1.5" />
+      </>
+    )
+  }
+  if (face === 'kho') {
+    return (
+      <>
+        <path d="M-6 -4.4L-2 -3.2M1.8 -4.8q2.2 -1.2 4.2 0.2" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
+        <path d="M-5.4 -1.2h3.4M2 -1.2h3.4" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="-3.2" cy="-0.4" r="1.15" fill={color} />
+        <circle cx="4.2" cy="-0.4" r="1.15" fill={color} />
+        <path d="M-3.8 4.2c2.2-1.8 4.6-0.4 7.6-1.9" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'ghen') {
+    return (
+      <>
+        <path d="M-6 -2.6h4.2M1.8 -2.6h4.2" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
+        <circle cx="-2.4" cy="-1.2" r="1.35" fill={color} />
+        <circle cx="5.2" cy="-1.2" r="1.35" fill={color} />
+        <path d="M-2.2 3.8q2.6 -1.5 5.2 0.2" fill="none" stroke={color} strokeWidth="1.55" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'xauho') {
+    return (
+      <>
+        <circle cx="-6.6" cy="2" r="2.7" fill="#f0957f" opacity="0.72" />
+        <circle cx="6.6" cy="2" r="2.7" fill="#f0957f" opacity="0.72" />
+        <path d="M-5.4 -1.6q1.8 2.1 3.6 0M1.8 -1.6q1.8 2.1 3.6 0" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M-2.6 3.4q1.3 -1.2 2.6 0t2.6 0" fill="none" stroke={color} strokeWidth="1.45" strokeLinecap="round" />
+      </>
+    )
+  }
+  if (face === 'chan') {
+    return (
+      <>
+        <path d="M-5.8 -2h4.2M1.6 -2h4.2" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M-5.2 -2a1.7 1.7 0 0 0 3.2 0M2.2 -2a1.7 1.7 0 0 0 3.2 0" fill={color} />
+        <path d="M-3.4 3.8q3.4 -0.9 6.8 0.4" fill="none" stroke={color} strokeWidth="1.55" strokeLinecap="round" />
       </>
     )
   }

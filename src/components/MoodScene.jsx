@@ -79,7 +79,7 @@ function Weather({ face, color, className = '' }) {
       </svg>
     )
   }
-  if (face === 'nhe' || face === 'yeu' || face === 'met') {
+  if (face === 'nhe' || face === 'yeu' || face === 'met' || face === 'ghen' || face === 'xauho' || face === 'chan') {
     return (
       <svg viewBox="-116 -94 218 138" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path
@@ -89,7 +89,7 @@ function Weather({ face, color, className = '' }) {
       </svg>
     )
   }
-  if (face === 'thang' || face === 'ngac') {
+  if (face === 'thang' || face === 'ngac' || face === 'kho') {
     return (
       <svg viewBox="-75 -106 162 178" aria-hidden="true" className={`overflow-visible ${className}`}>
         <path transform="translate(-60 0) rotate(-20) scale(2.6)" d="M0 0C2 -9 12 -13 22 -10C19 -1 9 5 0 0z" fill={color} />

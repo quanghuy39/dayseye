@@ -241,7 +241,7 @@ export default function WriteForm({ start, lists, onReloadLists, onCreated, onRe
       </main>
 
       {/* Khi bàn phím ảo mở, chỉ giữ lại thanh định dạng để còn chỗ viết. */}
-      <footer className="mood-surface shrink-0 rounded-t-[26px] px-3.5 pt-3.5 pb-[calc(10px+env(safe-area-inset-bottom))] in-data-keyboard:rounded-none in-data-keyboard:py-1 md:mx-7 md:mb-5 md:rounded-[28px] md:px-5 md:py-3 md:in-data-keyboard:hidden">
+      <footer className="mood-picker-surface shrink-0 rounded-t-[26px] px-3.5 pt-3.5 pb-[calc(10px+env(safe-area-inset-bottom))] in-data-keyboard:rounded-none in-data-keyboard:py-1 md:mx-7 md:mb-5 md:rounded-[28px] md:px-5 md:py-3 md:in-data-keyboard:hidden">
         <div data-guide="moods" className="in-data-keyboard:hidden">
           <EntryOptions
             fields={fields}

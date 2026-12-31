@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mẫu duyệt: Khung chọn cảm xúc & 9 khuôn mặt cảm xúc — Dayseye</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --page: #f1f0eb;
+      --card: #fffdf6;
+      --write-page: #fffdf6;
+      --field: #f6f0dd;
+      --ink: #23211d;
+      --ink-soft: #6b675f;
+      --selected: #f1eddd;
+      --line: #dad7cd;
+      --brand: #fdbb2e;
+      --on-brand: #23211d;
+      --stem: #1f3d10;
+      --leaf: #c9db6a;
+      --mood-selected: #ffe09a;
+      --prop-grass-near: #5f8a35;
+      --prop-grass-far: #3f6826;
+      --mood-tint-light: #fdbb2e;
+      --mood-tint-dark: #fdbb2e;
+    }
+    html[data-scene='toi'] {
+      --page: #1d2a40;
+      --card: #2e415c;
+      --write-page: #1d2a40;
+      --field: #26364d;
+      --ink: #f8f2e2;
+      --ink-soft: #b9c2cf;
+      --selected: #3a4d68;
+      --line: #4b5e7a;
+      --stem: #7fa27b;
+      --leaf: #7fa27b;
+      --mood-selected: #3a4d68;
+      --prop-grass-near: #5b7c54;
+      --prop-grass-far: #3e5a39;
+    }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--write-page);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Thanh điều khiển xem trước */
+    .preview-bar {
+      position: relative;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #23211d;
+      color: #fffdf6;
+      font-size: 12.5px;
+      border-bottom: 1px solid rgba(255, 253, 246, 0.14);
+    }
+    .preview-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 14px;
+    }
+    .preview-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .preview-label {
+      font-weight: 700;
+      color: #fdbb2e;
+      margin-right: 3px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .pbtn {
+      appearance: none;
+      border: 1px solid rgba(255, 253, 246, 0.22);
+      background: rgba(255, 253, 246, 0.08);
+      color: #fffdf6;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 150ms, color 150ms, border-color 150ms;
+    }
+    .pbtn:hover { background: rgba(255, 253, 246, 0.18); }
+    .pbtn.active {
+      background: #fdbb2e;
+      color: #23211d;
+      border-color: #fdbb2e;
+    }
+
+    /* Sân khấu trang viết (100% bố cục WriteForm + MoodScene) */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    /* ==== PHƯƠNG ÁN MÀU KHUNG CẢM XÚC ==== */
+    .stage[data-variant='current'] {
+      --mood-bg: var(--write-page);
+      --mood-surface: var(--field);
+      --mood-footer-bg: var(--field);
+      --mood-footer-border: transparent;
+      --mood-hill: var(--field);
+      --mood-weather: transparent;
+    }
+    .stage[data-variant='current'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, var(--mood-tint-light) 20%, #fffdf6);
+      --mood-surface: color-mix(in srgb, var(--mood-tint-light) 34%, #fffdf6);
+      --mood-footer-bg: color-mix(in srgb, var(--mood-tint-light) 34%, #fffdf6);
+      --mood-footer-border: transparent;
+      --mood-hill: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+      --mood-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
+    }
+
+    .stage[data-variant='opt1'] {
+      --mood-bg: var(--write-page);
+      --mood-surface: var(--field);
+      --mood-footer-bg: #fffdf6;
+      --mood-footer-border: #dad7cd;
+      --mood-hill: #efe6cc;
+      --mood-weather: transparent;
+    }
+    .stage[data-variant='opt1'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, var(--mood-tint-light) 20%, #fffdf6);
+      --mood-surface: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+      --mood-footer-bg: color-mix(in srgb, var(--mood-tint-light) 10%, #fffdf6);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-light) 42%, #dad7cd);
+      --mood-hill: color-mix(in srgb, var(--mood-tint-light) 36%, #fffdf6);
+      --mood-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
+    }
+
+    .stage[data-variant='opt2'] {
+      --mood-bg: var(--write-page);
+      --mood-surface: var(--field);
+      --mood-footer-bg: #ebe2c7;
+      --mood-footer-border: #d5cab0;
+      --mood-hill: #f7f2e2;
+      --mood-weather: transparent;
+    }
+    .stage[data-variant='opt2'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, var(--mood-tint-light) 18%, #fffdf6);
+      --mood-surface: color-mix(in srgb, var(--mood-tint-light) 34%, #fffdf6);
+      --mood-footer-bg: color-mix(in srgb, var(--mood-tint-light) 40%, #fffdf6);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-light) 58%, #b8b09c);
+      --mood-hill: color-mix(in srgb, var(--mood-tint-light) 22%, #fffdf6);
+      --mood-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
+    }
+
+    .stage[data-variant='opt3'] {
+      --mood-bg: var(--write-page);
+      --mood-surface: var(--field);
+      --mood-footer-bg: rgba(255, 253, 246, 0.90);
+      --mood-footer-border: #dad7cd;
+      --mood-hill: #efe6cc;
+      --mood-weather: transparent;
+    }
+    .stage[data-variant='opt3'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, var(--mood-tint-light) 20%, #fffdf6);
+      --mood-surface: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+      --mood-footer-bg: rgba(255, 253, 246, 0.88);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-light) 42%, #dad7cd);
+      --mood-hill: color-mix(in srgb, var(--mood-tint-light) 36%, #fffdf6);
+      --mood-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
+    }
+
+    /* Bản tối */
+    html[data-scene='toi'] .stage[data-variant='current'] {
+      --mood-hill: #23334a;
+      --mood-surface: #334866;
+      --mood-footer-bg: #334866;
+      --mood-footer-border: rgba(248, 242, 226, 0.14);
+    }
+    html[data-scene='toi'] .stage[data-variant='current'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
+      --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
+      --mood-footer-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
+      --mood-footer-border: rgba(248, 242, 226, 0.14);
+      --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 32%, #1d2a40);
+      --mood-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
+    }
+
+    html[data-scene='toi'] .stage[data-variant='opt1'] {
+      --mood-hill: #213047;
+      --mood-surface: #314563;
+      --mood-footer-bg: #2e415c;
+      --mood-footer-border: rgba(248, 242, 226, 0.22);
+    }
+    html[data-scene='toi'] .stage[data-variant='opt1'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
+      --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
+      --mood-footer-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 10%, #2e415c);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-dark) 38%, rgba(248, 242, 226, 0.26));
+      --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 36%, #1d2a40);
+      --mood-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
+    }
+
+    html[data-scene='toi'] .stage[data-variant='opt2'] {
+      --mood-hill: #213047;
+      --mood-surface: #334866;
+      --mood-footer-bg: #384e6e;
+      --mood-footer-border: rgba(248, 242, 226, 0.24);
+    }
+    html[data-scene='toi'] .stage[data-variant='opt2'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 22%, #1d2a40);
+      --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 18%, #2e415c);
+      --mood-footer-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 22%, #354b6a);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-dark) 44%, rgba(248, 242, 226, 0.24));
+      --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 26%, #1d2a40);
+      --mood-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
+    }
+
+    html[data-scene='toi'] .stage[data-variant='opt3'] {
+      --mood-hill: #213047;
+      --mood-surface: #314563;
+      --mood-footer-bg: rgba(46, 65, 92, 0.88);
+      --mood-footer-border: rgba(248, 242, 226, 0.22);
+    }
+    html[data-scene='toi'] .stage[data-variant='opt3'][data-has-mood='true'] {
+      --mood-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
+      --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
+      --mood-footer-bg: rgba(46, 65, 92, 0.86);
+      --mood-footer-border: color-mix(in srgb, var(--mood-tint-dark) 38%, rgba(248, 242, 226, 0.26));
+      --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 36%, #1d2a40);
+      --mood-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
+    }
+
+    /* Nền MoodScene */
+    .mood-bg {
+      position: absolute;
+      inset: 0;
+      z-index: -10;
+      background: var(--mood-bg);
+      transition: background-color 350ms;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hill-svg {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      width: 100%; height: 176px;
+    }
+    .weather-slot {
+      position: absolute;
+      top: 14%; right: 5%;
+      width: 205px;
+      pointer-events: none;
+    }
+    .plants-left {
+      position: absolute;
+      bottom: 122px; left: 5.5%;
+      height: 164px; width: auto;
+      overflow: visible;
+    }
+    .plants-right {
+      position: absolute;
+      bottom: 122px; right: 5.5%;
+      height: 156px; width: auto;
+      overflow: visible;
+    }
+
+    /* Header */
+    .write-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 28px 0;
+      flex-shrink: 0;
+    }
+    .circle-btn {
+      width: 42px; height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: var(--mood-surface);
+      color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background-color 350ms;
+    }
+    html[data-scene='toi'] .circle-btn,
+    html[data-scene='toi'] .toolbar {
+      border: 1.5px solid rgba(248, 242, 226, 0.14);
+    }
+    .spacer { flex: 1; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--mood-surface);
+      border-radius: 999px;
+      padding: 7px 18px;
+      transition: background-color 350ms;
+    }
+    .tb-item { font-weight: 700; font-size: 14px; color: var(--ink); opacity: 0.9; }
+    .dot { width: 20px; height: 20px; border-radius: 999px; display: inline-block; }
+    .dot.active { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .done-btn {
+      background: var(--brand); color: var(--on-brand);
+      border: none; border-radius: 999px;
+      padding: 10px 20px;
+      font: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tờ giấy viết + Bảng soi cận cảnh 9 khuôn mặt */
+    .paper-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 28px 16px;
+      overflow-y: auto;
+    }
+    .paper {
+      margin: 0 auto;
+      max-width: 740px;
+      min-height: 100%;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 22px 28px;
+      transition: background-color 350ms;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .paper-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .paper-title { font-size: 24px; font-weight: 700; color: var(--ink); }
+    .paper-sub { font-size: 12.5px; color: var(--ink-soft); }
+
+    .note-box {
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--selected);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .face-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      border: 1.5px solid var(--line);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 150ms, border-color 150ms;
+    }
+    .face-card:hover { background: var(--selected); }
+    .face-card.active {
+      border-color: var(--ink);
+      background: var(--mood-selected);
+    }
+    .face-card-meta { min-width: 0; }
+    .face-card-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .face-card-desc { font-size: 11.5px; color: var(--ink-soft); line-height: 1.35; margin-top: 2px; }
+
+    /* Khung chọn cảm xúc ở dưới */
+    .mood-footer {
+      flex-shrink: 0;
+      margin: 0 28px 18px;
+      padding: 12px 20px;
+      border-radius: 28px;
+      background: var(--mood-footer-bg);
+      border: 1.5px solid var(--mood-footer-border);
+      transition: background-color 350ms, border-color 350ms;
+    }
+    .stage[data-variant='opt3'] .mood-footer {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .options-row { display: flex; align-items: center; gap: 14px; }
+    .left-pills { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 44px; padding: 0 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px; font-weight: 600; white-space: nowrap;
+    }
+    .prompt-text {
+      width: 110px; text-align: right;
+      font-size: 13px; font-weight: 600; line-height: 1.35;
+      color: var(--ink); flex-shrink: 0;
+    }
+    .moods-list {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto;
+      padding: 10px 4px 4px; margin: -4px;
+      max-width: 62%;
+    }
+    .mood-btn {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; width: 80px; height: 80px; flex-shrink: 0;
+      border-radius: 20px; border: 2px solid transparent;
+      background: transparent; color: var(--ink);
+      font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms, border-color 150ms;
+    }
+    .mood-btn:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+    .mood-btn.primary { border-color: var(--ink); background: var(--mood-selected); }
+    .mood-btn.secondary { border: 2px dashed var(--ink-soft); background: var(--selected); }
+    .mood-badge {
+      position: absolute; top: -10px;
+      border-radius: 999px; padding: 0 7px;
+      font-size: 10px; line-height: 16px; font-weight: 700;
+    }
+    .mood-badge.primary { background: var(--brand); color: var(--on-brand); }
+    .mood-badge.secondary { background: var(--ink); color: var(--card); }
+
+    .add-mood-btn {
+      width: 44px; height: 44px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--ink-soft);
+      background: transparent; color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0; cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .plants-left, .plants-right, .weather-slot, .hill-svg { display: none; }
+      .options-row { flex-wrap: wrap; }
+      .moods-list { max-width: 100%; width: 100%; order: 3; }
+      .face-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <div class="preview-row">
+      <div class="preview-group">
+        <span class="preview-label">Khung cảm xúc:</span>
+        <button class="pbtn" data-set-variant="current">Hiện tại (bị chìm)</button>
+        <button class="pbtn active" data-set-variant="opt1">1. Kem sáng + viền mảnh (Khuyên dùng)</button>
+        <button class="pbtn" data-set-variant="opt2">2. Đậm hơn đồi + viền</button>
+        <button class="pbtn" data-set-variant="opt3">3. Kem trong nhẹ (90%)</button>
+      </div>
+      <div class="preview-group">
+        <span class="preview-label">Trạng thái:</span>
+        <button class="pbtn" data-preset="none">Chưa chọn</button>
+        <button class="pbtn" data-preset="one">1 cảm xúc</button>
+        <button class="pbtn" data-preset="multi">Nhiều cảm xúc</button>
+        <button class="pbtn" id="themeBtn">Chế độ: Sáng</button>
+      </div>
+    </div>
+    <div class="preview-row">
+      <div class="preview-group">
+        <span class="preview-label">Khuôn mặt 9 cảm xúc:</span>
+        <button class="pbtn" data-set-faces="current">Hiện tại (mượn mặt cũ)</button>
+        <button class="pbtn active" data-set-faces="setA">Bộ A: Nét mảnh Dayseye (Khuyên dùng)</button>
+        <button class="pbtn" data-set-faces="setB">Bộ B: Sinh động (Inside Out)</button>
+        <button class="pbtn" data-set-faces="setC">Bộ C: Tối giản cực sạch</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage" data-variant="opt1" data-has-mood="false">
+    <div class="mood-bg">
+      <div id="silkWavesWrap" style="position:absolute;inset:0;display:none;"></div>
+      <svg class="hill-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <defs id="hillDefs"></defs>
+        <path id="hillPath" d="M0 92Q280 56 620 96T1260 66T1440 82V220H0Z" fill="var(--mood-hill)" />
+      </svg>
+      <div class="weather-slot" id="weatherSlot"></div>
+      <svg class="plants-left" id="plantsLeft" viewBox="-45 -105 180 115"></svg>
+      <svg class="plants-right" id="plantsRight" viewBox="-120 -105 170 115"></svg>
+    </div>
+
+    <header class="write-header">
+      <button class="circle-btn" aria-label="Quay lại">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="spacer"></div>
+      <div class="toolbar">
+        <span class="tb-item">B</span>
+        <span class="tb-item" style="font-style:italic;font-family:serif;">I</span>
+        <span class="tb-item">≡</span>
+        <span class="dot active" style="background:#23211d;"></span>
+        <span class="dot" style="background:#9a3b26;"></span>
+        <span class="dot" style="background:#925400;"></span>
+        <span class="dot" style="background:#58690f;"></span>
+        <span class="dot" style="background:#2a5ca0;"></span>
+        <span class="dot" style="background:#6a45b5;"></span>
+      </div>
+      <div class="spacer" style="display:flex;justify-content:flex-end;">
+        <button class="done-btn">Hoàn thành</button>
+      </div>
+    </header>
+
+    <main class="paper-wrap">
+      <div class="paper">
+        <div class="paper-head">
+          <div class="paper-title">Soi cận cảnh 9 khuôn mặt &amp; khung cảm xúc</div>
+          <div class="paper-sub">Bấm vào từng thẻ hoặc bông hoa ở thanh dưới để thử đổi nền</div>
+        </div>
+        <div class="note-box" id="summaryNote"></div>
+        <div class="face-grid" id="faceGrid"></div>
+      </div>
+    </main>
+
+    <footer class="mood-footer">
+      <div class="options-row">
+        <div class="left-pills">
+          <div class="pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Hôm nay, 31/12
+          </div>
+          <div class="pill">
+            Cá nhân
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+        <p class="prompt-text">Hôm nay bạn thấy thế nào?</p>
+        <div class="moods-list" id="moodsList"></div>
+        <button class="add-mood-btn" title="Thêm cảm xúc">+</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const MOODS = [
+      { id: 'vui',   name: 'Vui vẻ',   flower: 'cuc', color: '#FDBB2E', weather: 'cuoi'  },
+      { id: 'buon',  name: 'Buồn bã',  flower: 'sen', color: '#8FB6EA', weather: 'buon'  },
+      { id: 'gian',  name: 'Tức giận', flower: 'sao', color: '#E06B68', weather: 'gian'  },
+      { id: 'so',    name: 'Sợ hãi',   flower: 'cam', color: '#C6B5F5', weather: 'lo'    },
+      { id: 'kho',   name: 'Khó chịu', flower: 'mai', color: '#88B874', weather: 'thang' },
+      { id: 'lo',    name: 'Lo âu',    flower: 'sao', color: '#F59B42', weather: 'lo'    },
+      { id: 'ghen',  name: 'Ghen tị',  flower: 'cuc', color: '#7CC4B4', weather: 'nhe'   },
+      { id: 'xauho', name: 'Xấu hổ',   flower: 'mai', color: '#F3B8C6', weather: 'yeu'   },
+      { id: 'chan',  name: 'Chán nản', flower: 'cam', color: '#9B95C9', weather: 'met'   },
+    ];
+
+    const VARIANT_NOTES = {
+      current: 'Khung hiện tại: trùng 100% với đồi khi chưa chọn (#f6f0dd) và chỉ lệch 4% (34% vs 30%) khi chọn 1 cảm xúc, lại không có viền.',
+      opt1: 'Khung Phương án 1 (Khuyên dùng): Nền kem sáng trong (#fffdf6 / pha 10%) + viền mảnh 1.5px đồng điệu nằm trên đồi đậm hơn (#efe6cc / 36%).',
+      opt2: 'Khung Phương án 2: Giữ hướng khung đậm hơn đồi nhưng kéo giãn rõ (chưa chọn #ebe2c7 trên #f7f2e2; 1 cảm xúc 40% trên 22%) + viền mảnh 1.5px.',
+      opt3: 'Khung Phương án 3: Nền kem bán trong suốt (90% + blur nhẹ) + viền mảnh 1.5px trên đồi #efe6cc / 36%.',
+    };
+
+    const FACE_SET_NOTES = {
+      current: 'Mặt hiện tại: Ghen tị đang cười mỉm, Xấu hổ giống yêu thương, Khó chịu quá đơ, Sợ hãi giống ngạc nhiên.',
+      setA: 'Bộ A (Khuyên dùng): Thuần nét mực mảnh Dayseye, rõ từng sắc thái ngay ở cỡ 40px — Ghen tị mắt liếc ngang, Xấu hổ má đỏ ửng né nhìn, Khó chịu mày lệch miệng xếch, Chán nản mắt sụp mí.',
+      setB: 'Bộ B (Sinh động Inside Out): Giàu cảm xúc hơn — Buồn có giọt lệ nhỏ, Ghen tị mắt to lấp lánh khao khát, Sợ hãi mắt mở to tròn, Vui vẻ cười tít mắt.',
+      setC: 'Bộ C (Tối giản cực sạch): Cực ít nét, không thêm má hồng cầu kỳ hay giọt lệ, vẫn tách rõ 9 trạng thái.',
+    };
+
+    const FACE_DESCS = {
+      current: {
+        vui: 'Cười tươi (ổn)',
+        buon: 'Mắt chấm + mếu (ổn)',
+        gian: 'Mày cau + mếu (ổn)',
+        so: 'Đang dùng mặt Ngạc nhiên',
+        kho: 'Đang dùng mặt Bình thản (hơi đơ)',
+        lo: 'Mắt chấm + miệng ziczac',
+        ghen: 'Đang dùng mặt Cười nhẹ (lệch)',
+        xauho: 'Đang dùng mặt Yêu thương (lệch)',
+        chan: 'Đang dùng mặt Mệt mỏi',
+      },
+      setA: {
+        vui: 'Cười tươi + má hồng phớt',
+        buon: 'Mày xếch buồn + miệng mếu mềm',
+        gian: 'Mày cau chữ V + miệng mếu gắt',
+        so: 'Mày nhướn sợ + mắt mở tròn + miệng run',
+        kho: 'Mày lệch + mắt nheo + miệng xếch khinh',
+        lo: 'Mày cong lo lắng + miệng ziczac rung',
+        ghen: 'Mắt liếc hẳn sang bên + miệng bĩu nhỏ',
+        xauho: 'Má đỏ ửng rõ + mắt cụp e ngại + miệng nhỏ',
+        chan: 'Mí mắt sụp nửa + miệng trễ chán chường',
+      },
+      setB: {
+        vui: 'Mắt cười cong ^ ^ + má hồng tươi',
+        buon: 'Mày buồn + giọt lệ nhỏ + miệng mếu',
+        gian: 'Mày cau đậm + má ửng đỏ + miệng gắt',
+        so: 'Mày vút cao + mắt mở to tròn + miệng run',
+        kho: 'Mắt nhăn lệch + miệng lượn kiểu “ớn”',
+        lo: 'Mày lo + mắt mở căng + miệng cắn run',
+        ghen: 'Mắt to long lanh lấp lánh + miệng há nhỏ',
+        xauho: 'Má đỏ rộng + mắt nhắm ngại u u + miệng ~',
+        chan: 'Mí sụp sâu lờ đờ + miệng xệ 1 bên',
+      },
+      setC: {
+        vui: 'Mắt chấm + miệng cười rộng',
+        buon: 'Mày xếch mảnh + mắt chấm + mếu',
+        gian: 'Mày V + mắt chấm + miệng mếu',
+        so: 'Mắt tròn mở to + miệng oval nhỏ',
+        kho: 'Một mày nhướng + mắt ngang + miệng xếch',
+        lo: 'Mày cong lo + mắt chấm + miệng ziczac',
+        ghen: 'Mắt nửa vòng liếc ngang + miệng ngắn lệch',
+        xauho: 'Má hồng + mắt nhìn xuống + miệng nhỏ w',
+        chan: 'Mắt mí sụp ngang + miệng cong xệ nhẹ',
+      }
+    };
+
+    const INK = '#23211d';
+
+    function faceSvg(id, set) {
+      const base = `<circle r="11.5" fill="#fff6dd"/>`;
+      if (set === 'current') {
+        switch (id) {
+          case 'vui': return base + `<circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-4 2c1.5 3 6.5 3 8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'buon': return base + `<circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-3.5 4c2-2 5-2 7 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'gian': return base + `<path d="M-5.8 -4.4L-2 -3M5.8 -4.4L2 -3" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-3.4 4.2c1.8-2 5-2 6.8 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'so': return base + `<path d="M-5.4 -4.5q1.8 -1.2 3.6 0M1.8 -4.5q1.8 -1.2 3.6 0" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/><circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="0" cy="3.4" r="1.7" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+          case 'kho': return base + `<circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-3.5 3h7" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'lo': return base + `<circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-4 3.5l2-1.5 2 1.5 2-1.5 2 1.5" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+          case 'ghen': return base + `<circle cx="-3.5" cy="-1.5" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1.5" r="1.3" fill="${INK}"/><path d="M-3.5 2.5c2 1.5 5 1.5 7 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'xauho': return base + `<circle cx="-6.6" cy="1.8" r="2" fill="#f3b8c6" opacity="0.65"/><circle cx="6.6" cy="1.8" r="2" fill="#f3b8c6" opacity="0.65"/><path d="M-5.5 -1.6q1.8 2 3.6 0M1.9 -1.6q1.8 2 3.6 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M-3 2.5c1.5 1.6 4.5 1.6 6 0" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+          case 'chan': return base + `<path d="M-5.2 -1.4h3.2M2 -1.4h3.2" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/><path d="M-2.2 3.2h4.4" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+        }
+      }
+
+      if (set === 'setA') {
+        switch (id) {
+          case 'vui':
+            return base + `<circle cx="-6.8" cy="1.8" r="2.1" fill="#f3b8c6" opacity="0.6"/>
+              <circle cx="6.8" cy="1.8" r="2.1" fill="#f3b8c6" opacity="0.6"/>
+              <circle cx="-3.6" cy="-1.6" r="1.4" fill="${INK}"/><circle cx="3.6" cy="-1.6" r="1.4" fill="${INK}"/>
+              <path d="M-4.3 1.8c1.5 3.3 7.1 3.3 8.6 0" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round"/>`;
+          case 'buon':
+            return base + `<path d="M-5.8 -3.6L-2.2 -5M5.8 -3.6L2.2 -5" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="-3.6" cy="-1" r="1.35" fill="${INK}"/><circle cx="3.6" cy="-1" r="1.35" fill="${INK}"/>
+              <path d="M-3.6 4.5c2-2.2 5.2-2.2 7.2 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'gian':
+            return base + `<path d="M-6 -4.8L-1.8 -2.8M6 -4.8L1.8 -2.8" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round"/>
+              <circle cx="-3.6" cy="-0.8" r="1.35" fill="${INK}"/><circle cx="3.6" cy="-0.8" r="1.35" fill="${INK}"/>
+              <path d="M-3.8 4.6c2-2.4 5.6-2.4 7.6 0" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round"/>`;
+          case 'so':
+            return base + `<path d="M-6 -4.5q2 -2.1 4 -0.6M6 -4.5q-2 -2.1 -4 -0.6" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="-3.8" cy="-1" r="2.1" fill="#fffdf6" stroke="${INK}" stroke-width="1.3"/>
+              <circle cx="3.8" cy="-1" r="2.1" fill="#fffdf6" stroke="${INK}" stroke-width="1.3"/>
+              <circle cx="-3.8" cy="-1" r="0.9" fill="${INK}"/><circle cx="3.8" cy="-1" r="0.9" fill="${INK}"/>
+              <ellipse cx="0" cy="4.2" rx="2.3" ry="1.6" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+          case 'kho':
+            return base + `<path d="M-6 -4.4L-2 -3.2M1.8 -4.8q2.2 -1.2 4.2 0.2" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>
+              <path d="M-5.4 -1.2h3.4M2 -1.2h3.4" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="-3.2" cy="-0.4" r="1.15" fill="${INK}"/><circle cx="4.2" cy="-0.4" r="1.15" fill="${INK}"/>
+              <path d="M-3.8 4.2c2.2-1.8 4.6-0.4 7.6-1.9" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'lo':
+            return base + `<path d="M-5.8 -3.8q2 -1.8 3.8 -0.9M5.8 -3.8q-2 -1.8 -3.8 -0.9" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="-3.4" cy="-1" r="1.3" fill="${INK}"/><circle cx="3.4" cy="-1" r="1.3" fill="${INK}"/>
+              <path d="M-4.6 3.8l1.85-1.6 1.85 1.6 1.85-1.6 1.85 1.6 1.85-1.6" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+          case 'ghen':
+            return base + `<path d="M-6 -2.6h4.2M1.8 -2.6h4.2" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>
+              <circle cx="-2.4" cy="-1.2" r="1.35" fill="${INK}"/><circle cx="5.2" cy="-1.2" r="1.35" fill="${INK}"/>
+              <path d="M-2.2 3.8q2.6 -1.5 5.2 0.2" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+          case 'xauho':
+            return base + `<circle cx="-6.6" cy="2" r="2.7" fill="#f0957f" opacity="0.72"/>
+              <circle cx="6.6" cy="2" r="2.7" fill="#f0957f" opacity="0.72"/>
+              <path d="M-5.4 -1.6q1.8 2.1 3.6 0M1.8 -1.6q1.8 2.1 3.6 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M-2.6 3.4q1.3 -1.2 2.6 0t2.6 0" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>`;
+          case 'chan':
+            return base + `<path d="M-5.8 -2h4.2M1.6 -2h4.2" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M-5.2 -2a1.7 1.7 0 0 0 3.2 0M2.2 -2a1.7 1.7 0 0 0 3.2 0" fill="${INK}"/>
+              <path d="M-3.4 3.8q3.4 -0.9 6.8 0.4" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+        }
+      }
+
+      if (set === 'setB') {
+        switch (id) {
+          case 'vui':
+            return base + `<circle cx="-6.8" cy="1.8" r="2.3" fill="#f3b8c6" opacity="0.72"/>
+              <circle cx="6.8" cy="1.8" r="2.3" fill="#f3b8c6" opacity="0.72"/>
+              <path d="M-5.8 -1.4q2 -2.6 4 0M1.8 -1.4q2 -2.6 4 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M-4.3 1.8c1.5 3.4 7.1 3.4 8.6 0" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round"/>`;
+          case 'buon':
+            return base + `<path d="M-6 -3.5L-2.2 -5M6 -3.5L2.2 -5" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="-3.6" cy="-1" r="1.35" fill="${INK}"/><circle cx="3.6" cy="-1" r="1.35" fill="${INK}"/>
+              <path d="M5.4 0.4q1.5 2.2 0 3.1q-1.5 -0.9 0 -3.1z" fill="#6ea4e8"/>
+              <path d="M-3.6 4.6c2-2.2 5.2-2.2 7.2 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+          case 'gian':
+            return base + `<circle cx="-6.6" cy="2" r="2.3" fill="#e06b68" opacity="0.45"/>
+              <circle cx="6.6" cy="2" r="2.3" fill="#e06b68" opacity="0.45"/>
+              <path d="M-6.2 -4.8L-1.6 -2.6M6.2 -4.8L1.6 -2.6" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="-3.6" cy="-0.6" r="1.4" fill="${INK}"/><circle cx="3.6" cy="-0.6" r="1.4" fill="${INK}"/>
+              <path d="M-4 4.8c2-2.5 6-2.5 8 0" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round"/>`;
+          case 'so':
+            return base + `<path d="M-6.2 -5q2.2 -2.2 4.2 -0.5M6.2 -5q-2.2 -2.2 -4.2 -0.5" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>
+              <circle cx="-3.8" cy="-1" r="2.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.35"/>
+              <circle cx="3.8" cy="-1" r="2.5" fill="#fffdf6" stroke="${INK}" stroke-width="1.35"/>
+              <circle cx="-3.8" cy="-1" r="0.95" fill="${INK}"/><circle cx="3.8" cy="-1" r="0.95" fill="${INK}"/>
+              <path d="M-2.8 4.4c1.2-1.8 4.4-1.8 5.6 0c-1.2 1.2-4.4 1.2-5.6 0z" fill="none" stroke="${INK}" stroke-width="1.45"/>`;
+          case 'kho':
+            return base + `<path d="M-6 -4.6L-1.8 -3M1.8 -3.4L6 -4.8" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M-5.4 -1.6l2.8 1.2l-2.8 1.2M5.4 -1.6l-2.8 1.2l2.8 1.2" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-4 4c1.6-1.8 3.2 0.2 4.6-1.2c1.2-1.2 2.4 0.8 3.4 0.4" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+          case 'lo':
+            return base + `<path d="M-6 -3.8q2 -2 4 -1M6 -3.8q-2 -2 -4 -1" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="-3.6" cy="-1" r="1.55" fill="${INK}"/><circle cx="3.6" cy="-1" r="1.55" fill="${INK}"/>
+              <rect x="-4.8" y="2.4" width="9.6" height="3.2" rx="1.6" fill="#fffdf6" stroke="${INK}" stroke-width="1.4"/>
+              <path d="M-1.6 2.4v3.2M1.6 2.4v3.2" stroke="${INK}" stroke-width="1.1"/>`;
+          case 'ghen':
+            return base + `<circle cx="-3.8" cy="-1.2" r="2.5" fill="${INK}"/><circle cx="3.8" cy="-1.2" r="2.5" fill="${INK}"/>
+              <circle cx="-4.6" cy="-2" r="0.95" fill="#fffdf6"/><circle cx="3" cy="-2" r="0.95" fill="#fffdf6"/>
+              <circle cx="-2.9" cy="-0.4" r="0.45" fill="#fffdf6"/><circle cx="4.7" cy="-0.4" r="0.45" fill="#fffdf6"/>
+              <path d="M-2.2 3.2q1.1 1.6 2.2 0q1.1 1.6 2.2 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+          case 'xauho':
+            return base + `<circle cx="-6.6" cy="1.8" r="3" fill="#f0957f" opacity="0.78"/>
+              <circle cx="6.6" cy="1.8" r="3" fill="#f0957f" opacity="0.78"/>
+              <path d="M-5.6 -1.4q1.8 2.2 3.6 0M2 -1.4q1.8 2.2 3.6 0" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>
+              <path d="M-2.4 3.6q1.2 -1.5 2.4 0t2.4 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+          case 'chan':
+            return base + `<path d="M-6 -2.2h4.4M1.6 -2.2h4.4" fill="none" stroke="${INK}" stroke-width="1.65" stroke-linecap="round"/>
+              <path d="M-5.3 -2.2a1.8 1.8 0 0 0 3.3 0M2.3 -2.2a1.8 1.8 0 0 0 3.3 0" fill="${INK}"/>
+              <path d="M-2.8 4q2.8 -0.6 5.8 0.8" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+        }
+      }
+
+      // setC: Tối giản cực sạch
+      switch (id) {
+        case 'vui':
+          return base + `<circle cx="-3.6" cy="-1.5" r="1.4" fill="${INK}"/><circle cx="3.6" cy="-1.5" r="1.4" fill="${INK}"/>
+            <path d="M-4.2 1.8c1.5 3.2 6.9 3.2 8.4 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+        case 'buon':
+          return base + `<path d="M-5.6 -3.6L-2.4 -4.8M5.6 -3.6L2.4 -4.8" fill="none" stroke="${INK}" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="-3.5" cy="-1" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1" r="1.3" fill="${INK}"/>
+            <path d="M-3.5 4.4c2-2 5-2 7 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+        case 'gian':
+          return base + `<path d="M-5.8 -4.6L-2 -2.9M5.8 -4.6L2 -2.9" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="-3.5" cy="-1" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1" r="1.3" fill="${INK}"/>
+            <path d="M-3.6 4.4c1.9-2.2 5.3-2.2 7.2 0" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+        case 'so':
+          return base + `<circle cx="-3.8" cy="-1.4" r="2" fill="none" stroke="${INK}" stroke-width="1.4"/>
+            <circle cx="3.8" cy="-1.4" r="2" fill="none" stroke="${INK}" stroke-width="1.4"/>
+            <circle cx="-3.8" cy="-1.4" r="0.8" fill="${INK}"/><circle cx="3.8" cy="-1.4" r="0.8" fill="${INK}"/>
+            <ellipse cx="0" cy="4" rx="1.6" ry="2.2" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
+        case 'kho':
+          return base + `<path d="M1.8 -4.4q2 -1.2 4 0.2" fill="none" stroke="${INK}" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M-5.2 -1.4h3.2M2 -1.4h3.2" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>
+            <path d="M-3.5 4c2.4-1 4.6-1 7-2" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+        case 'lo':
+          return base + `<path d="M-5.6 -3.8q1.8 -1.4 3.4 -0.6M5.6 -3.8q-1.8 -1.4 -3.4 -0.6" fill="none" stroke="${INK}" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="-3.5" cy="-1" r="1.3" fill="${INK}"/><circle cx="3.5" cy="-1" r="1.3" fill="${INK}"/>
+            <path d="M-4.2 3.8l2.1-1.5 2.1 1.5 2.1-1.5 2.1 1.5" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case 'ghen':
+          return base + `<path d="M-5.6 -2.2h3.8M1.8 -2.2h3.8" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>
+            <circle cx="-2.4" cy="-1" r="1.3" fill="${INK}"/><circle cx="4.8" cy="-1" r="1.3" fill="${INK}"/>
+            <path d="M-1.4 3.6h4.4" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>`;
+        case 'xauho':
+          return base + `<circle cx="-6.5" cy="1.8" r="2.2" fill="#f0957f" opacity="0.65"/>
+            <circle cx="6.5" cy="1.8" r="2.2" fill="#f0957f" opacity="0.65"/>
+            <circle cx="-3.4" cy="-0.4" r="1.25" fill="${INK}"/><circle cx="3.4" cy="-0.4" r="1.25" fill="${INK}"/>
+            <path d="M-2.2 3.2q1.1 1.4 2.2 0q1.1 1.4 2.2 0" fill="none" stroke="${INK}" stroke-width="1.45" stroke-linecap="round"/>`;
+        case 'chan':
+          return base + `<path d="M-5.6 -1.8h3.8M1.8 -1.8h3.8" fill="none" stroke="${INK}" stroke-width="1.55" stroke-linecap="round"/>
+            <path d="M-4.8 -1.8a1.4 1.4 0 0 0 2.6 0M2.4 -1.8a1.4 1.4 0 0 0 2.6 0" fill="${INK}"/>
+            <path d="M-3 4q3 -1 6 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>`;
+      }
+    }
+
+    let variant = 'opt1';
+    let faceSet = 'setA';
+    let primaryId = null;
+    let secondaryIds = [];
+    let isDark = false;
+
+    function petalsSvg(flower) {
+      const specs = {
+        cuc: { n: 8, el: '<circle cy="-17" r="8.5" />' },
+        mai: { n: 5, el: '<circle cy="-14.5" r="11.5" />' },
+        cam: { n: 13, el: '<circle cy="-18" r="6.5" />', center: '<circle r="15" />' },
+        sen: { n: 8, el: '<path d="M0 0Q8.6 -15.8 0 -29Q-8.6 -15.8 0 0z" />' },
+        sao: { n: 12, el: '<path d="M0 0Q4.6 -17.4 0 -29Q-4.6 -17.4 0 0z" />' },
+      };
+      const s = specs[flower];
+      let out = '';
+      for (let i = 0; i < s.n; i++) out += `<g transform="rotate(${(360 / s.n) * i})">${s.el}</g>`;
+      return out + (s.center || '');
+    }
+
+    function flowerIconSvg(m, size = 40) {
+      return `<svg width="${size}" height="${size}" viewBox="-30 -30 60 60" aria-hidden="true" style="flex-shrink:0;">
+        <g fill="${m.color}">${petalsSvg(m.flower)}</g>
+        ${faceSvg(m.id, faceSet)}
+      </svg>`;
+    }
+
+    function plantSvg(mood) {
+      if (mood) {
+        return `<path d="M0 0V-66" stroke="var(--stem)" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M0 -24C-10 -34 -22 -34 -28 -25C-19 -17 -8 -18 0 -24Z" fill="var(--leaf)"/>
+          <path d="M0 -34C10 -44 22 -44 28 -35C19 -27 8 -28 0 -34Z" fill="var(--leaf)"/>
+          <g transform="translate(0 -72)">
+            <g fill="${mood.color}">${petalsSvg(mood.flower)}</g>
+            ${faceSvg(mood.id, faceSet)}
+          </g>`;
+      }
+      return `<path d="M0 0V-70" stroke="var(--stem)" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M0 -20C-12 -32 -26 -30 -30 -18C-18 -10 -7 -12 0 -20Z" fill="var(--leaf)"/>
+        <path d="M0 -32C12 -44 26 -42 30 -30C18 -22 7 -24 0 -32Z" fill="var(--leaf)"/>
+        <path d="M0 -48C-11 -60 -24 -58 -27 -46C-16 -38 -6 -40 0 -48Z" fill="var(--leaf)"/>
+        <path d="M0 -56C11 -68 23 -66 26 -54C16 -46 6 -48 0 -56Z" fill="var(--leaf)"/>
+        <path d="M0 -68C-8 -84 0 -95 0 -95C0 -95 8 -84 0 -68Z" fill="var(--leaf)"/>`;
+    }
+
+    function grassSvg(x, y) {
+      return `<g transform="translate(${x} ${y})">
+        <path d="M0 0C-5 -12 -14 -20 -18 -24C-10 -17 -4 -8 -2 0Z" fill="var(--prop-grass-far)"/>
+        <path d="M0 0C-2 -15 0 -25 2 -30C3 -20 3 -10 2 0Z" fill="var(--prop-grass-near)"/>
+        <path d="M2 0C7 -12 15 -18 20 -21C13 -14 7 -6 4 0Z" fill="var(--prop-grass-far)"/>
+      </g>`;
+    }
+
+    function weatherSvg(w) {
+      if (!w) return '';
+      const color = 'var(--mood-weather)';
+      if (w === 'cuoi') {
+        const rays = [0,40,80,120,160,200,240,280,320].map(a => `<path d="M0 -78V-104" transform="rotate(${a})"/>`).join('');
+        return `<svg viewBox="-114 -114 228 228"><g stroke="${color}" stroke-width="7" stroke-linecap="round">${rays}</g><circle r="58" fill="${color}"/></svg>`;
+      }
+      if (w === 'buon') {
+        return `<svg viewBox="-116 -122 218 216"><path fill="${color}" d="M-80 0a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"/>
+          <path transform="translate(-45 26)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/>
+          <path transform="translate(0 36)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/>
+          <path transform="translate(42 28)" fill="${color}" d="M0 0Q9 13 0 18Q-9 13 0 0z"/>
+        </svg>`;
+      }
+      if (w === 'nhe' || w === 'yeu' || w === 'met') {
+        return `<svg viewBox="-116 -94 218 138"><path fill="${color}" d="M-80 30a30 30 0 0 1 6 -59a46 46 0 0 1 86 -14a36 36 0 0 1 58 30a22 22 0 0 1 0 43z"/></svg>`;
+      }
+      return `<svg viewBox="-100 -70 210 132"><g fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"><path d="M-90 -20H40a20 20 0 1 0 -20 -20M-60 8H76a22 22 0 1 1 -22 22M-90 36H4"/></g></svg>`;
+    }
+
+    function toggleMood(id) {
+      if (!primaryId) { primaryId = id; secondaryIds = []; }
+      else if (primaryId === id) {
+        primaryId = secondaryIds[0] || null;
+        secondaryIds = secondaryIds.slice(1);
+      } else if (secondaryIds.includes(id)) {
+        secondaryIds = secondaryIds.filter(x => x !== id);
+      } else {
+        secondaryIds = [...secondaryIds, id];
+      }
+      render();
+    }
+
+    function render() {
+      const stage = document.getElementById('stage');
+      stage.dataset.variant = variant;
+      const primary = MOODS.find(m => m.id === primaryId) || null;
+      const secondaries = secondaryIds.map(id => MOODS.find(m => m.id === id)).filter(Boolean);
+      const allMoods = primary ? [primary, ...secondaries] : [];
+      const isMulti = allMoods.length > 1;
+
+      stage.dataset.hasMood = primary ? 'true' : 'false';
+      if (primary) {
+        stage.style.setProperty('--mood-tint-light', primary.color);
+        stage.style.setProperty('--mood-tint-dark', primary.color);
+      }
+
+      document.getElementById('summaryNote').innerHTML =
+        `<strong>${VARIANT_NOTES[variant]}</strong><br/>${FACE_SET_NOTES[faceSet]}`;
+
+      // Silk waves + hill
+      const baseBg = isDark ? '#1d2a40' : '#fffdf6';
+      const silkWrap = document.getElementById('silkWavesWrap');
+      const hillDefs = document.getElementById('hillDefs');
+      const hillPath = document.getElementById('hillPath');
+      if (isMulti) {
+        const n = allMoods.length;
+        const step = 100 / (n * 2);
+        const baseOp = isDark ? 0.36 : 0.44;
+        const waveOp = isDark ? 0.32 : 0.36;
+        const gc = (c) => isDark ? `color-mix(in srgb, ${c} 76%, #fffdf6)` : c;
+        let stops = '';
+        for (let i = 0; i < n * 2; i++) {
+          stops += `<stop offset="${(i * step + step / 2).toFixed(1)}%" stop-color="${gc(allMoods[i % n].color)}" stop-opacity="${baseOp}"/>`;
+        }
+        let paths = allMoods.map((item, i) => {
+          const y = 120 + (i * 680) / n;
+          return `<path d="M-120 ${y} Q 360 ${y - 140} 720 ${y + 40} T 1560 ${y - 60}" fill="none" stroke="${gc(item.color)}" stroke-width="195" opacity="${waveOp}"/>`;
+        }).join('');
+        silkWrap.style.display = 'block';
+        silkWrap.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="none" style="position:absolute;inset:-10%;width:120%;height:120%;filter:blur(38px);mix-blend-mode:${isDark ? 'screen' : 'normal'}">
+          <defs><linearGradient id="silkGrad" x1="0%" y1="0%" x2="100%" y2="100%">${stops}</linearGradient></defs>
+          <rect width="1440" height="900" fill="url(#silkGrad)"/>${paths}
+        </svg>`;
+        const hStops = allMoods.map((item, i) =>
+          `<stop offset="${((i / (allMoods.length - 1)) * 100).toFixed(0)}%" stop-color="color-mix(in srgb, ${item.color} ${isDark ? 34 : 40}%, ${baseBg})"/>`
+        ).join('');
+        hillDefs.innerHTML = `<linearGradient id="hillGrad" x1="0%" y1="0%" x2="100%" y2="0%">${hStops}</linearGradient>`;
+        hillPath.setAttribute('fill', 'url(#hillGrad)');
+      } else {
+        silkWrap.style.display = 'none';
+        hillDefs.innerHTML = '';
+        hillPath.setAttribute('fill', 'var(--mood-hill)');
+      }
+
+      document.getElementById('weatherSlot').innerHTML = primary ? weatherSvg(primary.weather) : '';
+
+      const leftSub = allMoods[1] || primary;
+      const rightMain = allMoods[2] || primary;
+      const rightSub = allMoods[3] || null;
+      document.getElementById('plantsLeft').innerHTML = `
+        ${plantSvg(primary)}
+        <g transform="translate(64 4) scale(0.66)">${plantSvg(leftSub)}</g>
+        ${grassSvg(98, 6)}
+      `;
+      document.getElementById('plantsRight').innerHTML = `
+        ${grassSvg(-64, 6)}
+        ${rightSub ? `<g transform="translate(-62 6) scale(0.62)">${plantSvg(rightSub)}</g>` : ''}
+        <g transform="translate(0 0) scale(0.92)">${plantSvg(rightMain)}</g>
+      `;
+
+      // Grid soi cận cảnh 9 mặt
+      const grid = document.getElementById('faceGrid');
+      grid.innerHTML = MOODS.map(m => {
+        const isActive = m.id === primaryId || secondaryIds.includes(m.id);
+        return `<button class="face-card ${isActive ? 'active' : ''}" data-mood="${m.id}">
+          ${flowerIconSvg(m, 58)}
+          <div class="face-card-meta">
+            <div class="face-card-name">${m.name}</div>
+            <div class="face-card-desc">${FACE_DESCS[faceSet][m.id]}</div>
+          </div>
+        </button>`;
+      }).join('');
+      grid.querySelectorAll('[data-mood]').forEach(btn => {
+        btn.addEventListener('click', () => toggleMood(btn.dataset.mood));
+      });
+
+      // Thanh cảm xúc dưới
+      const list = document.getElementById('moodsList');
+      list.innerHTML = MOODS.map(m => {
+        const isP = m.id === primaryId;
+        const isS = secondaryIds.includes(m.id);
+        return `<button class="mood-btn ${isP ? 'primary' : isS ? 'secondary' : ''}" data-mood="${m.id}">
+          ${isP ? '<span class="mood-badge primary">Chính</span>' : ''}
+          ${isS ? '<span class="mood-badge secondary">+ Phụ</span>' : ''}
+          ${flowerIconSvg(m, 40)}
+          <span>${m.name}</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-mood]').forEach(btn => {
+        btn.addEventListener('click', () => toggleMood(btn.dataset.mood));
+      });
+
+      document.querySelectorAll('[data-set-variant]').forEach(b => {
+        b.classList.toggle('active', b.dataset.setVariant === variant);
+      });
+      document.querySelectorAll('[data-set-faces]').forEach(b => {
+        b.classList.toggle('active', b.dataset.setFaces === faceSet);
+      });
+    }
+
+    document.querySelectorAll('[data-set-variant]').forEach(btn => {
+      btn.addEventListener('click', () => { variant = btn.dataset.setVariant; render(); });
+    });
+    document.querySelectorAll('[data-set-faces]').forEach(btn => {
+      btn.addEventListener('click', () => { faceSet = btn.dataset.setFaces; render(); });
+    });
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'none') { primaryId = null; secondaryIds = []; }
+        if (p === 'one') { primaryId = 'vui'; secondaryIds = []; }
+        if (p === 'multi') { primaryId = 'vui'; secondaryIds = ['buon', 'xauho']; }
+        render();
+      });
+    });
+    document.getElementById('themeBtn').addEventListener('click', (e) => {
+      isDark = !isDark;
+      document.documentElement.dataset.scene = isDark ? 'toi' : '';
+      e.target.textContent = isDark ? 'Chế độ: Tối' : 'Chế độ: Sáng';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

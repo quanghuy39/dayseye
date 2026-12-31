@@ -529,7 +529,9 @@
 .mood-write,
 .mood-read {
   --mood-surface: var(--field);
-  --mood-hill: var(--field);
+  --mood-hill: #efe6cc;
+  --mood-picker-bg: #fffdf6;
+  --mood-picker-border: #dad7cd;
   --mood-write-weather: transparent;
   --mood-read-weather: transparent;
 }
@@ -543,8 +545,10 @@
 }
 .mood-write[data-has-mood='true'] {
   --mood-write-bg: color-mix(in srgb, var(--mood-tint-light) 20%, #fffdf6);
-  --mood-surface: color-mix(in srgb, var(--mood-tint-light) 34%, #fffdf6);
-  --mood-hill: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+  --mood-surface: color-mix(in srgb, var(--mood-tint-light) 30%, #fffdf6);
+  --mood-hill: color-mix(in srgb, var(--mood-tint-light) 36%, #fffdf6);
+  --mood-picker-bg: color-mix(in srgb, var(--mood-tint-light) 10%, #fffdf6);
+  --mood-picker-border: color-mix(in srgb, var(--mood-tint-light) 42%, #dad7cd);
   --mood-write-weather: color-mix(in srgb, var(--mood-tint-light) 46%, #fffdf6);
 }
 .mood-write[data-has-mood='true'] .mood-bg {
@@ -559,8 +563,10 @@
 }
 :root[data-scene='toi'] .mood-write {
   --card: #2e415c;
-  --mood-hill: #23334a;
-  --mood-surface: #334866;
+  --mood-hill: #213047;
+  --mood-surface: #314563;
+  --mood-picker-bg: #2e415c;
+  --mood-picker-border: rgba(248, 242, 226, 0.22);
 }
 :root[data-scene='toi'] .mood-write .mood-surface {
   border: 1.5px solid rgba(248, 242, 226, 0.14);
@@ -568,7 +574,9 @@
 :root[data-scene='toi'] .mood-write[data-has-mood='true'] {
   --mood-write-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 24%, #1d2a40);
   --mood-surface: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 16%, #2e415c);
-  --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 32%, #1d2a40);
+  --mood-hill: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 36%, #1d2a40);
+  --mood-picker-bg: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 10%, #2e415c);
+  --mood-picker-border: color-mix(in srgb, var(--mood-tint-dark) 38%, rgba(248, 242, 226, 0.26));
   --mood-write-weather: color-mix(in srgb, color-mix(in srgb, var(--mood-tint-dark) 78%, #fffdf6) 46%, #1d2a40);
 }
 :root[data-scene='toi'] .mood-read[data-has-mood='true'] {
@@ -579,10 +587,16 @@
   background: var(--mood-surface);
   transition: background-color 400ms;
 }
+.mood-write .mood-picker-surface {
+  background: var(--mood-picker-bg);
+  border: 1.5px solid var(--mood-picker-border);
+  transition: background-color 400ms, border-color 400ms;
+}
 @media (prefers-reduced-motion: reduce) {
   .mood-write .mood-bg,
   .mood-read .mood-bg,
-  .mood-write .mood-surface {
+  .mood-write .mood-surface,
+  .mood-write .mood-picker-surface {
     transition: none;
   }
 }
