@@ -59,6 +59,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Cùng lúc đó, nhịp tim và độ giãn nở mạch máu bắt đầu điều chỉnh theo hướng ưu tiên hệ thần kinh phó giao cảm, tức nhánh phụ trách nghỉ ngơi và phục hồi. Kết quả từ chỉ số alpha-amylase trong nghiên cứu năm 2019 còn cho thấy một chi tiết đáng chú ý: những người chọn ngồi yên hoặc ngồi kết hợp đi bộ thong thả có mức hạ nhiệt hệ giao cảm tốt hơn nhóm đi bộ liên tục. Có lẽ bởi vì bản thân vận động thể chất cũng kích thích nhẹ hệ giao cảm, nên nếu mục tiêu của bạn lúc ấy là làm dịu căng thẳng cấp tốc, việc ngồi trên một chiếc ghế đá dưới bóng cây lại tỏ ra vô cùng hiệu quả.',
           'Thiên nhiên ở đây không cần phải hùng vĩ. Với bộ não con người, chỉ cần cảm giác được bao bọc bởi yếu tố sống như ánh nắng lọc qua lá, tiếng chim xa, mùi đất ẩm sau cơn mưa hay bóng râm đung đưa trên vỉa hè cũng đã đủ kích hoạt tín hiệu an toàn nguyên thủy.',
         ],
+        figure: {
+          src: "/gazette-imgs/nature-20-mins-2.jpg",
+          alt: "Biểu đồ thay đổi enzyme căng thẳng alpha-amylase giữa ngồi yên và đi bộ trong thiên nhiên",
+          caption: "Hình gốc từ nghiên cứu: đường liền màu đỏ (ngồi yên hoặc ngồi xen kẽ đi bộ nhẹ trong thiên nhiên) hạ enzyme căng thẳng alpha-amylase rõ rệt, trong khi đi bộ liên tục (đường vàng) gần như không giảm thêm.",
+          source: "Nguồn: Figure 7 — Hunter, Gillespie & Chen (2019), Frontiers in Psychology (PMC6458297, CC-BY).",
+        },
       },
       {
         id: 'sec-4',
@@ -96,6 +102,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Trong 20 phút ấy, hãy cho phép mình trở thành một người quan sát không mục đích. Không cần chụp ảnh đăng lên mạng, không cần nghe podcast để “tranh thủ học thêm”, cũng không cần ép mình phải suy nghĩ ra giải pháp cho rắc rối nào. Càng ít nhiệm vụ kèm theo, bộ não càng nhanh chóng nhận ra rằng nó được phép hạ vũ khí xuống.',
           'Nếu trời mưa hoặc lịch trình hôm ấy quá dày, một phiên bản rút gọn 10 phút đứng ở ban công nhìn mây trôi hay chăm sóc vài chậu cây nhỏ vẫn giữ cho sợi dây kết nối ấy không bị đứt đoạn. Điều quan trọng là gửi đến cơ thể một thông điệp nhất quán: giữa guồng quay bận rộn, luôn có một khoảng thở dành riêng cho sự sống chậm rãi.',
         ],
+        figure: {
+          src: "/gazette-imgs/nature-20-mins-3.jpg",
+          alt: "Biểu đồ hồi quy bậc thang chỉ rõ mốc giảm cortisol mạnh nhất ở 20 đến 30 phút",
+          caption: "Hình gốc từ nghiên cứu: các đoạn màu đỏ thể hiện mô hình bậc thang theo thời lượng — bước nhảy giảm cortisol mạnh và hiệu quả nhất rơi đúng vào khoảng từ 20 đến 30 phút.",
+          source: "Nguồn: Figure 4 — Hunter, Gillespie & Chen (2019), Frontiers in Psychology (PMC6458297, CC-BY).",
+        },
       },
     ],
     practice: {
@@ -142,6 +154,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Lý do nằm ở cấu trúc của hệ thần kinh tự chủ. Khi cơ thể rơi vào trạng thái kích hoạt căng thẳng, các tín hiệu sinh lý từ tim, phổi và nội tạng đang liên tục báo lên não rằng có chuyện cần đề phòng. Dùng suy nghĩ lý trí để trấn áp cơ thể giống như cố thương lượng với chuông báo cháy đang reo ầm ĩ. Ngược lại, tác động trực tiếp vào cơ thể thông qua hơi thở lại là con đường ngắn hơn và ít gặp kháng cự hơn rất nhiều.',
           'Điều kỳ diệu là cơ thể con người vốn đã có sẵn một cơ chế tự xả căng thẳng tinh vi mang tên “tiếng thở dài sinh lý”. Ngay cả khi đang ngủ sâu hay sau một trận khóc dài, phổi của chúng ta vẫn tự động thực hiện nhịp hít kép này khoảng vài phút một lần mà ta không hề hay biết.',
         ],
+        figure: {
+          src: "/gazette-imgs/breathing-sigh-2.jpg",
+          alt: "Sơ đồ thiết kế nghiên cứu 28 ngày so sánh thiền chánh niệm và 3 bài tập thở",
+          caption: "Hình gốc từ nghiên cứu Stanford: thiết kế phân nhóm ngẫu nhiên 108 người thực hành 5 phút/ngày trong 28 ngày — so sánh Thiền chánh niệm với Thở dài chu kỳ (Cyclic Sighing), Thở hình hộp (Box Breathing) và Tăng thông khí chu kỳ.",
+          source: "Nguồn: Figure 1 — Balban, Spiegel, Huberman et al. (2023), Cell Reports Medicine (PMC9873947, CC-BY).",
+        },
       },
       {
         id: 'sec-2',
@@ -175,6 +193,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Nhịp hít vào đầu tiên qua mũi đưa không khí lấp đầy phần lớn lá phổi. Ngay khi tưởng như đã đầy, nhịp hít phụ thứ hai thật nhanh qua mũi tạo thêm một áp lực nhẹ giúp bật mở những phế nang đang xẹp. Sau đó, hơi thở ra thật chậm và dài qua miệng giống như thổi nhẹ qua một ống hút vô hình giúp đẩy lượng khí dư thừa ra ngoài một cách trọn vẹn.',
           'Điều quan trọng không kém diễn ra ở trái tim. Khi bạn hít vào, cơ hoành hạ xuống, khoang ngực rộng ra, tim giãn nhẹ và máu chảy chậm lại một chút, khiến não gửi tín hiệu tăng nhịp tim. Ngược lại, khi bạn thở ra kéo dài, cơ hoành nâng lên, áp suất tăng nhẹ và dây thần kinh phế vị lập tức phát tín hiệu làm nhịp tim chậm lại. Hiện tượng này gọi là loạn nhịp xoang hô hấp. Bằng cách chủ động làm cho hơi thở ra dài hơn hơi hít vào, bạn đang trực tiếp xoay núm vặn hạ tốc độ của hệ thần kinh.',
         ],
+        figure: {
+          src: "/gazette-imgs/breathing-sigh-3.jpg",
+          alt: "Biểu đồ cải thiện cảm xúc tích cực và giảm lo âu hằng ngày qua 28 ngày tập thở",
+          caption: "Hình gốc từ nghiên cứu: qua 28 ngày thực hành, nhóm tập thở có kiểm soát (đường xám) đạt mức tăng cảm xúc tích cực (Panel A) ngày càng rõ rệt hơn so với nhóm chỉ thiền quan sát hơi thở (đường vàng).",
+          source: "Nguồn: Figure 2 — Balban, Spiegel, Huberman et al. (2023), Cell Reports Medicine (PMC9873947, CC-BY).",
+        },
       },
       {
         id: 'sec-4',
@@ -258,6 +282,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Từ lâu, con người quen giải thích hiện tượng này bằng câu nói chung chung rằng thời gian làm nguôi ngoai tất cả. Nhưng nếu chỉ là thời gian trôi qua khi ta vẫn thức trắng cả đêm để suy nghĩ, nỗi đau ấy không hề dịu đi mà thường còn sưng tấy hơn. Khác biệt nằm ở chỗ trong lúc ta nhắm mắt ngủ, bộ não không hề tắt nguồn mà đang vận hành một ca trị liệu vô cùng tinh tế.',
           'Các nhà khoa học thần kinh giấc ngủ gọi cơ chế này là giả thuyết “ngủ để quên đi nỗi đau, nhưng giữ lại bài học”. Và nhân vật trung tâm của quá trình này chính là giấc ngủ REM, giai đoạn diễn ra những giấc mơ sống động nhất vào nửa sau của đêm.',
         ],
+        figure: {
+          src: "/gazette-imgs/sleep-rem-therapy-2.jpg",
+          alt: "Sơ đồ thiết kế thí nghiệm fMRI cách nhau 12 giờ giữa nhóm Ngủ và nhóm Thức",
+          caption: "Hình gốc thiết kế thí nghiệm: cả hai nhóm đều xem loạt ảnh giàu cảm xúc trong máy chụp fMRI hai lần cách nhau 12 giờ — nhóm Ngủ (Sleep) có giấc ngủ qua đêm ở giữa, còn nhóm Thức (Wake) thức suốt ban ngày.",
+          source: "Nguồn: Figure 1 — van der Helm, Yao, Dutt, Walker et al. (2011), Current Biology (PMC3237718).",
+        },
       },
       {
         id: 'sec-2',
@@ -291,6 +321,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Đồng thời, các vùng não xử lý ký ức và cảm xúc như hồi hải mã và hạch hạnh nhân lại hoạt động rất tích cực trong pha REM. Hãy hình dung bạn đang xem lại một thước phim khó chịu từ ngày hôm qua, nhưng toàn bộ phần âm thanh chói tai và báo động đã được tắt đi. Bộ não có thể chạm vào ký ức ấy, ghép nối nó với những trải nghiệm cũ, rút ra thông tin cần thiết mà không kích hoạt lại cơn hoảng loạn sinh lý.',
           'Nhờ cuộc “tái xử lý trong an toàn” này, vỏ bọc cảm xúc sắc nhọn quanh ký ức dần được mài mòn. Bạn vẫn nhớ mình đã gặp chuyện gì để tránh lặp lại sai lầm, nhưng không còn phải sống lại cảm giác đau thắt mỗi khi nhớ tới. Ở những người gặp rối loạn căng thẳng sau sang chấn (PTSD), nồng độ noradrenaline ban đêm thường vẫn duy trì quá cao, khiến bộ não không thể hoàn tất quá trình tháo gỡ này và lặp đi lặp lại những cơn ác mộng y hệt nhau.',
         ],
+        figure: {
+          src: "/gazette-imgs/sleep-rem-therapy-3.jpg",
+          alt: "Biểu đồ thay đổi cảm nhận cảm xúc chủ quan giữa hai lần xem ảnh ở nhóm Ngủ và nhóm Thức",
+          caption: "Hình gốc từ nghiên cứu: nhóm được ngủ qua đêm (Panel A, cột đen) có sự dịch chuyển rõ rệt về phía nhẹ nhàng hơn — giảm mạnh số ảnh bị đánh giá ở mức khó chịu dữ dội (mức 4 và 5) so với nhóm thức (Panel B).",
+          source: "Nguồn: Figure 3 — van der Helm, Yao, Dutt, Walker et al. (2011), Current Biology (PMC3237718).",
+        },
       },
       {
         id: 'sec-4',
@@ -934,6 +970,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Trong tâm lý học sáng tạo, hiện tượng tạm gác một vấn đề khó sang một bên rồi bất ngờ tìm ra lời giải được gọi là “giai đoạn ấp ủ” (incubation). Nhiều thập kỷ qua, các nhà khoa học tranh luận xem trong thời gian ấp ủ ấy, điều gì thực sự giúp ích: hoàn toàn nghỉ ngơi, làm một việc khác thật tập trung, hay để tâm trí được thả lỏng lang thang?',
           'Năm 2012, nhóm nghiên cứu của Benjamin Baird và Jonathan Schooler tại Đại học California, Santa Barbara đã thiết kế một thí nghiệm sắc sảo để kiểm tra trực tiếp vai trò của trạng thái tâm trí lang thang (mind wandering) đối với tư duy sáng tạo.',
         ],
+        figure: {
+          src: "/gazette-imgs/mind-wandering-1.jpg",
+          alt: "Biểu đồ tỷ lệ cải thiện điểm sáng tạo sau 4 điều kiện giải lao khác nhau",
+          caption: "Hình gốc từ thí nghiệm ấp ủ sáng tạo: nhóm làm nhiệm vụ nhẹ nhàng cho phép tâm trí lang thang (Undemanding) tăng vọt hơn 40% điểm sáng tạo, vượt xa nhóm làm việc căng (Demanding), nghỉ hoàn toàn (Rest) hay không nghỉ (No Break).",
+          source: "Nguồn: Figure 1 — Baird, Smallwood, Mrazek, Schooler et al. (2012), Psychological Science.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Baird, Smallwood, Mrazek et al. (2012)',
           title: '145 người tham gia và bước nhảy vọt 41% về sáng tạo sau việc đơn giản',
@@ -1043,6 +1085,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Năm 2014, hai nhà nghiên cứu Marily Oppezzo và Daniel Schwartz tại Đại học Stanford đã tiến hành một loạt bốn thí nghiệm cực kỳ thú vị để kiểm tra tác động của việc đi bộ nhẹ nhàng đối với cả tư duy sáng tạo lẫn tư duy phân tích tìm một đáp án đúng duy nhất.',
           'Họ không chỉ so sánh giữa ngồi và đi, mà còn tách bạch ảnh hưởng của khung cảnh ngoài trời với bản thân chuyển động đi bộ, thậm chí thử cho một nhóm được đẩy đi bằng xe lăn ngoài trời để xem sự thay đổi cảnh quan mà không tự bước đi có tạo ra kết quả tương tự hay không.',
         ],
+        figure: {
+          src: "/gazette-imgs/walking-creativity-1.jpg",
+          alt: "Biểu đồ so sánh điểm tư duy phân kỳ và tư duy hội tụ khi ngồi và khi đi bộ",
+          caption: "Hình gốc từ Thí nghiệm 1 tại Stanford: tư duy phân kỳ sáng tạo (Divergent Thinking, đường liền) tăng vọt khi đi bộ so với khi ngồi yên, trong khi tư duy hội tụ một đáp án (đường đứt) không cần đến đi bộ.",
+          source: "Nguồn: Figure 1 — Oppezzo & Schwartz (2014), Journal of Experimental Psychology: Learning, Memory, and Cognition.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Oppezzo & Schwartz (2014)',
           title: '176 người tham gia và mức tăng 60% của dòng chảy ý tưởng mới',
@@ -1061,6 +1109,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Khi bạn bước đi với tốc độ thoải mái, cơ thể thực hiện một vận động nhịp nhàng, tự động và không đòi hỏi gắng sức. Lưu lượng máu lên não tăng nhẹ, tâm trạng cải thiện tinh tế, đồng thời một phần nhỏ sự chú ý được chia sẻ cho nhịp bước chân. Chính sự phân bổ nhẹ nhàng này làm nới lỏng chiếc phanh kiểm duyệt quá mức của vỏ não trước trán, cho phép những mảnh ký ức và ý tưởng vốn nằm xa nhau dễ dàng chạm vào nhau hơn.',
           'Marily Oppezzo ví von rất sinh động rằng đi bộ không biến mọi ý tưởng bạn nghĩ ra thành kiệt tác, nhưng nó giúp mở rộng cánh cửa để dòng ý tưởng chảy ra tự do hơn — và từ một dòng chảy dồi dào, bạn mới có nguyên liệu tốt để sau đó ngồi xuống chọn lọc và gọt giũa.',
         ],
+        figure: {
+          src: "/gazette-imgs/walking-creativity-2.jpg",
+          alt: "Biểu đồ hiệu ứng dư âm sáng tạo kéo dài sau khi đi bộ quay về ngồi",
+          caption: "Hình gốc từ Thí nghiệm 2: những người đi bộ trước rồi mới quay lại ngồi (Tread → Sit) vẫn giữ mức ý tưởng sáng tạo cao ngang lúc đang đi, vượt xa nhóm ngồi yên suốt cả hai lượt (Sit → Sit).",
+          source: "Nguồn: Figure 2 — Oppezzo & Schwartz (2014), Journal of Experimental Psychology: Learning, Memory, and Cognition.",
+        },
       },
       {
         id: 'sec-4',
@@ -1170,6 +1224,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Dòng chảy nảy nở ở chính “kênh cân bằng” nằm giữa hai thái cực ấy — đặc biệt là khi cả thử thách lẫn kỹ năng đều ở mức trên trung bình một chút, tức là bạn phải rướn nhẹ bản thân lên khoảng vài phần trăm so với vùng an toàn quen thuộc. Chính sự rướn nhẹ vừa vặn này huy động toàn bộ băng thông chú ý của bộ não, không chừa chỗ cho sự lo âu hay buồn chán chen vào.',
           'Bên cạnh đó, Flow cần hai chất xúc tác nữa: mục tiêu ngắn hạn rõ ràng (bạn biết bước kế tiếp ngay trước mắt là gì, như đánh nốt nhạc tiếp theo hay hoàn thành đoạn văn này) và phản hồi tức thì (bạn thấy ngay đường cọ vừa đi đẹp hay chưa, món ăn vừa nêm mặn hay nhạt để điều chỉnh ngay). Khi ba yếu tố này hội tụ, sự tập trung không còn phải gồng ép bằng ý chí mà tự động tuôn chảy.',
         ],
+        figure: {
+          src: "/gazette-imgs/flow-state.svg",
+          alt: "Sơ đồ Kênh Dòng chảy Flow giữa mức độ thử thách và kỹ năng",
+          caption: "Sơ đồ mô hình trạng thái Dòng chảy (Flow) của Mihaly Csikszentmihalyi: khi thử thách quá cao so với kỹ năng ta dễ lo âu (Anxiety); khi quá dễ ta thấy chán (Boredom); Dòng chảy (Flow) nằm ở vùng cân bằng cao giữa cả hai.",
+          source: "Nguồn: Minh họa mô hình Csikszentmihalyi (1990) & Nakamura & Csikszentmihalyi (2002), Wikimedia Commons (CC-BY-SA).",
+        },
       },
       {
         id: 'sec-4',
@@ -1261,6 +1321,12 @@ export const NGHI_NGOI_ARTICLES = [
           'Năm 2018, nhóm nghiên cứu giấc ngủ của Michael Scullin tại Đại học Baylor (Mỹ) đã kiểm chứng trực tiếp giả thuyết này bằng phương pháp chuẩn mực nhất trong khoa học giấc ngủ: đo đa ký giấc ngủ (polysomnography) ghi lại sóng não, chuyển động mắt và nhịp thở suốt đêm trong phòng thí nghiệm.',
           'Họ đặt hai kiểu viết lách trước giờ ngủ lên bàn cân so sánh: một nhóm viết về những việc mình đã hoàn thành xong trong vài ngày qua (tạo cảm giác nhẹ nhõm thành tựu), và một nhóm viết danh sách những việc cần nhớ phải làm trong vài ngày tới.',
         ],
+        figure: {
+          src: "/gazette-imgs/sleep-writing-todo.jpg",
+          alt: "Biểu đồ mối liên hệ giữa độ chi tiết danh sách viết trước khi ngủ và thời gian vào giấc",
+          caption: "Hình gốc từ nghiên cứu đa ký giấc ngủ tại Đại học Baylor: nhóm viết danh sách việc cần làm ngày mai (To-Do List, đường xanh lá) càng viết cụ thể thì thời gian trằn trọc (Sleep Onset Latency) càng giảm nhanh; ngược lại viết việc đã xong (đường vàng) không giúp vào giấc nhanh hơn.",
+          source: "Nguồn: Figure 1 — Scullin, Krueger, Ballard et al. (2018), Journal of Experimental Psychology: General (PMC5758411).",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Scullin, Krueger, Ballard et al. (2018)',
           title: '57 người trưởng thành, 5 phút viết giấy và máy đo sóng não ban đêm',

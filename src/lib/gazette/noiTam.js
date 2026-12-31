@@ -56,6 +56,12 @@ export const NOI_TAM_ARTICLES = [
           'Nếu bạn nghĩ về mình ở tuổi năm mươi hay thậm chí chỉ là cuối năm nay bằng những nét vẽ mờ nhạt, chung chung kiểu “lúc đó chắc sẽ ổn hơn”, não bộ sẽ không kích hoạt được cảm giác đồng cảm. Ngược lại, khi bạn hình dung cụ thể buổi sáng của người ấy, những nỗi lo nhỏ họ có thể gặp, hay căn phòng họ đang ngồi, khoảng cách tâm lý lập tức thu ngắn lại.',
           'Điều đáng chú ý là tính liên tục này không phải thứ bẩm sinh cố định. Trong nhiều nghiên cứu tiếp theo, chỉ cần cho người tham gia tương tác với ảnh chân dung già đi của chính mình hoặc dành mười lăm phút viết một bức thư chân thành gửi tương lai, hành vi của họ đã thay đổi đáng kể theo hướng chín chắn và nhân hậu hơn với bản thân.',
         ],
+        figure: {
+          src: "/gazette-imgs/future-self-letter-2.jpg",
+          alt: "Biểu đồ tương quan giữa tín hiệu vỏ não đai trước và mức độ chiết khấu tương lai",
+          caption: "Hình gốc từ nghiên cứu: (A, B) chênh lệch tín hiệu vỏ não đai trước (rACC) giữa “bản thân hiện tại” và “bản thân 10 năm sau”; (C) sự chênh lệch này càng lớn, người tham gia càng có xu hướng chọn phần thưởng tức thì thay vì chờ cho tương lai.",
+          source: "Nguồn: Figure 3 — Ersner-Hershfield, Wimmer & Knutson (2009), Social Cognitive and Affective Neuroscience (PMC2656877).",
+        },
       },
       {
         id: 'sec-4',
@@ -767,6 +773,12 @@ export const NOI_TAM_ARTICLES = [
           'Trong bài báo kinh điển năm 2000 trên tạp chí American Psychologist — một trong những công trình được trích dẫn nhiều nhất trong lịch sử tâm lý học hiện đại — hai giáo sư Richard Ryan và Edward Deci đã hệ thống hóa Lý thuyết Tự quyết (Self-Determination Theory, viết tắt là SDT).',
           'Thay vì xem con người như cỗ máy chỉ phản ứng với “cây gậy và củ cà rốt”, Ryan và Deci chứng minh rằng con người vốn có xu hướng tự nhiên hướng tới tò mò, học hỏi và trưởng thành — miễn là môi trường xung quanh đáp ứng được ba nhu cầu tâm lý nền tảng.',
         ],
+        figure: {
+          src: "/gazette-imgs/self-determination-1.jpg",
+          alt: "Sơ đồ Phổ Tự quyết của động lực từ vô động lực đến động lực nội tại",
+          caption: "Hình gốc kinh điển của Lý thuyết Tự quyết: dải phổ động lực đi từ Vô động lực (Amotivation) qua 4 mức Động lực ngoại tại đến Động lực nội tại (Intrinsic Motivation) — càng tự chủ bên trong, sức sống tâm lý càng bền bỉ.",
+          source: "Nguồn: Figure 1 — Ryan & Deci (2000), American Psychologist.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Rochester 2000',
           title: 'Ba nhu cầu tâm lý cơ bản và động lực nội tại của con người',
@@ -1183,6 +1195,12 @@ export const NOI_TAM_ARTICLES = [
           'Hai giáo sư Ethan Kross (Đại học Michigan) và Ozlem Ayduk (Đại học California, Berkeley) đã dành nhiều năm giải mã câu đố này, và tổng kết lại phát hiện cốt lõi trong bài báo kinh điển năm 2011 trên tạp chí Current Directions in Psychological Science.',
           'Họ phát hiện ra rằng yếu tố quyết định không phải là bạn “có nghĩ về chuyện buồn hay không”, mà là bạn đang đứng ở góc nhìn nào khi nghĩ về nó: góc nhìn chìm đắm (self-immersed) hay góc nhìn tạo khoảng cách (self-distanced).',
         ],
+        figure: {
+          src: "/gazette-imgs/self-distancing-1.jpg",
+          alt: "Biểu đồ so sánh tỷ lệ kể lại nỗi đau và tái kiến tạo ý nghĩa ở hai góc nhìn",
+          caption: "Hình gốc nghiên cứu: khi nhìn lại ký ức buồn từ góc nhìn người quan sát (Self-Distanced, cột sáng), người tham gia ít bị cuốn vào việc kể lại chi tiết đau buồn (Recounting) và tập trung nhiều hơn vào việc rút ra ý nghĩa mới (Reconstruing).",
+          source: "Nguồn: Figure 2 — Kross, Duckworth, Ayduk, Tsukayama & Mischel (2011), Developmental Psychology.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Michigan & UC Berkeley 2011',
           title: 'Tạo ý nghĩa từ trải nghiệm tiêu cực bằng kỹ thuật tự tạo khoảng cách',
@@ -1200,6 +1218,12 @@ export const NOI_TAM_ARTICLES = [
           'Ngược lại, khi lùi lại một bước thành người quan sát, bộ não tự động chuyển sang câu hỏi ở tầng cao hơn: “Bức tranh tổng thể ở đây là gì?”, “Vì sao hai người lại hiểu lầm nhau đến vậy?”, “Sự việc này dạy mình điều gì cho lần sau?”. Sự chuyển dịch từ “kể lại” (recounting) sang “tái kiến tạo” (reconstruing) chính là cơ chế sinh ra sự nhẹ nhõm bền vững.',
           'Cũng có một dạng tạo khoảng cách khác rất gần gũi với người viết nhật ký: tạo khoảng cách theo thời gian. Khi bạn tự hỏi “Một năm nữa, hay năm năm nữa, mình sẽ nhìn lại buổi chiều hôm nay với cảm giác như thế nào?”, cơn sóng cảm xúc đang cuộn trào lập tức thu nhỏ về đúng kích thước thật của nó.',
         ],
+        figure: {
+          src: "/gazette-imgs/self-distancing-2.jpg",
+          alt: "Sơ đồ đường dẫn tâm lý từ lùi lại quan sát đến giảm cảm xúc tiêu cực",
+          caption: "Hình gốc sơ đồ đường dẫn: góc nhìn lùi lại (Self-Distanced) làm giảm xu hướng nhai lại chuyện cũ, từ đó giảm sự đổ lỗi (Blame Attributions) và trực tiếp làm dịu cảm xúc tiêu cực (Negative Affect).",
+          source: "Nguồn: Figure 3 — Kross, Duckworth, Ayduk, Tsukayama & Mischel (2011), Developmental Psychology.",
+        },
       },
       {
         id: 'sec-4',

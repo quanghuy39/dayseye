@@ -135,6 +135,12 @@ export const TAM_LY_ARTICLES = [
           'Trong tâm lý học, trạng thái lờ mờ này rất dễ tiêu hao năng lượng bởi vì bộ não cực kỳ ghét sự bất định. Khi một cảm xúc khó chịu chưa được nhận diện rõ ràng, hệ thống cảnh báo trong não xem nó như một mối đe dọa chưa xác định danh tính. Kết quả là cơ thể vẫn duy trì mức cảnh giác cao: nhịp tim hơi nhanh, vai hơi gồng, hơi thở nông, và tâm trí liên tục quét tìm nguyên nhân.',
           'Ngược lại, có một điều rất kỳ lạ mà nhiều người hay viết nhật ký đều cảm nhận được bằng trực giác: chỉ cần dừng lại vài phút và tìm đúng từ để mô tả điều mình đang cảm thấy — chẳng hạn “mình đang thấy chạnh lòng vì công sức không được ghi nhận”, hay “mình đang hồi hộp sợ làm người khác thất vọng” — sức nặng trong ngực lập tức dịu xuống vài phần, ngay cả khi hoàn cảnh bên ngoài chưa hề thay đổi.',
         ],
+        figure: {
+          src: "/gazette-imgs/affect-labeling-1.jpg",
+          alt: "Sáu điều kiện thí nghiệm gọi tên cảm xúc trong máy chụp fMRI",
+          caption: "Hình gốc từ thí nghiệm fMRI: 6 điều kiện thử nghiệm gồm (a) Gọi tên cảm xúc (SCARED/ANGRY), (b) Ghép khuôn mặt cùng cảm xúc, (c) Chỉ quan sát, (d–e) Gọi tên/ghép giới tính (SAMUEL/HELEN) và (f) Ghép hình khối đối chứng.",
+          source: "Nguồn: Figure 1 — Lieberman, Eisenberger, Crockett et al. (2007), Psychological Science.",
+        },
       },
       {
         id: 'sec-2',
@@ -143,6 +149,12 @@ export const TAM_LY_ARTICLES = [
           'Liệu cảm giác nhẹ nhõm sau khi gọi tên nỗi buồn chỉ là sự tự an ủi về mặt tâm lý, hay thực sự có một cơ chế sinh học rõ ràng diễn ra trong não bộ? Năm 2007, nhà khoa học thần kinh xã hội Matthew D. Lieberman cùng các cộng sự tại Đại học California, Los Angeles (UCLA) đã đặt câu hỏi này vào máy chụp cộng hưởng từ chức năng (fMRI) và tìm thấy một câu trả lời đầy thuyết phục.',
           'Nghiên cứu của họ cho thấy ngôn ngữ không chỉ là công cụ để ta kể chuyện cho người khác nghe. Ngôn ngữ còn là một chiếc phanh sinh học tự nhiên giúp vỏ não lý trí giao tiếp và trấn an các vùng cảm xúc nguyên thủy nằm sâu bên dưới.',
         ],
+        figure: {
+          src: "/gazette-imgs/affect-labeling-2.jpg",
+          alt: "Ảnh fMRI hạch hạnh nhân và biểu đồ mức độ kích hoạt ở 5 điều kiện",
+          caption: "Hình gốc từ nghiên cứu: hoạt động của hạch hạnh nhân (vùng màu cam trên ảnh não) giảm xuống mức thấp nhất ở điều kiện Gọi tên cảm xúc (Affect Label), thấp hơn rõ rệt so với chỉ quan sát hay gọi tên giới tính.",
+          source: "Nguồn: Figure 2 — Lieberman, Eisenberger, Crockett et al. (2007), Psychological Science.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Lieberman et al. (2007)',
           title: 'Đặt tên cảm xúc làm giảm hoạt động của hạch hạnh nhân trên ảnh chụp fMRI',
@@ -161,6 +173,12 @@ export const TAM_LY_ARTICLES = [
           'Khi bạn chỉ nói “hôm nay mình stress quá”, bộ não không biết nên làm gì tiếp theo, vì “stress” có thể là quá tải công việc, cũng có thể là sợ bị từ chối, thiếu ngủ, hoặc mâu thuẫn giá trị với sếp. Nhưng khi bạn tách nó ra thành “mình đang thấy kiệt sức về thể chất” hay “mình đang lo lắng vì chưa có đủ dữ liệu cho buổi thuyết trình”, giải pháp tự nhiên bắt đầu lộ diện: một bên cần đi ngủ sớm, bên kia cần thêm một tiếng chuẩn bị.',
           'Điều đáng mừng là độ phân giải cảm xúc không phải năng khiếu bẩm sinh mà là kỹ năng luyện được. Mỗi lần bạn chịu khó dừng lại thêm mười giây để hỏi “ngoài chữ buồn ra, còn từ nào sát hơn với cảm giác lúc này không?”, bạn đang mở rộng kho bản đồ nội tâm của chính mình.',
         ],
+        figure: {
+          src: "/gazette-imgs/affect-labeling-3.jpg",
+          alt: "Ảnh não 3D hiển thị vỏ não trước trán bụng-bên phải RVLPFC",
+          caption: "Hình gốc fMRI: vùng vỏ não trước trán bụng-bên phải (RVLPFC, điểm sáng màu cam) là khu vực duy nhất hoạt động mạnh hơn khi gọi tên cảm xúc so với gọi tên giới tính — đóng vai trò như “phanh hãm” làm dịu hạch hạnh nhân.",
+          source: "Nguồn: Figure 3 — Lieberman, Eisenberger, Crockett et al. (2007), Psychological Science.",
+        },
       },
       {
         id: 'sec-4',
@@ -254,6 +272,12 @@ export const TAM_LY_ARTICLES = [
           'Hiện tượng này được các nhà tâm lý học xã hội gọi là hiệu ứng ánh đèn sân khấu (spotlight effect). Thuật ngữ này trở nên nổi tiếng sau loạt nghiên cứu kinh điển năm 2000 của Thomas Gilovich, Victoria H. Medvec và Kenneth Savitsky tại Đại học Cornell.',
           'Họ muốn đo xem khoảng cách giữa “tỷ lệ người khác thực sự để ý đến mình” và “tỷ lệ mình tưởng rằng họ để ý” lớn đến mức nào. Để làm điều đó, họ thiết kế một thí nghiệm vừa hài hước vừa đánh trúng tâm lý ngại ngùng của sinh viên đại học.',
         ],
+        figure: {
+          src: "/gazette-imgs/spotlight-effect-1.jpg",
+          alt: "Biểu đồ so sánh tỷ lệ dự đoán và thực tế người nhận ra chiếc áo phông",
+          caption: "Hình gốc từ thí nghiệm chiếc áo Barry Manilow: người mặc dự đoán gần 50% người trong phòng sẽ chú ý (cột Predicted), nhưng thực tế chỉ khoảng 23% nhận ra (cột Actual) — chưa bằng một nửa so với tưởng tượng.",
+          source: "Nguồn: Figure 1 — Gilovich, Medvec & Savitsky (2000), Journal of Personality and Social Psychology.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Gilovich, Medvec & Savitsky (2000)',
           title: 'Thí nghiệm chiếc áo phông Barry Manilow',
@@ -364,6 +388,12 @@ export const TAM_LY_ARTICLES = [
           'Nếu khoảng cách tâm lý là chìa khóa giúp ta lấy lại sự sáng suốt, liệu có cách nào tạo ra khoảng cách ấy ngay trong vài giây mà không cần đợi nhiều ngày trôi qua? Nhà tâm lý học Ethan Kross cùng nhóm nghiên cứu tại Đại học Michigan đã đi tìm câu trả lời bằng một ý tưởng nghe thoạt đầu có vẻ hơi kỳ lạ: đổi đại từ xưng hô trong cuộc độc thoại nội tâm.',
           'Thông thường, khi tự nói chuyện với mình trong đầu, ta gần như luôn dùng ngôi thứ nhất: “Tôi phải làm sao bây giờ?”, “Tôi sợ mình sẽ nói vấp mất”. Kross và cộng sự đặt giả thuyết rằng vì ta chỉ dùng tên riêng hoặc ngôi thứ hai khi nói chuyện với người khác, nên khi dùng chúng để gọi chính mình, bộ não sẽ tự động kích hoạt chế độ quan sát từ bên ngoài.',
         ],
+        figure: {
+          src: "/gazette-imgs/third-person-self-talk-1.jpg",
+          alt: "Biểu đồ lo âu theo thời gian và hiệu suất giao tiếp khi dùng ngôi thứ ba",
+          caption: "Hình gốc từ Nghiên cứu 2: nhóm tự nói chuyện bằng ngôi thứ ba (Non First Person, đường nét đứt) có mức lo âu giảm sâu hơn sau tương tác xã hội (Panel A) và thể hiện tự nhiên, hiệu quả hơn hẳn nhóm xưng “tôi” (Panel B).",
+          source: "Nguồn: Figure 2 — Kross, Bruehlman-Senecal, Park et al. (2014), Journal of Personality and Social Psychology.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Kross et al. (2014)',
           title: 'Gọi tên chính mình trước bài thuyết trình áp lực cao',
@@ -382,6 +412,12 @@ export const TAM_LY_ARTICLES = [
           'Khi bạn chìm trong ngôi thứ nhất (“tôi”), bạn vừa là người đang đau, vừa là người duy nhất có thể chữa lành vết đau đó — hai vai diễn dính chặt vào nhau. Khi bạn gọi tên mình, bạn tạm thời tách hai vai ấy ra một khoảng vừa đủ: một phần của bạn vẫn được phép buồn, được phép run, còn phần kia đóng vai người bạn đồng hành điềm tĩnh, đặt tay lên vai và hỏi “nào, ta xử lý từng bước nhỏ một nhé”.',
           'Cách trò chuyện này còn có một lợi ích phụ rất đẹp: nó tự động làm mềm giọng điệu tự chỉ trích. Con người thường rất dễ buông những lời cay nghiệt với “tôi” (“mình đúng là đồ vô dụng”), nhưng khi phải gọi đích danh tên mình ra (“Lan đúng là đồ vô dụng”), ta bỗng thấy chững lại và nhận ra mình đang quá tàn nhẫn với chính bản thân. Giọng điệu vì thế tự nhiên chuyển sang bao dung và xây dựng hơn.',
         ],
+        figure: {
+          src: "/gazette-imgs/third-person-self-talk-2.jpg",
+          alt: "Bốn biểu đồ so sánh cảm xúc tiêu cực, xấu hổ, thuyết trình và suy nghĩ sau sự kiện",
+          caption: "Hình gốc từ Nghiên cứu 3: so với nhóm xưng “tôi”, nhóm dùng tên riêng/ngôi thứ ba ít cảm xúc tiêu cực hơn (Panel A), ít cảm thấy xấu hổ hơn (Panel B), thuyết trình tốt hơn (Panel C) và ít nhai lại sự việc sau đó hơn (Panel D).",
+          source: "Nguồn: Figure 3 — Kross, Bruehlman-Senecal, Park et al. (2014), Journal of Personality and Social Psychology.",
+        },
       },
       {
         id: 'sec-4',
@@ -1022,6 +1058,12 @@ export const TAM_LY_ARTICLES = [
           'Năm 1987, nhà tâm lý học xã hội Daniel M. Wegner cùng David Schneider, Samuel Carter và Teri White tại Đại học Trinity đã biến câu đố của Dostoevsky thành một trong những thí nghiệm nổi tiếng nhất thế kỷ 20 về cách kiểm soát tâm trí.',
           'Họ muốn kiểm chứng xem điều gì xảy ra khi con người chủ động đè nén một suy nghĩ, và điều gì xảy ra ngay sau khi họ được phép ngừng đè nén nó.',
         ],
+        figure: {
+          src: "/gazette-imgs/ironic-process-1.jpg",
+          alt: "Biểu đồ số lần nghĩ tới con gấu trắng mỗi phút trong 5 phút thí nghiệm",
+          caption: "Hình gốc từ thí nghiệm Con Gấu Trắng: đường trên cùng (Expression After Suppression) cho thấy nhóm vừa bị cấm nghĩ tới con gấu trắng sau đó lại bật nghĩ tới nó nhiều vọt lên theo từng phút — hiệu ứng bật ngược (rebound effect).",
+          source: "Nguồn: Figure 1 — Wegner, Schneider, Carter & White (1987), Journal of Personality and Social Psychology.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Wegner et al. (1987)',
           title: 'Người bị cấm nghĩ về con gấu trắng lại nghĩ về nó nhiều nhất',

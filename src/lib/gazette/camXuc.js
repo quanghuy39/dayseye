@@ -32,6 +32,12 @@ export const CAM_XUC_ARTICLES = [
           'Một câu hỏi từng gây tranh cãi gay gắt trong giới tâm lý học là liệu con người thực sự trải nghiệm hai cảm xúc trái ngược cùng một lúc, hay ta chỉ đang dao động cực nhanh giữa vui và buồn đến mức tưởng chúng xảy ra đồng thời. Nếu chỉ là dao động qua lại, thì mô hình hai cực truyền thống vẫn đúng; nhưng nếu chúng đồng tồn tại thực sự, ta buộc phải vẽ lại bản đồ về cách con người cảm nhận thế giới.',
           'Để giải đáp câu hỏi này, các nhà nghiên cứu cần những bối cảnh đủ giàu ý nghĩa để chạm tới cả hai chiều cảm xúc, đồng thời đo lường phản ứng của người tham gia ngay tại khoảnh khắc cảm xúc đang diễn ra thay vì hỏi lại sau khi mọi chuyện đã nguôi ngoai.',
         ],
+        figure: {
+          src: "/gazette-imgs/mixed-emotions-1.jpg",
+          alt: "Ba mô hình dự đoán mối quan hệ giữa hạnh phúc và nỗi buồn",
+          caption: "Hình gốc từ bài báo: ba mô hình về quan hệ giữa Vui (Happy) và Buồn (Sad). Mô hình (A) và (B) cũ cho rằng vui và buồn loại trừ nhau; mô hình (C — Evaluative Space Model) chứng minh con người có thể trải nghiệm cả hai ở cùng một thời điểm.",
+          source: "Nguồn: Figure 2 — Larsen & McGraw (2011), Journal of Personality and Social Psychology.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Larsen & McGraw (2011)',
           title: 'Khoảnh khắc xem bộ phim Life Is Beautiful và nút bấm hai tay',
@@ -864,6 +870,12 @@ export const CAM_XUC_ARTICLES = [
           'Theo Barbara Fredrickson, giá trị của cảm xúc tích cực không nằm ở một phút sinh tử trước mắt, mà nằm ở đường dài của cả một đời người. Cơ chế này vận hành theo hai bước liên hoàn. Bước một là “Mở rộng” (Broaden): khi bạn thấy hứng thú, vui tươi, biết ơn hay thanh thản, ống kính chú ý của não bộ nới rộng ra. Bạn nhìn thấy bức tranh toàn cảnh thay vì chỉ dán mắt vào một chi tiết nhỏ, sẵn sàng thử nghiệm cách làm mới và cởi mở hơn với người khác.',
           'Bước hai là “Xây dựng” (Build): chính nhờ những khoảnh khắc tò mò, vui chơi và kết nối ấy, bạn âm thầm tích lũy được những nguồn lực bền vững — kỹ năng mới, sự linh hoạt trong tư duy, tình bạn tin cậy và sức khỏe tim mạch dẻo dai. Cảm xúc vui có thể tan đi sau mười phút, nhưng nguồn lực mà nó vừa giúp bạn xây dựng lại ở lại với bạn hàng tháng, thậm chí hàng năm.',
         ],
+        figure: {
+          src: "/gazette-imgs/broaden-and-build.jpg",
+          alt: "Sơ đồ vòng xoáy đi lên của Thuyết Mở rộng và Xây dựng",
+          caption: "Sơ đồ Thuyết Mở rộng và Xây dựng (Broaden-and-Build): cảm xúc tích cực mở rộng tư duy và hành động, từ đó xây dựng nguồn lực cá nhân bền vững và tạo ra vòng xoáy đi lên cho sức khỏe tinh thần.",
+          source: "Nguồn: Minh họa thuyết của Barbara L. Fredrickson (2001) — Cohn & Fredrickson (2010), Wikimedia Commons.",
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Barbara L. Fredrickson (2001)',
           title: 'Kiểm chứng hiệu ứng mở rộng tư duy và hiệu ứng gỡ rối tim mạch',
