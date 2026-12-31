@@ -4,6 +4,14 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã hoàn thiện Phòng đọc "Vườn tâm trí" theo Mẫu 1 đã duyệt (31/12/2026)**:
+  - **Thanh đỉnh Trang nhất**: xóa chữ `"Vườn tâm trí"` thừa cạnh nút `← Về Câu hỏi` trong `src/pages/GazettePage.jsx` (chỉ hiện tiêu đề số báo khi đang đọc chi tiết).
+  - **Tải tức thì 0ms cho mọi bìa báo**: thêm `prefetchCategory` (chống tải trùng), `prefetchAllGazetteCategories` (tải ngầm sẵn cả 4 phân loại ở lúc rảnh ngay khi mở `/vuon-tam-tri`) và `getCachedGazetteArticle` đồng bộ trong `src/lib/gazetteData.js`, kết hợp prefetch khi hover/focus ở `src/components/GazetteFront.jsx` để mở bìa chưa từng đọc cũng tức thì không nháy `"Đang mở số báo..."`.
+  - **Bố cục chi tiết bài đọc (Mẫu 1)**: cập nhật `src/components/GazetteReader.jsx` bỏ hẳn khối banner kí hiệu phân loại (`ArticleArt`) khi đọc chi tiết; giữ **Mục lục bài viết** ở đầu bài trình bày theo thứ tự từ trên xuống dưới (số tròn màu phân loại); chuyển **Điểm chính rút ra** xuống cuối bài ngay trước khung **Thử áp dụng thực hành** (đánh số tròn + phân cách nét đứt mảnh).
+  - **Hình ảnh gốc từ bài báo khoa học**: bổ sung khung hiển thị ảnh gốc kèm chú thích tiếng Việt, nguồn trích dẫn và hộp phóng to (Lightbox) trong `src/components/GazetteReader.jsx`; tải cục bộ 5 hình gốc xác minh từ PubMed Central (`public/gazette-imgs/`: Số 03 `future-self-letter.jpg`, Số 04 `nature-20-mins.jpg`, Số 08 `breathing-sigh.jpg`, Số 12 `sleep-rem-therapy.jpg`, Số 16 `micro-breaks.jpg`) và gắn vào `src/lib/gazette/noiTam.js`, `src/lib/gazette/nghiNgoi.js` (các bài không có hình gốc công khai hợp lệ giữ nguyên không chèn ảnh).
+  - **Mẫu duyệt lưu tại**: `docs/mau-giao-dien/cau-hoi-bao-vuon/mau-cai-tien-doc-bao.html`.
+  - **Kiểm tra**: `npm test` (220/220 đạt), `npm run lint` (0 lỗi), `npm run build` sạch. Đã commit cục bộ, **chưa push**.
+
 - **Đã chuyển Báo vườn "Vườn tâm trí" sang Phòng đọc toàn trang Mẫu 1 (`/vuon-tam-tri` và `/vuon-tam-tri/:id`, 31/12/2026)**:
   - Tách hẳn khỏi hộp thoại popup: tạo `src/pages/GazettePage.jsx` và `src/components/GazetteFront.jsx`, xóa `src/components/GardenGazette.jsx`, gắn 2 route `/vuon-tam-tri` và `/vuon-tam-tri/:id` nằm ngoài `Layout` trong `src/App.jsx` để che 100% giao diện web phía sau và ẩn thanh điều hướng chung khi đọc báo.
   - Thêm biến `--gazette-room-bg` sáng (`#ebe7dc`) / tối (`#131d2d`) trong `src/index.css`; bổ sung thanh đỉnh tối giản (`← Về Câu hỏi` / `← Về Trang nhất`, thanh tiến độ đọc `% · Còn ~X phút`, nút chỉnh cỡ chữ `A- / A+` lưu trong `localStorage`, nút lưu bài và `Đóng báo ✕`); cập nhật `src/components/GazetteReader.jsx` nhận `fontSize` và `src/pages/QuestionPage.jsx` điều hướng sang `/vuon-tam-tri`.

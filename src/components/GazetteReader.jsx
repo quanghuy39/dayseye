@@ -1,8 +1,8 @@
-// Màn hình đọc bài chuyên sâu 15 phút của "Vườn tâm trí" (Mẫu B):
-// Gồm điểm chính rút ra, mục lục nhảy nhanh, 5-6 phần phân tích, hộp thí nghiệm gốc, tình huống thực tế và thẻ trích dẫn gốc.
-import { useState } from 'react'
+// Màn hình đọc bài chuyên sâu 15 phút của "Vườn tâm trí" (Mẫu 1 đã duyệt):
+// Mục lục xếp dọc từ trên xuống dưới ở đầu bài, ảnh gốc bài báo (nếu có) có phóng to,
+// và khung Điểm chính rút ra ở cuối bài ngay trước phần Thử áp dụng thực hành.
+import { useEffect, useState } from 'react'
 import Button from './Button.jsx'
-import { ArticleArt } from './GazetteArt.jsx'
 
 export default function GazetteReader({
   article,
@@ -18,6 +18,16 @@ export default function GazetteReader({
   onScrollToSection,
 }) {
   const [copied, setCopied] = useState(false)
+  const [zoomedFigure, setZoomedFigure] = useState(null)
+
+  useEffect(() => {
+    if (!zoomedFigure) return
+    function onKeyDown(e) {
+      if (e.key === 'Escape') setZoomedFigure(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [zoomedFigure])
 
   function handleCopyOriginal() {
     const text = `${article.original.title} - ${article.original.authors} (${article.original.year})`
@@ -55,40 +65,32 @@ export default function GazetteReader({
         </div>
       </div>
 
-      <div className="flex justify-center rounded-[22px] p-5.5" style={{ background: article.bg }}>
-        <ArticleArt kind={article.art} large />
-      </div>
-
-      {/* Khung 2 cột: Điểm chính rút ra + Mục lục nhảy nhanh */}
-      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-[1.15fr_0.85fr]">
-        <div className="flex flex-col gap-2 rounded-[20px] border-[1.5px] border-line bg-(--gazette-card) p-4.5">
-          <span className="text-xs font-bold text-ink-soft">Điểm chính rút ra</span>
-          <ul className="m-0 grid list-disc gap-1.5 pl-4.5 text-sm leading-[1.58]">
-            {article.takeaways.map((point, idx) => (
-              <li key={idx}>{point}</li>
-            ))}
-          </ul>
-        </div>
-        <nav
-          aria-label="Mục lục bài báo"
-          className="flex flex-col gap-2 rounded-[20px] border-[1.5px] border-line bg-(--gazette-card) p-4.5"
-        >
-          <span className="text-xs font-bold text-ink-soft">Mục lục bài viết</span>
-          <ol className="m-0 grid list-decimal gap-1.5 pl-4.5 text-[13.5px] leading-snug">
-            {article.sections.map((sec) => (
-              <li key={sec.id}>
-                <button
-                  type="button"
-                  onClick={() => onScrollToSection(sec.id)}
-                  className="cursor-pointer text-left font-semibold text-ink hover:underline"
+      {/* Mục lục bài viết (Mẫu 1 — trình bày theo thứ tự từ trên xuống dưới) */}
+      <nav
+        aria-label="Mục lục bài báo"
+        className="flex flex-col gap-2.5 rounded-[20px] border-[1.5px] border-line bg-(--gazette-card) px-5 py-4.5"
+      >
+        <span className="text-xs font-bold text-ink-soft">Mục lục bài viết</span>
+        <ol className="m-0 flex list-none flex-col gap-2 p-0">
+          {article.sections.map((sec, idx) => (
+            <li key={sec.id}>
+              <button
+                type="button"
+                onClick={() => onScrollToSection(sec.id)}
+                className="group flex w-full cursor-pointer items-start gap-2.5 text-left text-[14px] leading-snug font-semibold text-ink"
+              >
+                <span
+                  className="mt-0.5 inline-flex size-5.5 shrink-0 items-center justify-center rounded-full text-[11.5px] font-extrabold text-on-brand tabular-nums"
+                  style={{ background: article.bg }}
                 >
-                  {sec.heading}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      </div>
+                  {idx + 1}
+                </span>
+                <span className="group-hover:underline">{sec.heading}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <blockquote className="rounded-r-[18px] border-l-4 border-brand bg-soft-highlight px-5 py-4 text-[16px] leading-[1.68] font-semibold text-ink">
         “{article.quote}”
@@ -111,6 +113,33 @@ export default function GazetteReader({
               {para}
             </p>
           ))}
+
+          {sec.figure && (
+            <figure className="my-1 overflow-hidden rounded-[20px] border-[1.5px] border-line bg-(--gazette-card)">
+              <button
+                type="button"
+                onClick={() => setZoomedFigure(sec.figure)}
+                aria-label={`Phóng to hình ảnh: ${sec.figure.alt}`}
+                className="group relative flex w-full cursor-zoom-in items-center justify-center bg-white p-3.5 sm:p-4.5"
+              >
+                <img
+                  src={sec.figure.src}
+                  alt={sec.figure.alt}
+                  loading="lazy"
+                  className="max-h-105 w-auto max-w-full rounded-lg object-contain"
+                />
+                <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full border border-[#dad7cd] bg-[#fffdf6]/95 px-2.5 py-1 text-[11px] font-bold text-[#6b675f] transition-colors group-hover:text-[#23211d]">
+                  Phóng to
+                </span>
+              </button>
+              <figcaption className="border-t-[1.5px] border-line px-4.5 py-3 text-[13px] leading-[1.58] text-ink-soft">
+                <span className="text-ink">{sec.figure.caption}</span>
+                {sec.figure.source && (
+                  <span className="mt-1 block text-xs italic text-ink-soft">{sec.figure.source}</span>
+                )}
+              </figcaption>
+            </figure>
+          )}
 
           {sec.callout && (
             <aside className="flex flex-col gap-2 rounded-[20px] border-[1.5px] border-(--gazette-lab-border) bg-(--gazette-lab-bg) px-5 py-4">
@@ -142,6 +171,37 @@ export default function GazetteReader({
             ))}
         </section>
       ))}
+
+      {/* Điểm chính rút ra (Mẫu 1 — đặt cuối bài đọc, ngay trước Thử áp dụng thực hành) */}
+      <section
+        aria-label="Điểm chính rút ra"
+        className="flex flex-col gap-3.5 rounded-[22px] border-[1.5px] border-line bg-(--gazette-card) px-5 py-5 md:px-6 md:py-5.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-[17px] font-extrabold text-ink">Điểm chính rút ra</h4>
+          <span className="text-xs font-bold text-ink-soft tabular-nums">
+            {article.takeaways.length} ý cốt lõi của bài đọc
+          </span>
+        </div>
+        <ol className="m-0 flex list-none flex-col p-0">
+          {article.takeaways.map((point, idx) => (
+            <li
+              key={idx}
+              className={`flex items-start gap-3.5 ${
+                idx === 0 ? 'pt-0.5 pb-3' : idx === article.takeaways.length - 1 ? 'border-t-[1.5px] border-dashed border-line pt-3 pb-0' : 'border-t-[1.5px] border-dashed border-line py-3'
+              }`}
+            >
+              <span
+                className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold text-on-brand tabular-nums"
+                style={{ background: article.bg }}
+              >
+                {idx + 1}
+              </span>
+              <p className="m-0 text-[15.5px] leading-[1.68] text-ink">{point}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       {/* Khung Thực hành */}
       <div className="flex flex-col gap-2.5 rounded-[22px] border-[1.5px] border-(--gazette-practice-border) bg-(--gazette-practice-bg) p-5">
@@ -201,6 +261,40 @@ export default function GazetteReader({
           Số {String(nextArticle.issue).padStart(2, '0')} →
         </Button>
       </div>
+
+      {/* Hộp phóng to ảnh gốc bài báo */}
+      {zoomedFigure && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xem hình ảnh gốc phóng to"
+          onClick={() => setZoomedFigure(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[92dvh] w-full max-w-220 flex-col gap-3 overflow-auto rounded-3xl border-[1.5px] border-line bg-(--gazette-sheet) p-4 md:p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <strong className="text-sm text-ink">{zoomedFigure.alt}</strong>
+              <Button onClick={() => setZoomedFigure(null)} className="min-h-9 shrink-0 px-3.5 text-xs">
+                Đóng ✕
+              </Button>
+            </div>
+            <div className="flex justify-center rounded-2xl bg-white p-3">
+              <img
+                src={zoomedFigure.src}
+                alt={zoomedFigure.alt}
+                className="max-h-[70dvh] w-auto max-w-full object-contain"
+              />
+            </div>
+            <p className="m-0 text-[13px] leading-relaxed text-ink-soft">
+              <span className="text-ink">{zoomedFigure.caption}</span>
+              {zoomedFigure.source && <span className="mt-1 block text-xs italic">{zoomedFigure.source}</span>}
+            </p>
+          </div>
+        </div>
+      )}
     </article>
   )
 }

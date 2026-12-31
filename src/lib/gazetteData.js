@@ -791,17 +791,59 @@ const LOADERS = {
 }
 
 const categoryCache = new Map()
+const inFlightLoads = new Map()
+
+// Nạp 1 chuyên mục (chống tải trùng khi nhiều chỗ gọi cùng lúc).
+export function prefetchCategory(cat) {
+  if (!cat || categoryCache.has(cat)) return Promise.resolve(categoryCache.get(cat) ?? null)
+  if (inFlightLoads.has(cat)) return inFlightLoads.get(cat)
+  const loader = LOADERS[cat]
+  if (!loader) return Promise.resolve(null)
+  const promise = loader()
+    .then((raw) => {
+      const enriched = raw.map(enrichMeta)
+      categoryCache.set(cat, enriched)
+      return enriched
+    })
+    .finally(() => {
+      inFlightLoads.delete(cat)
+    })
+  inFlightLoads.set(cat, promise)
+  return promise
+}
+
+// Tải ngầm sẵn cả 4 chuyên mục ở lúc rảnh để bấm bìa nào cũng mở tức thì 0ms.
+export function prefetchAllGazetteCategories(priorityCat) {
+  const allCats = Object.keys(LOADERS)
+  const ordered = priorityCat ? [priorityCat, ...allCats.filter((c) => c !== priorityCat)] : allCats
+  const schedule =
+    typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function'
+      ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
+      : (fn) => setTimeout(fn, 120)
+
+  // Ưu tiên nạp ngay chuyên mục trang nhất, 3 chuyên mục còn lại nạp nối tiếp lúc rảnh.
+  const [first, ...rest] = ordered
+  if (first) prefetchCategory(first).catch(() => {})
+  schedule(() => {
+    rest.forEach((cat) => {
+      prefetchCategory(cat).catch(() => {})
+    })
+  })
+}
+
+// Lấy bài báo đồng bộ nếu chuyên mục đã nạp sẵn (tránh nháy trạng thái "Đang mở số báo...").
+export function getCachedGazetteArticle(id) {
+  if (!id) return null
+  const meta = GAZETTE_INDEX.find((item) => item.id === id)
+  if (!meta) return null
+  const list = categoryCache.get(meta.cat)
+  return list?.find((item) => item.id === id) ?? null
+}
 
 // Nạp động toàn văn 15 phút đọc của 1 bài báo theo id, có lưu tạm theo phân loại.
 export async function loadGazetteArticle(id) {
   const meta = GAZETTE_INDEX.find((item) => item.id === id)
   if (!meta) return null
-  let list = categoryCache.get(meta.cat)
-  if (!list) {
-    const loader = LOADERS[meta.cat]
-    if (!loader) return null
-    list = (await loader()).map(enrichMeta)
-    categoryCache.set(meta.cat, list)
-  }
-  return list.find((item) => item.id === id) ?? null
+  const list = await prefetchCategory(meta.cat)
+  return list?.find((item) => item.id === id) ?? null
 }

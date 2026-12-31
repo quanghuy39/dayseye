@@ -32,6 +32,13 @@ export const NOI_TAM_ARTICLES = [
           'Để kiểm chứng giả thuyết rằng con người thực sự coi bản thân trong tương lai như người khác, nhà tâm lý học Hal Ersner-Hershfield cùng các cộng sự tại Đại học Stanford đã tiến hành một nghiên cứu chụp cộng hưởng từ chức năng (fMRI) mang tính bước ngoặt vào năm 2009. Họ muốn nhìn trực tiếp vào hoạt động của vỏ não trước trán giữa — khu vực vốn sáng lên rõ rệt mỗi khi ta suy nghĩ về bản thân mình.',
           'Kết quả mang lại một phát hiện khiến nhiều người giật mình: khi người tham gia nghĩ về bản thân ở hiện tại, vùng não tự chiếu sáng lên mạnh mẽ. Nhưng khi họ nghĩ về bản thân mười năm sau, tín hiệu thần kinh ở vùng đó lại giảm xuống tương đương với lúc họ đang nghĩ về một người nổi tiếng hay một người quen sơ giao.',
         ],
+        figure: {
+          src: '/gazette-imgs/future-self-letter.jpg',
+          alt: 'Ảnh chụp fMRI vùng vỏ não hoạt động khi nghĩ về bản thân hiện tại và tương lai',
+          caption:
+            'Hình gốc từ nghiên cứu fMRI: vùng vỏ não trước trán giữa và vỏ não đai trước (màu cam–vàng) sáng mạnh khi người tham gia nghĩ về bản thân (A), nhưng thay đổi rõ rệt theo mốc thời gian hiện tại so với 10 năm sau (B, C).',
+          source: 'Nguồn: Figure 2 — Ersner-Hershfield, Wimmer & Knutson (2009), Social Cognitive and Affective Neuroscience (PMC2656877).',
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Stanford 2009',
           title: 'Dấu vết thần kinh của sự kết nối với bản thân tương lai',

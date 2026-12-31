@@ -10,8 +10,11 @@ import { formatFullDay, toDay } from '../lib/dates.js'
 import {
   GAZETTE_CATS,
   GAZETTE_INDEX,
+  getCachedGazetteArticle,
   getFeaturedArticle,
   loadGazetteArticle,
+  prefetchAllGazetteCategories,
+  prefetchCategory,
 } from '../lib/gazetteData.js'
 import { useNow } from '../lib/useNow.js'
 
@@ -41,16 +44,33 @@ export default function GazettePage() {
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(6)
   const [fontSize, setFontSize] = useState(readSavedFontSize)
-  const [readingArticle, setReadingArticle] = useState(null)
-  const [loadingArticle, setLoadingArticle] = useState(Boolean(articleId))
+  const [readingArticle, setReadingArticle] = useState(() => getCachedGazetteArticle(articleId))
+  const [loadingArticle, setLoadingArticle] = useState(
+    () => Boolean(articleId) && !getCachedGazetteArticle(articleId),
+  )
   const [readProgress, setReadProgress] = useState(0)
   const [localSaved, setLocalSaved] = useState(() => new Set(profile?.saved_gazette_ids ?? []))
 
-  // Tải động toàn văn bài báo 15 phút khi mở /vuon-tam-tri/:id.
+  const featured = useMemo(() => getFeaturedArticle(today), [today])
+
+  // Tải ngầm sẵn cả 4 phân loại ngay khi vào Vườn tâm trí để bấm bìa nào cũng mở tức thì 0ms.
+  useEffect(() => {
+    prefetchAllGazetteCategories(featured.cat)
+  }, [featured.cat])
+
+  // Tải động toàn văn bài báo 15 phút khi mở /vuon-tam-tri/:id (ưu tiên lấy đồng bộ từ cache nếu đã tải sẵn).
   useEffect(() => {
     if (!articleId) {
       setReadingArticle(null)
       setLoadingArticle(false)
+      setReadProgress(0)
+      return
+    }
+    const cached = getCachedGazetteArticle(articleId)
+    if (cached) {
+      setReadingArticle(cached)
+      setLoadingArticle(false)
+      window.scrollTo({ top: 0 })
       setReadProgress(0)
       return
     }
@@ -124,8 +144,6 @@ export default function GazettePage() {
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const featured = useMemo(() => getFeaturedArticle(today), [today])
-
   const catTabs = useMemo(
     () => [
       ...GAZETTE_CATS.map((c) => {
@@ -188,11 +206,11 @@ export default function GazettePage() {
                 ← Về Câu hỏi
               </Button>
             )}
-            <span className="truncate text-sm font-bold text-ink">
-              {articleId && readingArticle
-                ? `Số ${String(readingArticle.issue).padStart(2, '0')} · ${readingArticle.title}`
-                : 'Vườn tâm trí'}
-            </span>
+            {articleId && readingArticle && (
+              <span className="truncate text-sm font-bold text-ink">
+                Số {String(readingArticle.issue).padStart(2, '0')} · {readingArticle.title}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -328,6 +346,7 @@ export default function GazettePage() {
                   remaining={remaining}
                   localSaved={localSaved}
                   onOpenArticle={openArticle}
+                  onPrefetchCat={prefetchCategory}
                   onToggleSave={toggleSave}
                   onLoadMore={() => setVisibleCount((c) => c + 8)}
                 />

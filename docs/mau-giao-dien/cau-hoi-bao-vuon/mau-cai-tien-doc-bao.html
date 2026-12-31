@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="vi" data-scene="sang" data-variant="1" data-view="article">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duyệt thiết kế cải tiến Phòng đọc — Vườn tâm trí</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f1f0eb;
+        --card: #fffdf6;
+        --field: #f6f0dd;
+        --ink: #23211d;
+        --ink-soft: #6b675f;
+        --selected: #f1eddd;
+        --line: #dad7cd;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #fff1cf;
+
+        /* Biến màu Vườn tâm trí — Bộ sáng (khớp 100% src/index.css) */
+        --gazette-room-bg: #ebe7dc;
+        --gazette-sheet: #fffdf6;
+        --gazette-hero: #f6f0dd;
+        --gazette-card: #f6f0dd;
+        --gazette-card-hover: #eee6ce;
+        --gazette-spine: #74443a;
+        --gazette-stitch: #f6ebd5;
+        --gazette-hill-1: #e5ecd3;
+        --gazette-hill-2: #cfe09a;
+        --gazette-practice-bg: #eef4df;
+        --gazette-practice-border: #c2d497;
+        --gazette-practice-accent: #4a6b24;
+        --gazette-lab-bg: #edf4fc;
+        --gazette-lab-border: #c2d6ef;
+        --gazette-lab-accent: #2a5ca0;
+
+        /* Màu phân loại cố định */
+        --cat-tam-ly: #c9ddf5;
+        --cat-cam-xuc: #ffe09a;
+        --cat-noi-tam: #f3d3cc;
+        --cat-nghi-ngoi: #dde3b5;
+
+        --read-size: 17px;
+        color-scheme: light;
+      }
+
+      :root[data-scene='toi'] {
+        --page: #1d2a40;
+        --card: #26364d;
+        --field: #26364d;
+        --ink: #f8f2e2;
+        --ink-soft: #b9c2cf;
+        --selected: #3a4d68;
+        --line: #4b5e7a;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #3a4d68;
+
+        /* Bộ tối (khớp 100% src/index.css) */
+        --gazette-room-bg: #131d2d;
+        --gazette-sheet: #192538;
+        --gazette-hero: #24354e;
+        --gazette-card: #2a3d59;
+        --gazette-card-hover: #354b6b;
+        --gazette-spine: #4a2a23;
+        --gazette-stitch: #c98a3c;
+        --gazette-hill-1: #2f4563;
+        --gazette-hill-2: #3a5475;
+        --gazette-practice-bg: #243a36;
+        --gazette-practice-border: #44665b;
+        --gazette-practice-accent: #c9db6a;
+        --gazette-lab-bg: #22354f;
+        --gazette-lab-border: #446288;
+        --gazette-lab-accent: #9cc3f5;
+
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background: var(--gazette-room-bg);
+        color: var(--ink);
+        line-height: 1.6;
+        min-height: 100dvh;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      /* =========================================================
+         THANH ĐIỀU KHIỂN DUYỆT MẪU (CHỈ CÓ TRONG FILE DUYỆT)
+         ========================================================= */
+      .review-bar {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: var(--card);
+        border-bottom: 1.5px solid var(--line);
+        padding: 10px 16px;
+      }
+
+      .review-bar-inner {
+        max-width: 1060px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .review-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .review-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        margin-right: 4px;
+      }
+
+      .pill-btn {
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        color: var(--ink);
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .pill-btn:hover {
+        background: var(--selected);
+      }
+
+      .pill-btn[aria-pressed='true'] {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+      }
+
+      .review-note {
+        max-width: 960px;
+        margin: 14px auto 0;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 1.5px dashed var(--line);
+        background: var(--gazette-sheet);
+        font-size: 13px;
+        color: var(--ink-soft);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        align-items: center;
+      }
+
+      .review-note strong {
+        color: var(--ink);
+      }
+
+      /* =========================================================
+         THANH ĐỈNH PHÒNG ĐỌC (KHỚP GazettePage.jsx)
+         ========================================================= */
+      .gazette-header {
+        position: sticky;
+        top: 57px;
+        z-index: 30;
+        border-bottom: 1.5px solid var(--line);
+        background: var(--gazette-sheet);
+      }
+
+      .gazette-header-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 10px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .header-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .header-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-sheet);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .btn:hover {
+        background: var(--selected);
+      }
+
+      .btn-sm {
+        min-height: 36px;
+        padding: 0 13px;
+        font-size: 12.5px;
+      }
+
+      .btn-main {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+        font-weight: 700;
+      }
+
+      .btn-main:hover {
+        background: var(--brand-hover);
+      }
+
+      .font-group {
+        display: inline-flex;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        overflow: hidden;
+      }
+
+      .font-group button {
+        min-height: 36px;
+        padding: 0 12px;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .font-group button + button {
+        border-left: 1px solid var(--line);
+      }
+
+      .font-group button:hover {
+        background: var(--selected);
+      }
+
+      .progress-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .progress-bar-track {
+        height: 4px;
+        background: var(--line);
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        width: 34%;
+        background: var(--brand);
+        transition: width 80ms linear;
+      }
+
+      /* =========================================================
+         CUỐN TẠP CHÍ ÉP HOA
+         ========================================================= */
+      .gazette-main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 20px 24px 64px;
+      }
+
+      .gazette-book {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        overflow: hidden;
+        border-radius: 28px;
+        border: 2px solid var(--line);
+        background: var(--gazette-sheet);
+      }
+
+      .gazette-spine {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-around;
+        padding: 40px 0;
+        background: var(--gazette-spine);
+        border-right: 2px dashed var(--gazette-stitch);
+      }
+
+      .spine-stitch {
+        width: 8px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--gazette-stitch);
+        opacity: 0.72;
+      }
+
+      .gazette-content {
+        min-width: 0;
+      }
+
+      /* Đầu tạp chí (Trang nhất) */
+      .front-hero {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1.5px solid var(--line);
+        background: var(--gazette-hero);
+        padding: 24px 32px;
+      }
+
+      .front-hero-hills {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 54px;
+        pointer-events: none;
+      }
+
+      .front-hero-row {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .front-hero h1 {
+        margin: 2px 0 0;
+        font-size: 28px;
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .front-hero p {
+        margin: 2px 0 0;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+
+      .gazette-pad {
+        padding: 32px;
+      }
+
+      /* Ẩn/hiện theo view Trang nhất hoặc Đọc bài */
+      [data-view='article'] .only-front {
+        display: none !important;
+      }
+
+      [data-view='front'] .only-article {
+        display: none !important;
+      }
+
+      /* Trang nhất demo */
+      .front-lead {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        border-radius: 24px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+
+      .front-lead-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .cat-pill {
+        display: inline-flex;
+        align-self: flex-start;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--on-brand);
+        background: var(--cat-tam-ly);
+      }
+
+      .front-lead-art {
+        position: relative;
+        background: var(--cat-tam-ly);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        padding: 20px;
+      }
+
+      .issue-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #fffdf6;
+        color: #23211d;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 12px;
+      }
+
+      .front-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .front-card {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        border-radius: 22px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 140ms ease;
+      }
+
+      .front-card:hover {
+        background: var(--gazette-card-hover);
+      }
+
+      .front-card-thumb {
+        width: 86px;
+        min-height: 108px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .speed-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gazette-practice-accent);
+        background: var(--gazette-practice-bg);
+        border: 1px solid var(--gazette-practice-border);
+        border-radius: 999px;
+        padding: 4px 11px;
+        margin-bottom: 14px;
+      }
+
+      /* =========================================================
+         TRANG ĐỌC BÀI CHI TIẾT
+         ========================================================= */
+      .reader-article {
+        max-width: 680px;
+        margin: 8px auto 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .reader-top-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .reader-title {
+        margin: 0;
+        font-size: 29px;
+        line-height: 1.26;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .reader-excerpt {
+        margin: 10px 0 0;
+        font-size: 16.5px;
+        line-height: 1.72;
+        color: var(--ink-soft);
+      }
+
+      .reader-meta {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      .reader-meta strong {
+        color: var(--ink);
+      }
+
+      /* =========================================================
+         MỤC LỤC BÀI VIẾT (ĐẦU BÀI — ĐÃ TÁCH RIÊNG KHỎI ĐIỂM CHÍNH)
+         ========================================================= */
+      .toc-box {
+        display: none;
+      }
+
+      /* Mẫu 1: Mục lục 2 cột phẳng gọn */
+      [data-variant='1'] .toc-v1 {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-radius: 20px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        padding: 18px 20px;
+      }
+
+      .toc-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        letter-spacing: 0.01em;
+      }
+
+      .toc-v1 ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 20px;
+      }
+
+      .toc-v1 a {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.42;
+      }
+
+      .toc-v1 a:hover span:last-child {
+        text-decoration: underline;
+      }
+
+      .toc-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--cat-tam-ly);
+        color: var(--on-brand);
+        font-size: 11.5px;
+        font-weight: 800;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* Mẫu 2: Mục lục đóng/mở gọn nhẹ */
+      [data-variant='2'] .toc-v2 {
+        display: block;
+        border-radius: 18px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        overflow: hidden;
+      }
+
+      .toc-v2 summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .toc-v2 summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .toc-v2[open] summary {
+        border-bottom: 1.5px solid var(--line);
+      }
+
+      .toc-v2 ol {
+        margin: 0;
+        padding: 14px 18px 16px 36px;
+        display: grid;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .toc-v2 a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .toc-v2 a:hover {
+        text-decoration: underline;
+      }
+
+      /* Mẫu 3: Mục lục dạng hàng nút nhảy nhanh (chip) */
+      [data-variant='3'] .toc-v3 {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-top: 1.5px solid var(--line);
+        border-bottom: 1.5px solid var(--line);
+        padding: 14px 0;
+      }
+
+      .toc-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .toc-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 13px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: background-color 140ms ease;
+      }
+
+      .toc-chip:hover {
+        background: var(--selected);
+      }
+
+      .toc-chip b {
+        color: var(--ink-soft);
+        font-size: 12px;
+      }
+
+      /* Trích dẫn mở đầu */
+      .reader-quote {
+        margin: 0;
+        padding: 16px 20px;
+        border-left: 4px solid var(--brand);
+        border-radius: 0 18px 18px 0;
+        background: var(--soft-highlight);
+        font-size: 16px;
+        line-height: 1.68;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      /* Thân bài */
+      .reader-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-margin-top: 130px;
+      }
+
+      .section-heading {
+        margin: 6px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 19px;
+        line-height: 1.36;
+        font-weight: 700;
+      }
+
+      .section-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--cat-tam-ly);
+        color: var(--on-brand);
+        font-size: 13px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      .reader-p {
+        margin: 0;
+        font-size: var(--read-size);
+        line-height: 1.86;
+      }
+
+      /* =========================================================
+         KHUNG HÌNH ẢNH / BIỂU ĐỒ NGHIÊN CỨU GỐC TRONG BÀI
+         ========================================================= */
+      .figure-card {
+        margin: 4px 0;
+        border-radius: 20px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        overflow: hidden;
+      }
+
+      .figure-stage {
+        position: relative;
+        background: #ffffff;
+        padding: 18px 20px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: zoom-in;
+      }
+
+      :root[data-scene='toi'] .figure-stage {
+        background: #1d2b40;
+      }
+
+      .figure-zoom-hint {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--gazette-sheet);
+        color: var(--ink-soft);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .figure-caption {
+        padding: 12px 18px 14px;
+        border-top: 1.5px solid var(--line);
+        font-size: 13px;
+        line-height: 1.58;
+        color: var(--ink-soft);
+      }
+
+      .figure-caption strong {
+        color: var(--ink);
+      }
+
+      .figure-source {
+        display: block;
+        margin-top: 4px;
+        font-size: 12px;
+        font-style: italic;
+        color: var(--ink-soft);
+      }
+
+      /* Hộp thí nghiệm gốc */
+      .lab-box {
+        border-radius: 20px;
+        border: 1.5px solid var(--gazette-lab-border);
+        background: var(--gazette-lab-bg);
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .lab-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gazette-lab-accent);
+      }
+
+      .lab-box h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .lab-box p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.72;
+      }
+
+      /* =========================================================
+         ĐIỂM CHÍNH RÚT RA (CUỐI BÀI, NGAY TRƯỚC THỬ ÁP DỤNG THỰC HÀNH)
+         3 MẪU THIẾT KẾ ĐỂ DUYỆT
+         ========================================================= */
+      .takeaway-variant {
+        display: none;
+      }
+
+      /* --- MẪU 1: Thẻ đánh số tròn màu phân loại + đường kẻ đứt mảnh --- */
+      [data-variant='1'] .takeaway-v1 {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        border-radius: 22px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        padding: 22px 24px;
+      }
+
+      .takeaway-v1-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .takeaway-v1-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .takeaway-v1-tag {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .takeaway-v1-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .takeaway-v1-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 13px 0;
+        border-top: 1.5px dashed var(--line);
+      }
+
+      .takeaway-v1-item:first-child {
+        border-top: none;
+        padding-top: 2px;
+      }
+
+      .takeaway-v1-item:last-child {
+        padding-bottom: 0;
+      }
+
+      .takeaway-v1-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: var(--cat-tam-ly);
+        color: var(--on-brand);
+        font-size: 13px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .takeaway-v1-text {
+        margin: 0;
+        font-size: 15.5px;
+        line-height: 1.68;
+        color: var(--ink);
+      }
+
+      /* --- MẪU 2: Tờ ghi chú nổi bật (nền vàng ấm nhẹ + thanh viền trái + dấu tích) --- */
+      [data-variant='2'] .takeaway-v2 {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        border-radius: 22px;
+        border: 1.5px solid var(--brand);
+        border-left-width: 6px;
+        background: var(--soft-highlight);
+        padding: 22px 24px;
+      }
+
+      .takeaway-v2-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .takeaway-v2-title {
+        margin: 2px 0 0;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .takeaway-v2-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .takeaway-v2-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        font-size: 15.5px;
+        line-height: 1.68;
+        color: var(--ink);
+      }
+
+      .takeaway-v2-check {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--brand);
+        color: var(--on-brand);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 3px;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      /* --- MẪU 3: Cụm thẻ tóm tắt tách ô rõ ràng --- */
+      [data-variant='3'] .takeaway-v3 {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-radius: 22px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-hero);
+        padding: 20px;
+      }
+
+      .takeaway-v3-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 2px;
+      }
+
+      .takeaway-v3-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .takeaway-v3-sub {
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+
+      .takeaway-v3-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .takeaway-v3-card {
+        display: grid;
+        grid-template-columns: 40px 1fr;
+        gap: 12px;
+        align-items: start;
+        border-radius: 16px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-sheet);
+        padding: 14px 16px;
+      }
+
+      .takeaway-v3-num {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--on-brand);
+        background: var(--cat-tam-ly);
+        border-radius: 10px;
+        padding: 5px 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .takeaway-v3-card p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.66;
+        color: var(--ink);
+      }
+
+      /* Khung Thử áp dụng thực hành (giữ nguyên chuẩn web thật để so tương phản) */
+      .practice-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-radius: 22px;
+        border: 1.5px solid var(--gazette-practice-border);
+        background: var(--gazette-practice-bg);
+        padding: 20px;
+      }
+
+      .practice-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gazette-practice-accent);
+      }
+
+      .practice-box h4 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .practice-box ol {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 8px;
+        font-size: 15.5px;
+        line-height: 1.68;
+      }
+
+      /* Lightbox xem ảnh phóng to */
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(15, 22, 34, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .lightbox.open {
+        display: flex;
+      }
+
+      .lightbox-inner {
+        max-width: 820px;
+        width: 100%;
+        border-radius: 24px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-sheet);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .lightbox-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 760px) {
+        .gazette-header {
+          top: 98px;
+        }
+        .gazette-book {
+          grid-template-columns: 1fr;
+        }
+        .gazette-spine {
+          display: none;
+        }
+        .gazette-pad {
+          padding: 20px;
+        }
+        .front-lead,
+        .front-grid,
+        .toc-v1 ol {
+          grid-template-columns: 1fr;
+        }
+        .reader-title {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- THANH DUYỆT MẪU (CHỈ DÙNG ĐỂ CHỌN PHƯƠNG ÁN) -->
+    <div class="review-bar">
+      <div class="review-bar-inner">
+        <div class="review-group">
+          <span class="review-label">Màn hình:</span>
+          <button type="button" class="pill-btn" data-set-view="front" aria-pressed="false">
+            Trang nhất (xem header mới)
+          </button>
+          <button type="button" class="pill-btn" data-set-view="article" aria-pressed="true">
+            Chi tiết bài đọc
+          </button>
+        </div>
+
+        <div class="review-group">
+          <span class="review-label">Chọn mẫu thiết kế:</span>
+          <button type="button" class="pill-btn" data-set-variant="1" aria-pressed="true">
+            Mẫu 1: Đánh số gọn
+          </button>
+          <button type="button" class="pill-btn" data-set-variant="2" aria-pressed="false">
+            Mẫu 2: Ghi chú nổi bật
+          </button>
+          <button type="button" class="pill-btn" data-set-variant="3" aria-pressed="false">
+            Mẫu 3: Thẻ tách ô
+          </button>
+        </div>
+
+        <div class="review-group">
+          <button type="button" class="pill-btn" id="toggle-scene">🌙 Xem bộ tối</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-note">
+      <span><strong>1. Header Trang nhất:</strong> Đã xóa chữ “Vườn tâm trí” thừa cạnh nút <em>← Về Câu hỏi</em>.</span>
+      <span><strong>2. Đầu bài đọc:</strong> Đã bỏ khung kí hiệu phân loại to, chỉ giữ Mục lục gọn.</span>
+      <span><strong>3. Giữa bài:</strong> Có khung hình ảnh / biểu đồ gốc (bấm để phóng to).</span>
+      <span><strong>4. Cuối bài:</strong> “Điểm chính rút ra” đặt ngay trước “Thử áp dụng thực hành”.</span>
+    </div>
+
+    <!-- THANH ĐỈNH PHÒNG ĐỌC THẬT -->
+    <header class="gazette-header" style="margin-top: 14px">
+      <div class="gazette-header-inner">
+        <div class="header-left">
+          <button type="button" class="btn only-front">← Về Câu hỏi</button>
+          <!-- ĐÃ XÓA CHỮ "Vườn tâm trí" Ở ĐÂY KHI ĐANG Ở TRANG NHẤT -->
+
+          <button type="button" class="btn only-article" data-set-view="front">← Về Trang nhất</button>
+          <span class="header-title only-article">Số 06 · Đặt tên cho nỗi lo làm dịu vùng báo động của não như thế nào?</span>
+        </div>
+
+        <div class="header-right only-article">
+          <span class="progress-text">34% · Còn ~10 phút</span>
+          <div class="font-group" role="group" aria-label="Chỉnh cỡ chữ">
+            <button type="button" id="font-dec">A-</button>
+            <button type="button" id="font-inc">A+</button>
+          </div>
+          <button type="button" class="btn btn-sm">☆ Lưu bài</button>
+          <button type="button" class="btn btn-sm">Đóng báo ✕</button>
+        </div>
+      </div>
+      <div class="progress-bar-track only-article">
+        <div class="progress-bar-fill"></div>
+      </div>
+    </header>
+
+    <!-- CUỐN TẠP CHÍ ÉP HOA -->
+    <main class="gazette-main">
+      <div class="gazette-book">
+        <div class="gazette-spine" aria-hidden="true">
+          <span class="spine-stitch"></span>
+          <span class="spine-stitch"></span>
+          <span class="spine-stitch"></span>
+          <span class="spine-stitch"></span>
+          <span class="spine-stitch"></span>
+        </div>
+
+        <div class="gazette-content">
+          <!-- ĐẦU TẠP CHÍ (CHỈ HIỆN Ở TRANG NHẤT) -->
+          <section class="front-hero only-front">
+            <svg class="front-hero-hills" viewBox="0 0 900 54" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 36 Q180 8 410 30 T900 22 L900 54 L0 54 Z" fill="var(--gazette-hill-1)" />
+              <path d="M0 44 Q260 20 540 40 T900 34 L900 54 L0 54 Z" fill="var(--gazette-hill-2)" opacity="0.55" />
+            </svg>
+            <div class="front-hero-row">
+              <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+                <circle cx="21" cy="21" r="18" fill="#FDBB2E" />
+                <circle cx="16" cy="19" r="1.8" fill="#23211d" />
+                <circle cx="26" cy="19" r="1.8" fill="#23211d" />
+                <path d="M16.5 24 Q21 28 25.5 24" fill="none" stroke="#23211d" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <div>
+                <div style="font-size: 12px; font-weight: 700; color: var(--ink-soft)">Số Thứ Năm, 31 tháng 12, 2026</div>
+                <h1>Vườn tâm trí</h1>
+                <p>Chuyên đề tâm lý học, cảm xúc và đời sống nội tâm</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="gazette-pad">
+            <!-- ================== VIEW 1: TRANG NHẤT ================== -->
+            <div class="only-front">
+              <div class="speed-chip">
+                ⚡ Tải ngầm sẵn cả 4 phân loại (50 bài) ngay khi mở Trang nhất → bấm bìa nào cũng mở tức thì 0ms
+              </div>
+
+              <article class="front-lead">
+                <div class="front-lead-body">
+                  <span class="cat-pill">Bài trang nhất · Tâm lý học · 15 phút đọc</span>
+                  <h2 style="margin: 10px 0 0; font-size: 21px; line-height: 1.32">
+                    Đặt tên cho nỗi lo làm dịu vùng báo động của não như thế nào?
+                  </h2>
+                  <p style="margin: 8px 0 0; font-size: 14.5px; color: var(--ink-soft)">
+                    Có những buổi chiều lòng nặng trĩu mà không rõ vì sao, mọi thứ chỉ là một đám mây xám đặc quánh trong ngực. Vậy mà chỉ cần ngồi xuống viết được đúng một câu “mình đang thấy tủi thân và hơi bất an”, đám mây ấy bỗng loãng ra thấy rõ.
+                  </p>
+                  <div style="margin-top: 16px; display: flex; gap: 8px">
+                    <button type="button" class="btn btn-main" data-set-view="article">Đọc bài này (mở ngay)</button>
+                    <button type="button" class="btn">☆ Lưu đọc sau</button>
+                  </div>
+                </div>
+                <div class="front-lead-art">
+                  <span class="issue-badge">Số 06</span>
+                  <svg width="96" height="72" viewBox="0 0 96 72" aria-hidden="true">
+                    <rect x="8" y="8" width="80" height="56" rx="14" fill="#fffdf6" stroke="#c3cbd6" stroke-width="2" />
+                    <line x1="20" y1="26" x2="66" y2="26" stroke="#7da23c" stroke-width="5" stroke-linecap="round" />
+                    <line x1="20" y1="38" x2="54" y2="38" stroke="#7da23c" stroke-width="5" stroke-linecap="round" />
+                    <line x1="20" y1="50" x2="42" y2="50" stroke="#7da23c" stroke-width="5" stroke-linecap="round" />
+                    <circle cx="76" cy="48" r="11" fill="#f39c44" />
+                  </svg>
+                </div>
+              </article>
+
+              <div class="front-grid">
+                <button type="button" class="front-card" data-set-view="article">
+                  <div class="front-card-thumb" style="background: var(--cat-nghi-ngoi)">
+                    <span style="font-size: 28px">🌿</span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                    <span style="font-size: 11.5px; font-weight: 700; color: var(--ink-soft)">Số 04 · Nghỉ ngơi & Thói quen</span>
+                    <strong style="font-size: 15px; color: var(--ink)">“Liều thuốc thiên nhiên” 20 phút: Điều gì xảy ra khi bạn nhìn cây xanh?</strong>
+                    <span style="font-size: 12.5px; color: var(--ink-soft)">Hunter et al. (2019) · 15 phút →</span>
+                  </div>
+                </button>
+                <button type="button" class="front-card" data-set-view="article">
+                  <div class="front-card-thumb" style="background: var(--cat-cam-xuc)">
+                    <span style="font-size: 28px">✨</span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                    <span style="font-size: 11.5px; font-weight: 700; color: var(--ink-soft)">Số 01 · Cảm xúc</span>
+                    <strong style="font-size: 15px; color: var(--ink)">Vì sao cảm xúc hỗn hợp là dấu hiệu của sự trưởng thành?</strong>
+                    <span style="font-size: 12.5px; color: var(--ink-soft)">Larsen & McGraw (2011) · 15 phút →</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- ================== VIEW 2: CHI TIẾT BÀI ĐỌC ================== -->
+            <article class="reader-article only-article">
+              <div class="reader-top-row">
+                <button type="button" class="btn" data-set-view="front">← Về trang nhất</button>
+                <span class="cat-pill">Số 06/50 · Tâm lý học · 15 phút đọc</span>
+              </div>
+
+              <div>
+                <h2 class="reader-title">Đặt tên cho nỗi lo làm dịu vùng báo động của não như thế nào?</h2>
+                <p class="reader-excerpt">
+                  Có những buổi chiều lòng nặng trĩu mà không rõ vì sao, mọi thứ chỉ là một đám mây xám đặc quánh trong ngực. Vậy mà chỉ cần ngồi xuống viết được đúng một câu “mình đang thấy tủi thân và hơi bất an”, đám mây ấy bỗng loãng ra thấy rõ.
+                </p>
+                <div class="reader-meta">
+                  <span>Nghiên cứu gốc: <strong>Matthew D. Lieberman et al. (2007)</strong></span>
+                  <span>Thời lượng: <strong>15 phút đọc</strong></span>
+                </div>
+              </div>
+
+              <!-- ĐÃ BỎ HẲN KHỐI BANNER KÍ HIỆU PHÂN LOẠI (ArticleArt) Ở ĐÂY -->
+
+              <!-- MỤC LỤC BÀI VIẾT (ĐẦU BÀI) — ĐỔI THEO 3 MẪU -->
+              <!-- Mẫu 1: Mục lục 2 cột phẳng -->
+              <nav class="toc-box toc-v1" aria-label="Mục lục bài báo">
+                <span class="toc-label">Mục lục bài viết</span>
+                <ol>
+                  <li><a href="#sec-1"><span class="toc-num">1</span><span>Nỗi mệt mỏi của những cảm xúc không có tên</span></a></li>
+                  <li><a href="#sec-2"><span class="toc-num">2</span><span>Điều gì thực sự xảy ra bên trong bộ não?</span></a></li>
+                  <li><a href="#sec-3"><span class="toc-num">3</span><span>Độ phân giải cảm xúc: “tệ” và “hụt hẫng”</span></a></li>
+                  <li><a href="#sec-4"><span class="toc-num">4</span><span>Những hiểu lầm phổ biến khi đối diện cảm xúc</span></a></li>
+                  <li><a href="#sec-5"><span class="toc-num">5</span><span>Biến trang nhật ký thành nơi hạ nhiệt mỗi ngày</span></a></li>
+                </ol>
+              </nav>
+
+              <!-- Mẫu 2: Mục lục đóng/mở gọn -->
+              <details class="toc-box toc-v2" open>
+                <summary>
+                  <span>Mục lục bài viết (5 phần)</span>
+                  <span style="font-size: 12px; color: var(--ink-soft)">Bấm để thu gọn ▾</span>
+                </summary>
+                <ol>
+                  <li><a href="#sec-1">Nỗi mệt mỏi của những cảm xúc không có tên</a></li>
+                  <li><a href="#sec-2">Điều gì thực sự xảy ra bên trong bộ não khi ta gọi tên cảm xúc?</a></li>
+                  <li><a href="#sec-3">Độ phân giải cảm xúc: Khác biệt giữa “tệ” và “hụt hẫng”</a></li>
+                  <li><a href="#sec-4">Những hiểu lầm phổ biến khi đối diện với cảm xúc khó chịu</a></li>
+                  <li><a href="#sec-5">Biến trang nhật ký thành nơi hạ nhiệt mỗi ngày</a></li>
+                </ol>
+              </details>
+
+              <!-- Mẫu 3: Mục lục dạng hàng nút chip -->
+              <nav class="toc-box toc-v3" aria-label="Mục lục bài báo">
+                <span class="toc-label">Chuyển nhanh đến phần</span>
+                <div class="toc-chip-row">
+                  <a class="toc-chip" href="#sec-1"><b>1.</b> Cảm xúc không tên</a>
+                  <a class="toc-chip" href="#sec-2"><b>2.</b> Cơ chế trong não</a>
+                  <a class="toc-chip" href="#sec-3"><b>3.</b> Độ phân giải cảm xúc</a>
+                  <a class="toc-chip" href="#sec-4"><b>4.</b> Hiểu lầm phổ biến</a>
+                  <a class="toc-chip" href="#sec-5"><b>5.</b> Hạ nhiệt qua nhật ký</a>
+                </div>
+              </nav>
+
+              <blockquote class="reader-quote">
+                “Khi bạn đặt một chiếc tên chính xác lên cơn bão trong lòng, cơn bão ấy không lập tức biến mất — nhưng nó không còn điều khiển tay lái của bạn nữa.”
+              </blockquote>
+
+              <!-- PHẦN 1 -->
+              <section class="reader-section" id="sec-1">
+                <h3 class="section-heading">
+                  <span class="section-badge">1</span>
+                  <span>Nỗi mệt mỏi của những cảm xúc không có tên</span>
+                </h3>
+                <p class="reader-p">
+                  Có những ngày mọi việc bề ngoài đều bình thường, không có biến cố lớn nào xảy ra, nhưng lồng ngực bạn cứ nặng nề âm ỉ từ sáng đến tối. Khi được hỏi “hôm nay có chuyện gì thế?”, câu trả lời bật ra nhanh nhất thường chỉ là “mệt” hoặc “chán”. Cảm giác khó chịu không có hình thù rõ ràng giống như một tiếng chuông báo cháy reo vang trong căn phòng tối: bạn không biết ngọn lửa ở đâu để dập, nên toàn bộ hệ thần kinh cứ phải gồng lên cảnh giác mãi.
+                </p>
+              </section>
+
+              <!-- PHẦN 2 + HÌNH ẢNH / BIỂU ĐỒ NGHIÊN CỨU GỐC -->
+              <section class="reader-section" id="sec-2">
+                <h3 class="section-heading">
+                  <span class="section-badge">2</span>
+                  <span>Điều gì thực sự xảy ra bên trong bộ não khi ta gọi tên cảm xúc?</span>
+                </h3>
+                <p class="reader-p">
+                  Năm 2007, nhóm nghiên cứu của giáo sư Matthew D. Lieberman tại Đại học UCLA đã đặt 30 tình nguyện viên vào máy chụp cộng hưởng từ chức năng (fMRI) để quan sát trực tiếp phản ứng não bộ. Khi người tham gia chỉ nhìn gương mặt giận dữ hoặc sợ hãi, hạch hạnh nhân (amygdala) — trung tâm báo động của não — lập tức bùng sáng. Nhưng ngay khi họ được yêu cầu chọn một từ ngữ gọi đúng cảm xúc ấy (“giận dữ”, “sợ hãi”), một điều bất ngờ đã diễn ra.
+                </p>
+
+                <!-- KHUNG HÌNH ẢNH / BIỂU ĐỒ NGHIÊN CỨU GỐC -->
+                <figure class="figure-card">
+                  <div class="figure-stage" id="open-lightbox" title="Bấm để xem rõ hơn">
+                    <span class="figure-zoom-hint">🔍 Phóng to</span>
+                    <!-- Ví dụ minh họa biểu đồ số liệu gốc (bài nào có ảnh gốc Open-Access trên PMC/Frontiers/PLOS sẽ dùng ảnh gốc thật <img>, bài nào không có thì không chèn) -->
+                    <svg viewBox="0 0 600 250" width="100%" style="max-width: 560px; height: auto" role="img" aria-label="Sơ đồ hoạt động não bộ khi gọi tên cảm xúc theo Lieberman et al. 2007">
+                      <rect x="0" y="0" width="600" height="250" rx="12" fill="transparent" />
+                      <!-- Nhãn trục -->
+                      <text x="300" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--ink)">
+                        Mức độ kích hoạt Hạch hạnh nhân (Amygdala) và Vỏ não trước trán (RVLPFC)
+                      </text>
+                      <!-- Cột bên trái: Chỉ quan sát -->
+                      <g transform="translate(55, 50)">
+                        <rect x="0" y="0" width="215" height="165" rx="14" fill="var(--gazette-card)" stroke="var(--line)" stroke-width="1.5" />
+                        <text x="107" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Khi chỉ nhìn cảm xúc</text>
+                        <!-- Thanh Amygdala cao -->
+                        <text x="20" y="64" font-size="11.5" fill="var(--ink-soft)">Hạch hạnh nhân (báo động)</text>
+                        <rect x="20" y="72" width="175" height="18" rx="9" fill="var(--line)" opacity="0.45" />
+                        <rect x="20" y="72" width="150" height="18" rx="9" fill="#d9745d" />
+                        <!-- Thanh RVLPFC thấp -->
+                        <text x="20" y="118" font-size="11.5" fill="var(--ink-soft)">Vỏ não trước trán phải</text>
+                        <rect x="20" y="126" width="175" height="18" rx="9" fill="var(--line)" opacity="0.45" />
+                        <rect x="20" y="126" width="46" height="18" rx="9" fill="#6b9ed9" />
+                      </g>
+                      <!-- Mũi tên chuyển -->
+                      <g transform="translate(282, 120)">
+                        <path d="M0 12 L28 12 M21 5 L29 12 L21 19" fill="none" stroke="var(--ink-soft)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </g>
+                      <!-- Cột bên phải: Gọi tên cảm xúc -->
+                      <g transform="translate(325, 50)">
+                        <rect x="0" y="0" width="220" height="165" rx="14" fill="var(--gazette-lab-bg)" stroke="var(--gazette-lab-border)" stroke-width="1.5" />
+                        <text x="110" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">Khi gọi tên bằng ngôn từ</text>
+                        <!-- Thanh Amygdala giảm mạnh -->
+                        <text x="20" y="64" font-size="11.5" fill="var(--ink-soft)">Hạch hạnh nhân (dịu xuống)</text>
+                        <rect x="20" y="72" width="180" height="18" rx="9" fill="var(--line)" opacity="0.45" />
+                        <rect x="20" y="72" width="68" height="18" rx="9" fill="#d9745d" />
+                        <!-- Thanh RVLPFC tăng mạnh -->
+                        <text x="20" y="118" font-size="11.5" fill="var(--ink-soft)">Vỏ não trước trán phải (tăng)</text>
+                        <rect x="20" y="126" width="180" height="18" rx="9" fill="var(--line)" opacity="0.45" />
+                        <rect x="20" y="126" width="154" height="18" rx="9" fill="#2a5ca0" />
+                      </g>
+                      <text x="300" y="238" text-anchor="middle" font-size="11.5" fill="var(--ink-soft)">
+                        (Ảnh minh họa mẫu khung hiển thị hình/biểu đồ nghiên cứu gốc trong bài đọc)
+                      </text>
+                    </svg>
+                  </div>
+                  <figcaption class="figure-caption">
+                    <strong>Hình 1.</strong> Cơ chế ức chế ngược trong thí nghiệm fMRI: khi vỏ não trước trán bên phải (RVLPFC) được kích hoạt để tìm từ gọi tên cảm xúc, tín hiệu báo động tại hạch hạnh nhân giảm xuống rõ rệt.
+                    <span class="figure-source">Nguồn: Minh họa dựa trên kết quả fMRI — Lieberman et al. (2007), Psychological Science. (Trên web thật, các bài có ảnh gốc Open-Access từ PMC/Frontiers/PLOS sẽ hiển thị thẳng ảnh/biểu đồ gốc của tác giả.)</span>
+                  </figcaption>
+                </figure>
+
+                <aside class="lab-box">
+                  <span class="lab-label">Góc thí nghiệm gốc · Lieberman et al. (2007)</span>
+                  <h5>Đặt cảm xúc vào ngôn từ làm gián đoạn hoạt động hạch hạnh nhân</h5>
+                  <p>
+                    Kết quả chụp fMRI cho thấy việc gọi tên cảm xúc kích hoạt vùng vỏ não trước trán bụng-bên phải (RVLPFC) và đồng thời làm giảm hoạt động ở hạch hạnh nhân. Đáng chú ý, hiệu ứng làm dịu này chỉ xảy ra khi người tham gia gắn nhãn <em>cảm xúc</em>, không xảy ra khi họ chỉ gắn nhãn giới tính hay tên riêng của khuôn mặt đó.
+                  </p>
+                </aside>
+              </section>
+
+              <!-- PHẦN CUỐI (TÓM LƯỢC ĐỂ XEM VỊ TRÍ ĐIỂM CHÍNH RÚT RA) -->
+              <section class="reader-section" id="sec-5">
+                <h3 class="section-heading">
+                  <span class="section-badge">5</span>
+                  <span>Biến trang nhật ký thành nơi hạ nhiệt mỗi ngày</span>
+                </h3>
+                <p class="reader-p">
+                  Bạn không cần viết một bài văn dài hay câu chữ trau chuốt để nhận được lợi ích thần kinh của việc gọi tên cảm xúc. Đôi khi chỉ cần một dòng ngắn gọn cuối ngày: “Hôm nay mình thấy hụt hẫng vì kế hoạch đổi đột ngột, và hơi lo cho tuần sau” đã đủ để vỏ não trước trán nhận nhiệm vụ và trả lại khoảng thở bình yên cho tâm trí.
+                </p>
+              </section>
+
+              <!-- ============================================================
+                   ĐIỂM CHÍNH RÚT RA — ĐẶT Ở CUỐI BÀI, TRƯỚC PHẦN THỰC HÀNH
+                   ============================================================ -->
+
+              <!-- MẪU 1: Thẻ đánh số tròn màu phân loại + phân cách đứt mảnh -->
+              <section class="takeaway-variant takeaway-v1" aria-label="Điểm chính rút ra">
+                <div class="takeaway-v1-head">
+                  <h4 class="takeaway-v1-title">Điểm chính rút ra</h4>
+                  <span class="takeaway-v1-tag">3 ý cốt lõi của bài đọc</span>
+                </div>
+                <ol class="takeaway-v1-list">
+                  <li class="takeaway-v1-item">
+                    <span class="takeaway-v1-num">1</span>
+                    <p class="takeaway-v1-text">
+                      <strong>Gọi tên cảm xúc bằng ngôn từ (affect labeling)</strong> kích hoạt vỏ não trước trán bên phải và làm dịu trực tiếp hạch hạnh nhân — trung tâm báo động của não.
+                    </p>
+                  </li>
+                  <li class="takeaway-v1-item">
+                    <span class="takeaway-v1-num">2</span>
+                    <p class="takeaway-v1-text">
+                      <strong>Đặt tên càng chính xác, hiệu quả càng mạnh:</strong> phân biệt rõ “hụt hẫng”, “tủi thân” hay “quá tải” giúp não hạ nhiệt tốt hơn nhiều so với gom chung bằng chữ “tệ” hay “stress”.
+                    </p>
+                  </li>
+                  <li class="takeaway-v1-item">
+                    <span class="takeaway-v1-num">3</span>
+                    <p class="takeaway-v1-text">
+                      <strong>Không cần viết dài hay hoa mỹ:</strong> chỉ vài từ trung thực gọi đúng trạng thái hiện tại trên trang nhật ký đã đủ tạo ra khoảng thở thần kinh.
+                    </p>
+                  </li>
+                </ol>
+              </section>
+
+              <!-- MẪU 2: Tờ ghi chú nhấn nhẹ nền vàng ấm + thanh viền trái + dấu tích -->
+              <section class="takeaway-variant takeaway-v2" aria-label="Điểm chính rút ra">
+                <div>
+                  <div class="takeaway-v2-kicker">Tóm gọn trước khi thực hành</div>
+                  <h4 class="takeaway-v2-title">Điểm chính rút ra</h4>
+                </div>
+                <ul class="takeaway-v2-list">
+                  <li class="takeaway-v2-item">
+                    <span class="takeaway-v2-check" aria-hidden="true">✓</span>
+                    <span>
+                      <strong>Gọi tên cảm xúc bằng ngôn từ (affect labeling)</strong> kích hoạt vỏ não trước trán bên phải và làm dịu trực tiếp hạch hạnh nhân — trung tâm báo động của não.
+                    </span>
+                  </li>
+                  <li class="takeaway-v2-item">
+                    <span class="takeaway-v2-check" aria-hidden="true">✓</span>
+                    <span>
+                      <strong>Độ chính xác tạo ra khác biệt:</strong> hiệu quả làm dịu xảy ra mạnh hơn khi bạn đặt tên tinh tế cho cảm xúc, thay vì chỉ gói gọn mọi thứ bằng chữ “tệ” hay “stress”.
+                    </span>
+                  </li>
+                  <li class="takeaway-v2-item">
+                    <span class="takeaway-v2-check" aria-hidden="true">✓</span>
+                    <span>
+                      <strong>Ngắn gọn vẫn đủ hiệu lực:</strong> viết nhật ký cảm xúc không cần hoa mỹ; chỉ vài từ trung thực gọi đúng trạng thái hiện tại đã đủ tạo ra khoảng thở thần kinh.
+                    </span>
+                  </li>
+                </ul>
+              </section>
+
+              <!-- MẪU 3: Cụm thẻ tóm tắt tách ô riêng biệt -->
+              <section class="takeaway-variant takeaway-v3" aria-label="Điểm chính rút ra">
+                <div class="takeaway-v3-head">
+                  <h4 class="takeaway-v3-title">Điểm chính rút ra</h4>
+                  <span class="takeaway-v3-sub">Ghi nhớ nhanh</span>
+                </div>
+                <div class="takeaway-v3-cards">
+                  <div class="takeaway-v3-card">
+                    <span class="takeaway-v3-num">01</span>
+                    <p>Gọi tên cảm xúc bằng ngôn từ (affect labeling) kích hoạt vỏ não trước trán bên phải và làm dịu trực tiếp hạch hạnh nhân — trung tâm báo động của não.</p>
+                  </div>
+                  <div class="takeaway-v3-card">
+                    <span class="takeaway-v3-num">02</span>
+                    <p>Hiệu quả làm dịu xảy ra mạnh hơn khi bạn đặt tên chính xác và tinh tế cho cảm xúc, thay vì chỉ gói gọn mọi thứ bằng chữ “tệ” hay “stress”.</p>
+                  </div>
+                  <div class="takeaway-v3-card">
+                    <span class="takeaway-v3-num">03</span>
+                    <p>Viết nhật ký cảm xúc không cần hoa mỹ hay dài dòng; chỉ vài từ trung thực gọi đúng trạng thái hiện tại đã đủ tạo ra khoảng thở thần kinh.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- KHUNG THỬ ÁP DỤNG THỰC HÀNH (NGAY SAU ĐIỂM CHÍNH RÚT RA) -->
+              <section class="practice-box">
+                <span class="practice-label">Thử áp dụng thực hành</span>
+                <h4>Thực hành 3 phút: Gọi tên 2 tầng cảm xúc</h4>
+                <ol>
+                  <li>Khi thấy lòng nặng nề, dừng lại 30 giây và hỏi: “Ngoài chữ mệt/stress ra, cảm giác cụ thể nhất lúc này là gì?”</li>
+                  <li>Chọn 2 từ sát nghĩa nhất (ví dụ: “hơi chạnh lòng” và “sợ trễ hạn”) rồi viết trọn một câu bắt đầu bằng “Lúc này mình đang cảm thấy…”.</li>
+                  <li>Đọc lại câu vừa viết một lần thật chậm và quan sát xem nhịp thở hay độ căng ở vai bạn đã dịu đi đôi chút chưa.</li>
+                </ol>
+              </section>
+            </article>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- LIGHTBOX PHÓNG TO ẢNH -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+      <div class="lightbox-inner">
+        <div class="lightbox-top">
+          <strong style="font-size: 14px">Hình 1 · Kết quả fMRI — Lieberman et al. (2007)</strong>
+          <button type="button" class="btn btn-sm" id="close-lightbox">Đóng ✕</button>
+        </div>
+        <div id="lightbox-body" style="display: flex; justify-content: center; background: var(--gazette-card); border-radius: 16px; padding: 16px"></div>
+      </div>
+    </div>
+
+    <script>
+      const root = document.documentElement
+
+      // Chuyển màn hình Trang nhất / Chi tiết bài đọc
+      document.querySelectorAll('[data-set-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.getAttribute('data-set-view')
+          root.setAttribute('data-view', view)
+          document.querySelectorAll('.review-bar [data-set-view]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-set-view') === view))
+          })
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        })
+      })
+
+      // Chuyển 3 mẫu thiết kế
+      document.querySelectorAll('[data-set-variant]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-set-variant')
+          root.setAttribute('data-variant', v)
+          document.querySelectorAll('[data-set-variant]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-set-variant') === v))
+          })
+        })
+      })
+
+      // Đổi Bộ sáng / Bộ tối
+      const sceneBtn = document.getElementById('toggle-scene')
+      sceneBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-scene') === 'sang' ? 'toi' : 'sang'
+        root.setAttribute('data-scene', next)
+        sceneBtn.textContent = next === 'sang' ? '🌙 Xem bộ tối' : '☀️ Xem bộ sáng'
+      })
+
+      // Chỉnh cỡ chữ A- / A+
+      let size = 17
+      document.getElementById('font-dec').addEventListener('click', () => {
+        size = Math.max(15, size - 1)
+        root.style.setProperty('--read-size', size + 'px')
+      })
+      document.getElementById('font-inc').addEventListener('click', () => {
+        size = Math.min(21, size + 1)
+        root.style.setProperty('--read-size', size + 'px')
+      })
+
+      // Lightbox phóng to ảnh
+      const lightbox = document.getElementById('lightbox')
+      const lightboxBody = document.getElementById('lightbox-body')
+      document.getElementById('open-lightbox').addEventListener('click', () => {
+        const svg = document.querySelector('#open-lightbox svg')
+        lightboxBody.innerHTML = svg.outerHTML
+        lightbox.classList.add('open')
+      })
+      document.getElementById('close-lightbox').addEventListener('click', () => {
+        lightbox.classList.remove('open')
+      })
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) lightbox.classList.remove('open')
+      })
+    </script>
+  </body>
+</html>

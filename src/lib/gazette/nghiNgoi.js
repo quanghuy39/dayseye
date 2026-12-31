@@ -34,6 +34,13 @@ export const NGHI_NGOI_ARTICLES = [
           'Để trả lời câu hỏi về liều lượng, nhóm nghiên cứu của MaryCarol Hunter tại Đại học Michigan đã thiết kế một thí nghiệm diễn ra ngay trong đời sống thường nhật thay vì nhốt người tham gia trong phòng thí nghiệm. Họ muốn biết khi một người bình thường tự chọn một góc xanh quen thuộc gần nhà hoặc gần nơi làm việc, cơ thể họ phản ứng ra sao theo từng mốc thời gian.',
           'Điểm thú vị của công trình này là nhóm nghiên cứu đo song song hai dấu ấn sinh học trong nước bọt: cortisol (hormone gắn với trục phản ứng căng thẳng HPA) và alpha-amylase (một enzyme phản ánh hoạt động của hệ thần kinh giao cảm). Nhờ thu mẫu trước và ngay sau mỗi lần ra ngoài, họ có thể tách bạch hiệu ứng tự nhiên của nhịp sinh học theo giờ trong ngày với tác động thực sự của trải nghiệm thiên nhiên.',
         ],
+        figure: {
+          src: '/gazette-imgs/nature-20-mins.jpg',
+          alt: 'Biểu đồ mức giảm nồng độ cortisol nước bọt theo thời lượng tiếp xúc thiên nhiên',
+          caption:
+            'Hình gốc từ nghiên cứu: đường liền màu đỏ cho thấy mức giảm cortisol khi tiếp xúc thiên nhiên sâu hơn rõ rệt so với đường đứt nét màu xanh (nhịp giảm sinh học tự nhiên theo giờ trong ngày).',
+          source: 'Nguồn: Figure 3 — Hunter, Gillespie & Chen (2019), Frontiers in Psychology (PMC6458297, CC-BY).',
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Hunter, Gillespie & Chen (2019)',
           title: '36 cư dân đô thị, 8 tuần và những ống mẫu nước bọt',
@@ -143,6 +150,13 @@ export const NGHI_NGOI_ARTICLES = [
           'Năm 2023, nhóm nghiên cứu của Melis Yilmaz Balban, David Spiegel và Andrew Huberman tại Đại học Stanford đã đặt một câu hỏi rất thú vị: giữa nhiều bài tập điều hòa hơi thở khác nhau và thiền chánh niệm, phương pháp nào mang lại cải thiện rõ rệt nhất về tâm trạng và độ dịu của hệ thần kinh khi thực hành chỉ 5 phút mỗi ngày ngay tại nhà?',
           'Họ không chỉ hỏi cảm nhận chủ quan của người tham gia mà còn đo cả các chỉ số sinh lý khách quan qua thiết bị đeo tay như nhịp thở, nhịp tim và biến thiên nhịp tim. Cách tiếp cận này giúp ta nhìn thấy rõ sự khác biệt giữa việc chỉ quan sát hơi thở một cách thụ động với việc chủ động điều chỉnh tỷ lệ giữa hít vào và thở ra.',
         ],
+        figure: {
+          src: '/gazette-imgs/breathing-sigh.jpg',
+          alt: 'Sơ đồ tóm tắt 4 kỹ thuật thực hành 5 phút mỗi ngày và hiệu quả lên nhịp thở và tâm trạng',
+          caption:
+            'Hình tóm tắt gốc (Graphical Abstract): so sánh 4 nhóm thực hành 5 phút/ngày — Thở dài sinh lý (Physiological Sighing: 2 nhịp hít + 1 nhịp thở ra kéo dài) đạt mức hạ nhịp thở lúc nghỉ (ô xanh dương đậm) và cải thiện tâm trạng (ô xanh lá đậm) nổi bật nhất.',
+          source: 'Nguồn: Graphical Abstract — Balban, Spiegel, Huberman et al. (2023), Cell Reports Medicine (PMC9873947, CC-BY).',
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Balban, Neri, Kogon et al. (2023)',
           title: 'So sánh 4 nhóm thực hành 5 phút mỗi ngày trong 28 ngày',
@@ -252,6 +266,13 @@ export const NGHI_NGOI_ARTICLES = [
           'Để kiểm chứng xem giấc ngủ thực sự làm giảm phản ứng cảm xúc ở cấp độ não bộ hay không, Els van der Helm cùng Matthew Walker và cộng sự tại Đại học California, Berkeley đã thực hiện một nghiên cứu kết hợp đo điện não đồ giấc ngủ với chụp cộng hưởng từ chức năng (fMRI).',
           'Họ muốn đặt cùng một loạt hình ảnh giàu cảm xúc trước mắt người tham gia ở hai thời điểm cách nhau 12 tiếng: một nhóm được ngủ qua đêm giữa hai lần xem, nhóm kia thức suốt ban ngày. Cách thiết kế đối xứng này cho phép tách bạch rõ ràng tác dụng của riêng giấc ngủ so với việc chỉ đơn thuần chờ thời gian trôi qua.',
         ],
+        figure: {
+          src: '/gazette-imgs/sleep-rem-therapy.jpg',
+          alt: 'Ảnh fMRI và biểu đồ so sánh phản ứng hạch hạnh nhân giữa nhóm Ngủ và nhóm Thức',
+          caption:
+            'Hình gốc từ nghiên cứu fMRI: (A, B) phản ứng của hạch hạnh nhân giảm mạnh ở nhóm được ngủ qua đêm (cột đen Sleep) nhưng tăng ở nhóm thức (cột xám Wake); (C, D) kết nối điều hòa từ vỏ não trước trán giữa (vmPFC) tăng lên rõ rệt sau giấc ngủ.',
+          source: 'Nguồn: Figure 2 — van der Helm, Yao, Dutt, Walker et al. (2011), Current Biology (PMC3237718).',
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · van der Helm, Yao, Dutt et al. (2011)',
           title: '34 tình nguyện viên và sự hạ nhiệt của hạch hạnh nhân sau giấc ngủ REM',
@@ -361,6 +382,13 @@ export const NGHI_NGOI_ARTICLES = [
           'Từ lâu người ta đã biết các kỳ nghỉ dài ngày hay ngày nghỉ cuối tuần giúp phục hồi sức khỏe, nhưng hiệu ứng của chúng thường phai dần chỉ sau vài ngày quay lại guồng quay công việc. Câu hỏi đặt ra là những khoảng nghỉ siêu nhỏ — kéo dài từ vài chục giây đến dưới 10 phút ngay giữa ca làm việc — có thực sự tạo ra khác biệt đo được không, hay chỉ là cảm giác dễ chịu thoáng qua?',
           'Năm 2022, nhóm nghiên cứu của Patricia Albulescu tại Đại học Tây Timișoara (Romania) đã thực hiện một đánh giá hệ thống và phân tích tổng hợp quy mô lớn để tìm câu trả lời dứt khoát cho câu hỏi này.',
         ],
+        figure: {
+          src: '/gazette-imgs/micro-breaks.jpg',
+          alt: 'Biểu đồ phân tích tổng hợp hiệu quả của các khoảng nghỉ ngắn lên sinh lực, mệt mỏi và hiệu suất',
+          caption:
+            'Hình gốc từ phân tích tổng hợp 22 nghiên cứu: các ô vuông lệch về phía phải (Favours Intervention) cho thấy khoảng nghỉ ngắn dưới 10 phút giúp cải thiện rõ rệt cả Sinh lực (Vigor) lẫn giảm Mệt mỏi (Fatigue).',
+          source: 'Nguồn: Figure 3 — Albulescu, Macsinga, Rusu et al. (2022), PLOS ONE (PMC9432722, CC-BY).',
+        },
         callout: {
           label: 'Góc thí nghiệm gốc · Albulescu, Macsinga, Rusu et al. (2022)',
           title: 'Phân tích tổng hợp 22 nghiên cứu với hơn 2.300 người tham gia',

@@ -14,6 +14,7 @@ export default function GazetteFront({
   remaining,
   localSaved,
   onOpenArticle,
+  onPrefetchCat,
   onToggleSave,
   onLoadMore,
 }) {
@@ -91,7 +92,12 @@ export default function GazetteFront({
               Gốc: <em>{lead.original.title}</em> — {lead.original.authors} ({lead.original.year})
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button kind="main" onClick={() => onOpenArticle(lead.id)}>
+              <Button
+                kind="main"
+                onClick={() => onOpenArticle(lead.id)}
+                onMouseEnter={() => onPrefetchCat?.(lead.cat)}
+                onFocus={() => onPrefetchCat?.(lead.cat)}
+              >
                 Đọc bài này
               </Button>
               <Button onClick={() => onToggleSave(lead.id)} className="min-h-11 px-4 text-sm">
@@ -128,6 +134,8 @@ export default function GazetteFront({
                 key={article.id}
                 type="button"
                 onClick={() => onOpenArticle(article.id)}
+                onMouseEnter={() => onPrefetchCat?.(article.cat)}
+                onFocus={() => onPrefetchCat?.(article.cat)}
                 className="flex cursor-pointer items-stretch gap-3.5 rounded-[22px] border-[1.5px] border-line bg-(--gazette-card) p-3.5 text-left transition-colors hover:bg-(--gazette-card-hover)"
               >
                 <div
