@@ -4,6 +4,13 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong nâng cấp Báo vườn "Vườn tâm trí" lên Mẫu B (Tạp chí ép hoa) với 50 bài đọc sâu 15 phút (31/12/2026)**:
+  - **Nội dung 50 số báo chuyên sâu (~15 phút đọc/bài)** có trích dẫn đầy đủ bài báo khoa học gốc (tên bài gốc, tác giả, năm phát hành, tạp chí và tài liệu đọc thêm), tách động thành 4 file theo phân loại để không làm nặng gói web chính: `src/lib/gazette/camXuc.js` (13 bài, `#FFE09A`), `src/lib/gazette/tamLy.js` (13 bài, `#C9DDF5`), `src/lib/gazette/noiTam.js` (12 bài, `#F3D3CC`), `src/lib/gazette/nghiNgoi.js` (12 bài, `#DDE3B5`) và mục lục nhẹ + nạp động tại `src/lib/gazetteData.js` (giữ nguyên 6 `id` cũ để không mất danh sách đã lưu).
+  - **Xoay vòng theo ngày trong năm**: thêm `getDayOfYear(day)` vào `src/lib/dates.js` (kèm test ở `src/lib/dates.test.js`) để mỗi ngày tự đổi 1 bài trang nhất.
+  - **Giao diện Mẫu B (Tạp chí ép hoa) & trình đọc 15 phút**: tách gọn thành `src/components/GardenGazette.jsx`, `src/components/GazetteReader.jsx`, `src/components/GazetteArt.jsx`; thêm bộ biến màu sáng/tối tách rõ nền và thẻ bài buổi tối (`--gazette-sheet`, `--gazette-hero`, `--gazette-card`, `--gazette-card-hover`, `--gazette-spine`, `--gazette-lab-*`, `--gazette-practice-*`) trong `src/index.css`; đổi tên `Vườn tâm trí`, bỏ hẳn "Mẩu nhanh 10 giây", bỏ chữ thừa, cố định 1 màu/phân loại, có thanh tiến độ đọc (`% · Còn khoảng X phút`), khung Điểm chính rút ra + Mục lục nhảy nhanh, hộp Góc thí nghiệm gốc, 4 tình huống thực tế, Thực hành 3 phút, Gợi ý viết nhật ký và nút sao chép tên bài báo gốc.
+  - **Mẫu duyệt HTML đã lưu**: `docs/mau-giao-dien/cau-hoi-bao-vuon/mau-bao-vuon-5-phut.html`, `mau-design-vuon-tam-tri.html`, `mau-b-vuon-tam-tri.html`.
+  - **Kiểm tra**: `npm test` (220/220 đạt), `npm run lint` (0 lỗi), `npm run build` sạch (`3.23s`, tách 4 chunk nội dung 44–54 kB gzip). Đã commit cục bộ, **chưa push** (chờ người dùng đồng ý).
+
 - **Đã xong 3 chỉnh sửa giao diện (30/12/2026)**:
   - **Sửa lỗi thân hoa đè chậu ở trang Câu hỏi mỗi ngày**: `src/pages/QuestionPage.jsx` hạ `AskingFlower` xuống `z-0` và bọc `GazetteScrollButton` ở `z-10` để thân hoa cắm gọn vào trong miệng chậu gốm.
   - **Bộ nút hành động Mẫu 1.3 (`src/components/ActionTag.jsx`, `src/index.css`)**: chuyển sang ô vuông bo mềm viền mảnh (`rounded-[15px] border-[1.5px] border-line bg-card`), không màu sắc, chỉ hiện icon kèm `title`/`aria-label` (riêng nút **"Đã xóa gần đây"** `variant="trash"` vẫn giữ chữ). Tự động đồng bộ cho cả 5 trang (`EntryPage`, `LetterPage`, `JournalPage`, `LettersPage`, `MoodsPage`). Lưu mẫu duyệt tại `docs/mau-giao-dien/nut-hanh-dong/mau-nut-hanh-dong.html`.

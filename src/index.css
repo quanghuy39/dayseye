@@ -304,7 +304,7 @@
   --question-bubble-2: #bba8f0;
   --answer-leaf: #9fbe5a; /* cây lá của ngày đã trả lời */
   --answer-field: #f6f0dd; /* ô viết nằm trong thẻ: câu trả lời, phản hồi thư */
-  /* Màu chậu gốm men kem và tấm lót mây ở Báo vườn trang Câu hỏi (Mẫu 2C) */
+  /* Màu chậu gốm men kem, tấm lót mây và hộp thoại Tạp chí ép hoa (Mẫu B) ở Báo vườn */
   --gazette-pot: #d9745d;
   --gazette-pot-rim: #ec927c;
   --gazette-pot-glaze: #f6f0dd;
@@ -312,6 +312,20 @@
   --gazette-mat: #e6d5b2;
   --gazette-mat-line: #c7b185;
   --gazette-badge: #d9745d;
+  --gazette-sheet: #fffdf6;
+  --gazette-hero: #f6f0dd;
+  --gazette-card: #f6f0dd;
+  --gazette-card-hover: #eee6ce;
+  --gazette-spine: #74443a;
+  --gazette-stitch: #f6ebd5;
+  --gazette-hill-1: #e5ecd3;
+  --gazette-hill-2: #cfe09a;
+  --gazette-practice-bg: #eef4df;
+  --gazette-practice-border: #c2d497;
+  --gazette-practice-accent: #4a6b24;
+  --gazette-lab-bg: #edf4fc;
+  --gazette-lab-border: #c2d6ef;
+  --gazette-lab-accent: #2a5ca0;
 
   --letter-sky: #9cc3f5;
   --letter-cloud: #ebf1f8;
@@ -415,6 +429,20 @@
   --gazette-mat: #475871;
   --gazette-mat-line: #61748f;
   --gazette-badge: #c46854;
+  --gazette-sheet: #192538;
+  --gazette-hero: #24354e;
+  --gazette-card: #2a3d59;
+  --gazette-card-hover: #354b6b;
+  --gazette-spine: #4a2a23;
+  --gazette-stitch: #c98a3c;
+  --gazette-hill-1: #2f4563;
+  --gazette-hill-2: #3a5475;
+  --gazette-practice-bg: #243a36;
+  --gazette-practice-border: #44665b;
+  --gazette-practice-accent: #c9db6a;
+  --gazette-lab-bg: #22354f;
+  --gazette-lab-border: #446288;
+  --gazette-lab-accent: #9cc3f5;
 
   --letter-sky: #12333d;
   --letter-cloud: #1d4853;

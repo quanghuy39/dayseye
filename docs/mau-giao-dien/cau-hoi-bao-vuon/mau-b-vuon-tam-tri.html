@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="vi" data-scene="toi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mẫu B: Vườn tâm trí — Trình bày bài đọc sâu 15 phút</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f1f0eb;
+        --card: #fffdf6;
+        --field: #f6f0dd;
+        --ink: #23211d;
+        --ink-soft: #6b675f;
+        --selected: #f1eddd;
+        --line: #dad7cd;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #fff1cf;
+
+        /* Biến màu riêng cho Vườn tâm trí (Mẫu B) — Bộ sáng */
+        --gazette-sheet: #fffdf6;
+        --gazette-hero: #f6f0dd;
+        --gazette-card: #f6f0dd;
+        --gazette-card-hover: #eee6ce;
+        --gazette-spine: #74443a;
+        --gazette-stitch: #f6ebd5;
+        --gazette-hill-1: #e5ecd3;
+        --gazette-hill-2: #cfe09a;
+        --gazette-practice-bg: #eef4df;
+        --gazette-practice-border: #c2d497;
+        --gazette-practice-accent: #4a6b24;
+        --gazette-lab-bg: #edf4fc;
+        --gazette-lab-border: #c2d6ef;
+        --gazette-lab-accent: #2a5ca0;
+
+        color-scheme: light;
+      }
+
+      :root[data-scene='toi'] {
+        --page: #1d2a40;
+        --card: #26364d;
+        --field: #26364d;
+        --ink: #f8f2e2;
+        --ink-soft: #b9c2cf;
+        --selected: #3a4d68;
+        --line: #4b5e7a;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #3a4d68;
+
+        /* Biến màu riêng cho Vườn tâm trí (Mẫu B) — Bộ tối */
+        --gazette-sheet: #192538;
+        --gazette-hero: #24354e;
+        --gazette-card: #2a3d59;
+        --gazette-card-hover: #354b6b;
+        --gazette-spine: #4a2a23;
+        --gazette-stitch: #c98a3c;
+        --gazette-hill-1: #2f4563;
+        --gazette-hill-2: #3a5475;
+        --gazette-practice-bg: #243a36;
+        --gazette-practice-border: #44665b;
+        --gazette-practice-accent: #c9db6a;
+        --gazette-lab-bg: #22354f;
+        --gazette-lab-border: #446288;
+        --gazette-lab-accent: #9cc3f5;
+
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background: var(--page);
+        color: var(--ink);
+        line-height: 1.6;
+        min-height: 100dvh;
+      }
+
+      .preview-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--card);
+        border-bottom: 1.5px solid var(--line);
+        padding: 11px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preview-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .bar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: background-color 150ms ease;
+      }
+
+      .btn:hover {
+        background: var(--selected);
+      }
+
+      .btn-main {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+        min-height: 44px;
+        padding: 0 18px;
+      }
+
+      .btn-main:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-sm {
+        min-height: 36px;
+        padding: 0 13px;
+        font-size: 13px;
+      }
+
+      .stage {
+        max-width: 930px;
+        margin: 0 auto;
+        padding: 20px 16px 64px;
+      }
+
+      /* Khung Tạp chí ép hoa (Mẫu B) */
+      .magazine-shell {
+        display: grid;
+        grid-template-columns: 1fr;
+        border-radius: 28px;
+        background: var(--gazette-sheet);
+        border: 2px solid var(--line);
+        overflow: hidden;
+      }
+
+      @media (min-width: 760px) {
+        .magazine-shell {
+          grid-template-columns: 28px 1fr;
+        }
+      }
+
+      .spine {
+        display: none;
+      }
+
+      @media (min-width: 760px) {
+        .spine {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-around;
+          background: var(--gazette-spine);
+          padding: 28px 0;
+          border-right: 2px dashed var(--gazette-stitch);
+        }
+      }
+
+      .stitch {
+        width: 8px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--gazette-stitch);
+        opacity: 0.72;
+      }
+
+      .hero-band {
+        position: relative;
+        background: var(--gazette-hero);
+        border-bottom: 1.5px solid var(--line);
+        padding: 22px 24px 18px;
+        overflow: hidden;
+      }
+
+      @media (min-width: 720px) {
+        .hero-band {
+          padding: 24px 30px 20px;
+        }
+      }
+
+      .hero-hills {
+        position: absolute;
+        inset: auto 0 0 0;
+        width: 100%;
+        height: 54px;
+        pointer-events: none;
+      }
+
+      .hero-row {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .hero-date {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .hero-brand h1 {
+        margin: 0;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-sub {
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      /* Thanh tiến độ đọc dính trên cùng khi đọc bài 15 phút */
+      .progress-wrap {
+        position: sticky;
+        top: 63px;
+        z-index: 30;
+        background: var(--gazette-hero);
+        border-bottom: 1px solid var(--line);
+        display: none;
+      }
+
+      .progress-wrap.show {
+        display: block;
+      }
+
+      .progress-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+
+      .progress-track {
+        height: 4px;
+        background: var(--line);
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--brand);
+        transition: width 60ms linear;
+      }
+
+      .magazine-body {
+        padding: 20px 20px 34px;
+      }
+
+      @media (min-width: 720px) {
+        .magazine-body {
+          padding: 26px 32px 42px;
+        }
+      }
+
+      /* Trang nhất */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1.5px solid var(--line);
+        margin-bottom: 18px;
+      }
+
+      .cat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .cat-pill {
+        appearance: none;
+        border: 1.5px solid transparent;
+        background: transparent;
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cat-pill:hover {
+        background: var(--selected);
+        color: var(--ink);
+      }
+
+      .cat-pill.active-brand {
+        background: var(--brand);
+        color: var(--on-brand);
+      }
+
+      .cat-pill.active-cat {
+        color: #23211d;
+        border-color: rgba(35, 33, 29, 0.16);
+      }
+
+      .cat-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(35, 33, 29, 0.22);
+      }
+
+      .search-wrap {
+        position: relative;
+        min-width: 200px;
+        flex: 0 1 235px;
+      }
+
+      .search-input {
+        width: 100%;
+        min-height: 38px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--gazette-card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13.5px;
+        padding: 0 14px 0 34px;
+        outline: none;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink-soft);
+        pointer-events: none;
+      }
+
+      .lead-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+
+      @media (min-width: 720px) {
+        .lead-card {
+          grid-template-columns: 1.2fr 0.8fr;
+        }
+      }
+
+      .lead-content {
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .cat-tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #23211d;
+        align-self: flex-start;
+      }
+
+      .lead-card h2 {
+        margin: 10px 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.32;
+      }
+
+      .lead-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--ink-soft);
+        line-height: 1.65;
+      }
+
+      .lead-origin {
+        margin-top: 10px;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+      }
+
+      .lead-actions {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .lead-art {
+        min-height: 205px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        position: relative;
+      }
+
+      .lead-issue-stamp {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #fffdf6;
+        color: #23211d;
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .archive-count {
+        margin: 4px 0 12px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      .article-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 720px) {
+        .article-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 16px;
+        }
+      }
+
+      .article-card {
+        appearance: none;
+        text-align: left;
+        font: inherit;
+        color: var(--ink);
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 22px;
+        padding: 14px;
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 14px;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+      }
+
+      .article-card:hover {
+        background: var(--gazette-card-hover);
+      }
+
+      .article-thumb {
+        width: 92px;
+        min-height: 112px;
+        border-radius: 16px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .issue-num {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .article-card h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .article-card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+        line-height: 1.55;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .article-foot {
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+
+      .article-foot strong {
+        color: var(--ink);
+        white-space: nowrap;
+      }
+
+      /* =========================================================
+         TRANG ĐỌC BÀI CHUYÊN SÂU 15 PHÚT (LONG-FORM EDITORIAL)
+         ========================================================= */
+      .reader-sheet {
+        max-width: 680px;
+        margin: 8px auto 0;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .reader-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .reader-title {
+        margin: 0;
+        font-size: 29px;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .reader-lead {
+        margin: 10px 0 0;
+        font-size: 17px;
+        line-height: 1.72;
+        color: var(--ink-soft);
+      }
+
+      .reader-byline {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        font-size: 13px;
+        color: var(--ink-soft);
+      }
+
+      .reader-art {
+        border-radius: 22px;
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* Khung Điểm chính rút ra + Mục lục nhảy nhanh (2 cột trên desktop) */
+      .overview-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 680px) {
+        .overview-grid {
+          grid-template-columns: 1.15fr 0.85fr;
+        }
+      }
+
+      .takeaways-box,
+      .toc-box {
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .box-eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .takeaways-box ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 7px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .toc-box ol {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 6px;
+        font-size: 13.5px;
+      }
+
+      .toc-box a {
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .toc-box a:hover {
+        text-decoration: underline;
+      }
+
+      .reader-quote {
+        margin: 0;
+        border-left: 4px solid var(--brand);
+        background: var(--soft-highlight);
+        border-radius: 0 18px 18px 0;
+        padding: 16px 20px;
+        font-size: 16.5px;
+        line-height: 1.68;
+        font-weight: 600;
+      }
+
+      .reader-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-margin-top: 120px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 8px 0 0;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .sec-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #23211d;
+        flex-shrink: 0;
+      }
+
+      .reader-section p {
+        margin: 0;
+        font-size: 17px;
+        line-height: 1.88;
+      }
+
+      /* Hộp Góc thí nghiệm / Ghi chú khoa học xen kẽ để nghỉ mắt */
+      .lab-callout {
+        background: var(--gazette-lab-bg);
+        border: 1.5px solid var(--gazette-lab-border);
+        border-radius: 20px;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .lab-callout-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--gazette-lab-accent);
+      }
+
+      .lab-callout h4 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .lab-callout p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.72;
+      }
+
+      /* Thẻ tình huống thực tế (2 cột gọn) */
+      .scenario-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 640px) {
+        .scenario-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .scenario-card {
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 18px;
+        padding: 15px 17px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .scenario-card strong {
+        font-size: 14.5px;
+      }
+
+      .scenario-card p {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: var(--ink-soft);
+      }
+
+      /* Khung Thực hành */
+      .practice-box {
+        background: var(--gazette-practice-bg);
+        border: 1.5px solid var(--gazette-practice-border);
+        border-radius: 22px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .practice-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--gazette-practice-accent);
+      }
+
+      .practice-box h4 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .practice-box ol {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 9px;
+        font-size: 15.5px;
+        line-height: 1.68;
+      }
+
+      /* Gợi ý viết nhật ký */
+      .prompt-box {
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 22px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .prompt-box p {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.65;
+      }
+
+      /* Thẻ Bài báo gốc tham khảo */
+      .citation-card {
+        background: var(--gazette-card);
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .citation-top {
+        padding: 10px 16px;
+        border-bottom: 1.5px solid var(--line);
+        background: var(--gazette-hero);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .citation-top span {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .citation-body {
+        padding: 15px 17px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .citation-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.45;
+      }
+
+      .citation-meta {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+
+      .citation-extra {
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px dashed var(--line);
+        font-size: 13px;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+
+      .reader-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1.5px solid var(--line);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(18px);
+        background: var(--ink);
+        color: var(--page);
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        z-index: 80;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <div class="preview-title">Mẫu B — Trình bày chi tiết bài đọc sâu 15 phút (~2.400 chữ)</div>
+      <div class="bar-actions">
+        <button class="btn btn-sm" id="btnToggleView" type="button">Xem Trang nhất</button>
+        <button class="btn btn-sm" id="btnTheme" type="button">Chuyển sang ban ngày</button>
+      </div>
+    </div>
+
+    <main class="stage">
+      <section class="magazine-shell" id="magazineShell">
+        <div class="spine" aria-hidden="true">
+          <span class="stitch"></span>
+          <span class="stitch"></span>
+          <span class="stitch"></span>
+          <span class="stitch"></span>
+          <span class="stitch"></span>
+        </div>
+
+        <div style="min-width: 0">
+          <header class="hero-band">
+            <svg class="hero-hills" viewBox="0 0 900 54" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 36 Q180 8 410 30 T900 22 L900 54 L0 54 Z" fill="var(--gazette-hill-1)" />
+              <path d="M0 44 Q260 20 540 40 T900 34 L900 54 L0 54 Z" fill="var(--gazette-hill-2)" opacity="0.55" />
+            </svg>
+            <div class="hero-row">
+              <div class="hero-brand">
+                <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="14" r="10" fill="#FDBB2E" />
+                  <circle cx="48" cy="24" r="10" fill="#FDBB2E" />
+                  <circle cx="44" cy="44" r="10" fill="#FDBB2E" />
+                  <circle cx="20" cy="44" r="10" fill="#FDBB2E" />
+                  <circle cx="16" cy="24" r="10" fill="#FDBB2E" />
+                  <circle cx="32" cy="32" r="13" fill="#FFFDF6" />
+                  <circle cx="27.5" cy="30" r="1.8" fill="#23211d" />
+                  <circle cx="36.5" cy="30" r="1.8" fill="#23211d" />
+                  <path d="M27 35c2.5 2.6 7.5 2.6 10 0" fill="none" stroke="#23211d" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <div>
+                  <div class="hero-date">Số 31/12/2026</div>
+                  <h1>Vườn tâm trí</h1>
+                  <div class="hero-sub">Chuyên đề tâm lý học, cảm xúc và đời sống nội tâm</div>
+                </div>
+              </div>
+              <button class="btn btn-sm" type="button" id="btnCloseMock">Cuộn báo lại ✕</button>
+            </div>
+          </header>
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-meta">
+              <span id="progressTitle">Đang đọc số 01</span>
+              <span id="progressText">0% · Còn khoảng 15 phút</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="magazine-body">
+            <!-- Trang nhất -->
+            <div id="frontView" class="hidden">
+              <div class="filter-bar">
+                <div class="cat-pills" id="catPills"></div>
+                <div class="search-wrap">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+                  </svg>
+                  <input class="search-input" id="searchInput" type="search" placeholder="Tìm chủ đề, tác giả..." />
+                </div>
+              </div>
+
+              <div id="leadContainer"></div>
+              <div class="archive-count" id="archiveCount"></div>
+              <div class="article-grid" id="articleGrid"></div>
+            </div>
+
+            <!-- Bài đọc chuyên sâu 15 phút (mở sẵn để duyệt trình bày) -->
+            <div id="readerView"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const CAT_META = {
+        'cam-xuc': { label: 'Cảm xúc', color: '#FFE09A' },
+        'tam-ly': { label: 'Tâm lý học', color: '#C9DDF5' },
+        'noi-tam': { label: 'Nội tâm', color: '#F3D3CC' },
+        'nghi-ngoi': { label: 'Nghỉ ngơi & Thói quen', color: '#DDE3B5' },
+      }
+
+      const CATS = [
+        { id: 'all', label: 'Trang nhất' },
+        { id: 'cam-xuc', label: CAT_META['cam-xuc'].label, color: CAT_META['cam-xuc'].color },
+        { id: 'tam-ly', label: CAT_META['tam-ly'].label, color: CAT_META['tam-ly'].color },
+        { id: 'noi-tam', label: CAT_META['noi-tam'].label, color: CAT_META['noi-tam'].color },
+        { id: 'nghi-ngoi', label: CAT_META['nghi-ngoi'].label, color: CAT_META['nghi-ngoi'].color },
+      ]
+
+      const DEEP_ARTICLE = {
+        id: 'mixed-emotions',
+        issue: 1,
+        cat: 'cam-xuc',
+        catLabel: CAT_META['cam-xuc'].label,
+        bg: CAT_META['cam-xuc'].color,
+        art: 'orbs',
+        time: '15 phút đọc',
+        title: 'Vì sao cảm xúc hỗn hợp là dấu hiệu của sự trưởng thành?',
+        excerpt:
+          'Càng lớn, những ký ức đáng nhớ nhất lại hiếm khi mang một màu duy nhất. Khi ta vừa vui vừa hơi bùi ngùi trong cùng một khoảnh khắc, bộ não thực sự đang làm gì — và vì sao khả năng gọi tên rõ từng sắc thái lại giúp tâm trí bình an hơn?',
+        quote:
+          'Trưởng thành không phải là lúc ta thôi buồn để chỉ còn vui, mà là lúc lòng đủ rộng để cả niềm háo hức lẫn nỗi tiếc nuối cùng ngồi xuống cạnh nhau mà không xô đẩy nhau đi.',
+        takeaways: [
+          'Cảm xúc vui và buồn không nằm trên hai đầu đối lập của một thanh trượt — não bộ có thể kích hoạt cả hai cùng lúc.',
+          'Người có “độ phân giải cảm xúc” cao (gọi tên rõ từng sắc thái phụ) chịu áp lực tốt hơn và ít phản ứng bốc đồng hơn.',
+          'Ép mình phải “chỉ được vui thôi” trong những cột mốc lớn thường khiến phần nỗi buồn bị nén lại quay về dưới dạng mỏi mệt mơ hồ.',
+        ],
+        sections: [
+          {
+            id: 'sec-1',
+            heading: 'Khi một ngày đẹp trời vẫn thoáng chút chênh vênh',
+            paragraphs: [
+              'Hãy thử quay lại một dấu mốc đáng nhớ trong đời bạn: buổi tối chia tay căn phòng trọ cũ để chuyển sang nơi khang trang hơn, ngày cầm tấm bằng tốt nghiệp giữa sân trường đầy nắng, hay một chiều Chủ Nhật yên ả bên gia đình nhưng trong lòng vẫn lợn cợn cảm giác ngày mai lại quay về guồng công việc. Nếu ai đó hỏi ngay lúc ấy: “Bạn đang vui hay đang buồn?”, câu trả lời thật lòng nhất thường là một thoáng ngập ngừng, rồi khẽ cười: “Chắc là… cả hai”.',
+              'Khi còn nhỏ, thế giới cảm xúc thường hiện lên bằng những khối màu nguyên bản khá tách bạch. Được cho món đồ chơi thích là vui ra mặt; bị ngã đau hay mất món đồ quen là òa khóc ngay. Nhưng càng đi qua nhiều chặng đường, ta càng nhận ra những khoảnh khắc chạm sâu nhất vào lòng mình hiếm khi chỉ có một sắc thái đơn độc. Chúng giống những viên bi ký ức pha màu: niềm tự hào đi cùng nỗi hồi hộp, sự nhẹ nhõm sau một quyết định đúng đắn vẫn quyện với chút bùi ngùi tiếc thương chặng cũ.',
+              'Thế nhưng trong đời sống thường ngày, rất nhiều người lại cảm thấy bất an khi rơi vào trạng thái “lưng chừng” ấy. Ta hay tự hỏi liệu mình có đang vô ơn không khi đạt được điều mong muốn mà vẫn thấy hơi trống trải, hay mình có quá yếu đuối không khi chia tay một môi trường độc hại mà lòng vẫn thấy cay cay. Đằng sau sự tự trách đó là một giả định đã ăn sâu suốt nhiều thập kỷ: rằng vui và buồn là hai cực đối lập, hễ bên này bật lên thì bên kia phải tắt đi.',
+            ],
+          },
+          {
+            id: 'sec-2',
+            heading: 'Cuộc tranh luận khoa học: Ta thực sự vừa vui vừa buồn cùng lúc, hay chỉ nhảy qua lại?',
+            paragraphs: [
+              'Suốt nửa sau thế kỷ 20, chính giới tâm lý học cũng tranh cãi rất gay gắt về câu hỏi tưởng chừng đơn giản này. Mô hình cổ điển (Circumplex Model of Affect) xem cảm xúc tích cực và tiêu cực như hai đầu của một chiếc bập bênh: nếu bạn đang ở phía “vui”, về mặt sinh lý bạn không thể đồng thời ở phía “buồn”. Những nhà nghiên cứu theo hướng này cho rằng cảm giác “vừa vui vừa buồn” thực chất chỉ là trí nhớ gộp lại, hoặc não bộ đang chớp tắt qua lại rất nhanh giữa hai trạng thái.',
+              'Bước ngoặt đến từ loạt thí nghiệm tỉ mỉ của hai nhà tâm lý học Jeff T. Larsen và A. Peter McGraw công bố năm 2011 trên tạp chí đầu ngành Journal of Personality and Social Psychology. Thay vì hỏi hồi tưởng sau khi sự kiện đã qua (dễ bị trí nhớ pha trộn), họ đo cảm xúc theo từng giây ngay khi người tham gia đang trải nghiệm.',
+            ],
+            callout: {
+              label: 'Góc thí nghiệm gốc · Larsen & McGraw (2011)',
+              title: 'Chiếc nút bấm hai tay trước bộ phim “Cuộc sống tươi đẹp”',
+              text: 'Trong một thí nghiệm nổi tiếng của nhóm, người tham gia xem trích đoạn cuối đầy xúc động của phim Life Is Beautiful (vừa có tình thương ấm áp của người cha, vừa có bi kịch chiến tranh). Họ được yêu cầu giữ một nút bằng tay trái mỗi khi thấy vui và giữ một nút bằng tay phải mỗi khi thấy buồn — có thể bấm cùng lúc nếu cảm nhận cả hai. Kết quả cho thấy gần một nửa số người tham gia giữ đồng thời cả hai nút trong những đoạn cao trào, chứng minh niềm vui và nỗi buồn thực sự tồn tại song song trong cùng một giây phút, chứ không phải sự luân phiên nối tiếp.',
+            },
+            paragraphsAfter: [
+              'Trong một nghiên cứu tiếp theo ngay trong đời thực, nhóm tiếp tục khảo sát sinh viên vào đúng ngày lễ tốt nghiệp đại học và ngày dọn khỏi ký túc xá. Những người sắp khép lại một chương đời cho thấy mức độ đồng hiện của hạnh phúc và nỗi buồn cao vượt trội so với nhóm sinh viên cùng trường vào một ngày bình thường. Nói cách khác, cảm xúc hỗn hợp không phải là “lỗi tín hiệu” — nó là phản ứng tự nhiên của bộ não trước những khoảnh khắc có chiều sâu ý nghĩa.',
+            ],
+          },
+          {
+            id: 'sec-3',
+            heading: 'Độ phân giải cảm xúc: Vì sao gọi tên càng rõ, lòng càng bình tĩnh?',
+            paragraphs: [
+              'Nếu Larsen và McGraw chứng minh rằng cảm xúc hỗn hợp là có thật, thì công trình kéo dài hơn hai thập kỷ của GS. Lisa Feldman Barrett (Đại học Northeastern) lại trả lời câu hỏi quan trọng hơn cho đời sống: khả năng nhận diện và gọi tên từng sắc thái pha trộn đó giúp ích gì cho sức khỏe tinh thần của chúng ta?',
+              'Barrett đặt ra khái niệm Emotional Granularity — tạm dịch là “độ phân giải cảm xúc”. Bạn có thể hình dung cảm xúc giống như một bức ảnh kỹ thuật số. Ở độ phân giải thấp, mọi gam màu khó chịu đều nhòe vào nhau thành một khối xám duy nhất mang tên “hôm nay chán quá” hoặc “mình thấy tệ”. Ở độ phân giải cao, cùng một buổi tối mệt mỏi ấy được tách bạch rõ ràng: 60% là kiệt sức thể chất vì thiếu ngủ, 25% là hơi thất vọng vì cuộc họp chưa như ý, và 15% còn lại là lo xa về kế hoạch cuối tuần.',
+              'Tại sao sự tách bạch tưởng chừng nhỏ bé này lại tạo ra khác biệt lớn đến vậy? Về mặt thần kinh học, bộ não vốn là một cỗ máy dự đoán và điều phối năng lượng cơ thể. Khi nhận tín hiệu chung chung “có gì đó rất tệ”, não không biết nguồn gốc ở đâu nên đành kích hoạt chế độ báo động diện rộng: tim đập nhanh, suy nghĩ lan man, dễ cáu gắt hoặc tìm cách trốn tránh bằng việc lướt điện thoại thâu đêm. Ngược lại, khi bạn gọi tên chính xác từng lớp cảm xúc, vùng vỏ não trước trán (chịu trách nhiệm phân tích và điều tiết) nhận được dữ liệu cụ thể để chọn đúng giải pháp: thiếu ngủ thì đi ngủ sớm, hụt hẫng thì cho phép mình buồn một lát, lo kế hoạch thì viết ra 2 gạch đầu dòng.',
+            ],
+          },
+          {
+            id: 'sec-4',
+            heading: 'Những hiểu lầm phổ biến khiến ta mệt mỏi vì cảm xúc pha trộn',
+            paragraphs: [
+              'Dù cảm xúc hỗn hợp rất lành mạnh, trong thực tế ta vẫn dễ vấp phải vài hiểu lầm khiến trải nghiệm trở nên nặng nề hơn cần thiết. Dưới đây là 4 tình huống quen thuộc nhất mà nhiều người hay gặp phải:',
+            ],
+            scenarios: [
+              {
+                title: '1. “Đã chọn đúng rồi thì không được phép tiếc”',
+                text: 'Rời một công việc áp lực hay kết thúc một thói quen cũ không có nghĩa bạn phải thấy vui 100%. Nỗi tiếc nuối chỉ chứng tỏ bạn từng dành tâm huyết thật sự cho quãng thời gian đó.',
+              },
+              {
+                title: '2. “Mình có đang quá mâu thuẫn không?”',
+                text: 'Vừa yêu quý gia đình vừa muốn có không gian riêng, hay vừa mừng cho bạn thân vừa thoáng chạnh lòng cho mình — đó không phải giả tạo, mà là hai nhu cầu thật cùng tồn tại.',
+              },
+              {
+                title: '3. Ép bản thân “tích cực ngay lập tức”',
+                text: 'Nghiên cứu về kìm nén cảm xúc cho thấy càng cố gạt phần buồn đi để giữ nụ cười trọn vẹn, nhịp tim và mức độ căng thẳng sinh lý bên trong lại càng tăng cao hơn.',
+              },
+              {
+                title: '4. Đợi hết lo rồi mới bắt đầu',
+                text: 'Trước một bước ngoặt mới, háo hức và hồi hộp gần như luôn đi cùng nhau. Không cần đợi cảm giác hồi hộp biến mất hoàn toàn mới dám bước tiếp.',
+              },
+            ],
+            paragraphsAfter: [
+              'Một điểm thú vị nữa từ các nghiên cứu phát triển tâm lý theo lứa tuổi (như Thuyết Chọn lọc Xã hội – Cảm xúc của Laura Carstensen tại Đại học Stanford): càng lớn tuổi, con người càng có xu hướng trải nghiệm cảm xúc hỗn hợp nhiều hơn — gọi là trạng thái “poignancy” (bùi ngùi sâu lắng). Khi nhận thức rõ thời gian là hữu hạn, ta vừa trân trọng từng buổi chiều bình thường hơn, vừa thấp thoáng cảm nhận được sự mong manh của nó. Chính sự pha trộn ấy làm nên chiều sâu và sự dịu dàng của một người trưởng thành.',
+            ],
+          },
+          {
+            id: 'sec-5',
+            heading: 'Giới hạn cần lưu ý: Khi nào cảm xúc lẫn lộn trở nên quá tải?',
+            paragraphs: [
+              'Để nhìn vấn đề một cách khoa học và khách quan, cần phân biệt rõ giữa “cảm xúc hỗn hợp lành mạnh” (mixed emotions) và “xung đột nội tâm kéo dài gây tê liệt” (emotional ambivalence). Trong một số nghiên cứu, khi hai thái cực mâu thuẫn quá gay gắt xoay quanh một quyết định bắt buộc phải chọn ngay (ví dụ phân vân kéo dài hàng tháng không dứt), người trong cuộc có thể cảm thấy kiệt sức vì phải tiêu tốn quá nhiều năng lượng nhận thức.',
+              'Điểm khác biệt nằm ở thái độ đón nhận: nếu bạn xem cảm xúc hỗn hợp là thông tin giúp mình hiểu rõ các giá trị mình coi trọng, nó sẽ làm dịu tâm trí và giúp quyết định chín chắn hơn. Còn nếu bạn xem nó là bài toán bắt buộc phải triệt tiêu một vế trước khi bước đi, bạn sẽ dễ mắc kẹt trong vòng lặp suy nghĩ.',
+            ],
+          },
+          {
+            id: 'sec-6',
+            heading: 'Nuôi dưỡng “độ phân giải cảm xúc” qua thói quen viết nhật ký',
+            paragraphs: [
+              'Tin vui là độ phân giải cảm xúc không phải năng khiếu bẩm sinh cố định — nó giống như vốn từ vựng, càng thực hành gọi tên thường xuyên, khả năng nhận diện của bạn càng sắc nét. Mỗi tối mở trang nhật ký, thay vì tự hỏi “Hôm nay là ngày tốt hay xấu?”, bạn chỉ cần thêm một bước nhỏ: chọn một cảm xúc chủ đạo cho cả ngày, rồi dừng lại 5 giây tự hỏi xem có sắc thái phụ nào đi nhẹ bên cạnh không.',
+              'Sau vài tuần nhìn lại khu vườn cảm xúc của chính mình, bạn sẽ nhận ra một điều rất ấm áp: nhiều ngày tưởng chừng “rất tệ” hóa ra vẫn có một bông hoa nhỏ của sự biết ơn hay bình yên nở ở góc đồi. Và nhiều ngày thành công rực rỡ cũng có một chút mệt mỏi cần được nghỉ ngơi. Nhìn thấy trọn vẹn cả hai mặt ấy chính là cách bạn trở thành người bạn hiểu mình nhất.',
+            ],
+          },
+        ],
+        practice: {
+          title: 'Thực hành 3 phút: Tách lớp viên bi ký ức hôm nay',
+          steps: [
+            'Chọn một sự kiện hoặc khoảnh khắc đọng lại rõ nhất trong ngày hôm nay của bạn.',
+            'Viết ra một câu theo cấu trúc “Vừa… vừa…” thay vì “Nhưng…”: ví dụ “Hôm nay mình vừa thấy nhẹ nhõm vì xong việc, vừa hơi chạnh lòng vì chưa kịp nghỉ ngơi”. (Chữ “và / vừa” giúp hai cảm xúc đứng cạnh nhau, còn chữ “nhưng” thường vô tình phủ nhận vế trước).',
+            'Với mỗi sắc thái vừa gọi tên, tự hỏi một câu ngắn: “Cảm giác này đang nhắc mình cần điều gì nhỏ nhất lúc này?” — một cốc nước ấm, một giấc ngủ sớm, hay chỉ cần được công nhận là đã cố gắng.',
+          ],
+        },
+        journalPrompt:
+          'Gần đây có khoảnh khắc hay cột mốc nào khiến bạn mang hai cảm xúc tưởng như trái ngược cùng lúc không? Nếu tách từng sắc thái ra và viết cho mỗi phần một câu, bạn sẽ nói gì với chúng?',
+        original: {
+          title: 'Further Evidence for Mixed Emotions',
+          authors: 'Jeff T. Larsen & A. Peter McGraw',
+          year: '2011',
+          journal: 'Journal of Personality and Social Psychology, 100(6), 1095–1110',
+          related:
+            'Đọc thêm liên quan: Lisa Feldman Barrett et al. (2001), Knowing What You’re Feeling and Knowing What to Do About It: Mapping the Relation Between Emotion Differentiation and Emotion Regulation (Cognition & Emotion); Ersner-Hershfield, Mikels, Sullivan & Carstensen (2008), Poignancy: Mixed Emotional Experience in the Face of Meaningful Endings (JPSP).',
+        },
+      }
+
+      const FRONT_LIST = [
+        DEEP_ARTICLE,
+        {
+          id: 'zeigarnik-effect',
+          issue: 2,
+          cat: 'tam-ly',
+          catLabel: CAT_META['tam-ly'].label,
+          bg: CAT_META['tam-ly'].color,
+          art: 'clock',
+          time: '15 phút đọc',
+          title: 'Hiệu ứng Zeigarnik & cách “tắt tab nền” trước giờ ngủ',
+          excerpt: 'Não nhớ việc dang dở dai gấp đôi việc đã xong — ghi ra kế hoạch cụ thể cho bước đầu tiên giúp tâm trí buông lỏng.',
+          original: { title: 'Consider It Done! Plan Making Can Eliminate the Cognitive Effects of Unfulfilled Goals', authors: 'E. J. Masicampo & Roy F. Baumeister', year: '2011', journal: 'Journal of Personality and Social Psychology' },
+        },
+        {
+          id: 'affect-labeling',
+          issue: 3,
+          cat: 'tam-ly',
+          catLabel: CAT_META['tam-ly'].label,
+          bg: CAT_META['tam-ly'].color,
+          art: 'notes',
+          time: '15 phút đọc',
+          title: 'Đặt tên cho nỗi lo làm dịu vùng báo động của não như thế nào?',
+          excerpt: 'Chuyển cảm giác mơ hồ thành câu chữ cụ thể kích hoạt vỏ não trước trán và làm dịu phản ứng của hạch hạnh nhân.',
+          original: { title: 'Putting Feelings Into Words: Affect Labeling Disrupts Amygdala Activity', authors: 'Matthew D. Lieberman et al.', year: '2007', journal: 'Psychological Science' },
+        },
+        {
+          id: 'future-self-letter',
+          issue: 4,
+          cat: 'noi-tam',
+          catLabel: CAT_META['noi-tam'].label,
+          bg: CAT_META['noi-tam'].color,
+          art: 'letter',
+          time: '15 phút đọc',
+          title: 'Viết thư cho mình của tương lai giúp ta tử tế với bản thân hơn',
+          excerpt: 'Não bộ thường xử lý hình ảnh bản thân 10 năm sau giống như người lạ — kết nối với mình tương lai thay đổi quyết định hôm nay.',
+          original: { title: 'Saving for the Future Self: Neural Measures of Future Self-Continuity', authors: 'Hal E. Ersner-Hershfield et al.', year: '2009', journal: 'Social Cognitive and Affective Neuroscience' },
+        },
+        {
+          id: 'nature-20-mins',
+          issue: 5,
+          cat: 'nghi-ngoi',
+          catLabel: CAT_META['nghi-ngoi'].label,
+          bg: CAT_META['nghi-ngoi'].color,
+          art: 'leaf',
+          time: '15 phút đọc',
+          title: '“Liều thuốc thiên nhiên” 20 phút: Điều gì xảy ra khi bạn nhìn cây xanh?',
+          excerpt: 'Nghiên cứu đo cortisol nước bọt trong đời sống thực cho thấy 20–30 phút tiếp xúc thiên nhiên hạ căng thẳng rõ rệt nhất.',
+          original: { title: 'Urban Nature Experiences Reduce Stress Based on Salivary Biomarkers', authors: 'MaryCarol R. Hunter et al.', year: '2019', journal: 'Frontiers in Psychology' },
+        },
+      ]
+
+      function renderArt(kind, large) {
+        const w = large ? 210 : 76
+        const h = large ? 130 : 52
+        if (kind === 'notes') {
+          return `<svg width="${w}" height="${h}" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="20" y="10" width="80" height="48" rx="10" fill="#fffdf6" stroke="#23211d" stroke-opacity="0.14" stroke-width="2" />
+            <path d="M32 26h50M32 36h38M32 46h26" stroke="#7fae45" stroke-width="4" stroke-linecap="round" />
+            <circle cx="90" cy="44" r="11" fill="#f59b42" />
+          </svg>`
+        }
+        if (kind === 'clock') {
+          return `<svg width="${w}" height="${h}" viewBox="0 0 120 68" aria-hidden="true">
+            <circle cx="60" cy="34" r="24" fill="#fffdf6" />
+            <path d="M60 18v16l11 7" fill="none" stroke="#23211d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="92" cy="18" r="7" fill="#fdbb2e" />
+          </svg>`
+        }
+        if (kind === 'letter') {
+          return `<svg width="${w}" height="${h}" viewBox="0 0 120 68" aria-hidden="true">
+            <rect x="22" y="14" width="76" height="44" rx="9" fill="#fffdf6" />
+            <path d="M22 20l38 22 38-22" fill="none" stroke="#d9745d" stroke-width="3.5" stroke-linecap="round" />
+            <circle cx="60" cy="38" r="8" fill="#74443a" />
+          </svg>`
+        }
+        if (kind === 'leaf') {
+          return `<svg width="${w}" height="${h}" viewBox="0 0 120 68" aria-hidden="true">
+            <path d="M30 50C34 22 62 12 90 16c-4 28-24 44-52 38" fill="#7fae45" />
+            <path d="M30 50C48 38 66 28 84 20" fill="none" stroke="#2f5219" stroke-width="3" stroke-linecap="round" />
+            <circle cx="34" cy="22" r="6" fill="#fdbb2e" />
+          </svg>`
+        }
+        return `<svg width="${w}" height="${h}" viewBox="0 0 210 135" aria-hidden="true">
+          <circle cx="78" cy="68" r="42" fill="#fdbb2e" />
+          <circle cx="132" cy="62" r="34" fill="#8fb6ea" opacity="0.94" />
+          <circle cx="108" cy="92" r="24" fill="#f3b8c6" />
+          <circle cx="68" cy="62" r="2.6" fill="#23211d" />
+          <circle cx="84" cy="62" r="2.6" fill="#23211d" />
+          <path d="M68 73c4 4 12 4 16 0" fill="none" stroke="#23211d" stroke-width="2.4" stroke-linecap="round" />
+          <circle cx="164" cy="30" r="7" fill="#7fae45" />
+          <circle cx="38" cy="36" r="5" fill="#f0957f" />
+        </svg>`
+      }
+
+      const state = {
+        view: 'reader', // Mở thẳng bài đọc 15 phút để người dùng duyệt cách trình bày chi tiết
+        cat: 'all',
+        query: '',
+        saved: new Set(['mixed-emotions']),
+      }
+
+      const $frontView = document.getElementById('frontView')
+      const $readerView = document.getElementById('readerView')
+      const $progressWrap = document.getElementById('progressWrap')
+      const $progressFill = document.getElementById('progressFill')
+      const $progressText = document.getElementById('progressText')
+      const $progressTitle = document.getElementById('progressTitle')
+      const $btnToggleView = document.getElementById('btnToggleView')
+      const $toast = document.getElementById('toast')
+
+      function showToast(msg) {
+        $toast.textContent = msg
+        $toast.classList.add('show')
+        clearTimeout(showToast._t)
+        showToast._t = setTimeout(() => $toast.classList.remove('show'), 2200)
+      }
+
+      function renderFront() {
+        const $catPills = document.getElementById('catPills')
+        const tabs = [
+          ...CATS.map((c) => ({ id: c.id, label: c.label, color: c.color })),
+          { id: 'saved', label: `Đã lưu (${state.saved.size})`, color: null },
+        ]
+        $catPills.innerHTML = tabs
+          .map((t) => {
+            const active = t.id === state.cat
+            const dot = t.color ? `<span class="cat-dot" style="background:${t.color}"></span>` : ''
+            if (active && t.color) {
+              return `<button type="button" class="cat-pill active-cat" style="background:${t.color}" data-cat="${t.id}">${dot}${t.label}</button>`
+            }
+            return `<button type="button" class="cat-pill ${active ? 'active-brand' : ''}" data-cat="${t.id}">${dot}${t.label}</button>`
+          })
+          .join('')
+
+        const q = state.query.trim().toLowerCase()
+        const list = FRONT_LIST.filter((a) => {
+          if (state.cat === 'saved' && !state.saved.has(a.id)) return false
+          if (state.cat !== 'all' && state.cat !== 'saved' && a.cat !== state.cat) return false
+          if (q && !a.title.toLowerCase().includes(q) && !a.original.authors.toLowerCase().includes(q)) return false
+          return true
+        })
+
+        const lead = list[0]
+        const rest = list.slice(1)
+        const $lead = document.getElementById('leadContainer')
+        if (lead) {
+          const isSaved = state.saved.has(lead.id)
+          $lead.innerHTML = `
+            <article class="lead-card">
+              <div class="lead-content">
+                <span class="cat-tag" style="background:${lead.bg}">Bài trang nhất · ${lead.catLabel} · ${lead.time}</span>
+                <h2>${lead.title}</h2>
+                <p>${lead.excerpt}</p>
+                <div class="lead-origin">Gốc: <em>${lead.original.title}</em> — ${lead.original.authors} (${lead.original.year})</div>
+                <div class="lead-actions">
+                  <button class="btn btn-main" type="button" data-open-reader>Đọc bài này (15 phút)</button>
+                  <button class="btn" type="button" data-save="${lead.id}">${isSaved ? '★ Đã lưu' : '☆ Lưu đọc sau'}</button>
+                </div>
+              </div>
+              <div class="lead-art" style="background:${lead.bg}">
+                <span class="lead-issue-stamp">Số ${String(lead.issue).padStart(2, '0')}</span>
+                ${renderArt(lead.art, true)}
+              </div>
+            </article>
+          `
+        } else {
+          $lead.innerHTML = ''
+        }
+
+        document.getElementById('archiveCount').textContent = `Đang hiện ${list.length} bài mẫu (bản chính thức có đủ 50 bài)`
+        document.getElementById('articleGrid').innerHTML = rest
+          .map(
+            (a) => `
+            <button type="button" class="article-card" data-open-reader>
+              <div class="article-thumb" style="background:${a.bg}">${renderArt(a.art, false)}</div>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span class="cat-tag" style="background:${a.bg}">${a.catLabel}</span>
+                  <span class="issue-num">Số ${String(a.issue).padStart(2, '0')}</span>
+                </div>
+                <h3>${a.title}</h3>
+                <p>${a.excerpt}</p>
+                <div class="article-foot">
+                  <span>${a.original.authors.split('&')[0].split(',')[0].trim()} (${a.original.year})</span>
+                  <strong>15 phút →</strong>
+                </div>
+              </div>
+            </button>
+          `,
+          )
+          .join('')
+      }
+
+      function renderReader() {
+        const a = DEEP_ARTICLE
+        const isSaved = state.saved.has(a.id)
+        const searchCopy = `${a.original.title} - ${a.original.authors} (${a.original.year})`
+        $progressTitle.textContent = `Số 01 · ${a.catLabel}`
+
+        $readerView.innerHTML = `
+          <article class="reader-sheet">
+            <div class="reader-topbar">
+              <button class="btn btn-sm" type="button" id="btnBackFront">← Về trang nhất</button>
+              <span class="cat-tag" style="background:${a.bg}">Số 01/50 · ${a.catLabel} · ${a.time}</span>
+            </div>
+
+            <div>
+              <h2 class="reader-title">${a.title}</h2>
+              <p class="reader-lead">${a.excerpt}</p>
+              <div class="reader-byline">
+                <span>Nghiên cứu gốc: <strong>${a.original.authors} (${a.original.year})</strong></span>
+                <span>Thời lượng: <strong>~15 phút đọc</strong></span>
+              </div>
+            </div>
+
+            <div class="reader-art" style="background:${a.bg}">${renderArt(a.art, true)}</div>
+
+            <!-- Khung 2 cột: 3 điểm chính rút ra + Mục lục nhảy thẳng từng phần -->
+            <div class="overview-grid">
+              <div class="takeaways-box">
+                <span class="box-eyebrow">Điểm chính rút ra</span>
+                <ul>
+                  ${a.takeaways.map((t) => `<li>${t}</li>`).join('')}
+                </ul>
+              </div>
+              <nav class="toc-box" aria-label="Mục lục bài báo">
+                <span class="box-eyebrow">Mục lục (bấm để nhảy nhanh)</span>
+                <ol>
+                  ${a.sections.map((s) => `<li><a href="#${s.id}">${s.heading}</a></li>`).join('')}
+                </ol>
+              </nav>
+            </div>
+
+            <blockquote class="reader-quote">“${a.quote}”</blockquote>
+
+            ${a.sections
+              .map(
+                (sec, idx) => `
+              <section class="reader-section" id="${sec.id}">
+                <h3 class="section-heading">
+                  <span class="sec-num" style="background:${a.bg}">${idx + 1}</span>
+                  <span>${sec.heading}</span>
+                </h3>
+                ${sec.paragraphs.map((p) => `<p>${p}</p>`).join('')}
+                ${
+                  sec.callout
+                    ? `<aside class="lab-callout">
+                        <span class="lab-callout-label">${sec.callout.label}</span>
+                        <h4>${sec.callout.title}</h4>
+                        <p>${sec.callout.text}</p>
+                      </aside>`
+                    : ''
+                }
+                ${
+                  sec.scenarios
+                    ? `<div class="scenario-grid">
+                        ${sec.scenarios
+                          .map(
+                            (sc) => `<div class="scenario-card">
+                              <strong>${sc.title}</strong>
+                              <p>${sc.text}</p>
+                            </div>`,
+                          )
+                          .join('')}
+                      </div>`
+                    : ''
+                }
+                ${sec.paragraphsAfter ? sec.paragraphsAfter.map((p) => `<p>${p}</p>`).join('') : ''}
+              </section>
+            `,
+              )
+              .join('')}
+
+            <div class="practice-box">
+              <span class="practice-label">Thử áp dụng thực hành</span>
+              <h4>${a.practice.title}</h4>
+              <ol>
+                ${a.practice.steps.map((s) => `<li>${s}</li>`).join('')}
+              </ol>
+            </div>
+
+            <div class="prompt-box">
+              <span class="box-eyebrow">Gợi ý viết nhật ký hôm nay</span>
+              <p>${a.journalPrompt}</p>
+              <div>
+                <button class="btn btn-main" type="button" id="btnWriteFromArticle">Viết nhật ký từ điều này</button>
+              </div>
+            </div>
+
+            <div class="citation-card">
+              <div class="citation-top">
+                <span>Bài báo gốc tham khảo</span>
+                <button class="btn btn-sm" type="button" data-copy="${searchCopy.replace(/"/g, '&quot;')}">Sao chép tên bài gốc</button>
+              </div>
+              <div class="citation-body">
+                <p class="citation-title">${a.original.title}</p>
+                <p class="citation-meta">
+                  <strong>Tác giả:</strong> ${a.original.authors}<br />
+                  <strong>Năm phát hành:</strong> ${a.original.year} · <strong>Xuất bản:</strong> ${a.original.journal}
+                </p>
+                <div class="citation-extra">${a.original.related}</div>
+              </div>
+            </div>
+
+            <div class="reader-footer">
+              <button class="btn btn-sm" type="button" id="btnBackFrontFoot">← Về trang nhất</button>
+              <button class="btn btn-sm" type="button" data-save="${a.id}">${isSaved ? '★ Đã lưu đọc sau' : '☆ Lưu đọc sau'}</button>
+              <button class="btn btn-sm" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lên đầu bài ↑</button>
+            </div>
+          </article>
+        `
+      }
+
+      function renderAll() {
+        const isReader = state.view === 'reader'
+        $frontView.classList.toggle('hidden', isReader)
+        $readerView.classList.toggle('hidden', !isReader)
+        $progressWrap.classList.toggle('show', isReader)
+        $btnToggleView.textContent = isReader ? 'Xem Trang nhất' : 'Xem bài đọc 15 phút'
+        if (isReader) renderReader()
+        else renderFront()
+        updateProgress()
+      }
+
+      function updateProgress() {
+        if (state.view !== 'reader') return
+        const shell = document.getElementById('magazineShell')
+        const rect = shell.getBoundingClientRect()
+        const total = Math.max(1, shell.offsetHeight - window.innerHeight * 0.75)
+        const passed = Math.max(0, -rect.top)
+        const pct = Math.min(100, Math.round((passed / total) * 100))
+        const minsLeft = Math.max(1, Math.round((15 * (100 - pct)) / 100))
+        $progressFill.style.width = `${pct}%`
+        $progressText.textContent = pct >= 98 ? 'Đã đọc xong' : `${pct}% · Còn khoảng ${minsLeft} phút`
+      }
+
+      window.addEventListener('scroll', updateProgress, { passive: true })
+
+      document.addEventListener('click', (e) => {
+        const catBtn = e.target.closest('[data-cat]')
+        if (catBtn) {
+          state.cat = catBtn.dataset.cat
+          renderFront()
+          return
+        }
+        if (e.target.closest('[data-open-reader]')) {
+          state.view = 'reader'
+          renderAll()
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          return
+        }
+        if (e.target.closest('#btnBackFront') || e.target.closest('#btnBackFrontFoot')) {
+          state.view = 'front'
+          renderAll()
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+          return
+        }
+        const saveBtn = e.target.closest('[data-save]')
+        if (saveBtn) {
+          const id = saveBtn.dataset.save
+          if (state.saved.has(id)) {
+            state.saved.delete(id)
+            showToast('Đã bỏ khỏi mục Đã lưu')
+          } else {
+            state.saved.add(id)
+            showToast('Đã lưu vào mục đọc sau ★')
+          }
+          renderAll()
+          return
+        }
+        const copyBtn = e.target.closest('[data-copy]')
+        if (copyBtn) {
+          if (navigator.clipboard) navigator.clipboard.writeText(copyBtn.dataset.copy).catch(() => {})
+          showToast('Đã sao chép tên bài báo gốc!')
+          return
+        }
+        if (e.target.closest('#btnWriteFromArticle')) {
+          showToast('Sẽ mở trang Viết nhật ký với tiêu đề bài này!')
+        }
+      })
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.query = e.target.value
+        renderFront()
+      })
+
+      $btnToggleView.addEventListener('click', () => {
+        state.view = state.view === 'reader' ? 'front' : 'reader'
+        renderAll()
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      })
+
+      document.getElementById('btnTheme').addEventListener('click', (e) => {
+        const root = document.documentElement
+        const next = root.dataset.scene === 'toi' ? 'sang' : 'toi'
+        root.dataset.scene = next
+        e.target.textContent = next === 'toi' ? 'Chuyển sang ban ngày' : 'Chuyển sang buổi tối'
+      })
+
+      document.getElementById('btnCloseMock').addEventListener('click', () => {
+        showToast('Trên web thật nút này sẽ đóng hộp thoại báo')
+      })
+
+      renderAll()
+    </script>
+  </body>
+</html>

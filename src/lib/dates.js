@@ -150,6 +150,12 @@ export function countDays(from, to) {
   return toDayNumber(to) - toDayNumber(from)
 }
 
+// Ngày thứ mấy trong năm (1..366), dùng để xoay vòng số báo trang nhất mỗi ngày.
+export function getDayOfYear(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) return 1
+  return countDays(`${day.slice(0, 4)}-01-01`, day) + 1
+}
+
 // Cộng thêm số tháng. Tháng đến không có ngày đó thì lấy ngày cuối tháng: 31/01 cộng 1 tháng là 28/02.
 export function addMonths(day, count) {
   const [year, month, date] = day.split('-').map(Number)

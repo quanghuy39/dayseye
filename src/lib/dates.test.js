@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   addDays, addMonths, clampDay, countDays, getEntryRange, getOpenDayRange, formatFullDay, formatWeekdayName, getAnswerDays, getQuestionPosition, isAllowedOpenDay,
   formatDayLabel, formatLongDate, formatMonth, formatShortDay, formatTime, formatWeekday, fromDay, getDaysLeft, getGreeting,
-  getDaysInMonth, getFirstWeekday, getHanoiParts, getLookbackDays, getScene, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
+  getDaysInMonth, getDayOfYear, getFirstWeekday, getHanoiParts, getLookbackDays, getScene, isAllowedDay, isMonth, isOnTime, listDays, listMonths,
   nextMonth, previousMonth, toDay,
 } from './dates.js'
 
@@ -193,4 +193,11 @@ test('getLookbackDays: ngày 31, ngày 29/2, tháng 1, năm nhuận', () => {
   assert.deepEqual(getLookbackDays('2025-02-28'), { yearAgo: '2024-02-28', monthAgo: '2025-01-28' })
   assert.deepEqual(getLookbackDays('2026-03-29'), { yearAgo: '2025-03-29', monthAgo: null })
   assert.deepEqual(getLookbackDays('2024-03-29'), { yearAgo: '2023-03-29', monthAgo: '2024-02-29' })
+})
+
+test('getDayOfYear: ngày đầu năm, cuối năm và năm nhuận', () => {
+  assert.equal(getDayOfYear('2026-01-01'), 1)
+  assert.equal(getDayOfYear('2026-12-31'), 365)
+  assert.equal(getDayOfYear('2028-03-01'), 61)
+  assert.equal(getDayOfYear('2028-12-31'), 366)
 })
