@@ -19,6 +19,7 @@ import { useViewport } from './lib/useViewport.js'
 import AccountPage from './pages/AccountPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
 import EntryPage from './pages/EntryPage.jsx'
+import GazettePage from './pages/GazettePage.jsx'
 import GreenhousePage from './pages/GreenhousePage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import JournalPage from './pages/JournalPage.jsx'
@@ -95,6 +96,8 @@ export default function App() {
             <Route path="/thu/viet" element={<WriteLetterPage />} />
           </Route>
           <Route path="/thu/:id" element={<LetterPage />} />
+          <Route path="/vuon-tam-tri" element={<GazettePage />} />
+          <Route path="/vuon-tam-tri/:id" element={<GazettePage />} />
           <Route path="/nha-kinh" element={<GreenhousePage now={now} scene={scene} />} />
           <Route path="/ao-sen" element={<PondPage now={now} scene={scene} />} />
           {/* Trang viết nằm ngoài Layout vì không có sidebar và menu dưới. Hai đường dẫn chung một

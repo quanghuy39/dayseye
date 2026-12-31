@@ -8,7 +8,7 @@ import AskingFlower from '../components/AskingFlower.jsx'
 import { IconButton } from '../components/Button.jsx'
 import ExpiredDraft from '../components/ExpiredDraft.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
-import GardenGazetteDialog, { GazetteScrollButton } from '../components/GardenGazette.jsx'
+import { GazetteScrollButton } from '../components/GazetteArt.jsx'
 import Icon from '../components/Icon.jsx'
 import { LeafDialog } from '../components/BloomDialogs.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -54,7 +54,6 @@ function QuestionOfDay({ day, today }) {
   const [savedCount, setSavedCount] = useState(0) // tăng lên thì danh sách "Đã trả lời" tải lại
   const [leaf, setLeaf] = useState(null) // { day, answeredAt }: hộp "vừa mọc cây lá"
   const [savedSeedNote, setSavedSeedNote] = useState('') // dòng báo "+3 hạt giống" khi ngày đó đã có bài nhật ký
-  const [gazetteOpen, setGazetteOpen] = useState(false)
 
   useEffect(() => {
     let ignore = false
@@ -245,7 +244,10 @@ function QuestionOfDay({ day, today }) {
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <AskingFlower className="relative z-0 mx-auto -mb-5 hidden w-44 lg:block" />
           <div className="relative z-10">
-            <GazetteScrollButton today={today} onOpen={() => setGazetteOpen(true)} />
+            <GazetteScrollButton
+              today={today}
+              onOpen={() => navigate('/vuon-tam-tri', { state: { from: `/cau-hoi?ngay=${day}` } })}
+            />
           </div>
         </div>
 
@@ -256,7 +258,6 @@ function QuestionOfDay({ day, today }) {
       </div>
 
       {leaf && <LeafDialog {...leaf} onClose={() => setLeaf(null)} />}
-      {gazetteOpen && <GardenGazetteDialog today={today} onClose={() => setGazetteOpen(false)} />}
     </main>
   )
 }

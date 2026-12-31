@@ -4,6 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã chuyển Báo vườn "Vườn tâm trí" sang Phòng đọc toàn trang Mẫu 1 (`/vuon-tam-tri` và `/vuon-tam-tri/:id`, 31/12/2026)**:
+  - Tách hẳn khỏi hộp thoại popup: tạo `src/pages/GazettePage.jsx` và `src/components/GazetteFront.jsx`, xóa `src/components/GardenGazette.jsx`, gắn 2 route `/vuon-tam-tri` và `/vuon-tam-tri/:id` nằm ngoài `Layout` trong `src/App.jsx` để che 100% giao diện web phía sau và ẩn thanh điều hướng chung khi đọc báo.
+  - Thêm biến `--gazette-room-bg` sáng (`#ebe7dc`) / tối (`#131d2d`) trong `src/index.css`; bổ sung thanh đỉnh tối giản (`← Về Câu hỏi` / `← Về Trang nhất`, thanh tiến độ đọc `% · Còn ~X phút`, nút chỉnh cỡ chữ `A- / A+` lưu trong `localStorage`, nút lưu bài và `Đóng báo ✕`); cập nhật `src/components/GazetteReader.jsx` nhận `fontSize` và `src/pages/QuestionPage.jsx` điều hướng sang `/vuon-tam-tri`.
+  - Lưu mẫu duyệt 3 không gian đọc tại `docs/mau-giao-dien/cau-hoi-bao-vuon/mau-khong-gian-doc-bao.html`.
+  - Kiểm tra: `npm test` (220/220 đạt), `npm run lint` (0 lỗi), `npm run build` sạch (`1.34s`). Đã commit cục bộ, **chưa push**.
+
 - **Đã xong nâng cấp Báo vườn "Vườn tâm trí" lên Mẫu B (Tạp chí ép hoa) với 50 bài đọc sâu 15 phút (31/12/2026)**:
   - **Nội dung 50 số báo chuyên sâu (~15 phút đọc/bài)** có trích dẫn đầy đủ bài báo khoa học gốc (tên bài gốc, tác giả, năm phát hành, tạp chí và tài liệu đọc thêm), tách động thành 4 file theo phân loại để không làm nặng gói web chính: `src/lib/gazette/camXuc.js` (13 bài, `#FFE09A`), `src/lib/gazette/tamLy.js` (13 bài, `#C9DDF5`), `src/lib/gazette/noiTam.js` (12 bài, `#F3D3CC`), `src/lib/gazette/nghiNgoi.js` (12 bài, `#DDE3B5`) và mục lục nhẹ + nạp động tại `src/lib/gazetteData.js` (giữ nguyên 6 `id` cũ để không mất danh sách đã lưu).
   - **Xoay vòng theo ngày trong năm**: thêm `getDayOfYear(day)` vào `src/lib/dates.js` (kèm test ở `src/lib/dates.test.js`) để mỗi ngày tự đổi 1 bài trang nhất.

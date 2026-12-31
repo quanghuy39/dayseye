@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="vi" data-scene="sang" data-mode="1">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3 mẫu không gian đọc toàn màn hình — Vườn tâm trí</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --page: #f1f0eb;
+        --card: #fffdf6;
+        --field: #f6f0dd;
+        --ink: #23211d;
+        --ink-soft: #6b675f;
+        --selected: #f1eddd;
+        --line: #dad7cd;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #fff1cf;
+
+        /* Biến màu cho 3 không gian đọc — Bộ sáng */
+        --room-bg: #ebe7dc;
+        --sheet: #fffdf6;
+        --hero: #f6f0dd;
+        --item-card: #f6f0dd;
+        --item-card-hover: #eee6ce;
+        --spine: #74443a;
+        --stitch: #f6ebd5;
+        --hill-1: #e5ecd3;
+        --hill-2: #cfe09a;
+        --porch-sky: #ddebe8;
+        --porch-hill-1: #cfe09a;
+        --porch-hill-2: #9fbe5a;
+        --porch-hill-3: #5f8a35;
+        --practice-bg: #eef4df;
+        --practice-border: #c2d497;
+        --practice-accent: #4a6b24;
+        --lab-bg: #edf4fc;
+        --lab-border: #c2d6ef;
+        --lab-accent: #2a5ca0;
+
+        --read-size: 17.5px;
+        color-scheme: light;
+      }
+
+      :root[data-scene='toi'] {
+        --page: #1d2a40;
+        --card: #26364d;
+        --field: #26364d;
+        --ink: #f8f2e2;
+        --ink-soft: #b9c2cf;
+        --selected: #3a4d68;
+        --line: #4b5e7a;
+        --brand: #fdbb2e;
+        --brand-hover: #f3ae1c;
+        --on-brand: #23211d;
+        --soft-highlight: #3a4d68;
+
+        /* Bộ tối tách lớp rõ */
+        --room-bg: #131d2d;
+        --sheet: #192538;
+        --hero: #24354e;
+        --item-card: #2a3d59;
+        --item-card-hover: #354b6b;
+        --spine: #4a2a23;
+        --stitch: #c98a3c;
+        --hill-1: #2f4563;
+        --hill-2: #3a5475;
+        --porch-sky: #141f31;
+        --porch-hill-1: #263b52;
+        --porch-hill-2: #1f3245;
+        --porch-hill-3: #172636;
+        --practice-bg: #243a36;
+        --practice-border: #44665b;
+        --practice-accent: #c9db6a;
+        --lab-bg: #22354f;
+        --lab-border: #446288;
+        --lab-accent: #9cc3f5;
+
+        color-scheme: dark;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        background: var(--room-bg);
+        color: var(--ink);
+        line-height: 1.6;
+        min-height: 100dvh;
+      }
+
+      /* =========================================================
+         THANH CHỌN 3 MẪU (CHỈ ĐỂ DUYỆT, KHÔNG CÓ TRÊN WEB THẬT)
+         ========================================================= */
+      .demo-switcher {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: var(--card);
+        border-bottom: 1.5px solid var(--line);
+        padding: 10px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .demo-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .demo-tab {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: var(--page);
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .demo-tab:hover {
+        background: var(--selected);
+        color: var(--ink);
+      }
+
+      .demo-tab.active {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+      }
+
+      .demo-right {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: background-color 150ms ease;
+      }
+
+      .btn:hover {
+        background: var(--selected);
+      }
+
+      .btn-main {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 14px;
+      }
+
+      .btn-main:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-icon {
+        min-width: 38px;
+        padding: 0 11px;
+      }
+
+      /* =========================================================
+         KHUNG KHÔNG GIAN ĐỌC TOÀN MÀN HÌNH (CHE 100% WEB PHÍA SAU)
+         ========================================================= */
+      .reading-world {
+        position: relative;
+        min-height: calc(100dvh - 60px);
+        background: var(--room-bg);
+        transition: background-color 200ms ease;
+      }
+
+      /* Mẫu 3: Nền cảnh hiên vườn yên tĩnh phủ toàn màn hình */
+      [data-mode='3'] .reading-world {
+        background: var(--porch-sky);
+        overflow-x: clip;
+      }
+
+      .porch-backdrop {
+        display: none;
+      }
+
+      [data-mode='3'] .porch-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .porch-stars {
+        opacity: 0;
+      }
+
+      :root[data-scene='toi'] .porch-stars {
+        opacity: 0.7;
+      }
+
+      /* Thanh điều hướng thực tế của trang Vườn tâm trí (riêng biệt, gọn sạch) */
+      .app-topbar {
+        position: sticky;
+        top: 59px;
+        z-index: 35;
+        background: var(--sheet);
+        border-bottom: 1.5px solid var(--line);
+        transition: transform 200ms ease, opacity 200ms ease;
+      }
+
+      [data-focus='true'] .app-topbar {
+        display: none;
+      }
+
+      .app-topbar-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 10px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .topbar-title {
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 340px;
+      }
+
+      .topbar-tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .font-group {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        background: var(--item-card);
+        overflow: hidden;
+      }
+
+      .font-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        min-height: 35px;
+        padding: 0 11px;
+        cursor: pointer;
+      }
+
+      .font-btn:hover {
+        background: var(--selected);
+      }
+
+      .progress-line {
+        height: 3.5px;
+        background: var(--line);
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--brand);
+        transition: width 60ms linear;
+      }
+
+      /* Nút thoát chế độ Focus (chỉ hiện ở Mẫu 3 khi bật Focus) */
+      .focus-exit-pill {
+        display: none;
+        position: fixed;
+        top: 72px;
+        right: 18px;
+        z-index: 45;
+      }
+
+      [data-focus='true'] .focus-exit-pill {
+        display: inline-flex;
+      }
+
+      /* =========================================================
+         BỐ CỤC CHÍNH THEO 3 MẪU
+         ========================================================= */
+      .mode-banner {
+        position: relative;
+        z-index: 2;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 16px 18px 0;
+      }
+
+      .mode-note {
+        background: var(--sheet);
+        border: 1.5px solid var(--line);
+        border-radius: 18px;
+        padding: 11px 16px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+
+      .mode-note strong {
+        color: var(--ink);
+      }
+
+      [data-focus='true'] .mode-banner {
+        display: none;
+      }
+
+      .content-wrap {
+        position: relative;
+        z-index: 2;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 18px 18px 72px;
+      }
+
+      /* Mẫu 1 & Mẫu 3: Tờ tạp chí có gáy vải ở giữa toàn màn hình */
+      [data-mode='1'] .magazine-frame,
+      [data-mode='3'] .magazine-frame {
+        max-width: 920px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        border-radius: 28px;
+        background: var(--sheet);
+        border: 2px solid var(--line);
+        overflow: hidden;
+      }
+
+      @media (min-width: 780px) {
+        [data-mode='1'] .magazine-frame,
+        [data-mode='3'] .magazine-frame {
+          grid-template-columns: 28px 1fr;
+        }
+      }
+
+      /* Mẫu 2: Không cần khung hộp ngoài — trải rộng toàn màn hình như 1 ứng dụng đọc sách chuyên nghiệp */
+      [data-mode='2'] .reading-world {
+        background: var(--sheet);
+      }
+
+      [data-mode='2'] .content-wrap {
+        max-width: 1120px;
+        padding-top: 22px;
+      }
+
+      [data-mode='2'] .magazine-frame {
+        display: block;
+      }
+
+      .spine {
+        display: none;
+      }
+
+      @media (min-width: 780px) {
+        [data-mode='1'] .spine,
+        [data-mode='3'] .spine {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-around;
+          background: var(--spine);
+          padding: 36px 0;
+          border-right: 2px dashed var(--stitch);
+        }
+      }
+
+      .stitch {
+        width: 8px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--stitch);
+        opacity: 0.72;
+      }
+
+      /* Đầu trang tạp chí (chỉ hiện ở Trang nhất để lúc đọc bài cực kỳ gọn) */
+      .hero-band {
+        position: relative;
+        background: var(--hero);
+        border-bottom: 1.5px solid var(--line);
+        padding: 24px 28px 20px;
+        overflow: hidden;
+      }
+
+      [data-mode='2'] .hero-band {
+        border-radius: 24px;
+        border: 1.5px solid var(--line);
+        margin-bottom: 20px;
+      }
+
+      .hero-hills {
+        position: absolute;
+        inset: auto 0 0 0;
+        width: 100%;
+        height: 54px;
+        pointer-events: none;
+      }
+
+      .hero-row {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .hero-brand h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+      }
+
+      .hero-sub {
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+
+      .inner-pad {
+        padding: 24px 22px 34px;
+      }
+
+      @media (min-width: 720px) {
+        .inner-pad {
+          padding: 28px 34px 42px;
+        }
+      }
+
+      [data-mode='2'] .inner-pad {
+        padding: 0;
+      }
+
+      /* =========================================================
+         TRANG NHẤT (DÙNG CHUNG 3 MẪU)
+         ========================================================= */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1.5px solid var(--line);
+        margin-bottom: 18px;
+      }
+
+      .cat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .cat-pill {
+        appearance: none;
+        border: 1.5px solid transparent;
+        background: transparent;
+        color: var(--ink-soft);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cat-pill.active-brand {
+        background: var(--brand);
+        color: var(--on-brand);
+      }
+
+      .cat-pill.active-cat {
+        color: #23211d;
+        border-color: rgba(35, 33, 29, 0.16);
+      }
+
+      .cat-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(35, 33, 29, 0.22);
+      }
+
+      .lead-card {
+        display: grid;
+        grid-template-columns: 1fr;
+        background: var(--item-card);
+        border: 1.5px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+
+      @media (min-width: 720px) {
+        .lead-card {
+          grid-template-columns: 1.2fr 0.8fr;
+        }
+      }
+
+      .lead-content {
+        padding: 22px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .cat-tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #23211d;
+        align-self: flex-start;
+      }
+
+      .lead-card h2 {
+        margin: 10px 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.32;
+      }
+
+      .lead-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--ink-soft);
+        line-height: 1.65;
+      }
+
+      .lead-art {
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        position: relative;
+      }
+
+      .article-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 720px) {
+        .article-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 16px;
+        }
+      }
+
+      .article-card {
+        appearance: none;
+        text-align: left;
+        font: inherit;
+        color: var(--ink);
+        background: var(--item-card);
+        border: 1.5px solid var(--line);
+        border-radius: 22px;
+        padding: 14px;
+        display: flex;
+        gap: 14px;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+      }
+
+      .article-card:hover {
+        background: var(--item-card-hover);
+      }
+
+      .article-thumb {
+        width: 88px;
+        min-height: 108px;
+        border-radius: 16px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* =========================================================
+         TRÌNH ĐỌC BÀI 15 PHÚT (BIẾN HÓA THEO 3 MẪU)
+         ========================================================= */
+      .reader-layout {
+        display: block;
+      }
+
+      /* Mẫu 2: Chia 2 cột — Cột mục lục neo trái đứng yên + Cột bài đọc sạch sẽ bên phải */
+      @media (min-width: 920px) {
+        [data-mode='2'] .reader-layout {
+          display: grid;
+          grid-template-columns: 270px minmax(0, 680px);
+          gap: 42px;
+          align-items: start;
+          justify-content: center;
+        }
+      }
+
+      .reader-sidebar {
+        display: none;
+      }
+
+      @media (min-width: 920px) {
+        [data-mode='2'] .reader-sidebar {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          position: sticky;
+          top: 132px;
+        }
+      }
+
+      .side-card {
+        background: var(--item-card);
+        border: 1.5px solid var(--line);
+        border-radius: 22px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .side-progress-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .side-toc {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .side-toc a {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 12px;
+        color: var(--ink-soft);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .side-toc a:hover,
+      .side-toc a.active {
+        background: var(--selected);
+        color: var(--ink);
+      }
+
+      .side-toc-num {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        background: #ffe09a;
+        color: #23211d;
+        font-size: 11px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* Bài đọc chính */
+      .reader-article {
+        max-width: 680px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      [data-mode='2'] .reader-article {
+        margin: 0;
+      }
+
+      .reader-title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+      }
+
+      .reader-lead {
+        margin: 10px 0 0;
+        font-size: 17px;
+        line-height: 1.72;
+        color: var(--ink-soft);
+      }
+
+      .reader-art {
+        border-radius: 22px;
+        padding: 24px;
+        display: flex;
+        justify-content: center;
+        background: #ffe09a;
+      }
+
+      .inline-overview {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 680px) {
+        .inline-overview {
+          grid-template-columns: 1.15fr 0.85fr;
+        }
+      }
+
+      /* Ở Mẫu 2 desktop đã có mục lục bên trái nên khung trong bài chỉ hiện Điểm chính rút ra gọn 1 cột */
+      @media (min-width: 920px) {
+        [data-mode='2'] .inline-overview {
+          grid-template-columns: 1fr;
+        }
+        [data-mode='2'] .inline-toc-box {
+          display: none;
+        }
+      }
+
+      .overview-box {
+        background: var(--item-card);
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .box-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .overview-box ul,
+      .overview-box ol {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .overview-box a {
+        color: var(--ink);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .overview-box a:hover {
+        text-decoration: underline;
+      }
+
+      .reader-quote {
+        margin: 0;
+        border-left: 4px solid var(--brand);
+        background: var(--soft-highlight);
+        border-radius: 0 18px 18px 0;
+        padding: 16px 20px;
+        font-size: 16.5px;
+        line-height: 1.68;
+        font-weight: 600;
+      }
+
+      .reader-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-margin-top: 130px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 6px 0 0;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .sec-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: #ffe09a;
+        color: #23211d;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13.5px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      .reader-section p {
+        margin: 0;
+        font-size: var(--read-size);
+        line-height: 1.88;
+      }
+
+      .lab-callout {
+        background: var(--lab-bg);
+        border: 1.5px solid var(--lab-border);
+        border-radius: 20px;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .lab-callout span {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--lab-accent);
+      }
+
+      .lab-callout h4 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .lab-callout p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.72;
+      }
+
+      .practice-box {
+        background: var(--practice-bg);
+        border: 1.5px solid var(--practice-border);
+        border-radius: 22px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .practice-box span {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--practice-accent);
+      }
+
+      .practice-box h4 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .practice-box ol {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 8px;
+        font-size: 15.5px;
+        line-height: 1.65;
+      }
+
+      .citation-card {
+        background: var(--item-card);
+        border: 1.5px solid var(--line);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .citation-top {
+        padding: 10px 16px;
+        border-bottom: 1.5px solid var(--line);
+        background: var(--hero);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+
+      .citation-body {
+        padding: 15px 17px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Thanh chọn 3 mẫu để duyệt -->
+    <div class="demo-switcher">
+      <div class="demo-tabs" role="tablist" aria-label="Chọn 1 trong 3 mẫu không gian đọc">
+        <button class="demo-tab active" type="button" data-pick-mode="1">Mẫu 1: Phòng đọc toàn trang</button>
+        <button class="demo-tab" type="button" data-pick-mode="2">Mẫu 2: Bàn đọc 2 cột có mục lục neo</button>
+        <button class="demo-tab" type="button" data-pick-mode="3">Mẫu 3: Hiên đọc trong vườn + Focus</button>
+      </div>
+      <div class="demo-right">
+        <button class="btn" id="btnSwitchPage" type="button">Xem Trang nhất</button>
+        <button class="btn" id="btnTheme" type="button">Buổi tối</button>
+      </div>
+    </div>
+
+    <!-- Không gian đọc toàn màn hình — không còn thấy giao diện web phía sau -->
+    <div class="reading-world">
+      <!-- Nền cảnh hiên vườn yên tĩnh cho Mẫu 3 -->
+      <div class="porch-backdrop" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="width: 100%; height: 100%">
+          <g class="porch-stars" fill="#FBEFC9">
+            <circle cx="140" cy="140" r="2.2" />
+            <circle cx="290" cy="95" r="1.8" />
+            <circle cx="1180" cy="130" r="2.4" />
+            <circle cx="1310" cy="210" r="1.8" />
+            <circle cx="1220" cy="310" r="1.6" />
+            <circle cx="110" cy="300" r="1.8" />
+          </g>
+          <path d="M0 730 Q360 650 760 710 T1440 680 L1440 900 L0 900 Z" fill="var(--porch-hill-1)" opacity="0.6" />
+          <path d="M0 785 Q420 710 880 770 T1440 740 L1440 900 L0 900 Z" fill="var(--porch-hill-2)" opacity="0.72" />
+          <path d="M0 835 Q500 785 980 825 T1440 805 L1440 900 L0 900 Z" fill="var(--porch-hill-3)" opacity="0.82" />
+        </svg>
+      </div>
+
+      <!-- Thanh đỉnh gọn sạch của trang riêng /vuon-tam-tri -->
+      <header class="app-topbar">
+        <div class="app-topbar-inner">
+          <div class="topbar-left">
+            <button class="btn" id="btnBackAction" type="button">← Về Câu hỏi</button>
+            <span class="topbar-title" id="topbarTitle">Vườn tâm trí · Số 01</span>
+          </div>
+          <div class="topbar-tools">
+            <div class="font-group" id="fontTools" aria-label="Chỉnh cỡ chữ đọc">
+              <button class="font-btn" type="button" id="btnFontDown" title="Giảm cỡ chữ">A-</button>
+              <button class="font-btn" type="button" id="btnFontUp" title="Tăng cỡ chữ">A+</button>
+            </div>
+            <button class="btn" id="btnSaveTop" type="button">☆ Lưu bài</button>
+            <button class="btn hidden" id="btnFocusToggle" type="button">Tập trung tối đa</button>
+          </div>
+        </div>
+        <div class="progress-line" id="topProgressLine">
+          <div class="progress-fill" id="topProgressFill"></div>
+        </div>
+      </header>
+
+      <button class="btn focus-exit-pill" id="btnExitFocus" type="button">Hiện thanh điều hướng ✕</button>
+
+      <!-- Chú thích ngắn cho người duyệt -->
+      <div class="mode-banner">
+        <div class="mode-note" id="modeNote"></div>
+      </div>
+
+      <main class="content-wrap">
+        <div class="magazine-frame">
+          <div class="spine" aria-hidden="true">
+            <span class="stitch"></span>
+            <span class="stitch"></span>
+            <span class="stitch"></span>
+            <span class="stitch"></span>
+            <span class="stitch"></span>
+          </div>
+
+          <div style="min-width: 0">
+            <!-- Đầu tạp chí (hiện ở Trang nhất) -->
+            <section class="hero-band hidden" id="frontHero">
+              <svg class="hero-hills" viewBox="0 0 900 54" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 36 Q180 8 410 30 T900 22 L900 54 L0 54 Z" fill="var(--hill-1)" />
+                <path d="M0 44 Q260 20 540 40 T900 34 L900 54 L0 54 Z" fill="var(--hill-2)" opacity="0.55" />
+              </svg>
+              <div class="hero-row">
+                <div class="hero-brand">
+                  <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+                    <circle cx="32" cy="14" r="10" fill="#FDBB2E" />
+                    <circle cx="48" cy="24" r="10" fill="#FDBB2E" />
+                    <circle cx="44" cy="44" r="10" fill="#FDBB2E" />
+                    <circle cx="20" cy="44" r="10" fill="#FDBB2E" />
+                    <circle cx="16" cy="24" r="10" fill="#FDBB2E" />
+                    <circle cx="32" cy="32" r="13" fill="#FFFDF6" />
+                    <circle cx="27.5" cy="30" r="1.8" fill="#23211d" />
+                    <circle cx="36.5" cy="30" r="1.8" fill="#23211d" />
+                    <path d="M27 35c2.5 2.6 7.5 2.6 10 0" fill="none" stroke="#23211d" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                  <div>
+                    <div style="font-size: 12.5px; font-weight: 700; color: var(--ink-soft)">Số 31/12/2026</div>
+                    <h1>Vườn tâm trí</h1>
+                    <div class="hero-sub">Chuyên đề tâm lý học, cảm xúc và đời sống nội tâm</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="inner-pad">
+              <!-- VIEW 1: TRANG NHẤT -->
+              <div id="frontView" class="hidden">
+                <div class="filter-bar">
+                  <div class="cat-pills">
+                    <button class="cat-pill active-brand" type="button">Trang nhất (50)</button>
+                    <button class="cat-pill" type="button"><span class="cat-dot" style="background: #ffe09a"></span>Cảm xúc (13)</button>
+                    <button class="cat-pill" type="button"><span class="cat-dot" style="background: #c9ddf5"></span>Tâm lý học (13)</button>
+                    <button class="cat-pill" type="button"><span class="cat-dot" style="background: #f3d3cc"></span>Nội tâm (12)</button>
+                    <button class="cat-pill" type="button"><span class="cat-dot" style="background: #dde3b5"></span>Nghỉ ngơi &amp; Thói quen (12)</button>
+                  </div>
+                </div>
+
+                <article class="lead-card">
+                  <div class="lead-content">
+                    <span class="cat-tag" style="background: #ffe09a">Bài trang nhất · Cảm xúc · 15 phút đọc</span>
+                    <h2>Vì sao cảm xúc hỗn hợp là dấu hiệu của sự trưởng thành?</h2>
+                    <p>
+                      Càng lớn, những ký ức đáng nhớ nhất lại hiếm khi mang một màu duy nhất — ta thường vừa vui vừa hơi
+                      bùi ngùi trong cùng một khoảnh khắc.
+                    </p>
+                    <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap">
+                      <button class="btn btn-main" type="button" data-open-reader>Đọc bài này</button>
+                      <button class="btn" type="button">☆ Lưu đọc sau</button>
+                    </div>
+                  </div>
+                  <div class="lead-art" style="background: #ffe09a">
+                    <svg width="200" height="125" viewBox="0 0 210 135" aria-hidden="true">
+                      <circle cx="78" cy="68" r="42" fill="#fdbb2e" />
+                      <circle cx="132" cy="62" r="34" fill="#8fb6ea" opacity="0.94" />
+                      <circle cx="108" cy="92" r="24" fill="#f3b8c6" />
+                      <circle cx="68" cy="62" r="2.6" fill="#23211d" />
+                      <circle cx="84" cy="62" r="2.6" fill="#23211d" />
+                      <path d="M68 73c4 4 12 4 16 0" fill="none" stroke="#23211d" stroke-width="2.4" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                </article>
+
+                <div class="article-grid">
+                  <button class="article-card" type="button" data-open-reader>
+                    <div class="article-thumb" style="background: #c9ddf5">
+                      <svg width="64" height="44" viewBox="0 0 120 68" aria-hidden="true">
+                        <circle cx="60" cy="34" r="24" fill="#fffdf6" />
+                        <path d="M60 18v16l11 7" fill="none" stroke="#23211d" stroke-width="3.5" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                      <span class="cat-tag" style="background: #c9ddf5">Tâm lý học</span>
+                      <strong style="font-size: 15px; line-height: 1.4">Hiệu ứng Zeigarnik &amp; cách “tắt tab nền” trước giờ ngủ</strong>
+                      <span style="font-size: 12.5px; color: var(--ink-soft)">Masicampo &amp; Baumeister (2011) · 15 phút →</span>
+                    </div>
+                  </button>
+
+                  <button class="article-card" type="button" data-open-reader>
+                    <div class="article-thumb" style="background: #f3d3cc">
+                      <svg width="64" height="44" viewBox="0 0 120 68" aria-hidden="true">
+                        <rect x="22" y="14" width="76" height="44" rx="9" fill="#fffdf6" />
+                        <path d="M22 20l38 22 38-22" fill="none" stroke="#d9745d" stroke-width="3.5" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                      <span class="cat-tag" style="background: #f3d3cc">Nội tâm</span>
+                      <strong style="font-size: 15px; line-height: 1.4">Viết thư cho mình của tương lai giúp ta tử tế với bản thân hơn</strong>
+                      <span style="font-size: 12.5px; color: var(--ink-soft)">Ersner-Hershfield (2009) · 15 phút →</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- VIEW 2: BÀI ĐỌC SÂU 15 PHÚT -->
+              <div id="readerView" class="reader-layout">
+                <!-- Cột trái chỉ hiện ở Mẫu 2 (desktop): Mục lục neo cố định + Tiến độ đọc -->
+                <aside class="reader-sidebar" aria-label="Mục lục và tiến độ">
+                  <div class="side-card">
+                    <span class="cat-tag" style="background: #ffe09a">Số 01/50 · Cảm xúc</span>
+                    <div class="side-progress-row">
+                      <span>Tiến độ đọc</span>
+                      <span id="sideProgressPct">0%</span>
+                    </div>
+                    <div class="progress-line" style="border-radius: 999px; overflow: hidden">
+                      <div class="progress-fill" id="sideProgressFill"></div>
+                    </div>
+                    <span style="font-size: 12px; color: var(--ink-soft)" id="sideMinsLeft">Còn khoảng 15 phút đọc</span>
+                  </div>
+
+                  <nav class="side-card" aria-label="Mục lục bài viết">
+                    <span class="box-label">Mục lục bài viết</span>
+                    <ul class="side-toc" id="sideTocList">
+                      <li>
+                        <a href="#s1" class="active"><span class="side-toc-num">1</span><span>Khi một ngày đẹp trời vẫn thoáng chút chênh vênh</span></a>
+                      </li>
+                      <li>
+                        <a href="#s2"><span class="side-toc-num">2</span><span>Thí nghiệm chiếc nút bấm hai tay của Larsen &amp; McGraw</span></a>
+                      </li>
+                      <li>
+                        <a href="#s3"><span class="side-toc-num">3</span><span>Độ phân giải cảm xúc giúp lòng bình tĩnh hơn</span></a>
+                      </li>
+                      <li>
+                        <a href="#s4"><span class="side-toc-num">4</span><span>Nuôi dưỡng góc nhìn dịu dàng qua nhật ký</span></a>
+                      </li>
+                    </ul>
+                  </nav>
+
+                  <button class="btn btn-main" type="button" style="width: 100%">Viết nhật ký từ điều này</button>
+                </aside>
+
+                <article class="reader-article">
+                  <div>
+                    <span class="cat-tag" style="background: #ffe09a; margin-bottom: 12px">Số 01/50 · Cảm xúc · 15 phút đọc</span>
+                    <h2 class="reader-title">Vì sao cảm xúc hỗn hợp là dấu hiệu của sự trưởng thành?</h2>
+                    <p class="reader-lead">
+                      Càng lớn, những ký ức đáng nhớ nhất lại hiếm khi mang một màu duy nhất. Khi ta vừa vui vừa hơi bùi
+                      ngùi trong cùng một khoảnh khắc, bộ não thực sự đang làm gì?
+                    </p>
+                  </div>
+
+                  <div class="reader-art">
+                    <svg width="210" height="130" viewBox="0 0 210 135" aria-hidden="true">
+                      <circle cx="78" cy="68" r="42" fill="#fdbb2e" />
+                      <circle cx="132" cy="62" r="34" fill="#8fb6ea" opacity="0.94" />
+                      <circle cx="108" cy="92" r="24" fill="#f3b8c6" />
+                      <circle cx="68" cy="62" r="2.6" fill="#23211d" />
+                      <circle cx="84" cy="62" r="2.6" fill="#23211d" />
+                      <path d="M68 73c4 4 12 4 16 0" fill="none" stroke="#23211d" stroke-width="2.4" stroke-linecap="round" />
+                      <circle cx="164" cy="30" r="7" fill="#7fae45" />
+                      <circle cx="38" cy="36" r="5" fill="#f0957f" />
+                    </svg>
+                  </div>
+
+                  <div class="inline-overview">
+                    <div class="overview-box">
+                      <span class="box-label">Điểm chính rút ra</span>
+                      <ul>
+                        <li>Vui và buồn không nằm trên hai đầu đối lập của một thanh trượt — não bộ có thể kích hoạt cả hai cùng lúc.</li>
+                        <li>Người có “độ phân giải cảm xúc” cao chịu áp lực tốt hơn và ít phản ứng bốc đồng hơn.</li>
+                        <li>Chấp nhận cảm xúc pha trộn giúp bạn nhìn lại chính mình trung thực và nhẹ nhàng hơn.</li>
+                      </ul>
+                    </div>
+                    <nav class="overview-box inline-toc-box" aria-label="Mục lục">
+                      <span class="box-label">Mục lục bài viết</span>
+                      <ol>
+                        <li><a href="#s1">Khi một ngày đẹp trời vẫn thoáng chút chênh vênh</a></li>
+                        <li><a href="#s2">Thí nghiệm chiếc nút bấm hai tay</a></li>
+                        <li><a href="#s3">Độ phân giải cảm xúc</a></li>
+                        <li><a href="#s4">Nuôi dưỡng góc nhìn dịu dàng qua nhật ký</a></li>
+                      </ol>
+                    </nav>
+                  </div>
+
+                  <blockquote class="reader-quote">
+                    “Trưởng thành không phải là lúc ta thôi buồn để chỉ còn vui, mà là lúc lòng đủ rộng để cả niềm háo hức
+                    lẫn nỗi tiếc nuối cùng ngồi xuống cạnh nhau.”
+                  </blockquote>
+
+                  <section class="reader-section" id="s1">
+                    <h3 class="section-heading">
+                      <span class="sec-num">1</span>
+                      <span>Khi một ngày đẹp trời vẫn thoáng chút chênh vênh</span>
+                    </h3>
+                    <p>
+                      Hãy thử quay lại một dấu mốc đáng nhớ trong đời bạn: buổi tối chia tay căn phòng trọ cũ để chuyển
+                      sang nơi khang trang hơn, ngày cầm tấm bằng tốt nghiệp giữa sân trường đầy nắng, hay một chiều Chủ
+                      Nhật yên ả bên gia đình nhưng thoáng lợn cợn cảm giác ngày mai lại quay về guồng công việc. Nếu ai đó
+                      hỏi ngay lúc ấy bạn đang vui hay buồn, câu trả lời thật lòng nhất thường là: “Chắc là… cả hai”.
+                    </p>
+                    <p>
+                      Khi còn nhỏ, thế giới cảm xúc thường hiện lên bằng những khối màu nguyên bản khá tách bạch. Nhưng càng
+                      đi qua nhiều chặng đường, ta càng nhận ra những khoảnh khắc chạm sâu nhất vào lòng mình hiếm khi chỉ
+                      mang một sắc thái đơn độc. Chúng giống những viên bi ký ức pha màu: niềm tự hào đi cùng nỗi hồi hộp,
+                      sự nhẹ nhõm sau một quyết định đúng đắn vẫn quyện với chút bùi ngùi tiếc thương chặng cũ.
+                    </p>
+                  </section>
+
+                  <section class="reader-section" id="s2">
+                    <h3 class="section-heading">
+                      <span class="sec-num">2</span>
+                      <span>Thí nghiệm chiếc nút bấm hai tay của Larsen &amp; McGraw</span>
+                    </h3>
+                    <p>
+                      Suốt nửa sau thế kỷ 20, chính giới tâm lý học cũng tranh cãi xem con người có thực sự vừa vui vừa buồn
+                      trong cùng một giây phút, hay chỉ nhảy qua lại rất nhanh giữa hai trạng thái. Bước ngoặt đến từ loạt
+                      thí nghiệm tỉ mỉ của Jeff T. Larsen và A. Peter McGraw công bố năm 2011 trên tạp chí đầu ngành
+                      Journal of Personality and Social Psychology.
+                    </p>
+                    <aside class="lab-callout">
+                      <span>Góc thí nghiệm gốc · Larsen &amp; McGraw (2011)</span>
+                      <h4>Chiếc nút bấm hai tay trước bộ phim “Cuộc sống tươi đẹp”</h4>
+                      <p>
+                        Người tham gia xem trích đoạn cuối của phim Life Is Beautiful và giữ một nút bằng tay trái khi thấy
+                        vui, nút tay phải khi thấy buồn — có thể bấm cùng lúc. Gần một nửa số người giữ đồng thời cả hai
+                        nút ở những đoạn cao trào, chứng minh niềm vui và nỗi buồn thực sự tồn tại song song trong cùng một
+                        khoảnh khắc.
+                      </p>
+                    </aside>
+                  </section>
+
+                  <section class="reader-section" id="s3">
+                    <h3 class="section-heading">
+                      <span class="sec-num">3</span>
+                      <span>Độ phân giải cảm xúc giúp lòng bình tĩnh hơn</span>
+                    </h3>
+                    <p>
+                      Công trình kéo dài hơn hai thập kỷ của GS. Lisa Feldman Barrett chỉ ra rằng khả năng phân biệt rõ từng
+                      sắc thái phụ (Emotional Granularity) giúp hệ thần kinh phản ứng chính xác hơn nhiều. Thay vì gửi tín
+                      hiệu báo động mơ hồ “hôm nay tệ quá”, việc gọi tên rõ “60% là thiếu ngủ, 25% là hụt hẫng, 15% là lo xa”
+                      giúp vỏ não trước trán biết chính xác cần chăm sóc phần nào trước.
+                    </p>
+                  </section>
+
+                  <section class="reader-section" id="s4">
+                    <h3 class="section-heading">
+                      <span class="sec-num">4</span>
+                      <span>Nuôi dưỡng góc nhìn dịu dàng qua nhật ký</span>
+                    </h3>
+                    <p>
+                      Mỗi tối mở trang nhật ký, thay vì tự hỏi “Hôm nay là ngày tốt hay xấu?”, bạn chỉ cần thêm một bước
+                      nhỏ: chọn một cảm xúc chủ đạo cho cả ngày, rồi dừng lại vài giây xem có sắc thái phụ nào đi nhẹ bên
+                      cạnh không. Nhìn thấy trọn vẹn cả hai mặt ấy chính là cách bạn trở thành người bạn hiểu mình nhất.
+                    </p>
+                  </section>
+
+                  <div class="practice-box">
+                    <span>Thử áp dụng thực hành</span>
+                    <h4>Thực hành 3 phút: Tách lớp viên bi ký ức hôm nay</h4>
+                    <ol>
+                      <li>Chọn một khoảnh khắc đọng lại rõ nhất trong ngày hôm nay của bạn.</li>
+                      <li>Hoàn thành câu theo cấu trúc “Vừa… vừa…” thay vì “Nhưng…”.</li>
+                      <li>Tự hỏi: mỗi sắc thái nhỏ đó đang nhắc mình cần điều gì dịu dàng nhất lúc này?</li>
+                    </ol>
+                  </div>
+
+                  <div class="citation-card">
+                    <div class="citation-top">
+                      <span>Bài báo gốc tham khảo</span>
+                      <button class="btn" type="button" style="min-height: 32px; font-size: 12px">Sao chép tên bài gốc</button>
+                    </div>
+                    <div class="citation-body">
+                      <strong>Further Evidence for Mixed Emotions</strong><br />
+                      <span style="color: var(--ink-soft)">
+                        Tác giả: Jeff T. Larsen &amp; A. Peter McGraw · Năm phát hành: 2011 · Journal of Personality and Social Psychology
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const MODE_NOTES = {
+        1: '<strong>Mẫu 1 — Phòng đọc toàn trang (/vuon-tam-tri):</strong> Mở báo sẽ chuyển hẳn sang một trang đọc riêng (che 100% web phía sau, ẩn thanh điều hướng chung). Tạp chí ép hoa nằm chính giữa trên nền tĩnh, có thanh tiến độ mảnh và nút chỉnh cỡ chữ A- / A+.',
+        2: '<strong>Mẫu 2 — Bàn đọc 2 cột có mục lục neo:</strong> Trải rộng toàn màn hình như ứng dụng đọc sách chuyên sâu. Khi đọc bài 15 phút trên máy tính, cột trái đứng yên hiện tiến độ đọc và mục lục tự sáng theo đoạn bạn đang đọc, cột phải chỉ có chữ sạch sẽ.',
+        3: '<strong>Mẫu 3 — Hiên đọc trong vườn + chế độ Tập trung tối đa:</strong> Thay hẳn nền web phía sau bằng khung cảnh hiên đồi tĩnh lặng (ban đêm là trời sao sâu dịu). Bấm nút “Tập trung tối đa” ở góc phải để ẩn luôn thanh đầu trang, chỉ còn lại trang giấy.',
+      }
+
+      const state = {
+        mode: '1',
+        page: 'reader', // Mở thẳng bài đọc 15 phút để thấy rõ sự tập trung
+        fontSize: 17.5,
+        focus: false,
+        saved: false,
+      }
+
+      const $modeNote = document.getElementById('modeNote')
+      const $frontHero = document.getElementById('frontHero')
+      const $frontView = document.getElementById('frontView')
+      const $readerView = document.getElementById('readerView')
+      const $btnSwitchPage = document.getElementById('btnSwitchPage')
+      const $btnBackAction = document.getElementById('btnBackAction')
+      const $topbarTitle = document.getElementById('topbarTitle')
+      const $fontTools = document.getElementById('fontTools')
+      const $btnSaveTop = document.getElementById('btnSaveTop')
+      const $btnFocusToggle = document.getElementById('btnFocusToggle')
+      const $topProgressLine = document.getElementById('topProgressLine')
+      const $topProgressFill = document.getElementById('topProgressFill')
+      const $sideProgressFill = document.getElementById('sideProgressFill')
+      const $sideProgressPct = document.getElementById('sideProgressPct')
+      const $sideMinsLeft = document.getElementById('sideMinsLeft')
+
+      function render() {
+        document.documentElement.dataset.mode = state.mode
+        document.documentElement.dataset.focus = String(state.focus && state.mode === '3' && state.page === 'reader')
+        document.documentElement.style.setProperty('--read-size', `${state.fontSize}px`)
+        $modeNote.innerHTML = MODE_NOTES[state.mode]
+
+        document.querySelectorAll('[data-pick-mode]').forEach((el) => {
+          el.classList.toggle('active', el.dataset.pickMode === state.mode)
+        })
+
+        const isReader = state.page === 'reader'
+        $frontHero.classList.toggle('hidden', isReader)
+        $frontView.classList.toggle('hidden', isReader)
+        $readerView.classList.toggle('hidden', !isReader)
+        $fontTools.classList.toggle('hidden', !isReader)
+        $btnSaveTop.classList.toggle('hidden', !isReader)
+        $topProgressLine.classList.toggle('hidden', !isReader)
+        $btnFocusToggle.classList.toggle('hidden', !(isReader && state.mode === '3'))
+
+        $btnSwitchPage.textContent = isReader ? 'Xem Trang nhất' : 'Xem bài đọc 15 phút'
+        $btnBackAction.textContent = isReader ? '← Về Trang nhất' : '← Về Câu hỏi'
+        $topbarTitle.textContent = isReader ? 'Số 01 · Vì sao cảm xúc hỗn hợp là dấu hiệu của sự trưởng thành?' : 'Vườn tâm trí'
+        $btnSaveTop.textContent = state.saved ? '★ Đã lưu' : '☆ Lưu bài'
+        updateScroll()
+      }
+
+      function updateScroll() {
+        if (state.page !== 'reader') return
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+        const pct = Math.min(100, Math.round((window.scrollY / max) * 100))
+        const mins = Math.max(1, Math.round((15 * (100 - pct)) / 100))
+        $topProgressFill.style.width = `${pct}%`
+        $sideProgressFill.style.width = `${pct}%`
+        $sideProgressPct.textContent = `${pct}%`
+        $sideMinsLeft.textContent = pct >= 98 ? 'Đã đọc xong' : `Còn khoảng ${mins} phút đọc`
+
+        // Đánh dấu mục lục đang đọc ở Mẫu 2
+        const ids = ['s1', 's2', 's3', 's4']
+        let current = 's1'
+        for (const id of ids) {
+          const el = document.getElementById(id)
+          if (el && el.getBoundingClientRect().top <= 200) current = id
+        }
+        document.querySelectorAll('#sideTocList a').forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === `#${current}`)
+        })
+      }
+
+      window.addEventListener('scroll', updateScroll, { passive: true })
+
+      document.addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-pick-mode]')
+        if (pick) {
+          state.mode = pick.dataset.pickMode
+          state.focus = false
+          render()
+          return
+        }
+        if (e.target.closest('[data-open-reader]')) {
+          state.page = 'reader'
+          render()
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      })
+
+      $btnSwitchPage.addEventListener('click', () => {
+        state.page = state.page === 'reader' ? 'front' : 'reader'
+        state.focus = false
+        render()
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      })
+
+      $btnBackAction.addEventListener('click', () => {
+        if (state.page === 'reader') {
+          state.page = 'front'
+          state.focus = false
+          render()
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      })
+
+      document.getElementById('btnFontDown').addEventListener('click', () => {
+        state.fontSize = Math.max(15, state.fontSize - 1)
+        render()
+      })
+      document.getElementById('btnFontUp').addEventListener('click', () => {
+        state.fontSize = Math.min(21, state.fontSize + 1)
+        render()
+      })
+      $btnSaveTop.addEventListener('click', () => {
+        state.saved = !state.saved
+        render()
+      })
+      $btnFocusToggle.addEventListener('click', () => {
+        state.focus = true
+        render()
+      })
+      document.getElementById('btnExitFocus').addEventListener('click', () => {
+        state.focus = false
+        render()
+      })
+      document.getElementById('btnTheme').addEventListener('click', (e) => {
+        const root = document.documentElement
+        const next = root.dataset.scene === 'toi' ? 'sang' : 'toi'
+        root.dataset.scene = next
+        e.target.textContent = next === 'toi' ? 'Ban ngày' : 'Buổi tối'
+      })
+
+      render()
+    </script>
+  </body>
+</html>

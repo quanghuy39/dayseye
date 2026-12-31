@@ -7,6 +7,7 @@ import { ArticleArt } from './GazetteArt.jsx'
 export default function GazetteReader({
   article,
   totalCount,
+  fontSize = 17,
   isSaved,
   prevArticle,
   nextArticle,
@@ -106,7 +107,7 @@ export default function GazetteReader({
           </h4>
 
           {sec.paragraphs.map((para, pIdx) => (
-            <p key={pIdx} className="text-[17px] leading-[1.86]">
+            <p key={pIdx} style={{ fontSize: `${fontSize}px` }} className="leading-[1.86]">
               {para}
             </p>
           ))}
@@ -135,7 +136,7 @@ export default function GazetteReader({
 
           {sec.paragraphsAfter &&
             sec.paragraphsAfter.map((para, aIdx) => (
-              <p key={`after-${aIdx}`} className="text-[17px] leading-[1.86]">
+              <p key={`after-${aIdx}`} style={{ fontSize: `${fontSize}px` }} className="leading-[1.86]">
                 {para}
               </p>
             ))}
