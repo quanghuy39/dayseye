@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useNavigate } from 'react-router'
 import BouquetDialog from '../components/BouquetDialog.jsx'
 import Button, { LinkButton } from '../components/Button.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import GreenhouseArt from '../components/GreenhouseArt.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
@@ -177,11 +178,7 @@ export default function GreenhousePage({ now, scene }) {
   }
 
   if (!written) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center bg-page p-6">
-        <p className="rounded-full bg-card px-5 py-2.5">Đang mở nhà kính…</p>
-      </main>
-    )
+    return <GardenLoader variant="fullscreen" message="Đang mở nhà kính…" />
   }
 
   if (written.length < UNLOCK_DAYS) {

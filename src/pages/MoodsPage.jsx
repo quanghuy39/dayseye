@@ -7,6 +7,7 @@ import Button, { IconButton } from '../components/Button.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import ErrorText from '../components/ErrorText.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MoodForm from '../components/MoodForm.jsx'
@@ -133,7 +134,11 @@ export default function MoodsPage() {
             )}
           </div>
           {error && <LoadError message={error} onRetry={reload} />}
-          {!lists && !error && <p className="text-ink-soft">Đang tải…</p>}
+          {!lists && !error && (
+            <div className="py-6">
+              <GardenLoader compact message="Đang tải danh sách cảm xúc…" />
+            </div>
+          )}
           <ul>
             {moods?.map((mood) => (
               <li key={mood.id} className="flex min-h-15 items-center gap-3">

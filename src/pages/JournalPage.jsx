@@ -7,6 +7,7 @@ import CategoryDialog from '../components/CategoryDialog.jsx'
 import ActionTag from '../components/ActionTag.jsx'
 import DraftList from '../components/DraftList.jsx'
 import EntryList from '../components/EntryList.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import JournalFilters from '../components/JournalFilters.jsx'
 import JournalScene from '../components/JournalScene.jsx'
@@ -191,9 +192,12 @@ export default function JournalPage() {
         <Notebook aside={links}>
           <div className="flex flex-col items-start gap-3 pb-3">
             {loading && (
-              <p className="text-ink-soft">
-                {filters.text ? 'Đang mở khóa các bài để tìm.' : 'Đang tải…'}
-              </p>
+              <div className="w-full py-4">
+                <GardenLoader
+                  compact
+                  message={filters.text ? 'Đang mở khóa các bài để tìm…' : 'Đang mở sổ nhật ký…'}
+                />
+              </div>
             )}
             {error && <LoadError message={error} onRetry={entries ? loadMore : reload} />}
             {!loading && entries && isFiltering && (

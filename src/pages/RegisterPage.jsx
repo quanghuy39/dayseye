@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage, NETWORK_ERROR } from '../lib/authErrors.js'
 import { clearPendingLoginPassword, setPendingLoginPassword } from '../lib/keyStore.js'
@@ -120,6 +121,11 @@ export default function RegisterPage() {
           className="mt-1.5 h-12 press-main rounded-full bg-brand font-semibold text-on-brand disabled:opacity-60">
           {sending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
         </button>
+        {sending && (
+          <div className="rounded-[22px] bg-card px-4 py-3.5">
+            <GardenLoader compact message="Đang gieo khu vườn mới cho bạn…" />
+          </div>
+        )}
         <p className="text-center">
           Đã có tài khoản?{' '}
           <Link to="/dang-nhap" state={location.state} className="-my-3 inline-block py-3 font-semibold underline">

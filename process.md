@@ -4,6 +4,12 @@ Claude Code cập nhật file này sau mỗi phần việc. Người dùng khôn
 
 ## Đang ở đâu
 
+- **Đã xong giao diện Đang tải toàn web theo Mẫu 3.1 (Ốc sên cõng lá mầm + hoa Dayseye bật nở phía sau, 31/12/2026)**:
+  - **Component & CSS dùng chung**: tạo `src/components/GardenLoader.jsx` (3 chế độ `fullscreen` / `card` / `inline`, hỗ trợ `compact` và `progress` thật hoặc chạy mượt tiệm cận tới 88%, tự hiện dòng nhắc dịu *"Mạng hơi chậm một chút, bạn đợi thêm xíu nhé…"* sau 4 giây, tôn trọng `prefers-reduced-motion`) và thêm bộ style `.gl-*` đồng bộ 4 buổi sáng/tối trong `src/index.css`.
+  - **Phủ toàn bộ các trang trên web**: gắn vào `src/App.jsx` (mở web), `src/components/KeyGate.jsx` (mở khóa sổ), `src/pages/LoginPage.jsx` & `src/pages/RegisterPage.jsx` (khi bấm Đăng nhập / Tạo tài khoản), `src/components/HomeGarden.jsx` (Trang chủ), `src/pages/JournalPage.jsx`, `src/pages/EntryPage.jsx`, `src/pages/WritePage.jsx`, `src/pages/LettersPage.jsx`, `src/pages/LetterPage.jsx`, `src/pages/WriteLetterPage.jsx`, `src/pages/CalendarPage.jsx`, `src/pages/MemoriesPage.jsx`, `src/pages/QuestionPage.jsx`, `src/pages/MoodsPage.jsx`, `src/pages/ShopPage.jsx`, `src/pages/TrashPage.jsx`, `src/pages/GreenhousePage.jsx`, `src/pages/PondPage.jsx`, `src/pages/AccountPage.jsx`, `src/pages/NotificationsPage.jsx`, `src/pages/VersionsPage.jsx` và `src/pages/GazettePage.jsx`. Không sửa database.
+  - **Mẫu duyệt lưu tại**: `docs/mau-giao-dien/loading/mau-dang-tai.html` và `docs/mau-giao-dien/loading/mau-3-oc-sen.html`.
+  - **Kiểm tra**: `npm run lint` (0 lỗi), `npm test` (220/220 đạt), `npm run build` sạch (`1.05s`). Đã commit cục bộ, **chưa push** (chờ người dùng đồng ý).
+
 - **Đã xong sửa màu khung chọn cảm xúc (Mẫu 1) và thiết kế lại 9 khuôn mặt cảm xúc (Bộ A, 31/12/2026)**:
   - **Khung chọn cảm xúc trang viết (Mẫu 1)**: tách riêng `.mood-picker-surface` trong `src/index.css` và `src/components/WriteForm.jsx` với nền kem sáng trong (`#fffdf6` khi chưa chọn, pha `10%` màu hoa khi có cảm xúc) + viền mảnh `1.5px` đồng điệu (`#dad7cd` / pha `42%`) nổi rõ trên nền đồi đậm hơn (`#efe6cc` / `36%`); đồng bộ bản tối (`#2e415c` / `10%` + viền sáng mờ trên đồi `#213047` / `36%`).
   - **9 khuôn mặt cảm xúc chính (Bộ A nét mảnh Dayseye)**: cập nhật `src/components/Flower.jsx`, `src/lib/options.js` và `src/components/MoodScene.jsx` bổ sung 5 khuôn mặt riêng (`so`, `kho`, `ghen`, `xauho`, `chan`) cùng biểu cảm tương tác `PlayfulFace` và chỉnh nét `cuoi`, `buon`, `gian`, `lo` (giữ nguyên các mặt cũ cho hoa trang trí & cảm xúc tự tạo).

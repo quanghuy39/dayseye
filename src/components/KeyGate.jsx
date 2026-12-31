@@ -11,6 +11,7 @@ import { listUnsaved } from '../lib/unsaved.js'
 import AuthLayout from './AuthLayout.jsx'
 import Button from './Button.jsx'
 import Dialog, { DialogButtons } from './Dialog.jsx'
+import GardenLoader from './GardenLoader.jsx'
 import { NewRecoveryCodeDialog } from './KeyDialogs.jsx'
 import KeyUnlockFlow from './KeyUnlockFlow.jsx'
 import RecoveryCodeBox, { RECOVERY_LOSS_WARNING } from './RecoveryCodeBox.jsx'
@@ -366,7 +367,7 @@ export default function KeyGate({ children }) {
   if (!user) return children
 
   if (status === 'idle' || status === 'loading') {
-    return <p className="p-6 text-ink-soft">Đang mở khóa nhật ký…</p>
+    return <GardenLoader variant="fullscreen" message="Đang mở khóa sổ nhật ký…" />
   }
 
   if (status === 'error') {

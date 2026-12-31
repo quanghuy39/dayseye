@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import EntryContent from '../components/EntryContent.jsx'
 import EntryTitle, { formatEntryTime } from '../components/EntryTitle.jsx'
 import Flower from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MoodScene, { getMoodTintStyle } from '../components/MoodScene.jsx'
@@ -125,7 +126,11 @@ export default function EntryPage() {
         )}
       </header>
 
-      {kind === 'loading' && <p className="text-ink-soft">Đang mở bài…</p>}
+      {kind === 'loading' && (
+        <div className="py-10">
+          <GardenLoader variant="card" message="Đang mở bài nhật ký…" />
+        </div>
+      )}
       {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} />}
       {kind === 'missing' && (
         <div>

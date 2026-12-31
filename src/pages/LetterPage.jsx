@@ -5,6 +5,7 @@ import ActionTag from '../components/ActionTag.jsx'
 import Button, { LinkButton } from '../components/Button.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import CopyButton from '../components/CopyButton.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import { DeleteLetterDialog } from '../components/LetterDialogs.jsx'
 import LetterScene from '../components/LetterScene.jsx'
@@ -104,7 +105,11 @@ function Letter({ id }) {
 
       {kind !== 'sealed' && kind !== 'opened' && (
         <div className="px-4.5 pt-[calc(88px+env(safe-area-inset-top))] pb-8 md:px-7">
-          {kind === 'loading' && <p>Đang mở…</p>}
+          {kind === 'loading' && (
+            <div className="py-10">
+              <GardenLoader variant="card" message="Đang mở lá thư…" />
+            </div>
+          )}
           {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} inCard />}
           {kind === 'missing' && (
             <div className={cardClass}>

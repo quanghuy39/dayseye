@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="vi" data-scene="sang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu giao diện Đang tải — Dayseye</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Hệ màu chuẩn 100% từ src/index.css của Dayseye */
+  :root,
+  :root[data-scene='sang'] {
+    --page: #f1f0eb;
+    --card: #fffdf6;
+    --field: #f6f0dd;
+    --ink: #23211d;
+    --ink-soft: #6b675f;
+    --selected: #f1eddd;
+    --line: #e4dfd2;
+    --brand: #fdbb2e;
+    --on-brand: #23211d;
+    --stem: #1f3d10;
+    --seal: #74443a;
+    --sky: #cbe4e6;
+    --sun: #fdbb2e;
+    --halo-outer: #dbedec;
+    --halo-inner: #ebf5f1;
+    --cloud: #fffdf6;
+    --hill-1: #cfe09a;
+    --hill-2: #9fbe5a;
+    --hill-3: #5f8a35;
+    --soil: #e6d7b9;
+    --track-bg: #f6f0dd;
+    --overlay-bg: rgba(203, 228, 230, 0.72);
+    --mower-body: #d9745d;
+    --mower-roof: #fdbb2e;
+    --mower-trim: #74443a;
+    --mower-wheel: #fffdf6;
+  }
+
+  :root[data-scene='hoang-hon'] {
+    --page: #f4ebe4;
+    --card: #fffaf2;
+    --field: #f7eadc;
+    --ink: #2b211d;
+    --ink-soft: #75635a;
+    --selected: #f1e2d3;
+    --line: #e6d5c4;
+    --brand: #fdbb2e;
+    --on-brand: #23211d;
+    --stem: #3b4b22;
+    --seal: #74443a;
+    --sky: #f3c4a8;
+    --sun: #f58a1f;
+    --halo-outer: #f5d2bc;
+    --halo-inner: #f8e2ce;
+    --cloud: #fff4e8;
+    --hill-1: #d4b886;
+    --hill-2: #9f8b5a;
+    --hill-3: #6a613c;
+    --soil: #dfcaa6;
+    --track-bg: #f7eadc;
+    --overlay-bg: rgba(243, 196, 168, 0.74);
+    --mower-body: #d9745d;
+    --mower-roof: #fdbb2e;
+    --mower-trim: #74443a;
+    --mower-wheel: #fffaf2;
+  }
+
+  :root[data-scene='toi'] {
+    --page: #1d2a40;
+    --card: #26364d;
+    --field: #2e4059;
+    --ink: #f8f2e2;
+    --ink-soft: #b9c2cf;
+    --selected: #3a4d68;
+    --line: #3b4e69;
+    --brand: #fdbb2e;
+    --on-brand: #23211d;
+    --stem: #7fa27b;
+    --seal: #c98a78;
+    --sky: #1d2a40;
+    --sun: #f8f2e2;
+    --halo-outer: #22324c;
+    --halo-inner: #293c5a;
+    --cloud: #2d3e59;
+    --hill-1: #3b5848;
+    --hill-2: #2f4940;
+    --hill-3: #223836;
+    --soil: #354761;
+    --track-bg: #1f2e45;
+    --overlay-bg: rgba(29, 42, 64, 0.8);
+    --mower-body: #e4846c;
+    --mower-roof: #fdbb2e;
+    --mower-trim: #5a342c;
+    --mower-wheel: #f8f2e2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background: var(--sky);
+    color: var(--ink);
+    min-height: 100vh;
+    padding-top: 68px;
+    padding-bottom: 72px;
+    line-height: 1.55;
+    transition: background-color 240ms ease, color 240ms ease;
+    overflow-x: hidden;
+  }
+
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  /* Nền khu vườn Dayseye phía sau */
+  .bg-garden {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-garden svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Thanh điều khiển xem trước gọn đẹp */
+  .preview-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 9px 18px;
+    background: rgba(35, 33, 29, 0.94);
+    backdrop-filter: blur(8px);
+    color: #fffdf6;
+    font-size: 12.5px;
+  }
+  .bar-title {
+    font-weight: 700;
+    color: #fdbb2e;
+    margin-right: 4px;
+  }
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bar-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 253, 246, 0.16);
+  }
+  .pbtn {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 253, 246, 0.2);
+    color: #fffdf6;
+    font-weight: 600;
+    font-size: 12px;
+    transition: background-color 150ms, color 150ms;
+  }
+  .pbtn:hover { background: rgba(255, 253, 246, 0.14); }
+  .pbtn.active {
+    background: #fdbb2e;
+    color: #23211d;
+    border-color: transparent;
+  }
+  .slider-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(255, 253, 246, 0.09);
+  }
+  .slider-pill input[type="range"] {
+    width: 105px;
+    accent-color: #fdbb2e;
+    cursor: pointer;
+  }
+  .pct-val {
+    min-width: 36px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #fdbb2e;
+  }
+
+  /* Khung nội dung */
+  .wrap {
+    max-width: 1040px;
+    margin: 22px auto 0;
+    padding: 0 22px;
+    transition: max-width 200ms;
+  }
+  .wrap.mobile {
+    max-width: 414px;
+    padding: 0 14px;
+  }
+  .wrap.mobile .grid { grid-template-columns: 1fr; }
+  .wrap.mobile .real-grid { grid-template-columns: 1fr; }
+
+  .hero {
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+  }
+  .hero p {
+    margin-top: 6px;
+    color: var(--ink);
+    opacity: 0.78;
+    font-size: 14.5px;
+    max-width: 680px;
+  }
+
+  /* Lưới 5 mẫu phẳng ấm áp kiểu Dayseye */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 30px;
+    padding: 24px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: background-color 220ms ease;
+  }
+  .card.wide {
+    grid-column: 1 / -1;
+  }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--selected);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .badge.gold {
+    background: #ffe09a;
+    color: #23211d;
+  }
+  [data-scene='toi'] .badge.gold {
+    background: rgba(253, 187, 46, 0.24);
+    color: #fdbb2e;
+  }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .card-sub {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-top: 3px;
+  }
+
+  .btn-try {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--selected);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 150ms;
+    white-space: nowrap;
+  }
+  .btn-try:hover { background: var(--line); }
+
+  /* Sân khấu trưng bày mẫu loading — sạch sẽ, thoáng, không viền cứng */
+  .stage {
+    border-radius: 24px;
+    background: var(--track-bg);
+    padding: 30px 24px 24px;
+    min-height: 168px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .caption b {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* =========================================================
+     MẪU 1: MÁY CẮT CỎ CHẠY PHÍA TRÊN THANH MẢNH (CHUẨN DAYSEYE)
+     ========================================================= */
+  .mower-wrap {
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    padding-top: 44px; /* không gian phía trên thanh cho hoa, máy cắt cỏ & cánh bay */
+  }
+  .mower-bar {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  /* Phần cỏ đã cắt gọn chạy trong lòng thanh mảnh */
+  .mower-cut {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--hill-2);
+    overflow: hidden;
+  }
+  .mower-cut::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 253, 246, 0.2) 0 18px,
+      transparent 18px 36px
+    );
+  }
+  /* Tầng hoa mọc NGAY PHÍA TRÊN mép trên của thanh */
+  .flowers-above {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 14px; /* chạm nhẹ vào mép trên thanh cao 16px */
+    height: 44px;
+    pointer-events: none;
+  }
+  .m-flower {
+    position: absolute;
+    bottom: 0;
+    transform-origin: bottom center;
+    transition: opacity 180ms ease, transform 240ms ease;
+    animation: dayseye-sway 3.4s ease-in-out infinite;
+  }
+  .m-flower.cut {
+    opacity: 0;
+    transform: scale(0.25) translateY(8px) rotate(22deg) !important;
+    animation: none;
+  }
+  @keyframes dayseye-sway {
+    0%, 100% { transform: rotate(-3.5deg); }
+    50% { transform: rotate(3.5deg); }
+  }
+
+  /* Cánh hoa phẳng bay tự do phía trên thanh */
+  .petal-burst {
+    position: absolute;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .petal-bit {
+    position: absolute;
+    width: 8px; height: 6px;
+    border-radius: 999px;
+    opacity: 0;
+    animation: petal-toss 680ms cubic-bezier(.22, .85, .36, 1) forwards;
+  }
+  @keyframes petal-toss {
+    0% { opacity: 0.95; transform: translate(0, 0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.45); }
+  }
+
+  /* Chiếc máy cắt cỏ chạy ngay trên mép trên thanh mảnh */
+  .mower-car {
+    position: absolute;
+    bottom: 13px;
+    left: 0%;
+    transform: translateX(-52%);
+    width: 58px;
+    height: 41px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .mower-car svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: mower-bob 300ms ease-in-out infinite;
+  }
+  .mower-car.paused svg { animation: none; }
+  @keyframes mower-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.3px); }
+  }
+  .wheel-rot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: spin-cw 480ms linear infinite;
+  }
+  .mower-car.paused .wheel-rot { animation: none; }
+  @keyframes spin-cw { to { transform: rotate(360deg); } }
+
+  /* =========================================================
+     MẪU 2: BÌNH TƯỚI PHẲNG LÀM HOA NỞ PHÍA TRÊN THANH MẢNH
+     ========================================================= */
+  .water-wrap {
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    padding-top: 62px; /* không gian phía trên thanh cho bình tưới + hoa nở */
+  }
+  .water-bar {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .soil-green {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--hill-2);
+  }
+  .bloom-spot {
+    position: absolute;
+    bottom: 0;
+    transform-origin: bottom center;
+  }
+  .bloom-sprout {
+    transition: opacity 200ms ease, transform 240ms ease;
+  }
+  .bloom-flower {
+    opacity: 0;
+    transform: scale(0.15) translateY(8px);
+    transform-origin: bottom center;
+    transition: opacity 240ms ease, transform 380ms cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .bloom-spot.bloomed .bloom-sprout { opacity: 0; transform: scale(0.4); }
+  .bloom-spot.bloomed .bloom-flower { opacity: 1; transform: scale(1) translateY(0); }
+
+  .can-actor {
+    position: absolute;
+    top: 0;
+    left: 0%;
+    transform: translateX(-56%);
+    width: 46px;
+    height: 36px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .drop-fall {
+    animation: water-drop 560ms ease-in infinite;
+  }
+  .drop-fall.d2 { animation-delay: 260ms; }
+  .can-actor.paused .drop-fall { animation: none; opacity: 0; }
+  @keyframes water-drop {
+    0% { opacity: 0; transform: translate(0, 0); }
+    35% { opacity: 0.95; }
+    100% { opacity: 0; transform: translate(5px, 18px); }
+  }
+
+  /* =========================================================
+     MẪU 3: CHÚ ỐC SÊN / BẠN NHỎ DAYSEYE DẠO BƯỚC TRÊN CỎ
+     ========================================================= */
+  .guest-track-wrap {
+    width: 100%;
+    max-width: 390px;
+    position: relative;
+    padding-top: 30px;
+  }
+  .guest-track {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .guest-track-fill {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--hill-2);
+  }
+  .snail-actor {
+    position: absolute;
+    top: 2px;
+    left: 0%;
+    transform: translateX(-50%);
+    width: 46px;
+    height: 34px;
+    pointer-events: none;
+  }
+  .snail-actor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: snail-glide 900ms ease-in-out infinite;
+  }
+  .snail-actor.paused svg { animation: none; }
+  @keyframes snail-glide {
+    0%, 100% { transform: scaleX(1) translateY(0); }
+    50% { transform: scaleX(1.06) translateY(0.5px); }
+  }
+
+  /* =========================================================
+     MẪU 4: MẶT TRỜI / TRĂNG MỌC QUA ĐỒI (CHUẨN AUTHLAYOUT)
+     ========================================================= */
+  .horizon-window {
+    width: 180px;
+    height: 92px;
+    border-radius: 999px 999px 28px 28px;
+    background: var(--sky);
+    overflow: hidden;
+    position: relative;
+  }
+  .horizon-bar {
+    width: 180px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--card);
+    overflow: hidden;
+  }
+  .horizon-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--brand);
+  }
+
+  /* =========================================================
+     MẪU 5: BÔNG HOA CÚC DAYSEYE NỞ TỪNG CÁNH (GỌN NHẤT)
+     ========================================================= */
+  .daisy-badge {
+    width: 92px;
+    height: 92px;
+    border-radius: 999px;
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .d-petal {
+    opacity: 0.16;
+    transition: opacity 220ms ease;
+  }
+  .d-petal.on { opacity: 1; }
+
+  /* =========================================================
+     PHẦN 2: MÔ PHỎNG TRÊN TRANG ĐĂNG NHẬP THẬT CỦA DAYSEYE
+     ========================================================= */
+  .sec-head {
+    margin: 34px 0 14px;
+  }
+  .sec-head h2 { font-size: 20px; font-weight: 700; }
+  .sec-head p { font-size: 14px; color: var(--ink); opacity: 0.78; margin-top: 3px; }
+
+  .real-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+  }
+  .mock-login {
+    background: var(--card);
+    border-radius: 30px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mock-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .mock-field {
+    height: 46px;
+    border-radius: 16px;
+    background: var(--field);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .mock-btn {
+    height: 48px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: 600;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    opacity: 0.85;
+  }
+  .mock-loading-banner {
+    border-radius: 22px;
+    background: var(--track-bg);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .tips-card {
+    background: var(--card);
+    border-radius: 30px;
+    padding: 26px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .tips-card h3 { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .tip-item {
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--track-bg);
+  }
+  .tip-item strong { color: var(--ink); }
+
+  /* Overlay toàn màn hình giống mở web thật */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--sky);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .overlay.open { display: flex; }
+  .overlay-hills {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .overlay-box {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 500px;
+    background: var(--card);
+    border-radius: 32px;
+    padding: 34px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+  .overlay-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+  .overlay-sub { font-size: 13.5px; color: var(--ink-soft); margin-top: -10px; }
+  .btn-close {
+    min-height: 42px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--selected);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .btn-close:hover { background: var(--line); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m-flower, .mower-car svg, .wheel-rot, .drop-fall, .snail-actor svg {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Nền trời + quầng mặt trời + 3 lớp đồi chuẩn Dayseye -->
+  <div class="bg-garden" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+      <circle cx="1180" cy="230" r="240" fill="var(--halo-outer)" />
+      <circle cx="1180" cy="230" r="170" fill="var(--halo-inner)" />
+      <circle cx="1180" cy="230" r="105" fill="var(--sun)" />
+      <path d="M0 640 C260 660 440 580 760 595 C1060 610 1240 650 1440 615 V900 H0 Z" fill="var(--hill-1)" />
+      <path d="M0 725 C310 690 590 745 920 710 C1180 682 1320 725 1440 715 V900 H0 Z" fill="var(--hill-2)" />
+      <path d="M0 805 C340 785 680 835 1040 795 C1260 772 1360 805 1440 800 V900 H0 Z" fill="var(--hill-3)" />
+    </svg>
+  </div>
+
+  <!-- Thanh điều khiển xem trước -->
+  <div class="preview-bar" role="region" aria-label="Điều khiển xem trước">
+    <span class="bar-title">Dayseye · Đang tải</span>
+
+    <div class="bar-group">
+      <button type="button" class="pbtn active" data-scene-btn="sang">Sáng</button>
+      <button type="button" class="pbtn" data-scene-btn="hoang-hon">Hoàng hôn</button>
+      <button type="button" class="pbtn" data-scene-btn="toi">Tối</button>
+    </div>
+
+    <span class="bar-sep"></span>
+
+    <div class="bar-group">
+      <button type="button" class="pbtn active" data-mode-btn="auto">Mạng thường</button>
+      <button type="button" class="pbtn" data-mode-btn="slow">Mạng yếu</button>
+      <button type="button" class="pbtn" data-mode-btn="manual">Kéo tay</button>
+    </div>
+
+    <label class="slider-pill">
+      <span>Tiến độ</span>
+      <input id="progressSlider" type="range" min="0" max="100" value="44">
+      <span class="pct-val" id="pctReadout">44%</span>
+    </label>
+
+    <div class="bar-group" style="margin-left: auto;">
+      <button type="button" class="pbtn active" data-size-btn="desktop">Máy tính</button>
+      <button type="button" class="pbtn" data-size-btn="mobile">Điện thoại</button>
+    </div>
+  </div>
+
+  <main class="wrap" id="mainWrap">
+    <header class="hero">
+      <h1>Chọn giao diện đang tải cho khu vườn Dayseye</h1>
+      <p>
+        Tất cả 5 mẫu đều vẽ phẳng không viền đen, dùng đúng hoa, nhân vật, mặt trời và bộ màu 4 buổi của web. Bạn bấm <strong>Xem toàn màn hình</strong> ở từng mẫu để xem cảm giác khi mở web thật nhé.
+      </p>
+    </header>
+
+    <section class="grid">
+
+      <!-- MẪU 1: MÁY CẮT CỎ CHẠY TRÊN LUỐNG HOA -->
+      <article class="card wide">
+        <div class="card-head">
+          <div>
+            <span class="badge gold">Mẫu 1 · Ý tưởng của bạn</span>
+            <h2 class="card-title">Máy cắt cỏ nhỏ chạy qua luống hoa Dayseye</h2>
+            <p class="card-sub">Thanh bo tròn đặt 8 bông hoa đủ loài của web (cúc, mai, sen, sao). Máy cắt cỏ phẳng màu đất nung chạy tới đâu, hoa bung cánh bay nhẹ tới đó và để lại dải cỏ cắt gọn phía sau.</p>
+          </div>
+          <button type="button" class="btn-try" data-open-overlay="1">Xem toàn màn hình</button>
+        </div>
+
+        <div class="stage">
+          <div class="mower-wrap" data-mower-instance="main">
+            <!-- Hoa mọc phía trên thanh -->
+            <div class="flowers-above" data-mower-flowers></div>
+
+            <!-- Máy cắt cỏ chạy phía trên mép thanh -->
+            <div class="mower-car" data-mower-unit aria-hidden="true">
+              <svg viewBox="0 0 70 50" fill="none">
+                <!-- Tay đẩy mảnh màu nâu ấm -->
+                <path d="M21 30 L9 10 Q8 8 11 7 L16 6" stroke="var(--mower-trim)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Tay nắm gỗ -->
+                <line x1="12" y1="6.8" x2="17.5" y2="5.5" stroke="#f3d48c" stroke-width="4.2" stroke-linecap="round"/>
+                <!-- Túi cỏ nhỏ sau lưng -->
+                <path d="M13 31 C11 26 14 22 19 22 L23 22 L23 33 L15 33 Z" fill="var(--hill-3)"/>
+                <!-- Nắp động cơ vàng nắng -->
+                <rect x="27" y="15" width="16" height="8" rx="4" fill="var(--mower-roof)"/>
+                <!-- Thân máy màu đất nung ấm (giống vỏ ốc sên Dayseye) -->
+                <path d="M18 35 L18 26 C18 21.5 22 19.5 28 19.5 L47 19.5 C54 19.5 59 24 59 31 L59 35.5 C59 36.8 57.8 37.5 56 37.5 L20 37.5 C18.8 37.5 18 36.5 18 35 Z" fill="var(--mower-body)"/>
+                <!-- Dải sáng kem mềm trên mui -->
+                <path d="M26 23.5 H45" stroke="#fff1cf" stroke-width="2.4" stroke-linecap="round" opacity="0.72"/>
+                <!-- Nét mặt nhỏ xíu kiểu Dayseye -->
+                <circle cx="49" cy="27.5" r="1.5" fill="#23211d"/>
+                <circle cx="54" cy="27.5" r="1.5" fill="#23211d"/>
+                <circle cx="46.5" cy="30" r="1.7" fill="#f3b8c6" opacity="0.8"/>
+                <path d="M49.5 30.2 q2 1.8 4 0" stroke="#23211d" stroke-width="1.3" stroke-linecap="round"/>
+                <!-- Thanh gầm nâu -->
+                <rect x="17" y="34.5" width="44" height="3.8" rx="1.9" fill="var(--mower-trim)"/>
+                <!-- Bánh sau -->
+                <g class="wheel-rot">
+                  <circle cx="25" cy="38.5" r="7.2" fill="var(--mower-trim)"/>
+                  <circle cx="25" cy="38.5" r="4.2" fill="var(--mower-wheel)"/>
+                  <circle cx="25" cy="38.5" r="1.6" fill="var(--mower-roof)"/>
+                  <circle cx="25" cy="35.3" r="0.9" fill="var(--mower-trim)"/>
+                </g>
+                <!-- Bánh trước -->
+                <g class="wheel-rot">
+                  <circle cx="49.5" cy="39.5" r="5.8" fill="var(--mower-trim)"/>
+                  <circle cx="49.5" cy="39.5" r="3.2" fill="var(--mower-wheel)"/>
+                  <circle cx="49.5" cy="39.5" r="1.3" fill="var(--mower-roof)"/>
+                  <circle cx="49.5" cy="37" r="0.8" fill="var(--mower-trim)"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Thanh tiến độ mảnh -->
+            <div class="mower-bar">
+              <div class="mower-cut" data-mower-fill></div>
+            </div>
+          </div>
+
+          <div class="caption">
+            <span>Đang mở khu vườn của bạn…</span>
+            <b data-pct-text>44%</b>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU 2: BÌNH TƯỚI PHẲNG LÀM HOA NỞ -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge">Mẫu 2 · Chữa lành</span>
+            <h2 class="card-title">Bình tưới đi tới đâu, hoa nở tới đó</h2>
+            <p class="card-sub">Bình tưới xanh lá nhẹ nghiêng nhỏ giọt nước, đánh thức từng nụ mầm bật nở thành hoa Dayseye.</p>
+          </div>
+          <button type="button" class="btn-try" data-open-overlay="2">Xem toàn màn hình</button>
+        </div>
+
+        <div class="stage">
+          <div class="water-wrap" data-water-instance="main">
+            <div class="can-actor" data-can-unit aria-hidden="true">
+              <svg viewBox="0 0 56 42" fill="none">
+                <!-- Quai cầm -->
+                <path d="M15 15 C6 15 6 27 15 27" stroke="#3f6826" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Thân bình phẳng nghiêng -->
+                <g transform="rotate(17 24 21)">
+                  <rect x="13" y="12" width="21" height="17" rx="6" fill="#5f8a35"/>
+                  <path d="M17 16 H29" stroke="#cfe09a" stroke-width="2.4" stroke-linecap="round" opacity="0.6"/>
+                  <!-- Vòi -->
+                  <path d="M32 20 L44 13.5 L46 17.5 L33 24.5 Z" fill="#3f6826"/>
+                  <!-- Đầu tưới vàng nắng -->
+                  <ellipse cx="45.5" cy="15.5" rx="2.8" ry="4.5" fill="#fdbb2e"/>
+                </g>
+                <!-- Giọt nước phẳng -->
+                <path class="drop-fall" d="M47 22 Q49.5 25.5 47 27.5 Q44.5 25.5 47 22 Z" fill="#8fb6ea"/>
+                <path class="drop-fall d2" d="M51 25 Q53 28 51 29.8 Q49 28 51 25 Z" fill="#8fb6ea"/>
+              </svg>
+            </div>
+            <!-- Mầm và hoa nở phía trên thanh -->
+            <div class="flowers-above" data-water-flowers></div>
+            <!-- Thanh tiến độ mảnh -->
+            <div class="water-bar">
+              <div class="soil-green" data-water-fill></div>
+            </div>
+          </div>
+
+          <div class="caption">
+            <span>Đang tưới hoa chờ bạn…</span>
+            <b data-pct-text>44%</b>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU 3: CHÚ ỐC SÊN DAYSEYE DẠO BƯỚC -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge">Mẫu 3 · Đồng bộ nhân vật</span>
+            <h2 class="card-title">Chú ốc sên vườn dạo bước trên cỏ</h2>
+            <p class="card-sub">Dùng đúng chú ốc sên từ khu vườn của web trượt nhẹ trên thanh cỏ mảnh. Rất quen thuộc, gọn và dịu mắt.</p>
+          </div>
+          <button type="button" class="btn-try" data-open-overlay="3">Xem toàn màn hình</button>
+        </div>
+
+        <div class="stage">
+          <div class="guest-track-wrap" data-snail-instance="main">
+            <div class="snail-actor" data-snail-unit aria-hidden="true">
+              <!-- Chép chuẩn 100% vector ốc sên từ src/components/Guest.jsx -->
+              <svg viewBox="-22 -32 48 36">
+                <path d="M-18 0Q-20 -5 -14 -5H12Q15 -5 16 -13Q22 -16 23 -10Q23 0 14 0z" fill="#f3d48c"/>
+                <path d="M18 -14L16 -21M21 -14L23 -21" stroke="#f3d48c" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="16" cy="-21.5" r="1.4" fill="#f3d48c"/>
+                <circle cx="23" cy="-21.5" r="1.4" fill="#f3d48c"/>
+                <circle cx="20" cy="-10" r="1.3" fill="#23211d"/>
+                <circle cx="-1" cy="-12" r="11.5" fill="#d9745d"/>
+                <path d="M-1 -12m-6 1a6 6 0 1 1 7 6a4 4 0 1 1 1 -6" fill="none" stroke="#fff1cf" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="guest-track">
+              <div class="guest-track-fill" data-snail-fill></div>
+            </div>
+          </div>
+
+          <div class="caption">
+            <span>Mạng hơi chậm một chút…</span>
+            <b data-pct-text>44%</b>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU 4: MẶT TRỜI / TRĂNG MỌC QUA ĐỒI -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge">Mẫu 4 · Thơ mộng</span>
+            <h2 class="card-title">Mặt trời mọc dần qua 3 lớp đồi</h2>
+            <p class="card-sub">Khung cửa sổ vòm thu nhỏ bức tranh trang chủ Dayseye: tải tới đâu mặt trời (hoặc mặt trăng đêm) nhô cao qua đồi tới đó.</p>
+          </div>
+          <button type="button" class="btn-try" data-open-overlay="4">Xem toàn màn hình</button>
+        </div>
+
+        <div class="stage">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:12px;" data-horizon-instance="main">
+            <div class="horizon-window">
+              <svg viewBox="0 0 180 92" width="180" height="92" aria-hidden="true">
+                <g data-horizon-sun transform="translate(90, 74)">
+                  <circle r="38" fill="var(--halo-outer)"/>
+                  <circle r="27" fill="var(--halo-inner)"/>
+                  <circle r="17" fill="var(--sun)"/>
+                </g>
+                <path d="M0 64 Q45 50 96 60 T180 56 V92 H0 Z" fill="var(--hill-1)"/>
+                <path d="M0 74 Q58 64 115 74 T180 70 V92 H0 Z" fill="var(--hill-2)"/>
+                <path d="M0 84 Q70 78 180 84 V92 H0 Z" fill="var(--hill-3)"/>
+              </svg>
+            </div>
+            <div class="horizon-bar">
+              <div class="horizon-fill" data-horizon-fill></div>
+            </div>
+          </div>
+
+          <div class="caption">
+            <span>Đang chuẩn bị trang mới…</span>
+            <b data-pct-text>44%</b>
+          </div>
+        </div>
+      </article>
+
+      <!-- MẪU 5: HOA CÚC DAYSEYE NỞ TỪNG CÁNH -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <span class="badge">Mẫu 5 · Nhỏ gọn nhất</span>
+            <h2 class="card-title">Bông hoa cúc Dayseye nở từng cánh</h2>
+            <p class="card-sub">8 cánh hoa phẳng chuẩn <code>Flower.jsx</code> lần lượt sáng nở quanh nhụy cười. Rất dễ thu nhỏ đặt ngay trong nút bấm.</p>
+          </div>
+          <button type="button" class="btn-try" data-open-overlay="5">Xem toàn màn hình</button>
+        </div>
+
+        <div class="stage">
+          <div class="daisy-badge" data-daisy-instance="main" aria-hidden="true">
+            <svg viewBox="-34 -34 68 68" width="68" height="68">
+              <g data-daisy-petals>
+                <circle class="d-petal" cx="0" cy="-17" r="8.2" fill="#fdbb2e"/>
+                <circle class="d-petal" cx="12" cy="-12" r="8.2" fill="#f3b8c6"/>
+                <circle class="d-petal" cx="17" cy="0" r="8.2" fill="#c6b5f5"/>
+                <circle class="d-petal" cx="12" cy="12" r="8.2" fill="#8fb6ea"/>
+                <circle class="d-petal" cx="0" cy="17" r="8.2" fill="#cfe09a"/>
+                <circle class="d-petal" cx="-12" cy="12" r="8.2" fill="#ffe09a"/>
+                <circle class="d-petal" cx="-17" cy="0" r="8.2" fill="#f0957f"/>
+                <circle class="d-petal" cx="-12" cy="-12" r="8.2" fill="#f5a962"/>
+              </g>
+              <circle cx="0" cy="0" r="11" fill="#fffdf6"/>
+              <circle cx="-3.4" cy="-1" r="1.4" fill="#23211d"/>
+              <circle cx="3.4" cy="-1" r="1.4" fill="#23211d"/>
+              <path d="M-3.5 2.4 c1.6 2.2 5.4 2.2 7 0" fill="none" stroke="#23211d" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div class="caption">
+            <span>Đang tải dữ liệu…</span>
+            <b data-pct-text>44%</b>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- PHẦN 2: XEM THỬ KHI ĐẶT VÀO TRANG ĐĂNG NHẬP THẬT -->
+    <div class="sec-head">
+      <h2>Xem thử đặt trên trang Đăng nhập thật</h2>
+      <p>Khi bấm Đăng nhập / Đăng ký mà mạng chậm, thanh nhỏ gọn hiện nhẹ ngay dưới nút mà không làm vỡ bố cục.</p>
+    </div>
+
+    <section class="real-grid">
+      <div class="mock-login">
+        <div class="mock-brand">
+          <svg viewBox="-28 -28 56 56" width="26" height="26" aria-hidden="true">
+            <g fill="#fdbb2e">
+              <circle cy="-15" r="7.5"/><circle cx="10.6" cy="-10.6" r="7.5"/>
+              <circle cx="15" cy="0" r="7.5"/><circle cx="10.6" cy="10.6" r="7.5"/>
+              <circle cy="15" r="7.5"/><circle cx="-10.6" cy="10.6" r="7.5"/>
+              <circle cx="-15" cy="0" r="7.5"/><circle cx="-10.6" cy="-10.6" r="7.5"/>
+            </g>
+            <circle r="9.5" fill="#fffdf6"/>
+            <circle cx="-2.8" cy="-0.8" r="1.2" fill="#23211d"/>
+            <circle cx="2.8" cy="-0.8" r="1.2" fill="#23211d"/>
+            <path d="M-2.8 2 c1.4 1.8 4.2 1.8 5.6 0" fill="none" stroke="#23211d" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span>Dayseye</span>
+        </div>
+        <h3 style="font-size:24px; font-weight:600;">Đăng nhập</h3>
+        <div class="mock-field">ten-cua-ban@email.com</div>
+        <div class="mock-field">••••••••••</div>
+        <div class="mock-btn">Đang đăng nhập…</div>
+
+        <div class="mock-loading-banner">
+          <div class="mower-wrap" data-mower-instance="mini" style="max-width:100%; padding-top:34px;">
+            <div class="flowers-above" data-mower-flowers style="bottom:10px; height:32px;"></div>
+            <div class="mower-car" data-mower-unit style="width:44px; height:31px; bottom:9px;" aria-hidden="true">
+              <svg viewBox="0 0 70 50" fill="none">
+                <path d="M21 30 L9 10 Q8 8 11 7 L16 6" stroke="var(--mower-trim)" stroke-width="3.2" stroke-linecap="round"/>
+                <rect x="27" y="15" width="16" height="8" rx="4" fill="var(--mower-roof)"/>
+                <path d="M18 35 L18 26 C18 21.5 22 19.5 28 19.5 L47 19.5 C54 19.5 59 24 59 31 L59 35.5 C59 36.8 57.8 37.5 56 37.5 L20 37.5 Z" fill="var(--mower-body)"/>
+                <rect x="17" y="34.5" width="44" height="3.8" rx="1.9" fill="var(--mower-trim)"/>
+                <g class="wheel-rot">
+                  <circle cx="25" cy="38.5" r="7.2" fill="var(--mower-trim)"/>
+                  <circle cx="25" cy="38.5" r="4.2" fill="var(--mower-wheel)"/>
+                </g>
+                <g class="wheel-rot">
+                  <circle cx="49.5" cy="39.5" r="5.8" fill="var(--mower-trim)"/>
+                  <circle cx="49.5" cy="39.5" r="3.2" fill="var(--mower-wheel)"/>
+                </g>
+              </svg>
+            </div>
+            <div class="mower-bar" style="height:12px;">
+              <div class="mower-cut" data-mower-fill></div>
+            </div>
+          </div>
+          <span style="font-size:13px; color:var(--ink-soft);">Mạng hơi yếu một chút, đang mở sổ nhật ký…</span>
+        </div>
+      </div>
+
+      <div class="tips-card">
+        <h3>Cách hiện thông minh trên toàn bộ web</h3>
+        <div class="tip-item">
+          <strong>Mạng khỏe (&lt; 0,3 giây):</strong> Không hiện màn hình che để chuyển trang vẫn mượt tức thì.
+        </div>
+        <div class="tip-item">
+          <strong>Chờ vừa (0,3 – 4 giây):</strong> Hiện thanh đang tải nhẹ nhàng kèm câu nhắn ấm áp theo từng trang.
+        </div>
+        <div class="tip-item">
+          <strong>Mạng yếu (&gt; 4 giây):</strong> Tự đổi dòng nhắc sang <em>"Mạng hơi chậm một chút, bạn đợi thêm xíu nhé…"</em> để biết web không bị treo.
+        </div>
+        <div class="tip-item">
+          <strong>Tiến độ mượt:</strong> Chạy tự nhiên lên 88% trong lúc đợi máy chủ, xong việc là vút lên 100% rồi mở trang ngay.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- XEM THỬ TOÀN MÀN HÌNH NHƯ MỞ WEB THẬT -->
+  <div class="overlay" id="overlayBg" role="dialog" aria-modal="true">
+    <div class="overlay-hills" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+        <circle cx="720" cy="280" r="260" fill="var(--halo-outer)"/>
+        <circle cx="720" cy="280" r="180" fill="var(--halo-inner)"/>
+        <circle cx="720" cy="280" r="105" fill="var(--sun)"/>
+        <path d="M0 640 C260 660 440 580 760 595 C1060 610 1240 650 1440 615 V900 H0 Z" fill="var(--hill-1)"/>
+        <path d="M0 725 C310 690 590 745 920 710 C1180 682 1320 725 1440 715 V900 H0 Z" fill="var(--hill-2)"/>
+        <path d="M0 805 C340 785 680 835 1040 795 C1260 772 1360 805 1440 800 V900 H0 Z" fill="var(--hill-3)"/>
+      </svg>
+    </div>
+    <div class="overlay-box">
+      <div class="mock-brand">
+        <svg viewBox="-28 -28 56 56" width="24" height="24" aria-hidden="true">
+          <g fill="#fdbb2e">
+            <circle cy="-15" r="7.5"/><circle cx="10.6" cy="-10.6" r="7.5"/>
+            <circle cx="15" cy="0" r="7.5"/><circle cx="10.6" cy="10.6" r="7.5"/>
+            <circle cy="15" r="7.5"/><circle cx="-10.6" cy="10.6" r="7.5"/>
+            <circle cx="-15" cy="0" r="7.5"/><circle cx="-10.6" cy="-10.6" r="7.5"/>
+          </g>
+          <circle r="9.5" fill="#fffdf6"/>
+          <circle cx="-2.8" cy="-0.8" r="1.2" fill="#23211d"/>
+          <circle cx="2.8" cy="-0.8" r="1.2" fill="#23211d"/>
+          <path d="M-2.8 2 c1.4 1.8 4.2 1.8 5.6 0" fill="none" stroke="#23211d" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>Dayseye</span>
+      </div>
+      <div id="overlaySlot" style="width:100%; display:flex; justify-content:center;"></div>
+      <div class="overlay-title" id="overlayTitle">Đang mở khu vườn của bạn…</div>
+      <div class="overlay-sub" id="overlaySub">Chờ một nhịp nhé, các bông hoa đang sẵn sàng.</div>
+      <button type="button" class="btn-close" id="closeOverlayBtn">Đóng xem thử</button>
+    </div>
+  </div>
+
+<script>
+  // Hoa chuẩn 5 loài từ src/components/Flower.jsx (phẳng hoàn toàn, không viền đen)
+  const FLOWER_SET = [
+    { type: 'cuc', color: '#fdbb2e' },
+    { type: 'mai', color: '#c6b5f5' },
+    { type: 'sen', color: '#8fb6ea' },
+    { type: 'cuc', color: '#f3b8c6' },
+    { type: 'sao', color: '#f0957f' },
+    { type: 'mai', color: '#ffe09a' },
+    { type: 'sen', color: '#d4e4a5' },
+    { type: 'cuc', color: '#f5a962' },
+  ];
+
+  const MOWER_POS = [14, 24, 34, 44, 54, 64, 74, 84, 92];
+  const WATER_POS = [14, 28, 42, 56, 70, 84];
+
+  let progress = 44;
+  let mode = 'auto';
+  let lastTick = performance.now();
+
+  function petalsMarkup(type, color) {
+    if (type === 'mai') {
+      let out = '';
+      for (let i = 0; i < 5; i++) {
+        out += `<g transform="rotate(${i * 72})"><circle cy="-7.6" r="5.8" fill="${color}"/></g>`;
+      }
+      return out;
+    }
+    if (type === 'sen') {
+      let out = '';
+      for (let i = 0; i < 8; i++) {
+        out += `<g transform="rotate(${i * 45})"><path d="M0 0 Q4.4 -8.2 0 -15 Q-4.4 -8.2 0 0 Z" fill="${color}"/></g>`;
+      }
+      return out;
+    }
+    if (type === 'sao') {
+      let out = '';
+      for (let i = 0; i < 10; i++) {
+        out += `<g transform="rotate(${i * 36})"><path d="M0 0 Q2.8 -8.6 0 -14.8 Q-2.8 -8.6 0 0 Z" fill="${color}"/></g>`;
+      }
+      return out;
+    }
+    // Mặc định: hoa cúc 8 cánh
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+      out += `<g transform="rotate(${i * 45})"><circle cy="-8.6" r="4.4" fill="${color}"/></g>`;
+    }
+    return out;
+  }
+
+  function makeDayseyeFlower(type, color, scale = 1, stemH = 15) {
+    const w = Math.round(30 * scale);
+    const h = Math.round((28 + stemH) * scale);
+    return `
+      <svg width="${w}" height="${h}" viewBox="-16 -16 32 ${32 + stemH}" style="display:block; overflow:visible;">
+        <path d="M0 2 Q 2.5 ${stemH * 0.55} 0 ${stemH + 2}" fill="none" stroke="var(--stem)" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="-4.8" cy="${stemH * 0.65}" rx="4.4" ry="2.2" transform="rotate(-24 -4.8 ${stemH * 0.65})" fill="var(--hill-3)"/>
+        ${petalsMarkup(type, color)}
+        <circle r="5.6" fill="#fffdf6"/>
+        <circle cx="-1.8" cy="-0.6" r="0.85" fill="#23211d"/>
+        <circle cx="1.8" cy="-0.6" r="0.85" fill="#23211d"/>
+        <path d="M-1.9 1.4 q1.9 1.5 3.8 0" fill="none" stroke="#23211d" stroke-width="0.95" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  function makeSprout() {
+    return `
+      <svg width="20" height="20" viewBox="-10 -10 20 20" style="display:block;">
+        <path d="M0 8 L0 0" stroke="var(--stem)" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="-3.6" cy="-1" rx="4.2" ry="2.3" transform="rotate(-32 -3.6 -1)" fill="var(--hill-3)"/>
+        <ellipse cx="3.6" cy="-1.5" rx="4" ry="2.2" transform="rotate(28 3.6 -1.5)" fill="var(--hill-2)"/>
+      </svg>
+    `;
+  }
+
+  function initMower(wrap) {
+    const layer = wrap.querySelector('[data-mower-flowers]');
+    const isMini = wrap.dataset.mowerInstance === 'mini';
+    const positions = isMini ? [18, 34, 50, 66, 82] : MOWER_POS;
+    layer.innerHTML = '';
+    positions.forEach((pos, idx) => {
+      const f = FLOWER_SET[idx % FLOWER_SET.length];
+      const el = document.createElement('div');
+      el.className = 'm-flower';
+      el.dataset.pos = String(pos);
+      el.dataset.color = f.color;
+      el.style.left = `calc(${pos}% - ${isMini ? 10 : 14}px)`;
+      el.style.animationDelay = `${(idx * -0.45).toFixed(2)}s`;
+      el.innerHTML = makeDayseyeFlower(f.type, f.color, isMini ? 0.76 : 1, isMini ? 9 : 14);
+      layer.appendChild(el);
+    });
+  }
+
+  function tossPetals(wrap, posPct, color) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const burst = document.createElement('div');
+    burst.className = 'petal-burst';
+    burst.style.left = `${posPct}%`;
+    burst.style.bottom = '28px';
+    for (let i = 0; i < 5; i++) {
+      const bit = document.createElement('span');
+      bit.className = 'petal-bit';
+      bit.style.background = i === 0 ? '#9fbe5a' : color;
+      bit.style.setProperty('--tx', (Math.random() * 34 - 24).toFixed(0) + 'px');
+      bit.style.setProperty('--ty', (-16 - Math.random() * 22).toFixed(0) + 'px');
+      bit.style.setProperty('--rot', (Math.random() * 220 - 110).toFixed(0) + 'deg');
+      burst.appendChild(bit);
+    }
+    wrap.appendChild(burst);
+    setTimeout(() => burst.remove(), 700);
+  }
+
+  function initWater(wrap) {
+    const layer = wrap.querySelector('[data-water-flowers]');
+    layer.innerHTML = '';
+    WATER_POS.forEach((pos, idx) => {
+      const f = FLOWER_SET[idx % FLOWER_SET.length];
+      const spot = document.createElement('div');
+      spot.className = 'bloom-spot';
+      spot.dataset.pos = String(pos);
+      spot.style.left = `calc(${pos}% - 12px)`;
+      spot.innerHTML = `
+        <div class="bloom-sprout" style="position:absolute; bottom:0; left:3px;">${makeSprout()}</div>
+        <div class="bloom-flower">${makeDayseyeFlower(f.type, f.color, 0.88, 11)}</div>
+      `;
+      layer.appendChild(spot);
+    });
+  }
+
+  function renderAll(pct) {
+    const c = Math.max(0, Math.min(100, pct));
+    const r = Math.round(c);
+    const paused = mode === 'manual';
+
+    document.getElementById('progressSlider').value = r;
+    document.getElementById('pctReadout').textContent = r + '%';
+    document.querySelectorAll('[data-pct-text]').forEach(el => { el.textContent = r + '%'; });
+
+    // Mẫu 1: Máy cắt cỏ
+    document.querySelectorAll('[data-mower-instance]').forEach(wrap => {
+      const fill = wrap.querySelector('[data-mower-fill]');
+      const car = wrap.querySelector('[data-mower-unit]');
+      const trackPct = 6 + c * 0.88;
+      fill.style.width = trackPct + '%';
+      car.style.left = trackPct + '%';
+      car.classList.toggle('paused', paused);
+
+      wrap.querySelectorAll('.m-flower').forEach(fl => {
+        const fPos = Number(fl.dataset.pos);
+        const shouldCut = trackPct >= fPos - 1.5;
+        const wasCut = fl.classList.contains('cut');
+        if (shouldCut && !wasCut) {
+          fl.classList.add('cut');
+          tossPetals(wrap, fPos, fl.dataset.color);
+        } else if (!shouldCut && wasCut) {
+          fl.classList.remove('cut');
+        }
+      });
+    });
+
+    // Mẫu 2: Bình tưới
+    document.querySelectorAll('[data-water-instance]').forEach(wrap => {
+      const fill = wrap.querySelector('[data-water-fill]');
+      const can = wrap.querySelector('[data-can-unit]');
+      const trackPct = 6 + c * 0.88;
+      fill.style.width = trackPct + '%';
+      can.style.left = trackPct + '%';
+      can.classList.toggle('paused', paused);
+
+      wrap.querySelectorAll('.bloom-spot').forEach(sp => {
+        sp.classList.toggle('bloomed', trackPct >= Number(sp.dataset.pos) - 1);
+      });
+    });
+
+    // Mẫu 3: Ốc sên Dayseye
+    document.querySelectorAll('[data-snail-instance]').forEach(wrap => {
+      const fill = wrap.querySelector('[data-snail-fill]');
+      const unit = wrap.querySelector('[data-snail-unit]');
+      const trackPct = 6 + c * 0.88;
+      fill.style.width = trackPct + '%';
+      unit.style.left = trackPct + '%';
+      unit.classList.toggle('paused', paused);
+    });
+
+    // Mẫu 4: Mặt trời mọc qua đồi
+    document.querySelectorAll('[data-horizon-instance]').forEach(wrap => {
+      const sun = wrap.querySelector('[data-horizon-sun]');
+      const fill = wrap.querySelector('[data-horizon-fill]');
+      const y = 78 - (c / 100) * 46; // nhô từ 78 lên 32
+      sun.setAttribute('transform', `translate(90, ${y.toFixed(1)})`);
+      fill.style.width = c + '%';
+    });
+
+    // Mẫu 5: Hoa cúc nở từng cánh
+    document.querySelectorAll('[data-daisy-instance]').forEach(wrap => {
+      const petals = wrap.querySelectorAll('.d-petal');
+      const count = Math.ceil((c / 100) * petals.length);
+      petals.forEach((p, idx) => p.classList.toggle('on', idx < count));
+    });
+
+    const sub = document.getElementById('overlaySub');
+    if (sub) {
+      sub.textContent = mode === 'slow' && c > 55
+        ? 'Mạng hơi chậm một chút, bạn đợi thêm xíu nhé…'
+        : 'Chờ một nhịp nhé, khu vườn sắp mở ra rồi.';
+    }
+  }
+
+  function tick(now) {
+    const dt = (now - lastTick) / 1000;
+    lastTick = now;
+    if (mode === 'auto') {
+      progress += dt * 24;
+      if (progress > 106) progress = 0;
+      renderAll(Math.min(100, progress));
+    } else if (mode === 'slow') {
+      progress += dt * (progress > 60 && progress < 72 ? 2.1 : 10.5);
+      if (progress > 108) progress = 0;
+      renderAll(Math.min(100, progress));
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll('[data-mower-instance]').forEach(initMower);
+  document.querySelectorAll('[data-water-instance]').forEach(initWater);
+  renderAll(progress);
+  requestAnimationFrame(tick);
+
+  // Điều khiển thanh trên cùng
+  document.querySelectorAll('[data-scene-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.documentElement.dataset.scene = btn.dataset.sceneBtn;
+      document.querySelectorAll('[data-scene-btn]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('[data-mode-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.modeBtn;
+      document.querySelectorAll('[data-mode-btn]').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll(progress);
+    });
+  });
+
+  document.getElementById('progressSlider').addEventListener('input', e => {
+    mode = 'manual';
+    document.querySelectorAll('[data-mode-btn]').forEach(b => b.classList.toggle('active', b.dataset.modeBtn === 'manual'));
+    progress = Number(e.target.value);
+    renderAll(progress);
+  });
+
+  document.querySelectorAll('[data-size-btn]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mobile = btn.dataset.sizeBtn === 'mobile';
+      document.getElementById('mainWrap').classList.toggle('mobile', mobile);
+      document.querySelectorAll('[data-size-btn]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // Xem toàn màn hình
+  const overlayBg = document.getElementById('overlayBg');
+  const overlaySlot = document.getElementById('overlaySlot');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const TITLES = {
+    '1': 'Đang mở khu vườn của bạn…',
+    '2': 'Đang tưới hoa chờ bạn…',
+    '3': 'Đang tải trang nhật ký…',
+    '4': 'Đang chuẩn bị trang mới…',
+    '5': 'Đang mở sổ nhật ký…',
+  };
+
+  document.querySelectorAll('[data-open-overlay]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.openOverlay;
+      overlayTitle.textContent = TITLES[id] || 'Đang tải…';
+      overlaySlot.innerHTML = '';
+      const card = btn.closest('.card');
+      const widget = card.querySelector('[data-mower-instance], [data-water-instance], [data-snail-instance], [data-horizon-instance], [data-daisy-instance]');
+      const clone = widget.cloneNode(true);
+      if (clone.hasAttribute('data-mower-instance')) {
+        clone.dataset.mowerInstance = 'overlay';
+        initMower(clone);
+      }
+      if (clone.hasAttribute('data-water-instance')) {
+        clone.dataset.waterInstance = 'overlay';
+        initWater(clone);
+      }
+      overlaySlot.appendChild(clone);
+      overlayBg.classList.add('open');
+      renderAll(progress);
+    });
+  });
+
+  document.getElementById('closeOverlayBtn').addEventListener('click', () => {
+    overlayBg.classList.remove('open');
+    overlaySlot.innerHTML = '';
+  });
+  overlayBg.addEventListener('click', e => {
+    if (e.target === overlayBg) {
+      overlayBg.classList.remove('open');
+      overlaySlot.innerHTML = '';
+    }
+  });
+</script>
+</body>
+</html>

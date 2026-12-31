@@ -1,6 +1,7 @@
 // Khai báo đường dẫn của các trang và đổi cảnh nền theo giờ Hà Nội.
 import { useEffect, useLayoutEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import GardenLoader from './components/GardenLoader.jsx'
 import GuideLayer from './components/GuideLayer.jsx'
 import KeyGate from './components/KeyGate.jsx'
 import Layout from './components/Layout.jsx'
@@ -55,7 +56,7 @@ export default function App() {
   }, [scene])
 
   // Chỉ xảy ra lúc mới mở web, khi chưa biết đã đăng nhập hay chưa.
-  if (loading) return <p className="p-6 text-ink-soft">Đang mở…</p>
+  if (loading) return <GardenLoader variant="fullscreen" message="Đang mở khu vườn của bạn…" />
 
   return (
     <KeyProvider>

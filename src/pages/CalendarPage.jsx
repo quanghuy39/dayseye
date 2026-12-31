@@ -9,6 +9,7 @@ import CalendarMilestones from '../components/CalendarMilestones.jsx'
 import CalendarScene from '../components/CalendarScene.jsx'
 import CharactersDialog from '../components/CharactersDialog.jsx'
 import DayDialog from '../components/DayDialog.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MonthMoods from '../components/MonthMoods.jsx'
 import MonthSign from '../components/MonthSign.jsx'
@@ -81,7 +82,9 @@ export default function CalendarPage() {
                 <LoadError message={error} onRetry={reload} compact />
               </div>
             ) : (
-              <p>Đang tải…</p>
+              <div className="py-6">
+                <GardenLoader variant="card" compact message="Đang tải lịch viết…" />
+              </div>
             )}
           </CalendarGrid>
         </section>

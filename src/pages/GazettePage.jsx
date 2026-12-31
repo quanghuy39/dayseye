@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import Button from '../components/Button.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import GazetteFront from '../components/GazetteFront.jsx'
 import GazetteReader from '../components/GazetteReader.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
@@ -304,7 +305,9 @@ export default function GazettePage() {
             <div className="p-5 md:p-8">
               {articleId ? (
                 loadingArticle ? (
-                  <p className="py-16 text-center text-sm text-ink-soft">Đang mở số báo...</p>
+                  <div className="py-12">
+                    <GardenLoader compact message="Đang mở số báo…" />
+                  </div>
                 ) : readingArticle ? (
                   <GazetteReader
                     article={readingArticle}

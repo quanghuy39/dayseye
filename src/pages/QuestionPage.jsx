@@ -8,6 +8,7 @@ import AskingFlower from '../components/AskingFlower.jsx'
 import { IconButton } from '../components/Button.jsx'
 import ExpiredDraft from '../components/ExpiredDraft.jsx'
 import { FlowerIcon } from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import { GazetteScrollButton } from '../components/GazetteArt.jsx'
 import Icon from '../components/Icon.jsx'
 import { LeafDialog } from '../components/BloomDialogs.jsx'
@@ -191,7 +192,9 @@ function QuestionOfDay({ day, today }) {
       <div className="grid flex-1 grid-cols-1 items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_18.125rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Cao vừa màn hình, không kéo dài theo cột bên cạnh, để nút lưu luôn ở gần. */}
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:min-h-[calc(100dvh-234px)] md:gap-5">
-          {!question && !error && <p>Đang tải…</p>}
+          {!question && !error && (
+            <GardenLoader variant="card" compact message="Đang lấy câu hỏi hôm nay…" />
+          )}
           {question && (
             <>
               {/* Bông hoa: điện thoại ở góc bong bóng, iPad dọc ở cạnh bong bóng, từ 1024px ở cột phải. */}

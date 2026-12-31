@@ -4,6 +4,7 @@
 // Không có chữ "Bốc một tờ" và không có nút riêng để rút.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import EntryTitle from '../components/EntryTitle.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import LoadError from '../components/LoadError.jsx'
 import MemoriesJar, { MemoryFlower } from '../components/MemoriesJar.jsx'
 import MemoryPaperDialog from '../components/MemoryPaperDialog.jsx'
@@ -256,7 +257,9 @@ export default function MemoriesPage() {
           <LoadError message={error} onRetry={() => setLoadCount((n) => n + 1)} compact />
         </div>
       ) : loading ? (
-        <p className="mx-auto mt-12 max-w-[1180px] text-center text-ink-soft">Đang tải…</p>
+        <div className="mx-auto mt-10 max-w-[1180px]">
+          <GardenLoader variant="card" message="Đang mở hũ kỷ niệm…" />
+        </div>
       ) : (
         <>
           <div className="relative mx-auto mt-4 grid max-w-[1180px] grid-cols-1 items-end gap-4 lg:grid-cols-[minmax(210px,1fr)_minmax(300px,390px)_minmax(230px,1fr)] lg:gap-5.5">

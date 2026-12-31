@@ -10,6 +10,7 @@ import { LinkButton } from './Button.jsx'
 import DayCluster from './DayCluster.jsx'
 import { WateringCan } from './DayPlant.jsx'
 import GardenGuests, { Fireflies } from './GardenGuests.jsx'
+import GardenLoader from './GardenLoader.jsx'
 import { GardenGroundProps, getGroundProps } from './GardenProps.jsx'
 import LoadError from './LoadError.jsx'
 
@@ -94,7 +95,7 @@ export default function HomeGarden({
                 <LoadError message={error} onRetry={onRetry} compact />
               </div>
             ) : (
-              <p className="rounded-full bg-card px-5 py-2.5">Đang tải khu vườn…</p>
+              <GardenLoader variant="card" compact message="Đang tải khu vườn…" className="max-w-sm" />
             )}
           </div>
         )}

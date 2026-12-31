@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { FlowerIcon } from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import SimplePage from '../components/SimplePage.jsx'
@@ -52,7 +53,11 @@ export default function NotificationsPage() {
     <SimplePage title="Thông báo" message={null}>
       {/* Tải lỗi thì chỉ báo lỗi. Không hiện "Không có gì cần xem", vì chưa biết chắc. */}
       {error && <LoadError message={error} onRetry={reload} />}
-      {!error && !items && <p className="mt-4 text-ink-soft">Đang tải…</p>}
+      {!error && !items && (
+        <div className="mt-6">
+          <GardenLoader variant="card" compact message="Đang kiểm tra thông báo…" />
+        </div>
+      )}
       {!error && items?.length === 0 && (
         <section className="mt-4 flex max-w-190 items-center gap-4.5 rounded-[28px] bg-card px-6 py-5.5">
           <FlowerIcon flower="mai" color="var(--flower-purple)" face="nhe" size={72} />

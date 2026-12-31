@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Button, { LinkButton } from '../components/Button.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import PondShop from '../components/PondShop.jsx'
@@ -218,11 +219,7 @@ export default function PondPage({ scene }) {
   }
 
   if (status === 'loading') {
-    return (
-      <main className="flex min-h-dvh items-center justify-center bg-page p-6">
-        <p className="rounded-full bg-card px-5 py-2.5">Đang mở ao sen…</p>
-      </main>
-    )
+    return <GardenLoader variant="fullscreen" message="Đang mở ao sen…" />
   }
 
   if (writtenDays < POND_OPEN_DAYS) {

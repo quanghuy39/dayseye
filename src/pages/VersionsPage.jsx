@@ -5,6 +5,7 @@ import Button from '../components/Button.jsx'
 import Dialog, { DialogButtons } from '../components/Dialog.jsx'
 import EntryContent from '../components/EntryContent.jsx'
 import ErrorText from '../components/ErrorText.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import LoadError from '../components/LoadError.jsx'
 import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
@@ -84,7 +85,11 @@ export default function VersionsPage() {
         <Icon name="back" size={18} />
         Quay lại bài
       </button>
-      {kind === 'loading' && <p className="mt-5 text-ink-soft">Đang tải…</p>}
+      {kind === 'loading' && (
+        <div className="mt-6">
+          <GardenLoader variant="card" compact message="Đang tải các bản cũ…" />
+        </div>
+      )}
       {kind === 'error' && <LoadError message={page.message} onRetry={() => setLoadCount(loadCount + 1)} />}
       {versions?.length === 0 && (
         <p className="mt-5">Bài này chưa có bản cũ. Khi bạn sửa bài, bản trước lúc sửa sẽ nằm ở đây.</p>

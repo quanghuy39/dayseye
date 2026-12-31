@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import ErrorText from '../components/ErrorText.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import { TrashDetailDialog } from '../components/TrashCard.jsx'
 import TrashList from '../components/TrashList.jsx'
@@ -218,7 +219,11 @@ export default function TrashPage() {
               <ErrorText inCard>{actionError}</ErrorText>
             </div>
           )}
-          {!activeItems && !activeError && <p className="mt-3 text-sm font-medium">Đang tải…</p>}
+          {!activeItems && !activeError && (
+            <div className="mt-4">
+              <GardenLoader variant="card" compact message="Đang mở giỏ đã xóa gần đây…" />
+            </div>
+          )}
         </div>
 
         {/* Hàng trượt ngang 200%: Nhật ký bên trái, Thư bên phải */}

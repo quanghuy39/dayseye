@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import AuthLayout from '../components/AuthLayout.jsx'
 import { DELETED_NOTICE_KEY } from '../components/DeleteAccountCard.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import TextField from '../components/TextField.jsx'
 import { getAuthErrorMessage } from '../lib/authErrors.js'
 import { clearPendingLoginPassword, setPendingLoginPassword } from '../lib/keyStore.js'
@@ -84,6 +85,11 @@ export default function LoginPage() {
         >
           {sending ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
+        {sending && (
+          <div className="rounded-[22px] bg-card px-4 py-3.5">
+            <GardenLoader compact message="Đang mở cửa vào khu vườn…" />
+          </div>
+        )}
         <p className="text-center">
           Chưa có tài khoản?{' '}
           <Link to="/dang-ky" state={location.state} className="-my-3 inline-block py-3 font-semibold underline">

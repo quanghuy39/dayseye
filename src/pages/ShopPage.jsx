@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import CharactersDialog from '../components/CharactersDialog.jsx'
 import { FlowerHead } from '../components/Flower.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Guest from '../components/Guest.jsx'
 import LoadError from '../components/LoadError.jsx'
 import { ShopNiche, ShopPriceTag } from '../components/ShopShelfItem.jsx'
@@ -365,7 +366,9 @@ export default function ShopPage() {
               </div>
             </div>
           ) : charactersState.status !== 'ready' ? (
-            <p className="py-16 text-center font-semibold text-[#fff3d6]">Đang mở cửa hàng…</p>
+            <div className="py-10">
+              <GardenLoader variant="card" message="Đang mở cửa hàng…" />
+            </div>
           ) : (
             <>
               {/* Điện thoại (<768px): 3 hàng 2 cột đều nhau */}

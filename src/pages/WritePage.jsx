@@ -2,6 +2,7 @@
 // Dùng chung cho /nhat-ky/viet và /nhat-ky/:id/sua, nên lúc địa chỉ đổi trang không bị tạo lại.
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
+import GardenLoader from '../components/GardenLoader.jsx'
 import LoadError from '../components/LoadError.jsx'
 import NotFoundEntry, { DeletedEntry } from '../components/NotFoundEntry.jsx'
 import WriteForm from '../components/WriteForm.jsx'
@@ -154,7 +155,9 @@ export default function WritePage() {
       </Message>
     )
   }
-  if (page.kind === 'loading' || !lists) return <Message><p className="text-ink-soft">Đang mở bài…</p></Message>
+  if (page.kind === 'loading' || !lists) {
+    return <GardenLoader variant="fullscreen" message="Đang mở trang viết…" />
+  }
 
   return (
     <>

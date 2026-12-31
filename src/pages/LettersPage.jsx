@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import ActionTag from '../components/ActionTag.jsx'
 import { LinkButton } from '../components/Button.jsx'
 import DueLetters from '../components/DueLetters.jsx'
+import GardenLoader from '../components/GardenLoader.jsx'
 import Icon from '../components/Icon.jsx'
 import { DeleteLetterDialog, LockedDialog } from '../components/LetterDialogs.jsx'
 import LetterScene from '../components/LetterScene.jsx'
@@ -101,7 +102,11 @@ export default function LettersPage() {
               </Link>
             )}
           </div>
-          {!letters && !error && <p className="mt-2">Đang tải…</p>}
+          {!letters && !error && (
+            <div className="mt-4">
+              <GardenLoader variant="card" compact message="Đang kiểm tra hòm thư…" />
+            </div>
+          )}
           {letters?.length === 0 && (
             <p className="mt-2">Bạn chưa có thư nào. Viết vài dòng cho mình của sau này nhé.</p>
           )}
